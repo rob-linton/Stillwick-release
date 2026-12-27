@@ -1,26 +1,34 @@
-# 06 · A summer day by the bridge
+# 06 · The Morning Post and The Last Delivery
 
-[Open the local preview](../Stillwick.html) · [Morning](../ASSETS/market.png) · [Dusk](../ASSETS/market-dusk.png) · [Asset notes](../ASSETS/README.md)
+[Open the local preview](../Stillwick.html) · [The Morning Post](../ASSETS/market.png) · [The Last Delivery](../ASSETS/market-dusk.png) · [Asset notes](../ASSETS/README.md)
 
 ## Paint a place people will remember
 
-Use the morning painting as the primary reference. Stillwick is a Japanese hillside town in the tradition of hand-painted anime. Let the eye travel from the calico cat asleep beside the peaches, past the figures on the stone bridge and up through layers of cool distant roofs. The child watching the smith is small enough to discover on a second look.
+Use **The Morning Post** as the primary reference for the village and **The Last Delivery** for the evening light. Stillwick is a Japanese hillside town in the tradition of hand-painted anime. Let the eye travel from the calico cat asleep beside the peaches, past the figures on the stone bridge and up through layers of cool distant roofs. The red post boat against the blue sky is the clearest sign of magic. The three little spirits above the bakery are small enough to discover on a second look.
 
 Keep the sunlit plaster warm and the deep shade under the eaves cool. Paint cloud forms and mountain ridges with broad, quiet masses of colour. Save fine linework for gestures, shop tools, hanging laundry and the uprights of the walkway. Give the people clear silhouettes, a few strong folds of cloth and simple cel shadows. For most everyday actions the direction of a head or a change of weight should tell the story.
 
 ## The layout
 
-Use the landscape frame at approximately 16∶10. Paint extra scenery at the sides for wider displays. Keep the child and smith, the sleeping cat and the upper tea shop inside the usable picture area. Leave room for Finder icons without hiding a recurring event.
+Use the landscape frame at approximately 16∶10. Paint extra scenery at the sides for wider displays. Protect the entire route of the red boat, the wind rotor, the child and smith, the sleeping cat and the upper tea shop. Fit the full painting until wider scenery is available. Leave room for Finder icons without hiding a recurring event.
 
 | Place | What happens here |
 | --- | --- |
 | Bakery and fruit stall at left | Bread changes hands. Old friends share a pot of tea. The cat stretches, turns and sleeps again. |
 | Central street and stone bridge | Stagger crossings so the shopfronts stay readable. Leave enough space for a wedding or funeral procession. |
 | Forge at right | The smith strikes a single spark, inspects a pin and lowers the hammer when work pauses. The child watches from outside the working area. |
-| High walkway and treehouse | Tea arrives on the upper balcony. The red roof spinner, swallows and laundry make the breeze visible. |
+| Copper workshop | The waterwheel turns under a round boiler. A basket hoist hangs below the projecting glasshouse. Steam catches the light above the roof. |
+| High walkway and treehouse | Tea arrives on the upper balcony. Keep the gap above the walkway clear for incoming post. |
+| Air route | The pilot banks into the wind. The smith and child look up in succession. The other customers carry on. |
 | Upper market | Bring the butcher, well and windmill from the [ink study](../ASSETS/market-study.png) into a later district. |
 
 At dusk let a few interiors light up in sequence, drain the colour from the distant slopes and keep the reflected light broken across the canal. In the native version, share a single drawing of the architecture between lighting states. Give the baker a route home and a reason to close the shutters. Returning to the Mac in the middle of a bright morning should leave the town resting in daylight.
+
+## A letter across two paintings
+
+Give the post a visible consequence. The flying boat belongs to the morning sky. At dusk its route is empty, the baker has a sealed letter and the workshop windows have begun to glow. Keep the stone arch, waterwheel, greenhouse and rope bridge in the same places so people can find their way back into the picture.
+
+For live animation, split the air route into approach, delivery and departure. Track one delivery ID through the village records. If motion has to stop, the pilot can glide to a short hover beside the hoist while the smith lowers the hammer. Preserve the route phase and mail ownership before resting. A return to work must never force a handover or start the evening.
 
 ## From paintings to a living scene
 

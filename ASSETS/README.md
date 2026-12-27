@@ -1,11 +1,11 @@
 # Stillwick assets
 
-[Open the sound study](../Stillwick.html) after extracting the repository. The preview reads the three files in this directory locally. Click Listen once to begin. A hidden page stops playback and requires an explicit restart.
+[Open the sound study](../Stillwick.html) after extracting the repository. The preview loads two paintings and two sound loops from this directory. Click Listen once to begin. A hidden page stops playback and requires an explicit restart.
 
 | File | Origin and purpose |
 | --- | --- |
-| [market.png](market.png) | The approved morning view. Look along the waterside street from the bakery and forge to the stone footbridge. |
-| [market-dusk.png](market-dusk.png) | A second painting of the market as the sun goes down, made using the morning painting as the reference. |
+| [market.png](market.png) | **The Morning Post**. The approved painting of the winged mail boat, copper waterworks, bakery spirits and treehouse tea shop. |
+| [market-dusk.png](market-dusk.png) | **The Last Delivery**. An evening companion painted from the morning reference. The same street and the same delivery at the end of the day. |
 | [market-study.png](market-study.png) | Earlier pen and watercolour study of the windmill, well and treehouse. Retain for architectural detail and the upper market. |
 | [Stillwick-Morning.mp3](Stillwick-Morning.mp3) | Generated with Sound for the project. Birds over soft moving water. |
 | [Stillwick-Dusk.mp3](Stillwick-Dusk.mp3) | Generated independently with Sound. Quiet water, scattered drops and distant air. |

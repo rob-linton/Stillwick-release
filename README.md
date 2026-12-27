@@ -2,28 +2,36 @@
 
 *A village that wakes when your Mac rests.*
 
-[![A Japanese hillside market in summer, a bakery to the left, a treehouse tea shop above the canal and a child watching the smith.](ASSETS/market.png)](ASSETS/market.png)
+[![The Morning Post. A winged mail boat flies over the canal between a copper workshop and a treehouse tea shop.](ASSETS/market.png)](ASSETS/market.png)
 
-A baker crosses the square with the first tray of bread. A child watches the smith at work. Years later, the same blue scarf is hanging beside the forge, and someone else is teaching an apprentice.
+## The Morning Post
 
-Stillwick is a living illustration for Apple silicon Macs, set in a Japanese hillside town painted in the tradition of hand-drawn animation. Leave it alone and people open their shops, meet, marry, grow old and look after one another. Come back to work and the porter sets down his basket. The smith leans against the door. The picture holds until the Mac is quiet again.
+A little red boat with dragonfly wings comes over the ridge. The smith pauses mid-stroke and the child in the blue scarf looks up. The baker goes on selling bread. The cat sleeps through the whole delivery.
+
+Everyday magic belongs in the life of this street. Years from now, that same blue scarf might hang beside the forge while its owner teaches a new apprentice.
+
+Stillwick is a project to bring a hand-painted Japanese hillside town to life on Apple silicon Macs. In the planned simulation, people will open their shops, meet, marry, grow old and look after one another. When you return to work, the porter will set down his basket and the smith will lean against the door. The picture will hold until the Mac is quiet again.
 
 There are no quests, scores, chores or conversations to manage. You can simply watch.
 
-## Listen now
+## Visit the village
 
-Download the repository, extract it and open [Stillwick.html](Stillwick.html) in a browser. Choose **Morning** or **Dusk**, then press **Listen**. The local preview pairs two paintings of the same street with two looping soundscapes. Use the expand button to see the entire painting. Click it or press Escape to return to the controls. It pauses when the page is hidden. No build, server, network connection or account is needed.
+Download the repository, extract it and open [Stillwick.html](Stillwick.html) in a browser. Choose **Morning** or **Dusk**, then press **Listen**. The local preview pairs two paintings of the same street with two looping soundscapes. Use the top-right button to hide the controls. In that view, press **←** for morning or **→** for dusk. Click the painting or press **Esc** to return. It pauses when the page is hidden. No build, server, network connection or account is needed.
 
-- [Morning · Above the bakery](ASSETS/Stillwick-Morning.mp3) — birdsong and running water.
-- [Dusk · Beneath the bridge](ASSETS/Stillwick-Dusk.mp3) — a quieter stretch of water and evening air.
+- [The Morning Post](ASSETS/Stillwick-Morning.mp3) — birdsong and running water.
+- [The Last Delivery](ASSETS/Stillwick-Dusk.mp3) — a quieter stretch of water and evening air.
 
 Both tracks run for 45 seconds. There are no voices or music. [Asset notes](ASSETS/README.md)
 
-[![Evening in Stillwick, with light from the houses reflected in the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
+## The Last Delivery
+
+The sky above the bridge is empty. Under the bakery lantern, there’s a letter with a red wax seal. The three little spirits above the awning have already fallen asleep.
+
+[![The Last Delivery. The market winds down as the tea shop and workshop light up beside the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
 
 ## Where the project stands
 
-**Available now** — the illustrated sound preview, design research, engineering plan and acceptance tests. The native macOS app, live screensaver, desktop integration and local model are planned work. No hardware results have been claimed.
+**Available now** — two still paintings with ambient sound, design research, an engineering plan and acceptance criteria. The native macOS app, live screensaver, desktop integration and local model are planned work. No hardware results have been claimed.
 
 | Planned experience | How it works |
 | --- | --- |

@@ -2,11 +2,19 @@
 
 A glance should tell you what time it is in the village. A minute should reveal a little incident. After several visits you should be able to pick out someone you know.
 
-## Market day
+## Market day · The Morning Post
 
-A baker in an indigo apron passes a warm loaf over the counter. Two neighbours have taken the first outdoor table. The calico cat has claimed the sunny wall below them. At the other side of the street a child with a blue neckerchief crouches to watch the smith make a pin for a cartwright. The baker is waiting for that cart. Swallows pass over the high walkway and a breeze turns the red wheel on the roof.
+A baker in an indigo apron passes a warm loaf over the counter. Two neighbours have taken the first outdoor table. The calico cat has claimed the sunny wall below them. At the other side of the street a child with a blue neckerchief crouches to watch the smith make a pin for a cartwright. The baker is waiting for that cart. A red post boat with dragonfly wings clears the high walkway. The smith lifts his head. The child follows his gaze. Three tiny spirits line up under the bakery eaves. The cat sleeps on.
 
-By the afternoon the cart is back at work. A bread basket appears on a neighbour's step. The smith leaves the door open while she sits on the low wall. That evening a lamp comes on upstairs before the shutters close below. The audience learns who lives there by watching.
+The pilot has a job. Collect a sack from the workshop hoist, take letters to the upper district and bring the replies down to the market. Let a single delivery tell a story across the day. An envelope seen at the workshop in the morning can turn up in familiar hands by dusk.
+
+By the afternoon the cart is back at work. A bread basket appears on a neighbour's step. The smith leaves the door open to sit and rest. That evening a lamp comes on upstairs before the shutters close below. The audience learns who lives there by watching.
+
+## A little everyday magic
+
+Tie extraordinary sights to ordinary needs. The waterwheel powers the lift. A gardener uses the rooftop greenhouse. The flying post has a route and a last stop. Only residents who can see the boat and have a moment to spare glance up.
+
+For a later season, try a travelling workshop crossing a distant ridge, a small floating garden casting a passing shadow or luminous creatures gathering under the bridge. Leave long gaps between appearances. Never announce a sighting, interrupt a ceremony or schedule a wake-up just to show one. Advance these encounters only in Living time. A missed sighting carries no penalty.
 
 ## Three ways to see it
 

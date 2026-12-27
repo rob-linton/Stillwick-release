@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stillwick · A day by the bridge</title>
+<title>Stillwick · The Morning Post</title>
 <style>
 *{box-sizing:border-box}
 :root{--paper:#fff9e9;--ink:#173f3c;--tint:#6b4d32;--edge:#d3ccae;--accent:#aa492c;--base:#172721}
@@ -11,7 +11,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15px -apple-system,B
 body.dusk{--paper:#182d3c;--ink:#ffefd0;--tint:#e3ceb8;--edge:#576167;--accent:#ffb775;--base:#0c1725}
 main{min-height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto}
 figure{position:relative;overflow:hidden;margin:0;background:var(--base);min-height:280px;isolation:isolate}
-figure img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 61%}
+figure img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;object-position:center}
 #evening{opacity:0;transition:opacity 1s}
 .dusk #evening{opacity:1}
 button{cursor:pointer;font:500 15px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:40px;white-space:nowrap}
@@ -36,14 +36,12 @@ input{width:clamp(78px,9vw,188px);accent-color:var(--ink);cursor:pointer}
 #error:empty{display:none}
 .full main{display:block;min-height:0}
 .full figure{position:fixed;inset:0;min-height:0}
-.full figure img{object-fit:contain;object-position:center}
 .full section{display:none}
 .full #view{opacity:0}
 .full #view:hover,.full #view:focus-visible{opacity:1}
-@media(max-width:950px) and (orientation:portrait){
+@media(orientation:portrait){
  main{display:block;min-height:0}
- figure{aspect-ratio:1586 / 992;min-height:0}
- figure img{object-fit:contain}
+ figure{aspect-ratio:1585 / 992;min-height:0}
  section{display:grid;justify-content:center;gap:28px;text-align:center;padding:40px 16px}
  h1{font-size:clamp(50px,12vw,80px)}
  header p{font-size:19px}
@@ -69,16 +67,16 @@ input{width:clamp(78px,9vw,188px);accent-color:var(--ink);cursor:pointer}
 <body>
 <main>
 <figure id="scene">
-<img src="ASSETS/market.png" alt="A sunny hillside village with a timber treehouse, a winding market street and a bridge over a stream.">
-<img id="evening" src="ASSETS/market-dusk.png" alt="" aria-hidden="true">
-<button id="view" aria-label="View full painting" aria-pressed="false" title="View full painting">
+<img id="daylight" src="ASSETS/market.png" alt="A winged red post boat passes the copper workshop. The smith and a child look up while three tiny spirits perch above the bakery." aria-hidden="false">
+<img id="evening" src="ASSETS/market-dusk.png" alt="The baker holds a letter sealed with red wax. A child walks home past the glowing workshop and the smith rests beside the canal." aria-hidden="true">
+<button id="view" aria-label="Hide controls" aria-pressed="false" title="Hide controls · use left and right arrows to change the scene">
 <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
 </button>
 </figure>
-<section aria-label="Village soundscapes">
-<header><h1>Stillwick</h1><p id="story" aria-live="polite">Birdsong above the bakery</p></header>
+<section aria-label="Village scenes and soundscapes">
+<header><h1>Stillwick</h1><p id="story" aria-live="polite">The Morning Post</p></header>
 <div class="controls">
-<nav aria-label="Choose a soundscape">
+<nav aria-label="Choose a time of day">
 <button id="morning" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>Morning</button>
 <button id="dusk" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 16A9 9 0 0 1 9 3a9.3 9.3 0 1 0 10 13Z"/><path d="M17 3v6m-3-3h6"/></svg>Dusk</button>
 </nav>
@@ -99,15 +97,15 @@ input{width:clamp(78px,9vw,188px);accent-color:var(--ink);cursor:pointer}
 const get = id => document.getElementById(id);
 const clips = Array.from(document.querySelectorAll('audio'));
 const choices = [get('morning'), get('dusk')];
-const scenes = ['Birdsong above the bakery', 'Evening water beneath the bridge'];
+const scenes = ['The Morning Post', 'The Last Delivery'];
 let full = false;
 function showArt(onlyArt) {
   full = onlyArt;
   document.body.classList.toggle('full',full);
-  const label = full ? 'Show controls' : 'View full painting';
+  const label = full ? 'Show controls' : 'Hide controls';
   get('view').setAttribute('aria-pressed',String(full));
   get('view').setAttribute('aria-label',label);
-  get('view').title = label;
+  get('view').title = label + ' · use left and right arrows to change the scene';
 }
 get('view').addEventListener('click', () => showArt(!full));
 get('scene').addEventListener('click', e => {
@@ -115,11 +113,19 @@ get('scene').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && full) showArt(false);
+  if (!full || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    choices[e.key === 'ArrowLeft' ? 0 : 1].click();
+  }
 });
 let selected = 0, playing = false, generation = 0, frame = 0;
 function sync() {
   document.body.classList.toggle('dusk', selected === 1);
   choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
+  get('daylight').setAttribute('aria-hidden', String(selected !== 0));
+  get('evening').setAttribute('aria-hidden', String(selected !== 1));
+  document.title = 'Stillwick · ' + scenes[selected];
   get('story').textContent = scenes[selected];
   get('action').textContent = playing ? 'Pause' : 'Listen';
   get('play').dataset.playing = String(playing);
