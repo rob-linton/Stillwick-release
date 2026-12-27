@@ -4,7 +4,7 @@ A glance should tell you what time it is in the village. A minute should reveal 
 
 ## Market day
 
-Imagine a morning on the lower square. At the left, the butcher hangs up the striped awning. Opposite, a smith takes a bent pin from a cartwright. The baker is waiting for that cart. A small figure in a blue scarf watches from the well. A bird calls twice from the tree on the roof, then goes quiet.
+A baker in an indigo apron passes a warm loaf over the counter. Two neighbours have taken the first outdoor table. The calico cat has claimed the sunny wall below them. At the other side of the street a child with a blue neckerchief crouches to watch the smith make a pin for a cartwright. The baker is waiting for that cart. Swallows pass over the high walkway and a breeze turns the red wheel on the roof.
 
 By the afternoon the cart is back at work. A bread basket appears on a neighbour's step. The smith leaves the door open while she sits on the low wall. That evening a lamp comes on upstairs before the shutters close below. The audience learns who lives there by watching.
 

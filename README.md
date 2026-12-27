@@ -1,25 +1,25 @@
 # Stillwick
 
-<img src="ASSETS/market.png" width="34%" align="right" alt="The market square in ink and watercolour, with an open forge, bakery, cobbled lanes and a footbridge between rooftop gardens.">
-
 *A village that wakes when your Mac rests.*
+
+[![A Japanese hillside market in summer, a bakery to the left, a treehouse tea shop above the canal and a child watching the smith.](ASSETS/market.png)](ASSETS/market.png)
 
 A baker crosses the square with the first tray of bread. A child watches the smith at work. Years later, the same blue scarf is hanging beside the forge, and someone else is teaching an apprentice.
 
-Stillwick is a living illustration for Apple silicon Macs. Leave it alone and people open their shops, meet, marry, grow old and look after one another. Come back to work and the porter sets down his basket. The smith leans against the door. The picture holds until the Mac is quiet again.
+Stillwick is a living illustration for Apple silicon Macs, set in a Japanese hillside town painted in the tradition of hand-drawn animation. Leave it alone and people open their shops, meet, marry, grow old and look after one another. Come back to work and the porter sets down his basket. The smith leans against the door. The picture holds until the Mac is quiet again.
 
 There are no quests, scores, chores or conversations to manage. You can simply watch.
 
 ## Listen now
 
-Download the repository, extract it and open [Stillwick.html](Stillwick.html) in a browser. Choose **Morning** or **Dusk**, then press **Listen**. The local preview uses one illustration and two looping soundscapes. It pauses when the page is hidden. No build, server, network connection or account is needed.
+Download the repository, extract it and open [Stillwick.html](Stillwick.html) in a browser. Choose **Morning** or **Dusk**, then press **Listen**. The local preview pairs two paintings of the same street with two looping soundscapes. Use the expand button to see the entire painting. Click it or press Escape to return to the controls. It pauses when the page is hidden. No build, server, network connection or account is needed.
 
 - [Morning · Above the bakery](ASSETS/Stillwick-Morning.mp3) — birdsong and running water.
-- [Dusk · Beside the well](ASSETS/Stillwick-Dusk.mp3) — a quieter stretch of water and evening air.
+- [Dusk · Beneath the bridge](ASSETS/Stillwick-Dusk.mp3) — a quieter stretch of water and evening air.
 
 Both tracks run for 45 seconds. There are no voices or music. [Asset notes](ASSETS/README.md)
 
-<br clear="all">
+[![Evening in Stillwick, with light from the houses reflected in the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
 
 ## Where the project stands
 

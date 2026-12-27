@@ -1,17 +1,35 @@
-# 06 · The market square in ink and sound
+# 06 · A summer day by the bridge
 
-[Listen to the study](../Stillwick.html) locally. [Asset notes](../ASSETS/README.md) record the source of the drawing and both edits.
+[Open the local preview](../Stillwick.html) · [Morning](../ASSETS/market.png) · [Dusk](../ASSETS/market-dusk.png) · [Asset notes](../ASSETS/README.md)
 
-## Draw the streets first
+## Paint a place people will remember
 
-Use the [market illustration](../ASSETS/market.png) as the composition guide. Build a landscape master for 16∶10 and extend its edges for 16∶9. Preserve the sightline from the well to the hill. Give the road more space than the roofs. Keep the butcher on the left and the forge on the right. The bakery and fruit stalls frame a second, smaller square. Behind them a bridge leads to the treehouse, with terraces receding into pale blue ink. Trees punctuate the streets. Leave the centre open for a procession.
+Use the morning painting as the primary reference. Stillwick is a Japanese hillside town in the tradition of hand-painted anime. Let the eye travel from the calico cat asleep beside the peaches, past the figures on the stone bridge and up through layers of cool distant roofs. The child watching the smith is small enough to discover on a second look.
 
-[Hidden Folks](https://hiddenfolks.com/press/hidden-folks-1) describes assembling hand-drawn elements into layered scenes. For Stillwick, commission clean plates without painted-in people, then draw separate residents, hats, tools and shadows. Preserve the line weight, broken hatching and muted terracotta washes. Draw dusk window masks so the upstairs lamp can glow independently.
+Keep the sunlit plaster warm and the deep shade under the eaves cool. Paint cloud forms and mountain ridges with broad, quiet masses of colour. Save fine linework for gestures, shop tools, hanging laundry and the uprights of the walkway. Give the people clear silhouettes, a few strong folds of cloth and simple cel shadows. For most everyday actions the direction of a head or a change of weight should tell the story.
+
+## The layout
+
+Use the landscape frame at approximately 16∶10. Paint extra scenery at the sides for wider displays. Keep the child and smith, the sleeping cat and the upper tea shop inside the usable picture area. Leave room for Finder icons without hiding a recurring event.
+
+| Place | What happens here |
+| --- | --- |
+| Bakery and fruit stall at left | Bread changes hands. Old friends share a pot of tea. The cat stretches, turns and sleeps again. |
+| Central street and stone bridge | Stagger crossings so the shopfronts stay readable. Leave enough space for a wedding or funeral procession. |
+| Forge at right | The smith strikes a single spark, inspects a pin and lowers the hammer when work pauses. The child watches from outside the working area. |
+| High walkway and treehouse | Tea arrives on the upper balcony. The red roof spinner, swallows and laundry make the breeze visible. |
+| Upper market | Bring the butcher, well and windmill from the [ink study](../ASSETS/market-study.png) into a later district. |
+
+At dusk let a few interiors light up in sequence, drain the colour from the distant slopes and keep the reflected light broken across the canal. In the native version, share a single drawing of the architecture between lighting states. Give the baker a route home and a reason to close the shutters. Returning to the Mac in the middle of a bright morning should leave the town resting in daylight.
+
+## From paintings to a living scene
+
+The preview contains two complete still paintings. For the live village, draw clean scenery without residents, then add separate people, tools, props and shadows. [Hidden Folks](https://hiddenfolks.com/press/hidden-folks-1) describes assembling hand-drawn elements into layered scenes. Apply that method to the long view down Stillwick's market street.
 
 | Layer | Work and checks |
 | --- | --- |
-| Sky, aqueduct, rooflines | Cache into a few tiles. Use progressively lighter ink with distance. |
-| Streets and steps | Author routes and depth anchors. Test feet against cobbles at the well, the bridge and the narrow lane. |
+| Sky, hills, rooflines | Cache into a few tiles. Reduce contrast with distance. |
+| Streets and steps | Author routes and depth anchors. Test feet against cobbles at the bakery, the bridge and the narrow lane. |
 | Residents and stock | Sort by foot position within each elevation. Hide the legs behind stalls. Anchor a carried basket to the same hand through a turn. |
 | Occluders and lights | Split awnings, bridge rails, branches and window light into masks. Check walkers both above and below the bridge. |
 
@@ -25,7 +43,7 @@ Listen for the distance between calls. Leave room for the viewer's own surroundi
 
 | Village moment | Mix |
 | --- | --- |
-| Dawn | Morning birds from the roof garden over water. Leave a gap after each phrase. |
+| Dawn | Morning birds above the bakery and water below the bridge. Leave a gap after each phrase. |
 | Trading hours | Lower the birds. Trial a soft wheel or shutter once when its visible cause occurs. Skip repetitive hammer blows. |
 | Dusk and night | Fade towards the quieter water recording. At night leave stretches of almost complete silence. |
 | Wedding or funeral | Let changes in the ordinary ambience carry the moment. No fanfare or musical cue. |

@@ -4,12 +4,14 @@
 
 | File | Origin and purpose |
 | --- | --- |
-| [market.png](market.png) | Original concept illustration generated with ChatGPT for this project from the village brief. Portrait composition, 1024 × 1536. The foreground establishes the butcher, well and forge. |
+| [market.png](market.png) | The approved morning view. Look along the waterside street from the bakery and forge to the stone footbridge. |
+| [market-dusk.png](market-dusk.png) | A second painting of the market as the sun goes down, made using the morning painting as the reference. |
+| [market-study.png](market-study.png) | Earlier pen and watercolour study of the windmill, well and treehouse. Retain for architectural detail and the upper market. |
 | [Stillwick-Morning.mp3](Stillwick-Morning.mp3) | Generated with Sound for the project. Birds over soft moving water. |
 | [Stillwick-Dusk.mp3](Stillwick-Dusk.mp3) | Generated independently with Sound. Quiet water, scattered drops and distant air. |
 
 Both sound studies use 48 kHz stereo source audio. Each 48-second take was joined with a three-second equal-power overlap, yielding a 45-second loop. Morning and Dusk have different intentional levels. The MP3 copies are encoded with LAME VBR quality 2. Separate PCM WAV masters are provided with the project handoff. Browser and decoder behaviour can affect the exact loop point.
 
-This illustration already contains figures. Use it as visual direction. The production scene will need clean background plates and independently drawn residents. The dusk tint in the preview is a simple presentation treatment.
+These original illustrations were generated with ChatGPT for Stillwick. The two landscape paintings are the lighting and staging references for a hand-painted Japanese animated village. The preview switches between them. Residents are painted into each scene and there may be slight changes in geometry between views. Use a common layout with separate residents and lighting layers for the native production scene.
 
 No code, audio or drawings from the comparison projects have been bundled. Keep a source record for every new asset, including creator, permission, changes, export parameters and any required credit.
