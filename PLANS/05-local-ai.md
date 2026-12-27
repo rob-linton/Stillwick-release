@@ -1,0 +1,66 @@
+# 05 · A small, local decision maker
+
+The smith has a spare half hour. Three visits are plausible. A friend recently lost a partner, a former apprentice has opened a shop and the smith's sister is selling apples. A useful model picks a visit that fits this particular smith's history. The viewer sees a familiar figure take a different lane and sit beside a friend.
+
+**The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
+
+## Lessons from implementations
+
+| Evidence | Decision for Stillwick |
+| --- | --- |
+| The Generative Agents [retrieval code](https://github.com/joonspk-research/generative_agents/blob/main/reverie/backend_server/persona/cognitive_modules/retrieve.py) combines recency, importance and relevance. Its [planner](https://github.com/joonspk-research/generative_agents/blob/main/reverie/backend_server/persona/cognitive_modules/plan.py) breaks longer activities into shorter ones and reacts to encounters. | Rank a small set of committed events with person, place and task tags. Use authored steps for ordinary work. Compare against a rules-only run to establish the value of model decisions. |
+| [AI Town's architecture](https://github.com/a16z-infra/ai-town/blob/main/ARCHITECTURE.md) separates slower operations from the engine and tracks an operation in progress per agent. | Use one active request across the **whole village**. Deliver results as proposals to the local writer. A delayed reply cannot block a walk or overwrite a newer commitment. |
+| [MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm/blob/main/Libraries/MLXLMCommon/ModelFactory.swift) can load a directory of weights and configuration with a tokenizer loader. [MLX](https://github.com/ml-explore/mlx) documents CPU and GPU execution. | Ship pinned local artefacts. Measure contention with rendering. Do not budget on the assumption that the Neural Engine will absorb the work. |
+
+## One decision from start to finish
+
+1. At a planning boundary, build two to four feasible choices with stable IDs. Filter by age, kinship, route, time, inventory, consent and availability. Never ask the model to decide a death, a birth, consent or entitlement to property. With fewer than two useful options, stay in the rules.
+2. Retrieve at most 24 relevant facts from indexed history. Rank by shared participants and task tags, milestone weight and village-date recency. Keep up to six distinct facts with source event IDs. Exclude information the resident could not know. Use simulation data only.
+3. Retain a request in the Agent with ID, governor generation, intent key, resident, village-time expiry, observed world revision, affected entity versions and a label-to-action map. Give the worker only the request ID, relevant facts and labelled options. Count the fully formatted tokens including template overhead.
+4. Prefer a single classification step. Verify that each permitted label is one token in its actual template position. Compare the allowed next-token scores, return only a label and reject invalid results. Test shuffled label order for position bias. If tokenisation or runtime control makes this impractical, trial a strictly parsed short label with early stop.
+5. The Agent rechecks the permit, request, expiry, affected versions and all prerequisites inside its commit path. An unrelated passer-by may have moved. If the friend has left, the visit is stale. Record the chosen action, supporting event IDs, provider version and source against the intent once. Replays read that outcome.
+6. On denial, cancellation, malformed output or missed deadline, use the ordinary utility choice when due. Close the intent and ignore late replies. Do not enqueue retries. A new occasion can create a fresh decision.
+
+A fixture for the first test follows. Only the single label travels back from the model.
+
+```text
+Resident 7. Quiet, remembers favours. Free before the evening shift.
+E42. Friend 3 taught 7 to mend tools.
+E65. Yesterday 7 attended the funeral of 3's partner.
+E68. 7 visited sister 5 this morning.
+A  Take bread to friend 3.
+B  Visit sister 5 at the apple stall.
+C  Admire the new shop of former apprentice 9.
+Choose one label.
+```
+
+Change only the remembered events, then shuffle the labels. Look for a meaningful change in destination as the history changes and stability as only the order changes.
+
+## Provider and operating limits
+
+Start on an **8 GB M1 MacBook Air** with a 0.5–1B parameter model, trialling 4-bit quantisation. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) is a 0.49B candidate for a local conversion experiment. No model has been selected, benchmarked or bundled. Verify redistribution terms for the model, tokenizer, dependencies and conversion before shipping. Pin revisions, conversion settings and file digests. Missing or damaged assets leave routines intact and show a status in settings.
+
+Test [Apple's on-device model availability](https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models) separately on supported systems. Require explicit on-device execution and the same measurable resource controls. Leave the provider disabled where those guarantees cannot be established. Larger Macs start with the same model. Trial 1–1.5B on 16 GB only for measurable quality gains.
+
+These are **unmeasured targets** under the [shared governor](03-idle-and-energy.md).
+
+| Limit | Enforcement |
+| --- | --- |
+| Admission | Only visible, eligible Living time after at least 120 seconds without input, on mains, nominal thermal state, Low Power Mode off, no pressure or workload veto. Check again before each unit. |
+| Context | Trial 512 then 1,024 input tokens maximum. Cap decoding at 64 then 128 tokens in stress tests. The normal choice needs one label. Trim low-ranked facts first. |
+| Work | One serial worker, one outstanding unit, no backlog. Start at 1 second per rolling 60 seconds, trial 2 seconds only after qualification. Reserve an upper estimate before each slice. Charge elapsed submission through completion including waits. Never bank unused time. |
+| Loading | One separately timed, bounded cold start per eligible session, only for a useful pending decision. Measure each stage and abort further stages if revoked. Disable configurations with long uninterruptible loading. |
+| Memory | Target at most 250 MiB steady scene and core, plus about 1.5 GiB peak worker increment. Include weights, caches, buffers, runtime and mapped pages. The [MLX memory limit](https://ml-explore.github.io/mlx/build/html/python/_autosummary/mlx.core.set_memory_limit.html) is advisory. Pressure wins. |
+
+Trial prefill chunks of 8, 16 and 32 tokens. [MLX's evaluator](https://github.com/ml-explore/mlx-swift-lm/blob/main/Libraries/MLXLMCommon/Evaluate.swift) exposes prefill configuration. Prove each boundary permits a real stop before more work is submitted. A streaming callback alone cannot establish this. If the allowance runs out, hold at most one still-valid partial choice while eligible. Discard it on expiry or revocation.
+
+On input, invalidate the request immediately. Follow the [MLX cancellation guidance](https://github.com/ml-explore/mlx-swift-lm/blob/main/skills/mlx-swift-lm/references/concurrency.md), await completion off the UI thread and measure the final GPU completion separately. Release model objects and caches as soon as safe on 8 GB. Retire a stuck worker and block further attempts until fresh eligibility. Never terminate the saver host.
+
+## Qualification experiment
+
+- **Hardware.** Repeat on a physical 8 GB M1 Air and Mac mini. Record OS, memory, displays, ambient conditions, battery state, model digest and build. Run offline with the same seed, one animated display at 12–15 fps and identical foreground tasks. Compare disabled, rules only and local model enabled.
+- **Timing.** Measure at least 20 cold starts and 100 warm decisions at each candidate setting. Test tiny prompts first, then both context limits. Force input during load, prefill, decode and cleanup. Log p50, p95 and worst slice, cancellation, last GPU completion, return to resting footprint, CPU seconds and energy. Aim for units of 25–100 ms or less, admission closed within 250 ms of input and no automatic work continuing two seconds after ordinary saver dismissal.
+- **Safety.** Inject pressure, sleep, power loss, worker exit, stale targets, duplicate replies and malformed labels. Require zero invalid commits, zero network dependency and zero inference in Resting. Reject drift or reload loops. Investigate any perceptible slowdown or median foreground regression above 2%.
+- **Value.** Build 60 held-out paired histories across visits, mentorship and mutual aid. Compare model and rules blindly using the resulting scenes. Record ties, preference, label bias, fallbacks and actual accepted decisions per eligible hour. Narrow or drop a decision class if observers cannot see an improvement.
+
+If the Air fails, first shorten prompts, shrink the model or simplify the choice, then rerun. The simulation remains usable through every failure. **Baseline AI support stays unproven until real, beneficial choices pass on the Air.**

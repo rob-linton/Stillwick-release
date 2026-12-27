@@ -1,0 +1,16 @@
+# 08 · Research and open questions
+
+These projects solve parts of Stillwick's design. The final column sets out experiments to run on the 8 GB M1 MacBook Air and repeat on a Mac mini. None of these sources establishes Stillwick's performance.
+
+| Primary evidence | What to borrow | What to test |
+| --- | --- | --- |
+| [ScreenSaverMinimal](https://github.com/AerialScreensaver/ScreenSaverMinimal) guards duplicate lifecycle calls and supplies a test app. | Trace each saver instance and make shutdown safe to repeat. Keep the host alive. | Compare the harness with the installed saver. Dismiss repeatedly, then count late callbacks and GPU submissions. |
+| [Aerial](https://github.com/AerialScreensaver/Aerial#app-extension) describes using a private extension for continuity. | Preserve continuity in the Village Agent through public interfaces. | Change surfaces midway through a procession. Verify one date, one procession and no second audio engine. |
+| [Random Video Wallpaper](https://github.com/Sunwood-ai-labs/random-video-wallpaper-macos/blob/main/Sources/RandomVideoWallpaper/main.swift#L252-L276) uses a click-through window. [deskloop](https://github.com/bobinx/deskloop) pauses occluded playback. | Separate window placement from permission to animate. | Cover the desktop except for a sliver, switch Spaces and unplug a display. Check icon clicks and wakeups. |
+| [Talk of the Town](https://github.com/james-owen-ryan/talktown/blob/master/routine.py) distinguishes work, errands and visits. | Let shared destinations create repeated meetings. | Move one stall. Do the carrier's encounters change without rewriting anyone's friendships? |
+| [Neighborly](https://neighborly.readthedocs.io/en/latest/life_events.html) models promotions with explicit roles and effects. | Give succession a durable cause and unique occurrence. | Restart before and after the transfer. The apprentice should inherit the smithy once. |
+| [Generative Agents](https://github.com/joonspk-research/generative_agents/blob/main/reverie/backend_server/persona/cognitive_modules/retrieve.py) ranks memories. [AI Town](https://github.com/a16z-infra/ai-town/blob/main/ARCHITECTURE.md) separates slow decisions from simulation. | Select a few known facts and ask one local worker to choose a visit. | Shuffle options, change one fact and compare against rules. Reject answers arriving after the friend leaves. |
+| [MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm/blob/main/skills/mlx-swift-lm/references/concurrency.md) describes cancellation and awaiting completion. | Track admission, drain and memory release separately. | Resume typing during loading, prompt processing and decoding. Measure the final GPU completion and resting footprint. |
+| [Soundscape](https://github.com/ddanilov/soundscape#building-your-own-soundscape) offers crossfades for continuous layers and variable gaps between occasional sounds. | Crossfade the breeze. Space bird calls irregularly and tie workshop sounds to visible actions. | Listen through several dawns for repetition. Interrupt a crossfade and verify silence, stopped callbacks and no queued birdsong on return. |
+
+[macOS](02-macos.md) · [Energy](03-idle-and-energy.md) · [Village life](04-village-life.md) · [Local AI](05-local-ai.md) · [Art and sound](06-art-and-sound.md)

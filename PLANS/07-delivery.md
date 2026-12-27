@@ -1,0 +1,26 @@
+# 07 · Delivery and release gates
+
+Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
+
+## Ordered backlog
+
+1. **One resident, two surfaces.** Build the signed app, single Village Agent, governor diagnostics and a walker who can stop. Connect a real saver and click-through desktop to one read-only scene. Prove [supported transport and shutdown](02-macos.md) on the M1 Air and Mac mini. Run 100 preview, activation and dismissal cycles per baseline configuration. Fail on extra writers, blocked Finder clicks or any dismissed presenter still submitting frames after two seconds.
+2. **A square that rests.** Add 8–12 residents, three trades, routes, day and night, resting poses and persistence. Run the [energy traces](03-idle-and-energy.md). Require convincing exits within three seconds, a frozen calendar and zero periodic rendering or inference at rest. Repeat with empty and full caches for 30 minutes each. No hidden refill is allowed.
+3. **One worthwhile local decision.** Connect the serial worker and validator. Run the [offline comparison](05-local-ai.md) with 20 cold starts and 100 warm decisions per candidate setting. Interrupt every stage. Require a visible benefit on the 8 GB Air, safe cancellation and return to resting memory.
+4. **A second generation.** Expand to 16–24 residents. Run [100 seeded 200-year trials](04-village-life.md). Crash and restore either side of each purchase, birth, marriage, burial and inheritance commit. Require consistent kinship, inventory and exactly one effect per completed event.
+5. **Finish the district.** Add [artwork and ambience](06-art-and-sound.md), ageing, seasons and journal views. Ask observers to recognise a returning apprentice and follow a procession without captions. Repeat energy tests with sound enabled. Require silent previews, one mix and no ongoing audio callbacks at rest.
+
+## Physical test matrix
+
+| Machine | Required cases |
+| --- | --- |
+| 8 GB M1 MacBook Air | Built-in and external screens, mains, battery, Low Power Mode, memory pressure |
+| Later Air with 16 GB or more | Sustained heat, recovery, repeated cancellation and model unload |
+| M-series Mac mini | Multiple monitors, unplug last display, reconnect, overnight sleep and wake |
+| M-series MacBook Pro | High refresh, battery and closed-lid external display |
+
+Repeat on each advertised macOS release. Compare disabled, resting, rules only and AI enabled using Instruments and Metal traces. Report median, p95 and worst results across repeats. Exercise typing, passive reading, video calls, long builds, CPU and GPU renders, another local model, fast user switching and a stale saver alongside Watch. Investigate foreground regressions above 2%.
+
+## Ship only verified combinations
+
+Test a downloaded, signed and notarised build on a clean account. Verify setup, offline operation, disabled helper, upgrade, recovery and removal without leftover services. Include model and asset notices. Publish separate results for desktop, saver, local AI and sound. Mark unsupported modes explicitly and retain a silent static fallback.

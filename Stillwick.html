@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillwick · The market square</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f0df;--ink:#203d3c;--rust:#8e4128;--rule:#c3b492;--soft:#4b5f58}
+body.dusk{--paper:#152c37;--ink:#fff0ce;--rust:#f8bb84;--rule:#768482;--soft:#bfcfca}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:Georgia,serif;transition:background .7s,color .7s}
+main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(350px,1fr);max-width:1480px;margin:auto;min-height:100svh}
+figure{position:relative;margin:0;overflow:hidden;background:#d6c0a0;min-height:100svh}
+figure img{width:100%;height:100%;position:absolute;inset:0;object-position:50% 78%;object-fit:cover}
+figure:after{content:"";position:absolute;inset:0;background:linear-gradient(176deg,#183c66 0%,#91546b 60%,#ca9162);mix-blend-mode:multiply;opacity:0;transition:opacity 1s}
+.dusk figure:after{opacity:.77}
+section{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:530px;margin:auto;width:100%;padding:44px clamp(30px,5vw,72px)}
+.stamp,#time,.note,button,label{font:600 12px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.stamp{color:var(--rust);display:flex;gap:.8em;align-items:center}
+.stamp:before{content:"";width:24px;border-top:1px solid}
+h1{font-weight:400;letter-spacing:-.066em;font-size:clamp(66px,7.7vw,106px);line-height:1;margin:18px 0 12px}
+.tag{font-style:italic;font-size:clamp(19px,1.7vw,24px);color:var(--soft);margin:0 0 44px;line-height:1.4}
+nav{border-block:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;width:100%;gap:10px}
+button{color:inherit;font-size:13px;background:transparent;border:none;padding:17px 4px;cursor:pointer;letter-spacing:.05em;text-transform:none}
+button[aria-pressed=true]{color:var(--rust);box-shadow:inset 0 -3px var(--rust)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+button svg{margin-right:8px;width:20px;height:20px;vertical-align:-5px}
+h2{font-weight:400;font-size:clamp(26px,2.9vw,34px);margin:28px 0 9px;letter-spacing:-.035em}
+#story{line-height:1.52;color:var(--soft);font-size:18px;min-height:4.56em;margin:0 0 16px}
+#play{display:flex;gap:12px;align-items:center;justify-content:center;width:100%;font-size:15px;background:var(--ink);color:var(--paper);border-radius:4px;padding:17px}
+#play svg{margin:0;width:16px}
+#play[data-playing=false] .pause,#play[data-playing=true] .start{display:none}
+.row{display:flex;align-items:center;width:100%;gap:16px;margin:26px 0 36px}
+input{min-width:0;flex:auto;accent-color:var(--rust);cursor:pointer}
+.note{font-size:10px;letter-spacing:.14em;color:var(--soft);line-height:1.8}
+#error{color:var(--rust);margin-top:14px}
+#error:empty{display:none}
+@media(max-width:740px){main{display:block}figure{min-height:0;height:37svh}section{padding:27px 25px 35px}h1{font-size:60px;margin:9px 0 4px}.tag{margin:0 0 19px;font-size:18px}h2{margin:18px 0 6px}#story{font-size:16px;min-height:3em}.row{margin:18px 0}button{padding:12px 4px}}
+@media(prefers-reduced-motion:reduce){body,figure:after{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<figure><img src="ASSETS/market.png" alt="A winding lane climbs from the village well between a forge, market stalls and two towers joined by a footbridge."></figure>
+<section>
+<div class="stamp">The market square</div>
+<h1>Stillwick</h1>
+<p class="tag">A village that wakes when your Mac rests.</p>
+<nav aria-label="Choose a soundscape">
+<button id="morning" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>Morning</button>
+<button id="dusk" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 16A9 9 0 0 1 9 3a9.3 9.3 0 1 0 10 13Z"/><path d="M17 3v6m-3-3h6"/></svg>Dusk</button>
+</nav>
+<div aria-live="polite"><h2 id="title">Above the bakery</h2>
+<p id="story">The first loaves are cooling. Birds call from the roof garden above the soft rush of water.</p></div>
+<button id="play" data-playing="false">
+<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="start" d="M2 1L15 8 2 15Z"/><path class="pause" d="M2 1h4v14H2zm8 0h4v14h-4z"/></svg>
+<span id="action">Listen to morning</span></button>
+<div id="error" role="alert"></div>
+<div class="row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="55"></div>
+<div class="note">Two 45-second loops &nbsp;·&nbsp; Stereo<br>Sound pauses when you leave this page.</div>
+</section>
+</main>
+<audio preload="none" loop src="ASSETS/Stillwick-Morning.mp3"></audio>
+<audio preload="none" loop src="ASSETS/Stillwick-Dusk.mp3"></audio>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const clips = Array.from(document.querySelectorAll('audio'));
+const choices = [get('morning'), get('dusk')];
+const scenes = [
+  ['Above the bakery', get('story').textContent],
+  ['Beside the well', 'The last barrow has gone up the hill. Small ripples break the quiet beside the empty stalls.']
+];
+let selected = 0, playing = false, generation = 0, frame = 0;
+function sync() {
+  document.body.classList.toggle('dusk', selected === 1);
+  choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
+  get('title').textContent = scenes[selected][0];
+  get('story').textContent = scenes[selected][1];
+  get('action').textContent = playing ? 'Pause' : 'Listen to ' + choices[selected].id;
+  get('play').dataset.playing = String(playing);
+}
+function stop() {
+  ++generation;
+  cancelAnimationFrame(frame);
+  playing = false;
+  clips.forEach(clip => clip.pause());
+  sync();
+}
+function play() {
+  if (document.hidden) return;
+  const ticket = ++generation;
+  cancelAnimationFrame(frame);
+  const clip = clips[selected];
+  // Only one decoder plays. A small fade-in softens the start on desktop browsers.
+  clips.forEach(other => { if (other !== clip) other.pause(); });
+  clip.volume = 0;
+  playing = true;
+  get('error').textContent = '';
+  sync();
+  clip.play().then(() => {
+    if (generation !== ticket) return;
+    const start = performance.now();
+    const ramp = now => {
+      if (generation !== ticket) return;
+      const mix = Math.min(1, Math.max(0, (now - start) / 600));
+      clip.volume = mix * Number(get('volume').value) / 100;
+      if (mix < 1) frame = requestAnimationFrame(ramp);
+    };
+    frame = requestAnimationFrame(ramp);
+  }).catch(() => {
+    if (generation !== ticket) return;
+    stop();
+    get('error').textContent = 'Playback failed. Open the complete preview in a browser and try again.';
+  });
+}
+choices.forEach((button, i) => button.addEventListener('click', () => {
+  if (selected === i) return;
+  selected = i;
+  sync();
+  if (playing) play();
+}));
+get('play').addEventListener('click', () => playing ? stop() : play());
+get('volume').addEventListener('input', event => {
+  clips[selected].volume = Number(event.target.value) / 100;
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+window.addEventListener('pagehide', stop);
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Stillwick development plan
+
+[Project overview](../README.md) · [Sound preview](../Stillwick.html) · [Research](08-research.md)
+
+The first milestone is a small, **measurably quiet** village on an 8 GB M1 MacBook Air. Time limits, device profiles and model sizes below are proposed starting points. Record measurements against the actual hardware and macOS build before describing a configuration as supported.
+
+| Read | Question it answers | Deliverable |
+| --- | --- | --- |
+| [01 · Product](01-product.md) | What should an observer notice over a few minutes, a day or a generation? | First scene and viewing scenarios |
+| [02 · macOS](02-macos.md) | Can a real saver and a desktop window show one world? | Host, communication and signing experiment |
+| [03 · Energy](03-idle-and-energy.md) | When can each component do work? | Decision table, budgets and regression traces |
+| [04 · Village life](04-village-life.md) | How do jobs, friendships and family events survive interruptions? | Calendar, real stock and durable events |
+| [05 · Local AI](05-local-ai.md) | Which choices improve when a resident remembers something? | Constrained decision, baseline comparison and Air trial |
+| [06 · Art and sound](06-art-and-sound.md) | How does one drawing become a place? | Scene map, layered artwork, gesture exits and audio lifecycle |
+| [07 · Delivery](07-delivery.md) | What do we build and how will we know it works? | Ordered backlog, test matrix and release gates |
+| [08 · Research](08-research.md) | What have other teams already tried? | Primary sources, adaptations and open technical questions |
+
+## Consistency across teams
+
+- The **Village Agent** is the per-user owner of simulation time, durable writes, permission to run and sound. Each view needs its own current permission to draw.
+- **Living** is the sole source of elapsed village time. A real night away from the laptop contributes zero simulated days. No catch-up job runs on wake.
+- A visible desktop can **settle**. A dismissed saver must leave immediately. A silent static image is the fallback whenever visibility or authority is uncertain.
+- The first district contains 8–12 residents. Increase towards 16–24 only when the baseline passes. Changes to timings belong in [03](03-idle-and-energy.md), calendar rules in [04](04-village-life.md), and model budgets in [05](05-local-ai.md).
+- A reproducible failure in the installed saver, on the Air or with sound enabled blocks the corresponding support claim. Report each surface separately.

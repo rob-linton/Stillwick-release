@@ -1,0 +1,72 @@
+# 04 · Village life across generations
+
+A child brings the smith a loaf. Years later the same blue scarf appears under a leather apron. One morning the shutters stay closed, neighbours carry flowers past the forge and the apprentice opens up alone the next day. That sequence should be possible from a handful of remembered events. A viewer should recognise it without a caption.
+
+Start with 8–12 people, a baker, a smith and a market stall in the square. Grow to 16–24 people across mixed-age households. Add a butcher, a tailor, a carpenter, a cobbler, growers and a carrier. Give people reasons to cross the square, turn into the distant lanes and climb the treehouse steps. Keep the funeral route visible from the square.
+
+## One calendar
+
+The Village Agent owns the only world clock and database writer. Advance by **admitted time in Living**. Use a monotonic delta, reset its origin at every transition and discard long scheduler gaps. Presenters interpolate published motion segments. They cannot advance the world, even when several displays show it.
+
+- **Settling** freezes the calendar at entry. A last footfall, a lean against a post or a nap changes only the pose. Preserve the journey, its exact route position and any reserved goods.
+- **Resting, Suspended and Waking** add nothing to age, grief, pregnancy, food demand, production, appointments, weather or daylight. Rejoin the saved journey before resuming. Sleeping for a week costs the village zero days.
+- **Slow life** initially tests one day per 12 minutes of Living, including night. Trial dawn at 05:00, deliveries from 06:00, market at 09:00, quieter work after lunch, shuttering at dusk and a few late lamps. Vary starts by household.
+- **Generations** can turn the page at night to the next season. Test four 90-day seasons, one watched day per season. At that pace a year takes about 48 minutes of Living before extra ceremony days. Age derives from dates on the same calendar in both modes.
+
+At a page turn, inspect the next significant date before advancing. Stop early for a birth, wedding, death or funeral. Resolve uneventful intervals with bounded household totals, work attendance and sparse social encounters. Handle at most one household or scheduled event per admitted slice. Stage a complete interval against its starting revision, then publish date and effects atomically. On interruption, discard uncommitted work. Keep showing the last night scene until a consistent dawn is ready. Never calculate an interval from time away from the Mac.
+
+## A working market
+
+Use a priority queue ordered by village time, priority and stable event ID. Process arrivals, shift changes, deliveries and appointments when due. Reserve doors, workbenches and seats by time slot. Only changing behaviour needs 2–5 updates per second. Cache routes between named anchors and skip invisible footstep simulation. Avoid a timer per person.
+
+| At the start of a job | At completion | Evidence in the street |
+| --- | --- | --- |
+| Grower reserves a market bay and two baskets | Transfer both from farm to stall | The carrier returns with an empty barrow |
+| Baker reserves one flour sack and an oven | Make six loaves and set aside existing orders first | A shorter row of loaves after each sale |
+| Butcher reserves one prepared crate | Make four wrapped parcels | A customer carries one home |
+| Carpenter reports a broken cart | Smith spends one iron blank on a pin, carpenter fits it | Cart leaves the forge and deliveries resume |
+| Cobbler accepts worn boots and a leather offcut | Return repaired boots to the owner | A familiar pair appears outside the door |
+
+These are tuning quantities. Stock uses integer units. On booking, move available units to reserved stock. On completion, consume them once and credit the output. On interruption by illness or closure, release the booking or reassign the job. A resource pause preserves it. Aggregate household orders each dawn with a cap per home. A weekly visiting cart covers missing essentials, tools and raw materials. Record imports explicitly and let shortages alter routines gently.
+
+When free, a resident scores feasible tasks by need, promises, role, affection and travel cost, with a repetition penalty. Use seeded tie-breaking. A booked delivery outranks a stroll. A discretionary visit may use a [local choice](05-local-ai.md). Nobody waits at a door for inference.
+
+## People and consequences
+
+- **Meeting.** Match people sharing a stall, lane or doorstep. Store directed familiarity and affection separately. Credit a given pair and occasion once a day. A helpful act can matter more to its recipient. Let casual ties fade at season boundaries. Retain kinship and milestones.
+- **Courtship.** Require unrelated, unpartnered adults, reciprocal interest, repeated encounters on different dates and two independent acceptances. Exclude close kin, guardians and their dependants. A decline ends the invitation and starts a cooldown. A wedding reserves a venue and witnesses. Commit the partnership once at the ceremony.
+- **Families.** A household can plan a child if care and space are available. Schedule a dated arrival through birth or adoption. Derive appearance from a stable seed and authored infant, child, adolescent, adult and elder variants. Keep a recognisable accessory. Only adults take on hazardous work.
+- **Succession.** Accumulate supervised sessions towards qualification. Retirement hands a workshop to a qualified successor. On death, retain the person's record, end present commitments, secure care for dependants and transfer goods under a recorded succession rule. Schedule one funeral linked to that death. Close the shop briefly and invite actual friends and family. Grief changes subsequent visits.
+- **Balance.** Review vacancies and homes each season. Below 16 residents, invite one household if it fits. Near 24, defer new arrivals and offer independent adults voluntary moves. Honour existing commitments. An itinerant worker covers an empty trade. Keep a reserve foster household and an arrival path even if the last resident dies.
+
+## Durable events and recovery
+
+Use [SQLite transactions](https://www.sqlite.org/lang_transaction.html) through the Agent. Persist facts independently of their animation.
+
+| Record | Minimum durable fields |
+| --- | --- |
+| World | ID, schema and rules versions, calendar instant, revision, random generator state |
+| Person, household, place | IDs, revisions, life dates, appearance, home, care, trade, skills, route and anchor IDs |
+| Relationship | Directed pair, kinship, affinity, partner and mentor intervals, source event IDs |
+| Booking and stock | Job ID, owner, place, time, available and reserved quantities, status |
+| Scheduled intent | Stable ID, occurrence key, due time, participants, prerequisites, status |
+| Committed event | Unique world and occurrence key, ordered revision, date, cause, participants and roles, effects, decision source |
+| Presentation | Event ID, phase, route segment, offset, completed flag |
+| Memory | Person, event ID, importance, people and place tags |
+
+Create the occurrence key once from the cause, kind and ordinal. A funeral uses its death ID, a birth its planned arrival ID, a wedding its accepted engagement ID. A new attempt or presenter must reuse that key.
+
+1. In a short write transaction, check for the committed key first. A duplicate returns the stored outcome. Revalidate the intent, participant revisions, bookings and stock.
+2. Insert the event under a uniqueness constraint. Apply effects, update affected rows, consume the intent, schedule dependants and save calendar, random state, revision and first presentation phase in that transaction.
+3. Publish only after commit. On failure roll back and retain the last consistent scene. Never hold a transaction open for animation or inference.
+4. Resume a procession from its last safe phase. A repeated step cannot repeat inheritance. Checkpoint journeys at boundaries, compact completed routine records after a verified snapshot and retain milestone history and deduplication keys for replayable causes.
+
+## What to test and why
+
+Run 100 seeded, headless 200-year trials. Report population bands, years without a trade, kinship violations, unattended dependants, negative stock, duplicate ceremonies and storage growth. Require zero impossible relationships, lost dependants, negative quantities and duplicate effects. Interrupt each ceremony before and after commit, switch displays and sleep across an appointment. Compare against uninterrupted runs using recorded choices and the same amount of Living time.
+
+Three precedents inform these decisions.
+
+- [Talk of the Town's routine code](https://github.com/james-owen-ryan/talktown/blob/master/routine.py) distinguishes work, errands and visits. [Ryan and colleagues](https://alumni.soe.ucsc.edu/~jor/publications/ryanLightweightSocialNetworkGeneration.pdf#page=4) sample interactions and extrapolate affinity. Use place-based meetings here, but require witnessed or dated encounters before advancing a relationship.
+- [Neighborly's simulation paper](https://ieee-cog.org/2022/assets/papers/paper_122.pdf) and [promotion implementation](https://neighborly.readthedocs.io/en/latest/life_events.html) show how roles, selection and effects can form reusable life events. Add durable occurrence keys because a saver can disappear mid-event.
+- [Generative Agents](https://research.google/pubs/generative-agents-interactive-simulacra-of-human-behavior/) demonstrates social coordination around an invitation. Here an invitation travels through specific encounters. The resulting guest list explains who comes to the square, even with all model work paused.
