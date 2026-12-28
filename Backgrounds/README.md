@@ -1,5 +1,7 @@
 # Stillwick · Morning at the market
 
+The [Skygarden variation](Market/Skygarden/README.md) adds a floating shrine, an astronomical clock and an elevated railway in twelve independent sections. The original nine-section morning scene remains below. Each has its own layout and canvas size.
+
 Stage one is a daylight background for the view in [The Morning Post](../ASSETS/market.png). The bakery counter, lane, bridges, canal and forge are clear so the cast can be added separately. The old concept preview remains available.
 
 ## Change one section
