@@ -4,7 +4,7 @@ import ScreenSaver
 
 /// Exercise the case where all of the system host's windows report the same
 /// screen. These in-memory windows are never ordered onto the actual desktop.
-@MainActor private final class RemoteWindow: NSWindow {
+@MainActor final class RemoteWindow: NSWindow {
     override var screen: NSScreen? { NSScreen.screens.first }
     override var occlusionState: NSWindow.OcclusionState { .visible }
     override var isVisible: Bool { true }

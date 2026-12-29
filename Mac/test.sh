@@ -32,14 +32,20 @@ swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5
 "$tmp/smoke" "$PWD/Build/Stillwick.saver"
 
 engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/*.swift)
+"${swift[@]}" Mac/Village/VillageClock.swift Mac/Playback/MovieProgress.swift \
+    Mac/Tests/Stage05/MovieProgressTests.swift -o "$tmp/movie-progress"
+"$tmp/movie-progress"
 for suite in Engine Visibility; do
     "${swift[@]}" "${engine[@]}" "Mac/Tests/Stage05/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done
-for suite in File Handoff; do
+for suite in File Handoff Recovery; do
     "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift "Mac/Tests/Stage05/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done
+"${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopEvents.swift \
+    Mac/Playback/PanelBatch.swift Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
+"$tmp/panels"
 "${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
     Mac/Tests/RouteTests.swift -o "$tmp/routes"
 "$tmp/routes" "$PWD/Motion/residents/Delivery.json"

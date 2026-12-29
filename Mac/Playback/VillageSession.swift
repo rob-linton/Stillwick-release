@@ -8,13 +8,13 @@ final class VillageSession {
     let runtime = VillageRuntime()
     private let views = NSHashTable<SkygardenView>.weakObjects()
     private var images: CastArt?
-    private var loading = false
+    private var decoding: Task<CastArt?, Never>?
     private var alarm: Timer?
-    private var updatePending = false
+    private let batch = PanelBatch()
     private var district: District?
     private var now: Double { ProcessInfo.processInfo.systemUptime }
     var visible: [StreetPanel] { views.allObjects.map(\.panel) }
-    var resting: Bool { alarm == nil && !runtime.playing && images == nil && !loading }
+    var resting: Bool { alarm == nil && !runtime.playing && images == nil && decoding == nil && !batch.pending }
 
     private init() {
         runtime.changed = { [weak self] in self?.render() }
@@ -35,24 +35,27 @@ final class VillageSession {
         if runtime.playing { runtime.sample(now) }
         view.resident.pause(runtime.state, keepFrame: keepFrame)
         if views.allObjects.isEmpty {
-            alarm?.invalidate()
-            alarm = nil
-            district = nil
-            runtime.rest(now)
-            images = nil
+            endPresentation()
         } else { reconcile() }
+    }
+
+    private func endPresentation() {
+        batch.cancel()
+        alarm?.invalidate()
+        alarm = nil
+        district = nil
+        runtime.rest(now)
+        decoding?.cancel()
+        images = nil
     }
 
     // Join simultaneous windows in one transaction. A connected display is
     // never considered a destination until a live view actually claims it.
     private func reconcile() {
-        guard !updatePending else { return }
-        updatePending = true
-        DispatchQueue.main.async { [weak self] in
+        batch.collect { [weak self] in
             guard let self else { return }
-            self.updatePending = false
             let panels = self.visible
-            guard !panels.isEmpty else { return }
+            guard !panels.isEmpty else { self.endPresentation(); return }
             let streets = District(panels)
             if streets != self.district {
                 self.district = streets
@@ -72,22 +75,23 @@ final class VillageSession {
         alarm?.invalidate()
         alarm = nil
         let clients = views.allObjects
-        guard let first = clients.first else { runtime.rest(now); images = nil; return }
-        guard runtime.playing else { return }
+        guard !clients.isEmpty else { endPresentation(); return }
+        guard runtime.playing, !batch.pending else { return }
         runtime.sample(now)
         let state = runtime.state
         var ticks = VillageClock.rate
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for view in clients {
-            view.showMovie(at: state.elapsed)
+            guard view.showMovie(at: state.elapsed) else { view.stop(); continue }
             if let images {
                 let delay = view.resident.show(state, panel: view.panel, images: images, above: view.video)
                 ticks = min(ticks, delay)
             }
         }
         CATransaction.commit()
-        if images == nil && !loading { load(first.assets) }
+        guard let first = views.allObjects.first, !batch.pending else { return }
+        if images == nil && decoding == nil { load(first.assets) }
         let timer = Timer(timeInterval: Double(max(1,ticks)) / 60, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.render() }
         }
@@ -99,11 +103,15 @@ final class VillageSession {
     /// Let a cancelled decode drain before any replacement. A late load
     /// cannot reattach a dismissed view or start a player.
     private func load(_ assets: Bundle) {
-        loading = true
+        let work = Task.detached(priority: .utility) { CastArt(bundle: assets) }
+        decoding = work
         Task {
-            let result = await Task.detached(priority: .utility) { CastArt(bundle: assets) }.value
-            loading = false
+            let result = await work.value
+            decoding = nil
             guard runtime.playing, !views.allObjects.isEmpty else { return }
+            // If a new generation joined while the old decode was draining,
+            // it may start its own load only once this one has finished.
+            if work.isCancelled { render(); return }
             guard let result else {
                 for view in views.allObjects { view.pause() }
                 return

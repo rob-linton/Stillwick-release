@@ -17,6 +17,10 @@ struct LivePlayback {
             do {
                 guard !StreetPanel.screens.isEmpty else { throw Failure("No active screen") }
                 if let reason = PowerPolicy.reason { throw Failure("Motion unavailable • \(reason)") }
+                if CommandLine.arguments.contains("--cycles") {
+                    try await testCycles()
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--village") {
                     try await traceVillage()
                     exit(EXIT_SUCCESS)
@@ -73,8 +77,8 @@ struct LivePlayback {
         }
     }
 
-    static func wait(_ message: String, until ready: () -> Bool) async throws {
-        for _ in 0..<100 {
+    static func wait(_ message: String, attempts: Int = 100, until ready: () -> Bool) async throws {
+        for _ in 0..<attempts {
             if ready() { return }
             try await Task.sleep(for: .milliseconds(50))
         }

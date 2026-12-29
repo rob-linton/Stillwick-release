@@ -10,6 +10,7 @@ final class SkygardenView: NSView {
     let assets = Bundle(for: SkygardenView.self)
     let video = AVPlayerLayer()
     let resident = ResidentPresenter()
+    private var progress = MovieProgress()
     private var showing = false
     private var duration = 0.0
     private var player: AVQueuePlayer?
@@ -70,8 +71,21 @@ final class SkygardenView: NSView {
         VillageSession.shared.join(self)
     }
 
-    func showMovie(at tick: Int) {
-        if showing { return }
+    /// A local decoder can stall without a host stop. Try one fresh queue
+    /// at the current village phase, then fall back to the silent poster.
+    @discardableResult
+    func showMovie(at tick: Int) -> Bool {
+        if showing || loading != nil {
+            guard progress.due(at: tick) else { return true }
+            let failed = looper?.status == .failed || player?.status == .failed ||
+                         player?.currentItem?.status == .failed
+            switch progress.observe(at: tick, seconds: player?.currentTime().seconds, failed: failed) {
+            case .continuePlaying: return true
+            case .stop: return false
+            case .rebuild: releaseMovie()
+            }
+        }
+        progress.begin(at: tick)
         if let player {
             let offset = (Double(tick)/60).truncatingRemainder(dividingBy: duration)
             if abs(player.currentTime().seconds - offset) > 0.15 {
@@ -81,11 +95,9 @@ final class SkygardenView: NSView {
             player.isMuted = !soundRequested
             player.play()
             showing = true
-            return
+            return true
         }
-        guard loading == nil,
-              let url = assets.url(forResource: panel.rawValue, withExtension: "mp4")
-        else { return }
+        guard let url = assets.url(forResource: panel.rawValue, withExtension: "mp4") else { return false }
 
         loading = Task { [weak self] in
             let asset = AVURLAsset(url: url)
@@ -93,7 +105,7 @@ final class SkygardenView: NSView {
             let duration = try? await asset.load(.duration)
             guard !Task.isCancelled, let self else { return }
             self.loading = nil
-            guard let duration, duration.isNumeric, duration.seconds > 0 else { self.pause(); return }
+            guard let duration, duration.isNumeric, duration.seconds > 0 else { self.stop(); return }
             self.duration = duration.seconds
             let queue = AVQueuePlayer()
             queue.preventsDisplaySleepDuringVideoPlayback = false
@@ -105,6 +117,7 @@ final class SkygardenView: NSView {
             self.video.player = queue
             self.showMovie(at: VillageSession.shared.runtime.state.elapsed)
         }
+        return true
     }
 
     func pause() {
@@ -114,6 +127,11 @@ final class SkygardenView: NSView {
 
     /// Hold the last decoded frame for the next idle period.
     func hold() {
+        progress = MovieProgress()
+        suspendMovie()
+    }
+
+    private func suspendMovie() {
         showing = false
         loading?.cancel()
         loading = nil
@@ -123,9 +141,14 @@ final class SkygardenView: NSView {
 
     /// A dismissed view must have no live queue or asynchronous start pending.
     func stop() {
-        hold()
+        progress = MovieProgress()
+        releaseMovie()
         VillageSession.shared.leave(self, keepFrame: false)
         resident.detach()
+    }
+
+    private func releaseMovie() {
+        suspendMovie()
         looper?.disableLooping()
         looper = nil
         video.player = nil

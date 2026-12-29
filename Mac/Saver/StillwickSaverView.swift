@@ -18,7 +18,7 @@ final class StillwickSaverView: ScreenSaverView {
     private var startup: Task<Void, Never>?
     private var expiry: Timer?
     private var presenting = false
-    private var checkLayout = false
+    private var assignedSize: CGSize?
 
     override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
@@ -86,7 +86,7 @@ final class StillwickSaverView: ScreenSaverView {
             }
             return
         }
-        if !presenting || checkLayout || scene.frame.size != bounds.size {
+        if !presenting || assignedSize != bounds.size {
             let screens = StreetPanel.screens
             let occupied = Set(StreetPanel.allCases.filter {
                 guard let owner = Self.owners.object(forKey: $0.rawValue as NSString) else { return false }
@@ -99,14 +99,8 @@ final class StillwickSaverView: ScreenSaverView {
                 if presenting { stopAnimation() }
                 return
             }
-            checkLayout = false
-            if presenting && panel != scene.panel {
-                let old = scene.panel.rawValue as NSString
-                if Self.owners.object(forKey: old) === self { Self.owners.removeObject(forKey: old) }
-                presenting = false
-                expiry?.invalidate()
-                expiry = nil
-            }
+            if presenting && panel != scene.panel { releasePanel() }
+            assignedSize = bounds.size
             scene.frame = bounds
             scene.layoutSubtreeIfNeeded()
             scene.show(panel)
@@ -126,6 +120,8 @@ final class StillwickSaverView: ScreenSaverView {
             let visible = window.occlusionState.contains(.visible)
             Self.log.notice("Start \(name, privacy: .public) \(Int(self.bounds.width))x\(Int(self.bounds.height)) sound=\(audible) localVisible=\(visible)")
             scene.play(sound: audible)
+        }
+        if expiry == nil {
             let timer = Timer(timeInterval: 2, target: self, selector: #selector(expire(_:)),
                               userInfo: nil, repeats: false)
             expiry = timer
@@ -149,15 +145,20 @@ final class StillwickSaverView: ScreenSaverView {
         startup = nil
         expiry?.invalidate()
         expiry = nil
+        releasePanel()
+        stopObservingSuspension()
+        super.stopAnimation()
+    }
+
+    private func releasePanel() {
         let name = scene.panel.rawValue
         if Self.owners.object(forKey: name as NSString) === self {
             Self.owners.removeObject(forKey: name as NSString)
             Self.log.notice("Stop \(name, privacy: .public)")
         }
         presenting = false
+        assignedSize = nil
         scene.stop()
-        stopObservingSuspension()
-        super.stopAnimation()
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -183,7 +184,13 @@ private extension StillwickSaverView {
          NSWorkspace.sessionDidResignActiveNotification]
     }
 
-    @objc func displayChanged(_ note: Notification) { checkLayout = true }
+    /// AppKit delivers this synchronously to all active views. Drop the old
+    /// claims together so the first view to reclaim the market cannot stop
+    /// its still-live neighbour during a role swap. Keep the original host
+    /// generation and expiry until the next frame verifies the new layout.
+    @objc func displayChanged(_ note: Notification) {
+        if presenting { releasePanel() }
+    }
 
     func observeSuspension() {
         NotificationCenter.default.addObserver(self, selector: #selector(displayChanged(_:)),

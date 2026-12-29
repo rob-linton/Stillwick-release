@@ -13,6 +13,8 @@ final class ScenePublisher {
     private let take: (UUID, District, Double) -> SceneEnvelope?
     private let advance: (SceneEnvelope, Double, Bool) -> Void
     private var lease: SceneEnvelope?
+    static let reservationChanged = Notification.Name("StillwickSceneReservationChanged")
+    private var published = false
     private var confirmed = false
     private var last = 0.0
     private var expiry: Timer?
@@ -40,18 +42,22 @@ final class ScenePublisher {
             revoke()
             guard let scene = take(ticket, streets, now) else { return }
             lease = scene
+            NotificationCenter.default.post(name: Self.reservationChanged, object: self)
             arm(now)
             writes.async { [weak self, file] in
                 let ok = (try? file.publish(scene)) != nil
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.lease?.ticket == ticket else { return }
-                    if ok { self.signals.send(.ready, ticket) } else { self.revoke() }
+                    guard ok else { self.revoke(); return }
+                    self.published = true
+                    self.signals.send(.ready, ticket)
                 }
             }
             return
         }
         guard let scene = lease, ticket == scene.ticket else { return }
         if kind == .finish { revoke(at: now); return }
+        guard published else { return }
         guard kind == .pulse, now-last < 1.8, eligible(scene.streets) else { revoke(); return }
         confirmed = true
         arm(now)
@@ -74,9 +80,11 @@ final class ScenePublisher {
         expiry = nil
         guard let scene = lease else { return }
         lease = nil
+        published = false
         signals.send(.revoke, scene.ticket)
         // A missing stop pays only for the last confirmed visible interval.
         if confirmed { advance(scene, min(stop ?? last, last + 1.8), true) }
         confirmed = false
+        NotificationCenter.default.post(name: Self.reservationChanged, object: self)
     }
 }

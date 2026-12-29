@@ -53,5 +53,39 @@ extension LivePlayback {
         }
         try await wait("Village continued after all three screens left") { session.resting && session.visible.isEmpty }
         print("Three simultaneous queues, one audio route, pause and stop passed")
+        try await testStalledQueue(views[0], alongside: views[1])
+    }
+
+    private static func testStalledQueue(_ wing: SkygardenView, alongside market: SkygardenView) async throws {
+        let session = VillageSession.shared
+        wing.play(sound: false)
+        market.play(sound: false)
+        try await wait("Queues did not rejoin") {
+            wing.video.player?.rate == 1 && market.video.player?.rate == 1
+        }
+        guard let first = wing.video.player as? AVQueuePlayer,
+              let neighbour = market.video.player else { throw Failure("Missing queues") }
+
+        // Freeze the decoder without revoking the view's playback request.
+        // An explicit view.pause() must never be treated as a failed decoder.
+        first.pause()
+        try await wait("The stalled wing was not recovered", attempts: 160) {
+            wing.video.player !== first && wing.video.player?.rate == 1
+        }
+        guard let replacement = wing.video.player as? AVQueuePlayer, replacement.isMuted,
+              first.items().isEmpty, first.isMuted else { throw Failure("Queue recovery left stale playback") }
+        try await wait("Rebuilt wing lost the shared clock") {
+            let phase = (Double(session.runtime.state.elapsed) / 60).truncatingRemainder(dividingBy:45)
+            return abs(replacement.currentTime().seconds - phase) < 1.1
+        }
+        replacement.pause()
+        try await wait("Second stall did not revert to a poster", attempts: 160) {
+            wing.video.player == nil && session.visible == [.market]
+        }
+        guard replacement.items().isEmpty, market.video.player === neighbour, neighbour.rate == 1,
+              neighbour.isMuted else { throw Failure("A failed wing interrupted the market") }
+        market.stop()
+        try await wait("A decoder repair kept the session awake") { session.resting }
+        print("Bounded queue recovery, resynchronisation and independent poster fallback passed")
     }
 }
