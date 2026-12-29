@@ -32,11 +32,18 @@ struct ChangingStreetsTests {
         owner.start(10, streets: streets)
         precondition(owner.state == changed)
         let receipts = owner.update(10.02, pausing: true)
-        var expected = changed
-        let transfers = expected.advance(1, streets: streets)
-        precondition(receipts == transfers && owner.state == expected && owner.state.valid)
+        let checkpoints = [(plan.offer, BreadEvent.offered), (plan.take, .received), (plan.refill, .packed)]
+        let expected = checkpoints.filter { $0.0 == now + 1 }.map {
+            Receipt(round: before.round, event: $0.1, tick: before.elapsed + 1)
+        }
+        let paused = owner.state
+        precondition(receipts == expected && paused.elapsed == before.elapsed + 1 && paused.valid)
         let idle = owner.update(50_000)
-        precondition(idle.isEmpty && owner.state == expected)
+        precondition(idle.isEmpty && owner.state == paused)
+        // The original view rejoins immediately after the boundary.
+        owner.start(50_000, streets: [.west, .east])
+        precondition(owner.state.valid && owner.state.goods == paused.goods)
+        precondition(owner.state.schedule.activity(at: paused.phase) == paused.schedule.activity(at: paused.phase))
     }
 
     static func boundaries() -> Int {
@@ -66,7 +73,7 @@ struct ChangingStreetsTests {
 
     /// A brief occlusion should only cancel the pending walk for as long
     /// as its street is hidden. The other walker has already departed.
-    static func reconnect(_ wing: StreetPanel) throws -> Bool {
+    static func reconnect(_ wing: StreetPanel, late: Bool) throws -> Bool {
         let layout = District([.market, wing])
         var state = VillageState(seed: 1, streets: layout)
         let plan = state.schedule
@@ -74,7 +81,7 @@ struct ChangingStreetsTests {
         var receipts = state.advance(departure - 15, streets: layout)
         state.redirect([])
         precondition(wing == .east ? state.schedule.smithAway.isEmpty : state.job.visit == .market)
-        receipts += state.advance(14, streets: [])
+        receipts += state.advance(late ? 16 : 14, streets: [])
         let stored = try JSONEncoder().encode(state)
         let restored = try JSONDecoder().decode(VillageState.self, from: stored)
         let onlyWing = District([wing])
@@ -82,19 +89,24 @@ struct ChangingStreetsTests {
         owner.start(100, streets: onlyWing)
         receipts += owner.update(100.02)
         let joined = owner.state
-        precondition(joined.phase == departure && joined.valid)
+        precondition(joined.phase == departure + (late ? 2 : 0) && joined.valid)
         let booked = wing == .east ? Workshop.action(joined).clip == "depart" :
             joined.schedule.activity(at: departure).action == .west
         var end = joined
         receipts += end.advance(end.schedule.end - end.phase, streets: onlyWing)
         precondition(receipts.map(\.event) == [.offered, .received, .packed] && end.goods.forge == 4)
-        if !booked { print(wing, "returned at", departure - 1, "but lost departure", departure) }
-        return booked
+        if booked == late {
+            print(wing, "rejoined at", restored.phase, "departure", departure, "booked", booked)
+        }
+        return booked != late
     }
 
     static func main() throws {
         print(boundaries(), "layout and clock boundary checks passed")
-        let smith = try reconnect(.east), apprentice = try reconnect(.west)
+        var bookings = [Bool]()
+        for wing in [StreetPanel.east, .west] {
+            for late in [false, true] { bookings.append(try reconnect(wing, late: late)) }
+        }
         var state = VillageState(seed: 1, streets: .east)
         state.advance(state.schedule.smithAway.lowerBound - 91, streets: .east)
         let before = Workshop.action(state)
@@ -102,7 +114,7 @@ struct ChangingStreetsTests {
         let after = Workshop.action(state)
         let smooth = before.clip == after.clip && before.start == after.start
         if !smooth { print("Forge action jumped at", state.phase, "from", before, "to", after) }
-        guard smith && apprentice && smooth else { exit(1) }
+        guard bookings.allSatisfy({ $0 }) && smooth else { exit(1) }
         print("Pending East and West walks restored without interrupting the smith")
     }
 }
