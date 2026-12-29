@@ -603,6 +603,32 @@ The [rest check](LiveRest.swift) allowed one second for outstanding work to sett
 
 The process CPU result was below the [initial resting target](../../PLANS/03-idle-and-energy.md). The test compared the endpoints without polling during the wait. It did not count individual frames or audio callbacks in between. It excluded WindowServer and separate decoder services and did not measure power consumption, a live companion handoff or the baseline Air.
 
+### Thirty minutes across three paired presentations
+
+On 30 December 2026 the [paired test](LiveSoak.swift) used the playback code and resources from `6f5aa67` in one optimised AppKit process on the locked M3 Pro on mains power. A temporary companion writer and two muted offscreen views shared a private channel. The market measured 1728 × 1117 and East measured 3440 × 1440. Starts were 36 ms apart. Each interval used a new writer and a fresh request. Both reopens matched the exact saved village. Each of the three final ledger reads agreed with replay from the original seed of 71.
+
+| First street | Start tick | Stop tick | Rolls at forge | Loops, market / East | Largest clock gap in ticks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Market | 0 | 36,053 | 32 | 13 / 6 | 59 |
+| East | 36,053 | 72,086 | 56 | 13 / 7 | 52 |
+| Market | 72,086 | 108,142 | 88 | 14 / 7 | 56 |
+
+The [sampler](LiveSoakTrace.swift) compared writer and projection separately with their expected states about once a second. The clock gap compares their last sampled ticks. Each has its own update schedule. It does not measure on-screen lag. At every sample within an interval, each view had the same player and the video layer filled the view. The [movement checks](LiveStreetTrace.swift) saw the apprentice moving on both streets and the smith on East in every interval.
+
+The following figures cover the time after both players became ready. Memory columns give process physical footprint in MiB. CPU is a share of one core.
+
+| Run | Seconds | Samples | CPU | Median | 95th percentile | Sampled maximum | After dismissal |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 600.55 | 586 | 8.30% | 230.7 | 371.7 | 395.1 | 76.8 |
+| 2 | 600.28 | 586 | 8.48% | 240.0 | 374.8 | 389.1 | 77.9 |
+| 3 | 600.58 | 586 | 8.56% | 237.8 | 373.5 | 391.5 | 79.0 |
+
+The kernel reported a lifetime peak physical footprint of 401.2 MiB. Across the three measured intervals the test process recorded 126,318 interrupt wakeups and 2,825 package idle wakeups. The process included a writer, simulated host callbacks and the test sampler. The host kept each pair of emptied queues until the next launch or exit so it could check detachment. These figures exclude WindowServer and separate decoder services. They do not establish power use, baseline Air performance or the behaviour of the installed host.
+
+A separate [three-street run](LiveStreets.swift) reopened at tick 1,440 during a walk and matched the reference at tick 9,562 with eight rolls at the forge. Both outer streets were occupied in 56 of 559 samples.
+
+The [offline preview](Stage05/Review.swift) sampled 408 market frames and 192 frames on each outer street. All 792 snapshots matched the existing 33-second edit after accounting for the absolute directory of 432 mask references. Each reference resolved to the same filename and all five masks matched byte for byte. FFmpeg decoded the complete silent movie and the exchange still. The edit shows the choreography and does not measure the live presentation rate.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

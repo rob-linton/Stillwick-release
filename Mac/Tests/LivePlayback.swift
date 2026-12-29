@@ -17,6 +17,10 @@ struct LivePlayback {
             do {
                 guard !StreetPanel.screens.isEmpty else { throw Failure("No active screen") }
                 if let reason = PowerPolicy.reason { throw Failure("Motion unavailable • \(reason)") }
+                if CommandLine.arguments.contains("--soak") {
+                    try await testSoak()
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--cycles") {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
