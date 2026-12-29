@@ -2,9 +2,8 @@ import AppKit
 import AVFoundation
 
 extension LivePlayback {
-    static func traceVillage(restSeconds: Int) async throws {
+    static func withPanels(_ check: ([SkygardenView]) async throws -> Void) async throws {
         let screens = StreetPanel.screens
-        let session = VillageSession.shared
         let windows = screens.map { screen in
             NSWindow(contentRect: CGRect(origin: .zero, size: screen.frame.size),
                      styleMask: .borderless, backing: .buffered, defer: false, screen: screen)
@@ -21,6 +20,11 @@ extension LivePlayback {
             for view in views { view.stop() }
             for window in windows { window.contentView = nil }
         }
+        try await check(views)
+    }
+
+    static func traceVillage(_ views: [SkygardenView], restSeconds: Int) async throws {
+        let session = VillageSession.shared
         let start = CACurrentMediaTime()
         let baseline = LiveResources()
         var peak = baseline.rss
@@ -87,7 +91,7 @@ extension LivePlayback {
         print("Before pause", LiveResources())
         print("Walk samples", stepSamples, travellers, "smith visits", visits, "forge cells", forge.count, "cat cells", cat.count)
         guard stepSamples > 30, cat.count >= 10, forge.count >= 10, session.runtime.state.goods.forge >= 4,
-              screens.count == 1 || !visits.isEmpty else { throw Failure("Missing activity") }
+              views.count == 1 || !visits.isEmpty else { throw Failure("Missing activity") }
         try await traceRest(views, seconds: restSeconds)
         views.forEach { $0.stop() }
         try await Task.sleep(for: .seconds(1))

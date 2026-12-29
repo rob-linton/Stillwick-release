@@ -21,9 +21,13 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--pauses") {
+                    try await withPanels(testPauses)
+                    exit(EXIT_SUCCESS)
+                }
                 let longRest = CommandLine.arguments.contains("--rest")
                 if longRest || CommandLine.arguments.contains("--village") {
-                    try await traceVillage(restSeconds: longRest ? 600 : 4)
+                    try await withPanels { try await traceVillage($0, restSeconds: longRest ? 600 : 4) }
                     exit(EXIT_SUCCESS)
                 }
                 if CommandLine.arguments.contains("--projection") {
