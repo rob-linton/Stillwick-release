@@ -65,6 +65,7 @@ For focused checks without opening visible windows, choose one mode.
 | `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, process RSS, physical footprint, CPU time, synchronous pause duration and a frozen calendar. |
 | `bash Mac/test-live.sh --pauses` | Pause and resume ten times with the same offscreen windows and muted players. Check fresh actors, stopped clocks, release of the drawing sheets and synchronous pause times. |
 | `bash Mac/test-live.sh --rest` | Extend the village trace with ten minutes at rest. Sample process CPU time, wakeup counters, movie positions, animation keys, memory and village state on each side of a single wait. |
+| `bash Mac/test-live.sh --wakeups` | Compare resting process activity in two offscreen windows with both films, each film alone and neither film attached. Requires two displays. Allow about eight minutes on mains power. |
 | `bash Mac/review.sh` | Make a 33-second silent edit of the handoff and both walkers on each street. Requires the Motion dependencies and FFmpeg. |
 | `bash Mac/test-live.sh --projection` | Run two muted offscreen streets on a private test channel. Check startup without confirmation, owner loss, retry and removal of the second street while a new request is pending. |
 | `bash Mac/test-live.sh --queues` | Check three queues and a single muted test sound route. Inject two decoder stalls on one street, cover and uncover a resting desktop, and test a manual retry after failure. |

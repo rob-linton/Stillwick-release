@@ -21,6 +21,10 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--wakeups") {
+                    try await withPanels(testWakeups)
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--pauses") {
                     try await withPanels(testPauses)
                     exit(EXIT_SUCCESS)

@@ -10,6 +10,11 @@ extension LivePlayback {
         session.settle(holding: views)
         let elapsed = ProcessInfo.processInfo.systemUptime - pause
         print(String(format: "Synchronous pause %.1f ms", elapsed * 1000), LiveResources())
+        try await measureRest(views, seconds: seconds)
+    }
+
+    static func measureRest(_ views: [SkygardenView], seconds: Int) async throws {
+        let session = VillageSession.shared
         let frozen = session.runtime.state
         // Let any outstanding AVFoundation work drain before the measurement.
         try await Task.sleep(for: .seconds(1))

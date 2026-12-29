@@ -309,7 +309,7 @@ A separate 70.0-second trace with the packed poses saw 177 walking samples, both
 
 In an isolated run of `bash Mac/test-live.sh --rest` at `81571df`, the two muted views ran for 69.9 seconds on the locked M3 Pro. Median active footprint was 1,178.7 MiB and peak footprint was 1,194.0 MiB. Pausing both took 4.0 ms. After a one-second drain, the test host waited without periodic sampling. No other Stillwick tests ran during the wait.
 
-Across 600.31 seconds the village stayed at tick 4,188 and both movie positions matched. The players were silent and the actor layers had no animation keys at either check. CPU time rose by 0.1284 seconds, or 0.0214% of one core. The process counters recorded 1,214 interrupt wakeups and two package idle wakeups. These totals do not identify the source of a wakeup or count audio callbacks. A comparison against the same host with the queues detached is still needed.
+Across 600.31 seconds the village stayed at tick 4,188 and both movie positions matched. The players were silent and the actor layers had no animation keys at either check. CPU time rose by 0.1284 seconds, or 0.0214% of one core. The process counters recorded 1,214 interrupt wakeups and two package idle wakeups. These totals do not identify the source of a wakeup or count audio callbacks. The subsequent comparison below includes the same host with the queues detached.
 
 Physical footprint went from 129.3 to 127.7 MiB during the wait. One second after detaching the views it was 111.4 MiB. The extra memory seen in the shorter test persisted. These measurements do not include WindowServer or other system processes.
 
@@ -326,6 +326,22 @@ The ten paired pauses with the separate index took a median 30.9 ms and a maximu
 | One second after pausing | 88.1 MiB | 128.4 MiB | 88.9 MiB |
 
 Each column is one run on the M3 Pro. The active footprint remains above the provisional Air target.
+
+### Comparing wakeups with and without paused players
+
+On 30 December 2026 the [wakeup trial](LiveWakeups.swift) used the same two offscreen windows and player layers throughout. It sampled each condition immediately before and after a single suspending wait. All movie positions and village ticks held steady during each wait. A weak reference check confirmed release of every removed player. The Mac remained locked and on mains power.
+
+| Condition in test order | Wait in seconds | Process CPU seconds | Interrupt wakeups |
+| --- | ---: | ---: | ---: |
+| Initial posters | 63.98 | 0.0044 | 16 |
+| Both films and frozen actors | 60.43 | 0.0331 | 142 |
+| Both films without actors | 60.50 | 0.0118 | 120 |
+| Market only | 60.50 | 0.0120 | 129 |
+| Both players released | 64.00 | 0.0016 | 13 |
+| East only after a fresh start | 63.98 | 0.0041 | 22 |
+| Both players released again | 64.00 | 0.0019 | 10 |
+
+The process recorded zero package idle wakeups in every interval. The higher interrupt counts tracked the paused market player even with its actors gone. The market film is the only one with an audio track. Both queues were muted. These results alone cannot distinguish audio from other differences between the two files, or establish a system energy saving.
 
 ## Remaining checks
 
