@@ -35,7 +35,7 @@ engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/*.
 "${swift[@]}" Mac/Village/VillageClock.swift Mac/Playback/MovieProgress.swift \
     Mac/Tests/Stage05/MovieProgressTests.swift -o "$tmp/movie-progress"
 "$tmp/movie-progress"
-for suite in Engine Visibility; do
+for suite in Engine Visibility ChangingStreets; do
     "${swift[@]}" "${engine[@]}" "Mac/Tests/Stage05/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done

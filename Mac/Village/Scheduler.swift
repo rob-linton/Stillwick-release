@@ -44,14 +44,15 @@ struct Errand: Codable, Equatable {
                 visit = wings.first ?? .market
             }
             smith = wings.first { $0 != visit } ?? wings.first ?? .market
-        } else if visit == .east, phase < plan.smithAway.lowerBound - 90,
-                  !wings.contains(smith) {
-            // The smith has not yet left on the second trip down the quay.
-            // Cancel it if the display vanishes during the first crossing.
-            smith = .market
+        } else if visit == .east, phase < plan.smithDeparture {
+            // The apprentice has the quay first. Her crossing leaves time
+            // to cancel or restore the smith's trip before he starts out.
+            smith = wings.contains(.east) ? .east : .market
         } else if phase < plan.counterTurn && visit != .east {
             if visit == .west && !wings.contains(.west) { visit = .market }
-            if wings.contains(.west) && smith != .west { visit = .west }
+            if wings.contains(.west), smith != .west || streets.contains(.marketHidden) {
+                visit = .west
+            }
         }
     }
 
@@ -64,7 +65,7 @@ struct Errand: Codable, Equatable {
 struct Schedule {
     let spans: [ActivitySpan]
     let offer, take, refill, end: Int
-    let departure, counterTurn: Int
+    let departure, counterTurn, smithDeparture: Int
     let smithAway: Range<Int>
     init(_ job: Errand) {
         var time = 0
@@ -87,7 +88,10 @@ struct Schedule {
         departure = time
         if job.visit == .east { outing(.east) }
         // The narrow hydrangea walk only has room for one pedestrian.
-        let start = (job.smith == .east && job.visit == .east ? time : departure) + 90
+        // Keep the decision boundary even when the quay is temporarily
+        // hidden. A western trip starts immediately on its separate path.
+        smithDeparture = job.visit == .east && job.smith != .west ? time : departure
+        let start = smithDeparture + 90
         let duration = Int(StreetTimes.smith(to: job.smith.panel)) * VillageClock.rate
         smithAway = start..<(start + duration)
         play(.returnToRiver, 664..<1306)

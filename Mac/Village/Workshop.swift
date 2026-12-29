@@ -27,15 +27,19 @@ enum Workshop {
         if away.contains(now) {
             return Gesture(clip: "vacant", start: away.lowerBound, length: away.count)
         }
-        if !away.isEmpty && (away.lowerBound-90..<away.lowerBound).contains(now) {
-            return Gesture(clip: "depart", start: away.lowerBound-90, length: 90)
+        if !away.isEmpty && (plan.smithDeparture..<away.lowerBound).contains(now) {
+            return Gesture(clip: "depart", start: plan.smithDeparture, length: 90)
         }
         if !away.isEmpty && (away.upperBound..<(away.upperBound+90)).contains(now) {
             return Gesture(clip: "arrive", start: away.upperBound, length: 90)
         }
         let returning = !away.isEmpty && now >= away.upperBound
-        let origin = now < greeting ? 0 : returning ? away.upperBound + 90 : receive + 150
-        let limit = now < greeting ? greeting : returning || away.isEmpty ? plan.end : away.lowerBound - 90
+        // Finish the same short rest at the quay decision whether or not
+        // the trip survives. Never resume in the middle of a hammer stroke.
+        let pending = now < plan.smithDeparture
+        let work = pending ? receive + 150 : plan.smithDeparture
+        let origin = now < greeting ? 0 : returning ? away.upperBound + 90 : work
+        let limit = now < greeting ? greeting : pending ? plan.smithDeparture : plan.end
         let step = (now - origin) / 90
         let start = origin + step * 90
         let remaining = min(90, limit - start)
