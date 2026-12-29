@@ -14,6 +14,18 @@ struct PanelBatchTests {
     }
 
     static func main() throws {
+        // Simulate a late lock-screen start, then two successive full
+        // savers. Old callbacks cannot borrow the second host's lifetime.
+        var orphan = SaverHost()
+        precondition(!orphan.admitRemote { nil })
+        var original = SaverHost()
+        var living = true
+        precondition(original.admitRemote { { living } })
+        precondition(original.admitRemote { fatalError("Repeated lookup") })
+        living = false
+        precondition(!original.admitRemote { { true } })
+        var replacement = SaverHost()
+        precondition(replacement.admitRemote { { true } })
         for elapsed in [0.25, 2, 60] {
             precondition(InputAge.permitsSaver(elapsed: elapsed, idle: elapsed + 0.01))
             precondition(!InputAge.permitsSaver(elapsed: elapsed, idle: elapsed - 0.1))

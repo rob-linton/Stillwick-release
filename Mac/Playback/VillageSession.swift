@@ -20,7 +20,14 @@ final class VillageSession {
         runtime.changed = { [weak self] in self?.render() }
         runtime.suspend = { [weak self] in
             guard let self else { return }
-            self.settle(removing: self.views.allObjects)
+            let clients = self.views.allObjects
+            let lostProjection = self.runtime.projection
+            self.settle(removing: clients)
+            // End host callbacks and their expiry timers after all queues
+            // have stopped. A desktop handing off is still available later.
+            if lostProjection {
+                for view in clients { view.playbackFailed?() }
+            }
         }
     }
 
@@ -108,7 +115,12 @@ final class VillageSession {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for view in clients {
-            guard view.showMovie(at: state.elapsed) else { view.failPlayback(); continue }
+            guard view.showMovie(at: state.elapsed) else {
+                // Withdrawal can revoke the shared scene synchronously.
+                // Remaining panels must wait for reconciliation.
+                view.failPlayback()
+                break
+            }
             if let images {
                 let delay = view.resident.show(state, panel: view.panel, images: images, above: view.video)
                 ticks = min(ticks, delay)

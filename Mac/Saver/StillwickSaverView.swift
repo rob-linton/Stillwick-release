@@ -8,7 +8,7 @@ import OSLog
 final class StillwickSaverView: ScreenSaverView {
     private static let owners = NSMapTable<NSString, StillwickSaverView>.strongToWeakObjects()
     private static let log = Logger(subsystem: "com.rob-linton.stillwick.saver", category: "Playback")
-    private static let remoteHost = Bundle.main.bundleIdentifier == "com.apple.ScreenSaver.Engine.legacyScreenSaver"
+    private var host = SaverHost()
     private lazy var sound = SaverSound()
     override var hasConfigureSheet: Bool { true }
     override var configureSheet: NSWindow? { sound.sheet }
@@ -35,6 +35,7 @@ final class StillwickSaverView: ScreenSaverView {
     private func installScene() {
         // The host renews playback permission. AVFoundation supplies frames.
         animationTimeInterval = previewOnly ? 60 : 0.5
+        scene.playbackFailed = { [weak self] in self?.stopAnimation() }
         scene.frame = bounds
         scene.autoresizingMask = [.width, .height]
         addSubview(scene)
@@ -45,11 +46,18 @@ final class StillwickSaverView: ScreenSaverView {
         startedAt = ProcessInfo.processInfo.systemUptime
         super.startAnimation()
         guard !previewOnly else { return }
+        // Pin this launch before the window-ordering delay. A dropped
+        // lock-screen callback cannot join a later full-screen session.
+        guard host.admit() else {
+            Self.log.notice("No full saver at remote start")
+            stopAnimation()
+            return
+        }
         observeSuspension()
         // A repeat launch can briefly report visibility on the old remote
         // context. Let AppKit finish ordering the window before attaching video.
         // Host frame callbacks need not begin during this transition.
-        Self.log.notice("Preparing \(Int(self.bounds.width))x\(Int(self.bounds.height)) remote=\(Self.remoteHost)")
+        Self.log.notice("Preparing \(Int(self.bounds.width))x\(Int(self.bounds.height)) remote=\(SaverHost.remote)")
         startup = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let self else { return }
@@ -73,11 +81,16 @@ final class StillwickSaverView: ScreenSaverView {
             stopAnimation()
             return
         }
+        guard host.admit() else {
+            Self.log.notice("No active full saver for remote view")
+            stopAnimation()
+            return
+        }
         // The service window lives in a different process from the display.
         // Its local occlusion flag can be false throughout a full-screen run.
         // Require attachment and live host callbacks, including on repeat runs.
         guard let window, !bounds.isEmpty,
-              Self.remoteHost || (window.isVisible && !isHiddenOrHasHiddenAncestor &&
+              SaverHost.remote || (window.isVisible && !isHiddenOrHasHiddenAncestor &&
                                   window.occlusionState.contains(.visible)) else {
             // Allow a brief interval for the host to order the window on screen.
             if presenting || elapsed > 2 {
@@ -127,7 +140,7 @@ final class StillwickSaverView: ScreenSaverView {
             expiry = timer
             RunLoop.main.add(timer, forMode: .common)
         }
-        if Self.remoteHost { VillageSession.shared.runtime.renew() }
+        if SaverHost.remote { VillageSession.shared.runtime.renew() }
         expiry?.fireDate = Date(timeIntervalSinceNow: 2)
     }
 
@@ -141,6 +154,7 @@ final class StillwickSaverView: ScreenSaverView {
     override func stopAnimation() {
         guard startedAt != nil else { return }
         startedAt = nil
+        host = SaverHost()
         startup?.cancel()
         startup = nil
         expiry?.invalidate()

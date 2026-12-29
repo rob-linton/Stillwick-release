@@ -6,13 +6,12 @@ import AppKit
 final class VillageRuntime {
     static let channel = "com.rob-linton.stillwick.stage5.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
-    private let remote = Bundle.main.bundleIdentifier == "com.apple.ScreenSaver.Engine.legacyScreenSaver"
     private var store: VillageStore?
     private var publisher: ScenePublisher?
     private var reader: SceneReader?
     private var lastSave = 0
     private var agent = VillageAgent(VillageState(seed: UInt64.random(in: 1...UInt64.max), streets: []), streets: [])
-    private var projection = false
+    private(set) var projection = false
     private(set) var failure: String?
     private(set) var waiting = false
     var changed: (() -> Void)?
@@ -50,8 +49,7 @@ final class VillageRuntime {
 
     private func eligible(_ streets: District) -> Bool {
         guard failure == nil, PowerPolicy.permitsMotion, InputAge.seconds > 0.1,
-              NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.ScreenSaver.Engine")
-                .contains(where: { !$0.isTerminated && $0.bundleURL?.path == "/System/Library/CoreServices/ScreenSaverEngine.app" })
+              SaverHost.engine != nil
         else { return false }
         let layout = Set(StreetPanel.layout(StreetPanel.screens.map(\.frame)))
         return streets.visible.allSatisfy { layout.contains($0.panel) }
@@ -59,7 +57,7 @@ final class VillageRuntime {
 
     func present(_ streets: District, now: Double) {
         guard !reserved else { return }
-        if remote && (reader != nil || !NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty) {
+        if SaverHost.remote && (reader != nil || !NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty) {
             guard let url = SceneFile.support else { fail("Scene unavailable"); return }
             if reader == nil {
                 reader = SceneReader(file: SceneFile(support: url), channel: Self.channel) { [weak self] scene in
