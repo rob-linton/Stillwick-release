@@ -3,6 +3,7 @@ import Foundation
 /// Choose one obligation at a time. Alternate distant calls when both
 /// streets are present. A shorter path home gives the shop a busier day.
 struct Errand: Codable, Equatable {
+    static let pickupWait = 64...128
     private(set) var visit, smith: Visit
     let bridge: Bool
     let waiting, water, lookout, counter, pickup: Int
@@ -29,7 +30,7 @@ struct Errand: Codable, Equatable {
         water = 140 + draw.choose(240)
         lookout = 238 + draw.choose(235)
         counter = 83 + draw.choose(200)
-        pickup = 64 + draw.choose(65)
+        pickup = Self.pickupWait.lowerBound + draw.choose(Self.pickupWait.count)
         self.seed = draw.seed
     }
 
@@ -58,11 +59,12 @@ struct Errand: Codable, Equatable {
 
     var valid: Bool {
         (0...270).contains(waiting) && waiting % 90 == 0 && (140..<380).contains(water)
-            && (238..<473).contains(lookout) && (83..<283).contains(counter) && (64..<129).contains(pickup)
+            && (238..<473).contains(lookout) && (83..<283).contains(counter) && Self.pickupWait.contains(pickup)
     }
 }
 
 struct Schedule {
+    static let reach = 60
     let spans: [ActivitySpan]
     let offer, take, refill, end: Int
     let departure, counterTurn, smithDeparture: Int
@@ -83,7 +85,7 @@ struct Schedule {
         play(.waitAtForge, 510..<530, for: 20 + job.waiting)
         play(.offer, 530..<582)
         offer = time
-        take = time + job.pickup + 60
+        take = time + job.pickup + Self.reach
         play(.thank, 582..<664, for: job.pickup + 150)
         departure = time
         if job.visit == .east { outing(.east) }

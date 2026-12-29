@@ -15,7 +15,7 @@ enum Workshop {
     static func action(_ state: VillageState) -> Gesture {
         let now = state.phase, plan = state.schedule
         let greeting = plan.offer - 90
-        let receive = plan.take - 60
+        let receive = plan.take - Schedule.reach
         if now >= receive && now < receive + 150 {
             return Gesture(clip: "receive", start: receive, length: 150)
         }

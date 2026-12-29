@@ -11,44 +11,6 @@ final class VillageLedger {
     private var lease: Int32 = -1
     private var previous: Checkpoint?
 
-    /// Each completed round has exactly three receipts. The phase fixes
-    /// how many of the current round's transfers have already happened.
-    private struct Checkpoint {
-        private static let order: [BreadEvent] = [.offered, .received, .packed]
-        let state: VillageState
-        let bytes: Data
-        let origin, count: Int
-        private let times: [Int]
-        private let previousRefill: Int
-
-        init(_ state: VillageState, bytes: Data) throws {
-            guard state.valid, (1...65536).contains(bytes.count) else { throw Failure.invalid }
-            self.state = state
-            self.bytes = bytes
-            let plan = state.schedule
-            origin = state.elapsed - state.phase
-            previousRefill = origin - (plan.end - plan.refill)
-            times = [plan.offer, plan.take, plan.refill]
-            count = state.round * 3 + times.filter { $0 <= state.phase }.count
-            let initial = Inventory()
-            let batches = 1 + (count / 3) * initial.basket / initial.baked
-            guard (state.round == 0 ? origin == 0 : previousRefill > 0),
-                  state.goods.baked == batches * initial.baked else { throw Failure.invalid }
-        }
-
-        func check(_ item: Receipt, at index: Int) throws {
-            guard (0..<count).contains(index), item.round == index / 3,
-                  item.event == Self.order[index % 3], item.tick > 0, item.tick <= state.elapsed
-            else { throw Failure.invalid }
-            if item.round == state.round {
-                guard item.tick == origin + times[index % 3] else { throw Failure.invalid }
-            } else if item.round == state.round - 1 && item.event == .packed {
-                // The last walk home has the same length on every route.
-                guard item.tick == previousRefill else { throw Failure.invalid }
-            }
-        }
-    }
-
     init(directory: URL) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
@@ -104,6 +66,9 @@ final class VillageLedger {
                                tick: Int(sqlite3_column_int64(query, 2)))
             guard item.tick < nextTick else { throw Failure.invalid }
             try snapshot.check(item, at: index)
+            if item.event == .offered && nextTick != Int.max {
+                try Checkpoint.checkPickup(offered: item.tick, received: nextTick)
+            }
             nextTick = item.tick
         }
         // Compaction runs on transfers. Between the end of a round and
@@ -138,26 +103,21 @@ final class VillageLedger {
         if previous == nil { _ = try restore() }
         if state == previous?.state { return }
         let snapshot = try Checkpoint(state, bytes: JSONEncoder().encode(state))
-        if let previous {
-            let last = previous.state
-            guard state.village == last.village, state.seed == last.seed, state.elapsed > last.elapsed,
-                  state.round >= last.round,
-                  state.round != last.round || (snapshot.origin == previous.origin && state.job.seed == last.job.seed)
-            else { throw Failure.stale }
-            // If packing was already committed there is no new receipt
-            // marking the next origin. Check against the saved walk home.
-            if state.round == last.round + 1 && previous.count == state.round * 3 {
-                guard snapshot.origin == previous.origin + last.schedule.end else { throw Failure.stale }
-            }
-        }
+        if let previous { try snapshot.checkAdvance(from: previous) }
         try run("BEGIN IMMEDIATE")
         do {
             var index = previous?.count ?? 0, lastTick = previous?.state.elapsed ?? 0
+            var offered = previous?.pendingOffer
             for item in events {
                 // The event is a closed enum. Its key also rejects a stale replay.
                 try run("INSERT INTO deliveries VALUES (\(item.round),'\(item.event.rawValue)',\(item.tick))")
                 try snapshot.check(item, at: index)
                 guard item.tick > lastTick else { throw Failure.invalid }
+                if item.event == .offered { offered = item.tick }
+                if item.event == .received {
+                    try Checkpoint.checkPickup(offered: offered, received: item.tick)
+                    offered = nil
+                }
                 lastTick = item.tick
                 index += 1
             }

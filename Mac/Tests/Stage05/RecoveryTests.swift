@@ -60,6 +60,65 @@ struct RecoveryTests {
         guard try ledger.restore() == state else { throw Failure.mismatch }
     }
 
+    /// The smith cannot pick up a tray one tick after the offer, even
+    /// when a single transaction spans the entire delivery.
+    static func completedPickup(_ root: URL) throws {
+        let ledger = try VillageLedger(directory: root)
+        let start = VillageState(seed: 71, streets: streets)
+        try ledger.commit(start, events: [])
+        var end = start
+        let receipts = end.advance(end.schedule.end, streets: streets)
+        var impossible = receipts
+        impossible[1] = Receipt(round: 0, event: .received, tick: receipts[0].tick + 1)
+        try reject(try ledger.commit(end, events: impossible))
+        guard try ledger.restore() == start else { throw Failure.mismatch }
+        try ledger.commit(end, events: receipts)
+        guard try ledger.restore() == end else { throw Failure.mismatch }
+    }
+
+    static func movedPickup(_ root: URL) throws {
+        let ledger = try VillageLedger(directory: root)
+        var state = VillageState(seed: 71, streets: streets)
+        let receipts = state.advance(state.schedule.take, streets: streets)
+        try ledger.commit(state, events: receipts)
+        let saved = state
+        state.advance(1, streets: streets)
+        // Both snapshots show the tray in the forge. Only the time of
+        // the already journalled pickup has changed in the forged copy.
+        let data = try JSONEncoder().encode(state)
+        var payload = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        var job = payload["job"] as! [String: Any]
+        job["pickup"] = state.job.pickup == 128 ? 127 : state.job.pickup + 1
+        payload["job"] = job
+        let edited = try JSONSerialization.data(withJSONObject: payload)
+        let forged = try JSONDecoder().decode(VillageState.self, from: edited)
+        guard forged.valid, forged.goods == saved.goods, forged.schedule.take != saved.schedule.take,
+              forged.job.seed == saved.job.seed else { throw Failure.mismatch }
+        try reject(try ledger.commit(forged, events: []))
+        guard try ledger.restore() == saved else { throw Failure.mismatch }
+        try ledger.commit(state, events: [])
+        guard try ledger.restore() == state else { throw Failure.mismatch }
+    }
+
+    static func retainedPickup(_ root: URL) throws {
+        var state = VillageState(seed: 87, streets: streets)
+        var receipts = [Receipt]()
+        for _ in 0..<130 { receipts += state.advance(state.schedule.end, streets: streets) }
+        do {
+            let ledger = try VillageLedger(directory: root)
+            try ledger.commit(state, events: receipts)
+            guard try ledger.restore() == state else { throw Failure.mismatch }
+        }
+        // Trip two is now the first of the 128 retained rounds. Preserve
+        // its event order and key while shortening the pickup to one tick.
+        try sql(root, """
+            UPDATE deliveries SET tick=(SELECT tick+1 FROM deliveries WHERE trip=2 AND event='offered')
+            WHERE trip=2 AND event='received'
+            """)
+        let reopened = try VillageLedger(directory: root)
+        try reject(try reopened.restore())
+    }
+
     static func corrupt(_ root: URL, _ damage: String) throws {
         _ = try seed(root)
         try sql(root, damage)
@@ -169,6 +228,9 @@ struct RecoveryTests {
             ("stale first write after restart", stale),
             ("pickup with missing receipt", { try receipt($0, missing: true) }),
             ("pickup with wrong timestamp", { try receipt($0, missing: false) }),
+            ("impossible pickup in completed trip", completedPickup),
+            ("changed time of committed pickup", movedPickup),
+            ("corrupt pickup after compaction", retainedPickup),
             ("orphan receipts", { try corrupt($0, "DELETE FROM village") }),
             ("orphan snapshot", { try corrupt($0, "DELETE FROM deliveries") }),
             ("corrupt snapshot", { try corrupt($0, "UPDATE village SET state=zeroblob(65537)") }),
