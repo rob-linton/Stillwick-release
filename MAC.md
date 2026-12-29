@@ -22,7 +22,7 @@ This builds and locally signs both bundles, opens the build folder and starts th
 
 A new village opens with the apprentice on her way to the forge. The rolls arrive about ten seconds in. The smith picks them up, and the cat watches from the bakery wall. A single 30-second preview shows only part of a round. Watch a little longer to see trips along the outer streets.
 
-Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. Two-process tests pass locally. Access from Apple's installed saver host still needs verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
+Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), the installed saver resumed the same errand on both displays. Other systems still need verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
 
 ## Arrange the street
 
@@ -34,9 +34,9 @@ Both hosts use the display arrangement in macOS. Mirrored screens share one view
 | Two | The primary display keeps the market. A neighbour on the left shows the [post office and tram](Motion/West.mp4). A neighbour on the right shows the [canal baths](Motion/East.mp4). |
 | Three | Post office, market and baths in order of horizontal centre. Ties go from top to bottom. |
 
-Destinations follow the windows that can play. A fully covered desktop panel pauses independently. Both walkers use the visible extension. With two extensions they trade sides on successive rounds. A crossing already under way can finish off camera. If you make the ultrawide the primary display, the animated market keeps its pavement in view and crops more sky.
+Destinations follow the windows that can play. A fully covered desktop panel releases its movie and actors. Uncovering it while working reveals the painting until motion resumes. Visible windows that settle together keep their poses from one shared instant. Both walkers use the visible extension. With two extensions they trade sides on successive rounds. A crossing already under way can finish off camera. If you make the ultrawide the primary display, the animated market keeps its pavement in view and crops more sky.
 
-Only the market has an audio track. Both hosts keep a still image on battery, in Low Power Mode, under serious heat or with Reduce Motion enabled. Additional decoders cost energy. The fanless Air baseline still needs measurement.
+Only the market has an audio track. Both hosts keep a still image on battery, in Low Power Mode, under serious heat or with Reduce Motion enabled. The desktop waits for 60 healthy seconds after a memory or thermal warning, or 30 after another power or motion restriction clears. A preview refused during recovery is discarded. Additional decoders cost energy. The fanless Air baseline still needs measurement.
 
 ## Work locally
 
@@ -63,8 +63,10 @@ For focused checks without opening visible windows, choose one mode.
 | Command | Check |
 | --- | --- |
 | `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, active and resting process memory, CPU time and a frozen calendar. |
+| `bash Mac/test-live.sh --rest` | Extend the village trace with ten minutes at rest. Sample process CPU time, movie positions, animation keys, memory and village state on each side of a single wait. |
 | `bash Mac/review.sh` | Make a 33-second silent edit of the handoff and both walkers on each street. Requires the Motion dependencies and FFmpeg. |
-| `bash Mac/test-live.sh --queues` | Play three movie queues offscreen and check which can enable sound with player volume held at zero. |
+| `bash Mac/test-live.sh --queues` | Check three queues and a single muted test sound route. Inject two decoder stalls on one street, cover and uncover a resting desktop, and test a manual retry after failure. |
+| `bash Mac/test-live.sh --cycles` | Run 100 launches in an isolated AppKit host, with preview, interrupted starts, mock display changes and memory checks. Allow several minutes without input on external power. Real input can interrupt this test. |
 | `bash Mac/test-live.sh --remote` | Give the built saver each connected screen's dimensions in reverse order. Simulate windows that all report the primary display. Detach the video layers during startup and check reattachment, size, movie selection and shutdown. |
 | `bash Mac/test-live.sh --remote --sound` | Repeat with audible ambience through the first koi splash using a temporary preference in the test process. |
 

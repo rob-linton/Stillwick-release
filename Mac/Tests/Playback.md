@@ -235,7 +235,43 @@ One optimized, muted offscreen run per build. Both used the same two display siz
 
 Stage 05 recorded 176 movement samples, both walkers on East, 71 distinct forge cells and 130 cat cells. The saved clock, inventory and schedule held still with no remaining presentation deadline after the last pause. A paused stage keeps a small copy of the current drawings. Resuming after the last view pauses requires another atlas decode.
 
-These are single-process observations. They exclude WindowServer and other services, and no GPU, power or battery trace was collected. Physical three-display playback, the installed sandbox handoff, audible playback of the new build, pressure transitions and the baseline hardware matrix remain unverified.
+These are single-process observations. They exclude WindowServer and other services, and no GPU, power or battery trace was collected. Physical three-display playback, the installed sandbox handoff, audible playback of the new build, pressure transitions and the baseline hardware matrix remained unverified in that trial.
+
+### Installed Stage 05 and companion
+
+30 December 2026 AEDT · `d71652c` · M3 Pro with 36 GiB on external power · macOS 27.3.1 (26C91). The installed saver used the built-in market at 1728 × 1117 points and East on the right-hand 3440 × 1440 external display. The menu app stayed open. The system host logged a sound-enabled market and a silent East. A system output sample contained birds and bells. The installed run used the user's sound preference.
+
+After dismissal the first checkpoint held 3,966 ticks. The next shared scene held 3,968 ticks and the same errand with four rolls already delivered. A later check captured the stopped ledger and both startup messages independently. They had the same village, seeds, errand and inventory. Only elapsed time and the position within the errand advanced.
+
+| Observation | Elapsed ticks | Rolls received at forge |
+| --- | ---: | ---: |
+| Saved before launch | 4,672 | 4 |
+| First market projection | 4,672 | 4 |
+| Both screens participating | 4,674 | 4 |
+| Saved after about 8 minutes 52 seconds | 36,576 | 32 |
+
+The installed host prepared its two views 40 ms apart. At 01:23:58 input dismissed the run. Both views stopped and the final save remained at 36,576 during the following idle interval. The host process stayed resident. The comparison used read-only snapshots, host events and scene messages. It checks continuity of the simulation and sound routing. It cannot establish that every frame reached the glass or that a different display layout will receive the same permissions.
+
+At 01:24:05 the macOS login service requested a lock as the saver faded. The OS requested two more remote starts at 01:24:06 after the full engine had exited. There was no new saved time. A later visible desktop check reached the exposure gate while this session was locked. The selected saver and 600-second delay were still configured. A locked interval cannot establish an automatic launch from a working desktop or a password-free return.
+
+### Overnight development checks
+
+These runs used isolated test processes and unchanged artwork. The installed session above ran the earlier build.
+
+- At `c77a61f`, [100 launches](LiveCycles.swift) completed on two simulated panels in 262.9 seconds, including alternating start order, a 36 ms stagger and five size swaps. Four earlier starts were cancelled during preparation. A thumbnail stayed still. Sampled RSS peaked at 1,339.8 MiB in playback. At 380 ms after dismissal RSS rose from 111.2 MiB on cycle 1 to 124.6 MiB on cycle 100, with a peak of 124.9 MiB. Input interrupted an earlier trial after at least 80 cycles. This is a separate AppKit host. The installed 100-cycle release gate remains open.
+- At `7e47d55`, a repeat of the two-panel test completed 100 launches in 267.4 seconds. Peak sampled active RSS was 1,322.0 MiB and the peak after dismissal was 108.0 MiB. The session was locked and a separate offscreen rest check was asleep throughout the cycles. Treat the two memory runs as independent observations.
+- [Route checks](Stage05/ContinuityTests.swift) covered 19 joins and six combinations of street and return route. At the river shortcut, the old transition shifted both supporting shoes by over 10 drawing pixels in a tick. The corrected turn keeps a shoe planted and the largest single change in head pitch fell from 8.64° to 0.61°. The tests check keyframes, contacts and estimated hip alignment. Individual profile drawings can still change discretely.
+- [Recovery](Stage05/RecoveryTests.swift) passed 13 cases with temporary data, including an interrupted pickup, conflicting writes, compaction and restart. A separate [handoff test](Stage05/HandoffTests.swift) checked late replies. A fraction left over at pause had put the owner one tick ahead of the reader at pickup. Both now start at the same whole tick. A delayed reply at 1.86 seconds could not revive an expired presentation.
+- [Three queues](LiveQueues.swift) exercised a stalled player, one repair at the current phase and a second stall. The affected wing reverted to the silent illustration and the market kept playing. [Desktop rest](LiveDesktopRest.swift) verified that a formerly covered panel did not show a stale actor when exposed. Three paused stages retained 1,255,680 bytes of copied sprite pixels in the early pause test. That figure excludes the films, backgrounds, masks and other process memory.
+- [Changing streets](Stage05/ChangingStreetsTests.swift) checked 2,471 changes one tick either side of decisions and at the boundaries themselves. Additional early and late reconnects tested both wings with a serialized state between visibility changes. A returning wing could recover its pending walk before departure. Returning after the decision did not start a walk halfway through. The smith kept the same short rest when a visit was cancelled.
+- The [host check](../Playback/SaverHost.swift) now pins the full-screen process before the window-ordering delay. A simulated missing host and a terminated generation were refused. The installed Apple service still needs to demonstrate that it can resolve the correct process at that point, both with the companion present and without it.
+- The muted [two-panel trace](LiveVillage.swift) preceding the ten-minute rest test showed 176 movement samples, both walkers on East, 69 forge and 122 cat cells over 70.2 seconds. Peak sampled process RSS was 1,294.8 MiB, with CPU after warm-up at 4.40% of one core. The films were playing offscreen in a test process. The measurement excludes other processes and cannot establish energy consumption.
+
+### Ten minutes at rest
+
+After the 70.2-second run above, [the test host](LiveRest.swift) paused both views together, allowed one second to drain and took a baseline. A single suspending wait let the process rest without periodic sampling. The two measurements 600.21 seconds apart showed the same movie positions, a frozen village at tick 4,206, muted players, no actor animation keys and no pending village deadline. Process CPU time increased by 0.0661 seconds, averaging 0.0110% of one core. Resident memory measured 100.0 MiB before the wait, 47.6 MiB after it and 47.1 MiB one second after detaching the views.
+
+This was a muted, offscreen process at `7e47d55` on the M3 Pro. The Mac was locked. An independent launch stress test ran during part of the interval. The two samples do not count intermediate callbacks, measure physical footprint, or establish an energy budget for the installed system or the baseline Air.
 
 ## Remaining checks
 
