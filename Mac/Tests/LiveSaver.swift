@@ -60,6 +60,8 @@ extension LivePlayback {
         view.startAnimation()
         defer { view.stopAnimation() }
         try await Task.sleep(for: .milliseconds(250))
-        guard video.player == nil else { throw Failure("Saver preview started a decoder") }
+        guard video.player == nil, walkStage(video) == nil else {
+            throw Failure("Saver preview started playback or a resident")
+        }
     }
 }

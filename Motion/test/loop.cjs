@@ -11,6 +11,7 @@ const { makeStreet } = require('../build/street.cjs');
 const { eastPeriod } = require('../effects/rail/timetable.cjs');
 const checkRiver = require('./river.cjs');
 const checkTrams = require('./tram.cjs');
+const checkResident = require('./resident.cjs');
 
 function checkMotion(id) {
   const draw = require('../effects/' + id + '.cjs');
@@ -46,6 +47,7 @@ async function check() {
   effects.forEach(checkMotion);
   checkRiver();
   checkTrams();
+  await checkResident();
   const scene = await makeScene();
   const first = Buffer.from(scene(0).data());
   scene(18);

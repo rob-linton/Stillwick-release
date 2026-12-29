@@ -8,6 +8,8 @@ Look above the bakery for the mill and watch the connecting rod in the forge on 
 
 The tram rounds the bend below the treehouse and passes behind the pillars on the far track. Above the baths the gold carriage makes one round trip every 90 seconds. It sets out uphill at 2.5 seconds and returns at 43.5 seconds, leaving 41 and 49 seconds between departures. In the west the green car waits under the station clock for three seconds on one visit and 5.4 seconds on the next.
 
+The [bakery apprentice](residents/README.md) is a separate animated layer in the native Mac builds. The browser player and the three street movies show the scenery on its own.
+
 ## How playback works
 
 The preview plays one H.264 movie with a stereo AAC track. At 24 frames per second it contains 1,080 frames. The export discards the rightmost column of the 1585 × 992 painting for an even 1584 × 992 frame. The twelve [artwork sections](../Backgrounds/Market/Skygarden/README.md) stay intact.

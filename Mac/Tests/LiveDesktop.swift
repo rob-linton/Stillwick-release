@@ -42,6 +42,7 @@ extension LivePlayback {
         try await wait("Display sleep did not stop playback") {
             checks.allSatisfy { $0.1.rate == 0 && $0.1.isMuted }
         }
+        for (video, _) in checks { try checkRest(video) }
         center.post(name: NSWorkspace.screensDidWakeNotification, object: nil)
         try await Task.sleep(for: .milliseconds(150))
         guard checks.allSatisfy({ $0.1.rate == 0 }) else { throw Failure("Preview resumed after wake") }

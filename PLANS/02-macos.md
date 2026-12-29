@@ -4,6 +4,8 @@ The screensaver and desktop need different hosts. They can share a renderer, a c
 
 The [native playback prototype](../DESIGN/build-and-playback.md) uses a separate MP4 for each stretch of street in both hosts. It tests display, pause and dismissal before introducing resident state. An [AVPlayerLooper](https://developer.apple.com/documentation/avfoundation/avplayerlooper) supplies frames independently of the future simulation.
 
+Stage 04 adds a [scripted delivery](../Motion/residents/README.md) to the market. The desktop and saver each remember a playback offset in their own preferences. They share the drawings and route. The single clock, ownership of the goods, handoff between hosts and installed transport tests below remain open.
+
 Use the [macOS display arrangement](../Mac/Shared/StreetPanel.swift) to place up to three panels. One screen shows Skygarden. With two, keep the market on the primary screen and show West on a left neighbour or East on a right neighbour. With three, read from left to right regardless of the primary screen. West has the post office and tram, Skygarden the market and East the baths. Where horizontal centres coincide, read from top to bottom.
 
 Check each panel's visibility independently. A covered desktop panel pauses while an exposed neighbour can keep playing if power and activity permit. Share one desktop eligibility check and stop polling when all panels are covered. Verify the installed saver separately, especially where two screens have identical dimensions.

@@ -15,6 +15,7 @@
 | --- | --- |
 | Artwork and motion | Assemble the editable paintings and effects offline. The market and West loop for 45 seconds at 24 fps. East loops for 90 seconds at 25 fps to space out the tram and match the 50 Hz test display. These export settings can change. The playback copies stay in ordinary Git so the repository ZIP plays offline. |
 | Native prototype | Use the same [street layout](../PLANS/02-macos.md) for the screensaver and optional desktop. Fill up to three displays, cropping each panel to its screen. Keep desktop clicks available to Finder. Pause on work, dismiss the saver immediately and retain a still fallback. Treat the two hosts as separate test cases. |
+| First resident | Both native hosts place [the bakery apprentice](../Motion/residents/README.md) over the market. Core Animation plays the drawings and route independently of the movie. Each host saves its own position on pause and uses a standing pose at rest. |
 | Living village | Keep one calendar, household history and sound mix across views. Use cached gestures for natural stops. Stop recurring drawing, inference and audio at rest. |
 
 Only the Skygarden market carries stereo sound. Start silent and let people enable sound separately for the desktop and full saver. Keep System Settings previews still and silent.

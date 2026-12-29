@@ -8,6 +8,10 @@
 
 On an Apple silicon Mac running macOS 15 or later, double-click **Build-Stillwick.command**. Choose **Try Motion for 30 Seconds** from the leaf menu while connected to power. Open **Build/Stillwick.saver** to install the separate screen saver. [Setup, local development and checks](MAC.md)
 
+## The first delivery
+
+In the native app and screen saver, look for the red scarf on the market towpath. The bakery apprentice brings bread to the forge, pauses by the river and walks up onto the bridge. Watch the basket empty as the rolls appear on the stool. [Edit the resident, route and delivery](Motion/residents/README.md)
+
 ## Skygarden at work
 
 [![The workshop, mill and floating garden at sunrise](Motion/sky.jpg)](Motion/Skygarden.mp4)
@@ -45,7 +49,7 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
-**Available now** — native desktop and screen saver prototypes, the Skygarden movie, two illustrated sound studies and the engineering plans. Both Mac hosts play a pre-rendered loop. The shared simulation, local AI and on-device energy measurements are future work.
+**Available now** — native desktop and screen saver prototypes with one scripted resident, the Skygarden movie, two illustrated sound studies and the engineering plans. Both Mac hosts play the resident independently of the street movies. The shared simulation, local AI and on-device energy measurements are future work.
 
 | Planned experience | How it works |
 | --- | --- |

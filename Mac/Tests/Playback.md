@@ -64,6 +64,17 @@ An extended desktop preview stopped early and another attempt found a covered de
 
 Layout tests placed the 3440 × 1440 display to the left of the primary MacBook, including a simulated saver host reporting the primary for both views. West went to the ultrawide and the market stayed on the MacBook. The physical arrangement stayed unchanged.
 
+## Stage 04 · The first delivery
+
+29 December 2026 · `stage-04/first-resident` based on `fb4f249` · same M3 Pro, macOS and two extended displays as above.
+
+- Both local builds passed signature and resource checks. The existing street movies were unchanged. The four resident files added about 3 MiB to each bundle on disk. The native tests checked sprite orientation, foot placement, proportional crop, requested frame rate, duplicate callbacks and progress across pauses and relaunches.
+- The motion suite rebuilt 151 distinct drawings and compared the artwork and route to the bundled files. It checked one handoff per circuit, basket contents, bridge railings and a standing pose at rest. FFmpeg decoded the complete 1,686-frame review export with its stereo soundtrack.
+- The visible desktop and windowed saver tests observed changes in both position and pose on the market. East had no apprentice. After the final layer-order, facing and frame-rate adjustments, the running installed Stage 03 saver covered the desktops and test windows, preventing another visible pass.
+- On the final build, `bash Mac/test-live.sh --queues` verified movement before and after a pause, no resident animation at rest, one audio route with test volume at zero and full teardown. `bash Mac/test-live.sh --remote` verified changing poses and position in the simulated 1728 × 1117 market view, a separate 3440 × 1440 East view and dismissal. Both checks used offscreen windows.
+
+Stage 04 has not run in Apple's full-screen host. The two bookmarks are local to their respective hosts. Cross-host handoff, actual compositor frame cadence and energy consumption remain unmeasured.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

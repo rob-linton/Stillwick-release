@@ -14,7 +14,7 @@ for media in "$PWD"/Build/Stillwick.app/Contents/Resources/*; do
 done
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library \
     -framework AppKit -framework AVFoundation -framework ScreenSaver -framework IOKit \
-    Mac/Shared/*.swift Mac/Desktop/*.swift Mac/Tests/Live*.swift -o "$tmp/StillwickLive"
+    Mac/Shared/*.swift Mac/Resident/*.swift Mac/Desktop/*.swift Mac/Tests/Live*.swift -o "$tmp/StillwickLive"
 case "$*" in
     "") echo "Expose the desktops and avoid input during the short saver check." ;;
     --queues|--remote) ;;

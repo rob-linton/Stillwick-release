@@ -6,6 +6,8 @@
 
 The butcher wraps a parcel, a market trader weighs fruit, a baker opens the shutters and a blacksmith repairs a cart. Follow the goods to the next person. Add growers, carriers, carpenters, tailors, cobblers and other shopkeepers as the town grows. Give people places to meet, sit down and do nothing.
 
+The [first walking resident](../Motion/residents/README.md) wears an indigo coat and red scarf. Follow the bakery apprentice's basket to the forge. The rolls stay on the stool while she takes the empty basket to the bridge and watches the river.
+
 ## Keep people recognisable
 
 Day and night change who is outside. Over many visits, let neighbours meet and form friendships, couples marry and children grow into adults. Retain a distinctive gait, scarf or habit through changes of age and trade. When an elder dies, show the loss through a closed shop, a funeral attended by familiar faces and a quieter table afterwards.
