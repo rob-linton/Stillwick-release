@@ -1,5 +1,6 @@
 'use strict';
 const {createCanvas}=require('@napi-rs/canvas');
+const checkDrawingMemory=require('./drawing-memory.cjs');
 const {performance}=require('./acting.cjs');
 const {torso,face}=require('./drawings.cjs');
 const hairLayer=require('./hair-layer.cjs');
@@ -29,6 +30,7 @@ function sheet(width,height,foot,density,paint,pivot=width/2){
     const columns=Math.min(Math.floor(side/w),Math.ceil(Math.sqrt(poses.size*height/width)));
     const rows=Math.ceil(poses.size/columns);
     if(rows*h>side) throw Error('Too many drawings for one sheet of '+width+' × '+height);
+    checkDrawingMemory(0);
     const canvas=createCanvas(columns*w,rows*h);
     const c=canvas.getContext('2d');
     c.scale(w/width,h/height);
@@ -37,6 +39,7 @@ function sheet(width,height,foot,density,paint,pivot=width/2){
       c.translate(id%columns*width+pivot,Math.floor(id/columns)*height+foot);
       paint(c,p);
       c.restore();
+      checkDrawingMemory(id+1);
     }
     return {canvas,layout:{width,height,pivot,foot,columns,rows}};
   }

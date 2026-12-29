@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { join } = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { build } = require('../residents/atlas.cjs');
+const checkDrawingMemory = require('../residents/drawing-memory.cjs');
 const { renderer } = require('../residents/render.cjs');
 const timeline = require('../residents/delivery.cjs');
 const market = require('../residents/market.cjs');
@@ -126,6 +127,9 @@ async function checkPresentation(bread) {
 }
 
 module.exports = async function checkResident() {
+  // Exercise the export limit without allocating a large bitmap.
+  assert.doesNotThrow(()=>checkDrawingMemory(16,3*1024**3));
+  assert.throws(()=>checkDrawingMemory(17,4*1024**3),/drawing 17 with 4096 MiB/);
   const { atlas,steps,heads,hair,manifest }=build();
   const bread=require('../residents/bread.cjs')();
   assert.deepEqual(data,manifest,'Delivery.json is out of date');

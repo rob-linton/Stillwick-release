@@ -169,6 +169,12 @@ One offscreen resident probe verified 17,956 sprite presentations at 4,489 times
 
 One probe measured 927.11 MiB of image rows, up from 752.80 MiB. Decode took 1,491 ms and setup took 1,771 ms overall. RSS increased by 1,081.22 MiB. Active RSS was 1,099.16 MiB and paused RSS was 1,099.30 MiB. This sample excludes the movies, host and WindowServer. It does not measure energy consumption on either Mac.
 
+### Interrupted export and system preview
+
+The first long-hair export on 29 December retained full torso sheets while preparing the masks. The Mac’s memory reports at 21:43:36 and 21:43:54 AEDT showed Node as the largest process, reaching about 71.6 GiB. The first report lists WallpaperAgent among the terminated processes. This happened during authoring, before installing the new saver. Rob reported a lock and the loss of the Stillwick selection. These observations do not establish exactly what caused the selection to change.
+
+The corrected exporter copies a single torso drawing at a time. The successful export peaked at 3,292,807,168 bytes of resident memory. The installed bundle matched the signed build. The 21:50 full-screen attempt did not confirm Stillwick playback. The system store subsequently showed Sequoia. A full-screen test of the new artwork and live sound on both displays remains open.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

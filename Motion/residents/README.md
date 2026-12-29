@@ -44,6 +44,8 @@ node Motion/residents/preview.cjs Build/First-Delivery.mp4
 
 Keep the generated `Apprentice.png`, `Head.png`, `Hair.png`, `Steps.png`, `StepsStone.png`, `MarketMask.png`, `BridgeMask.png`, `Loaves.png` and `Delivery.json` with the sources in ordinary Git. Both Mac bundles copy those files directly. The review movie combines the same drawings with the existing market sound for inspection. It is outside the playback path.
 
+The exporter checks process memory between drawings and stops at a sample of 4 GiB or more. This covers native canvas allocations as well as the JavaScript heap. A single allocation can exceed that threshold before the next check. When cutting a mask from a sheet, copy only the required cell into a reusable canvas.
+
 ## Native playback
 
 The [presenter](../../Mac/Resident/ResidentPresenter.swift) loads artwork off the main thread when the market begins playing. The [layer](../../Mac/Resident/ResidentLayer.swift) follows the market's proportional crop. [Core Animation](../../Mac/Resident/DeliveryAnimation.swift) moves the figure and changes the drawing with a 60 fps preference. Actual display cadence depends on the host. The resident adds no timer, movie player or sound source.
