@@ -6,6 +6,10 @@ Open [index.html](index.html) from the extracted folder and press Play. The 45-s
 
 Look above the bakery for the mill and watch the connecting rod in the forge on the right. The small chimney on the left releases pressure every nine seconds. Swallows cross the roofs in five flights. Follow a petal downstream under the bridge. The first koi lands at 7.5 seconds.
 
+The red post boat descends between the orrery and the floating garden, flies above the rope bridge and slips behind the tea house. Look for the swinging croissant outside the bakery and the pennants above each street. The market and both extensions share a palette of terracotta roofs and weathered copper. The hill streets and their morning light are assembled once per export.
+
+The western windmill turns above the postal station. Across the market a smaller mill stands beside the old cherry shrine. Follow the water falling from the stone terraces to the point where it breaks into mist. The high eastern garden has two open arches and an observation beacon. A few smaller orchards drift in the distance.
+
 The tram rounds the bend below the treehouse and passes behind the pillars on the far track. Above the baths the gold carriage makes one round trip every 90 seconds. It sets out uphill at 2.5 seconds and returns at 43.5 seconds, leaving 41 and 49 seconds between departures. In the west the green car waits under the station clock for three seconds on one visit and 5.4 seconds on the next.
 
 The [bakery apprentice](residents/README.md) is a separate animated layer in the native Mac builds. The browser player and the three street movies show the scenery on its own.
@@ -35,6 +39,13 @@ The renderer runs only at export. Video decoding and display still use energy. M
 | [wind](effects/wind.cjs) and [petals](effects/petals.cjs) | Streamers, wind bells, petals and leaves |
 | [steam](effects/steam.cjs) | Chimney billows and pressure releases |
 | [birds](effects/birds.cjs) | Swallow routes, banking and wing beats |
+| [Hillsides](effects/village/roofs.cjs), [gables](effects/village/gables.cjs), [towers](effects/village/belfry.cjs) and [foliage](effects/village/foliage.cjs) | Streets behind the market, baths and post office, with separate silhouettes and atmospheric depth |
+| [Bakery](effects/village/bakery.cjs) and [pennants](effects/village/bunting.cjs) | Hanging sign, moving shadow and three spans of cloth |
+| [Post boat](effects/post/boat.cjs), [enamel](effects/post/enamel.cjs) and [drive](effects/post/drive.cjs) | Hull, fittings, wings and propeller |
+| [Flight](effects/post/flight.cjs) and [wind](effects/post/wind.cjs) | Flight path, tea house roof, pennant and vapour |
+| [Sky](effects/aerial/sky.cjs), [islands](effects/aerial/gardens.cjs) and [shrine](effects/aerial/shrine.cjs) | Island positions, scale and drift in each painting. Cache the stationary part of each garden during export |
+| [Terraces](effects/aerial/terrace.cjs), [falls](effects/aerial/falls.cjs) and [mill](effects/aerial/mill.cjs) | Cistern, exposed bedrock, crystal light, streams, sails and pump |
+| [Arcade](effects/aerial/arcade.cjs), [tree](effects/aerial/tree.cjs), [vines](effects/aerial/arcade-garden.cjs) and [high walk](effects/aerial/walkway.cjs) | Eastern ruins, canopy, hanging gardens and swinging glass pendants |
 | [Carriage](effects/rail/car.cjs) and [timetable](effects/rail/timetable.cjs) | Shared tram artwork and independent departure and stop times |
 | [Market](effects/rail/market.cjs), [East](effects/rail/east.cjs) and [West](effects/rail/west.cjs) | Track alignment, perspective and visibility along each route |
 | [Eastern pass](effects/rail/east-pass.cjs) | Distant hills behind the original painted tram |

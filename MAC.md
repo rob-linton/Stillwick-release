@@ -20,7 +20,7 @@ This builds and locally signs both bundles, opens the build folder and starts th
 2. To see automatic motion, leave Finder frontmost and the desktop visible for 60 seconds without input. Returning to work pauses playback. **Show Desktop Background** toggles the whole overlay. Quitting restores the normal desktop immediately.
 3. Choose **Install Screen Saver…** or double-click **Build/Stillwick.saver**. Follow the macOS installation prompt and select Stillwick in **System Settings → Screen Saver**. To hear the full saver, choose **Options… → Play screen saver sounds → OK**. The small settings thumbnail stays still and silent. The macOS inactivity delay is separate from the desktop app's timer.
 
-Look for the apprentice on the market screen. A first run starts on the way to the forge. The loaves arrive about eight seconds in. The walk lasts just over 70 seconds, so a single 30-second preview shows only part of it. On pause the apprentice plants both feet. Each host remembers its own position and resumes there on its next run.
+Look for the apprentice on the market screen. A first run starts on the way to the forge. The loaves arrive about ten seconds in. The walk lasts about 74 seconds, so a single 30-second preview shows only part of it. On pause the apprentice plants both feet. Each host remembers its own position and resumes there on its next run. A change in the walk's duration starts a fresh trip.
 
 ## Arrange the street
 

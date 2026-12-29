@@ -8,6 +8,18 @@ The butcher wraps a parcel, a market trader weighs fruit, a baker opens the shut
 
 The [first walking resident](../Motion/residents/README.md) wears an indigo coat and red scarf. Follow the bakery apprentice's basket to the forge. The rolls stay on the stool while she takes the empty basket to the bridge and watches the river.
 
+Let her personality show even at street scale. The sweep of her fringe, loose bun and wheat pin should stay recognisable from behind. Use the embroidered cuffs, pleated apron and little enamel clasp for closer views. Let a glance or smile carry the moment when she notices something in the water.
+
+Give the apprentice a tall, slim silhouette, longer legs and a narrower coat. Check her proportions beside the counters, the forge tread and the stone rail. Her hand should reach the same stool, and the bread basket should keep its shape as she turns.
+
+Watch the feet against individual paving stones. Each supporting shoe should stay on its stone through a stride or turn. Let the painted light on the street show beneath her feet without adding oval shadows under the shoes. Place each step on a tread, keep the basket in one hand and check the bridge rails both on the crossing and on the path in front.
+
+Watch her look into a turn before she shifts her shoulders. The full basket stays close, the empty basket swings, and the scarf trails both. Let her hands finish the delivery. Follow the paper tray from the basket to the stool without a jump. At the river she can watch, blink and smile while both feet stay planted.
+
+Give a reversal enough space for several short steps. Carry her weight round the planted shoe. On the bridge she walks into the lookout, pauses facing the water and walks back along the nearer side. On the way home she rounds the junction in one continuous stride sequence. Save a stop for an action worth watching.
+
+Keep an easy stride even where the paving opens out. Watch a turn in both directions at half speed. The far eye slips behind the nose, the cheek disappears under the curl and the wheat pin stays on the same side. Light moves across her sleeves and stockings as she turns. The satchel comes around the edge of the coat gradually.
+
 ## Keep people recognisable
 
 Day and night change who is outside. Over many visits, let neighbours meet and form friendships, couples marry and children grow into adults. Retain a distinctive gait, scarf or habit through changes of age and trade. When an elder dies, show the loss through a closed shop, a funeral attended by familiar faces and a quieter table afterwards.

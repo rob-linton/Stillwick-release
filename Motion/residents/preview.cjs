@@ -15,10 +15,10 @@ async function preview() {
     '-nostdin','-v','error','-n','-stream_loop','-1','-i',join(__dirname,'../Skygarden.mp4'),
     '-f','rawvideo','-pix_fmt','rgba','-s','1584x992','-r',String(fps),'-i','pipe:0',
     // Rebuild video timestamps at the loop boundary, independent of AAC padding.
-    '-filter_complex','[0:v]setpts=N/('+fps+'*TB)[street];[street][1:v]overlay=shortest=1:format=yuv420[v]',
+    '-filter_complex','[0:v]setpts=N/(24*TB),fps='+fps+'[street];[street][1:v]overlay=shortest=1:format=yuv420[v]',
     '-map','[v]','-map','0:a:0','-af','atrim=end_sample=2160000,aloop=loop=-1:size=2160000,afade=t=out:st='+(seconds-.7)+':d=0.7',
-    '-t',String(seconds),'-c:a','aac','-b:a','160k','-c:v','libx264','-crf','16',
-    '-preset','veryfast','-threads','4','-movflags','+faststart',file
+    '-t',String(seconds),'-c:a','aac','-b:a','160k','-c:v','libx264','-r',String(fps),'-crf','15',
+    '-preset','veryfast','-threads','6','-movflags','+faststart',file
   ],{stdio:['pipe','ignore','inherit']});
   const finished=once(encoder,'close');
   encoder.stdin.on('error',()=>{});

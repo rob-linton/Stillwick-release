@@ -3,10 +3,14 @@ const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const assert = require('node:assert/strict');
+const roofs = require('../effects/village/roofs.cjs');
 const duration = 45;
 const root = path.resolve(__dirname, '../..');
 const scene = path.join(root, 'Backgrounds/Market/Skygarden');
-const effects = ['water', 'engine', 'clock', 'wind', 'steam', 'rail/market', 'birds', 'petals'];
+const effects = [
+  'aerial/sky', 'aerial/walkway', 'water', 'engine', 'clock', 'wind', 'steam', 'rail/market',
+  'village/bakery', 'village/bunting', 'post/flight', 'birds', 'petals'
+];
 
 async function assemble() {
   const [size, ...ids] = (await fs.readFile(path.join(scene, 'layout.txt'), 'utf8')).trim().split(/\s+/);
@@ -21,6 +25,7 @@ async function assemble() {
     assert.equal(layer.height,h);
     ctx.drawImage(layer,0,0);
   }
+  roofs(ctx,'Skygarden');
   // Freeze the assembled artwork once. Only the export process draws effects.
   return loadImage(canvas.toBuffer('image/png'));
 }

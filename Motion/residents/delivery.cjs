@@ -1,70 +1,66 @@
 'use strict';
-const {path}=require('./path.cjs');
-const {bakery,smith,lookout,landing,crest,doorstep,towpath,canal,bend,bridge,home}=require('./market.cjs');
+const {walk,standing}=require('./footfalls.cjs');
+const {facing,delta,smooth}=require('./path.cjs');
+const timing=require('./timing.cjs');
+const {doorstep,towpath,canal,climb,descend,crossing}=require('./market.cjs');
+const {fps}=timing, journey=[];
+let position,full=true,count=0;
 
-const fps=24;
-const journey=[];
-function hold(point,seconds,direction,view,full,action='wait') {
-  journey.push({frames:Math.round(seconds*fps),action,sample(u) {
-    const reach = action==='offer'?u:action==='collect'?1-u:0;
-    const look = action==='watch'?.2*Math.sin(Math.PI*u):action==='glance'?-.19*Math.sin(Math.PI*u):0;
-    const blink=seconds>1 && u>.43 && u<.43+.13/seconds ? 1 : 0;
-    return {point,direction,view,full,reach,look,blink};
-  }});
+function append(action,clip){
+  const segment={...clip,action,full,startFrame:count};
+  journey.push(segment);
+  count+=segment.frames;
+  position=segment.end;
+  return segment;
 }
-function walk(points,dir,full,speed=1) {
-  const route=path(points);
-  const ease=.34; // Accelerate over a fraction of the first and last stride.
-  const span=route.length+ease;
-  const ramp=t=>t<ease?t*t/(2*ease):t-ease/2;
-  journey.push({frames:Math.round(span*fps*1.08/speed),action:'walk',sample(u) {
-    const t=span*u;
-    const distance=t<span/2 ? ramp(t) : route.length-ramp(span-t);
-    const point=route.at(distance), before=route.at(distance-.15), after=route.at(distance+.15);
-    const dy=after[1]-before[1], dx=(after[0]-before[0])*dir;
-    const view=dx<.46*Math.abs(dy) && dy<0 ? 'away' :
-      Math.abs(dy)>.52*dx ? (dy>0?'front':'back') : 'profile';
-    const amount=Math.min(1,t/ease,(span-t)/ease);
-    return {point,direction:dir,view,full,walk:amount,phase:(distance+.25)%1};
+function walkTo(name,clip){
+  if(Math.abs(delta(position.yaw,clip.start.yaw))>.001 ||
+    position.point.some((v,i)=>v!==clip.start.point[i])) throw Error('Disconnected route at '+name);
+  return append(name,clip);
+}
+function hold(seconds,action) {
+  const anchor=standing(position);
+  append(action,{end:position,frames:Math.round(seconds*fps),sample(u) {
+    const reach=action==='offer'?smooth(u):action==='collect'?1-smooth(u):0;
+    return {...anchor,reach};
   }});
 }
 
-// A delivery, an unhurried detour to the bridge, then back for another load.
-hold(bakery,.75,-1,'profile',true,'collect');
-hold(bakery,.25,-1,'front',true);
-hold(bakery,.25,1,'front',true);
-walk([...doorstep,...towpath.slice(1)],1,true);
-hold(smith,.7,1,'profile',true,'offer');
-const handoff=journey.reduce((n,s)=>n+s.frames,0);
-hold(smith,.85,1,'profile',false,'collect');
-hold(smith,1.25,1,'profile',false,'glance');
-hold(smith,.27,1,'front',false);
-hold(smith,.27,-1,'front',false);
-walk(canal,-1,false);
-hold(lookout,.4,-1,'away',false);
-hold(lookout,2.6,1,'profile',false,'watch');
-hold(lookout,.45,1,'away',false);
-walk(bend,-1,false,.91);
-hold(landing,.45,1,'away',false);
-walk(bridge,1,false,.91);
-hold(crest,2.8,1,'front',false,'watch');
-hold(crest,1.75,-1,'front',false,'glance');
-walk([...bridge].reverse(),-1,false);
-hold(landing,.35,-1,'front',false);
-walk(bend.slice().reverse(),1,false);
-hold(lookout,.6,1,'front',false);
-walk(home,-1,false);
-hold(bakery,1.85,-1,'profile',false,'glance');
-hold(bakery,.8,-1,'profile',false,'offer');
+// Every change of direction belongs to a walk. The final footprint of
+// each walk is also the initial stance for the next one.
+const forgeStep=timing.outward.length-3;
+const out=walk([...doorstep,...towpath],timing.outward,
+  {6:-.7,7:-1,8:-1,9:-.58,[forgeStep]:1,[forgeStep+1]:.7},-1);
+position=out.start;
+hold(.85,'collect');
+hold(.53,'steady');
+const outward=walkTo('outward',out);
+const first=outward.startFrame+outward.beats[doorstep.length];
+hold(.34,'settle');
+hold(.86,'offer');
+const delivery=count-first;
+full=false;
+hold(.86,'collect');
+hold(1.05,'thanks');
+walkTo('return',walk(canal,timing.returnTrip,{4:-1,5:-.8}));
+hold(3.1,'river');
+const up=walkTo('uphill',walk(climb,timing.uphill,{},-1));
+const enter=(up.startFrame+up.beats[crossing.enter]-first)/fps;
+hold(3.92,'view');
+hold(1.37,'listen');
+const riser=descend.length-7;
+const down=walkTo('downhill',walk(descend,timing.downhill,
+  {[riser]:.66,[riser+1]:1,[riser+2]:1,[riser+3]:.76}));
+const leave=(down.startFrame+down.beats[crossing.leave]-first)/fps;
+hold(1.72,'counter');
+hold(.87,'offer');
 
-const count=journey.reduce((n,s)=>n+s.frames,0);
-// First-time viewers meet her just past the bakery lamp.
-const first=5.5*fps, delivery=handoff-first;
 function sample(frame) {
-  let i=(frame+first)%count;
-  for(const s of journey) {
-    if(i<s.frames) return s.sample(i/s.frames);
-    i-=s.frames;
-  }
+  const i=((frame+first)%count+count)%count;
+  const clip=journey.find(s=>i<s.startFrame+s.frames);
+  const u=(i-clip.startFrame)/clip.frames;
+  const s=clip.sample(u);
+  const depth=Math.sin(s.yaw),direction=facing(s.yaw);
+  return {...s,direction,depth,across:Math.abs(Math.cos(s.yaw)),full:clip.full,action:clip.action,u};
 }
-module.exports={fps,journey,count,delivery,sample};
+module.exports={fps,journey,count,delivery,first,sample,bridge:{enter,leave}};

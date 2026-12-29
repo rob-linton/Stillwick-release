@@ -19,7 +19,7 @@ if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; t
     exit 1
 fi
 media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
-       Motion/residents/{Apprentice.png,Delivery.json,MarketMask.png,Loaves.png})
+       Motion/residents/{Apprentice.png,Head.png,Steps.png,StepsStone.png,Delivery.json,MarketMask.png,BridgeMask.png,Loaves.png})
 for file in "${media[@]}"; do
     if [[ ! -s "$file" || $(wc -c < "$file") -lt 1024 ]]; then
         echo "Missing artwork or video at $file. Extract the full Stillwick package." >&2

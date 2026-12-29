@@ -18,10 +18,11 @@ async function checkBake(name, source) {
   assert(canvas.data().equals(source.data()), name+' differs from its drawing. Rebuild the resident art.');
 }
 
-function checkCells(atlas) {
+function checkCells(atlas,layout,parts) {
+  const {columns,rows}=layout;
   const w=atlas.width/columns, h=atlas.height/rows, pixels=atlas.data();
-  assert(Number.isInteger(w) && Number.isInteger(h) && w/data.width===h/data.height);
-  const cells = new Set(frames.flatMap(f=>[f.cell,f.rest]));
+  assert(Number.isInteger(w) && Number.isInteger(h) && w/layout.width===h/layout.height);
+  const cells = new Set(parts.flatMap(f=>[f.cell,f.rest]));
   for (const cell of cells) {
     assert(Number.isInteger(cell) && cell>=0 && cell<columns*rows, 'Invalid cel '+cell);
     const start=Math.floor(cell/columns)*h*atlas.width+cell%columns*w;
@@ -32,6 +33,19 @@ function checkCells(atlas) {
       if (alpha && (!x || !y || x===w-1 || y===h-1)) assert.fail('Art touches edge of cel '+cell);
     }
     assert(solid>0, 'Empty cel '+cell);
+  }
+}
+
+// Check the paving just behind the heel in each walking drawing. This
+// catches a shadow baked into the sheet even when the shoe stays planted.
+function checkHeels(steps) {
+  const sheet=data.legs, w=steps.width/sheet.columns, h=steps.height/sheet.rows;
+  const scale=w/sheet.width, pixels=steps.data();
+  const cells=new Set(frames.flatMap(f=>[f.near.cell,f.far.cell]));
+  for(const cell of cells) {
+    const x=cell%sheet.columns*w+Math.round((sheet.pivot-14)*scale);
+    const y=Math.floor(cell/sheet.columns)*h+Math.round(sheet.foot*scale);
+    assert.equal(pixels[(y*steps.width+x)*4+3],0,'Shadow behind heel in cel '+cell);
   }
 }
 
@@ -46,12 +60,16 @@ function checkBasket(atlas) {
     return area;
   }
   const arrives=Math.round(tray.arrives*fps);
-  assert(silhouette(frames[arrives-1])>silhouette(frames[arrives]),'Loaves stayed in the basket');
+  assert(silhouette(frames[arrives-1].torso)>silhouette(frames[arrives].torso),'Loaves stayed in the basket');
 }
 
 function checkJourney() {
-  const stops = [market.bakery,market.smith,market.lookout,market.landing,market.crest];
+  const stops = [market.bakery,market.smith,market.lookout,market.crest];
   for (const [x,y] of stops) assert(frames.some(f=>f.x===x && f.y===y), 'Missed stop at '+[x,y]);
+  // She passes through the landing in stride instead of stopping.
+  const [lx,ly]=market.landing;
+  for (const action of ['uphill','downhill'])
+    assert(frames.some((f,i)=>Math.hypot(f.x-lx,f.y-ly)<1 && timeline.sample(i).action===action));
   const changes=[], strides=new Set(), rests=new Map();
   for (const [i,f] of frames.entries()) {
     const prev=frames.at(i-1), state=timeline.sample(i);
@@ -61,10 +79,10 @@ function checkJourney() {
     // so the same limit applies on the distant bridge and the near pavement.
     assert(Math.hypot(f.x-prev.x,f.y-prev.y)*fps<f.size, label+' jumped');
     assert(Math.abs(f.size-prev.size)*fps<f.size*.5, label+' changed size abruptly');
-    const key=state.view+'-'+state.full;
-    if (!rests.has(key)) rests.set(key,f.rest);
-    assert.equal(f.rest,rests.get(key),label+' rest depends on stride');
-    if (state.walk>.9 && state.view==='profile' && state.full) strides.add(f.cell);
+    const key=[state.direction,Math.round(Math.asin(state.depth)*36/Math.PI),state.full].join('/');
+    if (!rests.has(key)) rests.set(key,f.torso.rest);
+    assert.equal(f.torso.rest,rests.get(key),label+' rest depends on stride');
+    if (state.walk>.9 && state.across>.8 && state.full) strides.add(f.torso.cell);
     if (state.full!==timeline.sample((i+frames.length-1)%frames.length).full) {
       changes.push([state.full,f.x,f.y]);
       if (!state.full) assert.equal(i/fps,tray.arrives,'Loaves arrived out of step with the basket');
@@ -108,13 +126,22 @@ async function checkPresentation(bread) {
 }
 
 module.exports = async function checkResident() {
-  const { atlas,manifest }=build();
+  const { atlas,steps,heads,manifest }=build();
   const bread=require('../residents/bread.cjs')();
   assert.deepEqual(data,manifest,'Delivery.json is out of date');
   await checkBake('Apprentice',atlas);
   await checkBake('MarketMask',require('../residents/occlusion.cjs')());
   await checkBake('Loaves',bread);
-  checkCells(atlas);
+  await checkBake('BridgeMask',require('../residents/occlusion.cjs')(true));
+  await checkBake('StepsStone',require('../residents/stone.cjs')());
+  await checkBake('Steps',steps);
+  await checkBake('Head',heads);
+  checkCells(atlas,data,frames.map(f=>f.torso));
+  checkCells(heads,data.heads,frames.map(f=>f.head));
+  checkCells(steps,data.legs,frames.flatMap(f=>[f.far,f.near]));
+  checkHeels(steps);
+  require('./footwork.cjs')();
+  require('./performance.cjs')();
   checkJourney();
   checkBasket(atlas);
   await checkPresentation(bread);

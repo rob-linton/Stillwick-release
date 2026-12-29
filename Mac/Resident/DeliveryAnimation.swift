@@ -1,15 +1,16 @@
 import AppKit
 import QuartzCore
 
-/// Geometry is authored from the top of the market. The AppKit layer's origin
-/// is at the bottom. Keep feet planted as the same artwork recedes in depth.
-extension Delivery {
-    static let market = CGSize(width: 1584, height: 992)
+/// The drawing starts at the top of the market. AppKit starts at the bottom.
+extension Delivery.Pose {
+    var position: CGPoint { CGPoint(x: x, y: Delivery.market.height - y) }
+}
 
-    func position(_ f: Frame) -> CGPoint { CGPoint(x: f.x, y: Self.market.height - f.y) }
+extension Delivery.Sheet {
+    var anchor: CGPoint { CGPoint(x: pivot / width, y: 1 - foot / height) }
 
-    func bounds(_ f: Frame) -> CGRect {
-        CGRect(x: 0, y: 0, width: width * f.size / 160, height: height * f.size / 160)
+    func bounds(size: CGFloat) -> CGRect {
+        CGRect(x: 0, y: 0, width: width * size / 160, height: height * size / 160)
     }
 
     func rect(_ index: Int) -> CGRect {
@@ -17,11 +18,26 @@ extension Delivery {
         return CGRect(x: CGFloat(index % columns) * w, y: CGFloat(rows - 1 - index / columns) * h,
                       width: w, height: h)
     }
+}
 
-    /// Let Core Animation interpolate travel and depth. Hold each drawing
-    /// and facing until its next change, with no per-frame Swift callback.
-    func walking() -> CAAnimationGroup {
-        let loop = frames + [frames[0]]
+extension Delivery {
+    static let market = CGSize(width: 1584, height: 992)
+
+    // Track the same anatomical leg through a turn. Interpolating from a
+    // near shoe to a far one would briefly pull both feet together.
+    func track(_ part: KeyPath<Frame, Pose>, at frame: Frame) -> Pose {
+        if frame.facing < 0 {
+            if part == \.far { return frame.near }
+            if part == \.near { return frame.far }
+        }
+        return frame[keyPath: part]
+    }
+
+    /// A planted shoe has identical position keys throughout the step. The
+    /// torso can continue moving independently, with no Swift frame callbacks.
+    func walking(_ part: KeyPath<Frame, Pose>, on sheet: Sheet) -> CAAnimationGroup {
+        let poses = frames.map { track(part, at: $0) }
+        let loop = poses + [poses[0]]
         func keys(_ property: String, _ values: [Any], discrete: Bool = false) -> CAKeyframeAnimation {
             let animation = CAKeyframeAnimation(keyPath: property)
             animation.duration = duration
@@ -31,23 +47,45 @@ extension Delivery {
         }
         let group = CAAnimationGroup()
         group.duration = duration
-        group.animations = [
-            keys("position", loop.map { NSValue(point: position($0)) }),
-            keys("bounds", loop.map { NSValue(rect: bounds($0)) }),
-            keys("contentsRect", frames.map { NSValue(rect: rect($0.cell)) }, discrete: true),
-            keys("transform", frames.map { NSValue(caTransform3D: CATransform3DMakeScale($0.facing, 1, 1)) }, discrete: true)
+        let left = NSValue(caTransform3D: CATransform3DMakeScale(-1, 1, 1))
+        let right = NSValue(caTransform3D: CATransform3DIdentity)
+        var keysToPlay = [
+            keys("position", loop.map { NSValue(point: $0.position) }),
+            keys("bounds", loop.map { NSValue(rect: sheet.bounds(size: $0.size)) }),
+            keys("contentsRect", poses.map { NSValue(rect: sheet.rect($0.cell)) }, discrete: true),
+            keys("transform", poses.map { $0.facing < 0 ? left : right }, discrete: true)
         ]
-        group.repeatCount = .infinity
+        if part == \.far {
+            keysToPlay.append(keys("zPosition", frames.map { $0.facing < 0 ? 0.5 : 0.0 }, discrete: true))
+        }
+        if part == \.head {
+            // Canvas pitches the head before mirroring in a downward Y axis.
+            // AppKit rotates the mirrored layer, so reverse pitch when turning.
+            let pitch = keys("transform.rotation.z", loop.map { -$0.facing * ($0.angle ?? 0) })
+            pitch.isAdditive = true
+            keysToPlay.append(pitch)
+        }
+        group.animations = keysToPlay
         return group
     }
 
     func bread() -> CAKeyframeAnimation {
         let animation = CAKeyframeAnimation(keyPath: "opacity")
-        animation.duration = duration
         animation.values = [0, 0, 1, 1, 0, 0]
         animation.keyTimes = [0, tray.arrives - 1 / Double(fps), tray.arrives,
                               tray.clears - 0.5, tray.clears, duration].map { NSNumber(value: $0 / duration) }
-        animation.repeatCount = .infinity
+        return animation
+    }
+
+    /// The same rail passes behind the apprentice on the towpath, then in
+    /// front when she reaches the bridge. Change depth only at the two turns.
+    func occlusion(_ art: DeliveryArt) -> CAKeyframeAnimation {
+        let animation = CAKeyframeAnimation(keyPath: "contents")
+        animation.values = [art.mask, art.bridgeMask, art.mask]
+        // Discrete timing needs both endpoints of every interval. Without the
+        // last boundary AppKit keeps the bridge rail through the return trip.
+        animation.keyTimes = [0, bridge.enter, bridge.leave, duration].map { NSNumber(value: $0 / duration) }
+        animation.calculationMode = .discrete
         return animation
     }
 }

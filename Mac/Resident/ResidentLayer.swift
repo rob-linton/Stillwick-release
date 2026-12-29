@@ -4,34 +4,57 @@ import QuartzCore
 /// One composited market overlay, attached above the existing movie player.
 @MainActor
 final class ResidentLayer {
+    private struct Sprite {
+        let layer: CALayer
+        let pose: KeyPath<Delivery.Frame, Delivery.Pose>
+        let sheet: Delivery.Sheet
+    }
+
     let stage = CALayer()
-    private let figure = CALayer()
+    private let mask = CALayer()
     private let tray = CALayer()
-    private let route: Delivery
+    private var sprites = [Sprite]()
+    private let art: DeliveryArt
+    private var route: Delivery { art.route }
     private let clock: WalkClock
     private var moving = false
 
     init(art: DeliveryArt, defaults: UserDefaults?) {
-        route = art.route
+        self.art = art
         clock = WalkClock(duration: art.route.duration, defaults: defaults)
         stage.name = "Stillwick.MarketWalk"
         stage.zPosition = 1
         stage.bounds = CGRect(origin: .zero, size: Delivery.market)
-        let mask = CALayer()
         mask.frame = stage.bounds
-        mask.contents = art.mask
         stage.mask = mask
+        let stair = CALayer()
+        stair.name = "Stillwick.StoneSteps"
+        stair.frame = CGRect(x: 450, y: Delivery.market.height - 738 - 100, width: 120, height: 100)
+        stair.contents = art.stair
+        stage.addSublayer(stair)
         let table = route.tray
         tray.name = "Stillwick.Loaves"
         tray.frame = CGRect(x: table.x, y: Delivery.market.height - table.y - table.height,
                             width: table.width, height: table.height)
         tray.contents = art.loaves
         stage.addSublayer(tray)
-        figure.name = "Stillwick.Apprentice"
-        figure.contents = art.atlas
-        figure.anchorPoint = CGPoint(x: 0.5, y: 1 - route.foot / route.height)
-        stage.addSublayer(figure)
+        add("FarLeg", \.far, route.legs, art.steps)
+        add("NearLeg", \.near, route.legs, art.steps)
+        add("Apprentice", \.torso, route.body, art.atlas)
+        add("Head", \.head, route.heads, art.head)
         hold(at: clock.position(at: 0))
+    }
+
+    private func add(_ name: String, _ pose: KeyPath<Delivery.Frame, Delivery.Pose>,
+                     _ sheet: Delivery.Sheet, _ image: CGImage) {
+        let layer = CALayer()
+        layer.name = "Stillwick." + name
+        if pose == \.torso { layer.zPosition = 1 }
+        if pose == \.head { layer.zPosition = 2 }
+        layer.contents = image
+        layer.anchorPoint = sheet.anchor
+        stage.addSublayer(layer)
+        sprites.append(Sprite(layer: layer, pose: pose, sheet: sheet))
     }
 
     func place(in parent: CALayer, above video: CALayer) {
@@ -46,35 +69,51 @@ final class ResidentLayer {
         guard !moving else { return }
         let now = CACurrentMediaTime()
         let offset = clock.start(at: now)
-        let walk = route.walking(), bread = route.bread()
         let begin = stage.convertTime(now, from: nil)
         let fps = Float(route.fps)
-        for animation in [walk, bread] as [CAAnimation] {
-            animation.preferredFrameRateRange = CAFrameRateRange(minimum: fps / 2, maximum: fps, preferred: fps)
+        func play(_ animation: CAAnimation, on layer: CALayer, key: String) {
+            animation.duration = route.duration
+            animation.repeatCount = .infinity
+            animation.preferredFrameRateRange = CAFrameRateRange(minimum: min(12, fps), maximum: fps, preferred: fps)
             animation.beginTime = begin
             animation.timeOffset = offset
+            layer.add(animation, forKey: key)
         }
-        figure.add(walk, forKey: "walk")
-        tray.add(bread, forKey: "delivery")
+        for sprite in sprites {
+            play(route.walking(sprite.pose, on: sprite.sheet), on: sprite.layer, key: "walk")
+        }
+        play(route.bread(), on: tray, key: "delivery")
+        play(route.occlusion(art), on: mask, key: "crossing")
         moving = true
     }
 
     func pause() {
         guard moving else { return }
         let offset = clock.pause(at: CACurrentMediaTime())
-        figure.removeAllAnimations()
+        for sprite in sprites { sprite.layer.removeAllAnimations() }
         tray.removeAllAnimations()
+        mask.removeAllAnimations()
         hold(at: offset)
         moving = false
     }
 
     private func hold(at offset: TimeInterval) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
         let index = Int(offset * Double(route.fps)) % route.frames.count
-        let f = route.frames[index]
-        figure.bounds = route.bounds(f)
-        figure.position = route.position(f)
-        figure.contentsRect = route.rect(f.rest)
-        figure.transform = CATransform3DMakeScale(f.facing, 1, 1)
+        let frame = route.frames[index]
+        // Both feet settle at the ground anchor. The torso and head each
+        // return to the position authored for this standing pose.
+        for sprite in sprites {
+            let pose = frame[keyPath: sprite.pose]
+            sprite.layer.bounds = sprite.sheet.bounds(size: frame.size)
+            sprite.layer.position = CGPoint(x: pose.restX ?? frame.x,
+                                            y: Delivery.market.height - (pose.restY ?? frame.y))
+            sprite.layer.contentsRect = sprite.sheet.rect(pose.rest)
+            sprite.layer.transform = CATransform3DMakeScale(frame.facing, 1, 1)
+        }
+        mask.contents = (route.bridge.enter..<route.bridge.leave).contains(offset) ? art.bridgeMask : art.mask
         tray.opacity = offset >= route.tray.arrives && offset < route.tray.clears ? 1 : 0
     }
 }

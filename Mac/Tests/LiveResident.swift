@@ -19,24 +19,35 @@ extension LivePlayback {
             resident(video)?.animation(forKey: "walk") != nil
         }
         guard let stage = walkStage(video), let figure = resident(video),
-              stage.mask?.contents != nil, figure.contents != nil,
+              let head = stage.sublayers?.first(where: { $0.name == "Stillwick.Head" }),
+              let far = stage.sublayers?.first(where: { $0.name == "Stillwick.FarLeg" }),
+              let near = stage.sublayers?.first(where: { $0.name == "Stillwick.NearLeg" }),
+              stage.mask?.contents != nil, stage.mask?.animation(forKey: "crossing") != nil,
+              [figure, head, far, near].allSatisfy({ $0.contents != nil && $0.animation(forKey: "walk") != nil }),
               stage.frame.width >= video.bounds.width - 0.01,
               stage.frame.height >= video.bounds.height - 0.01 else {
             throw Failure("Missing artwork, mask or aspect-fill coverage")
         }
         // This checks actual presentation progress independently of AVPlayer.
-        guard let start = figure.presentation() else { throw Failure("Missing resident presentation") }
-        let x = start.position.x, cel = start.contentsRect
-        try await wait("Resident failed to move through different poses") {
-            guard let now = figure.presentation() else { return false }
-            return abs(now.position.x - x) > 10 && now.contentsRect != cel
+        let sprites = [figure, head, far, near]
+        let first = try sprites.map { sprite -> (CGFloat, CGRect) in
+            guard let start = sprite.presentation() else { throw Failure("Missing resident presentation") }
+            return (start.position.x, start.contentsRect)
         }
-        print("Moving apprentice and changing poses verified on market")
+        try await wait("Resident failed to walk with both legs") {
+            zip(sprites, first).allSatisfy { sprite, start in
+                guard let now = sprite.presentation() else { return false }
+                // The same head drawing can be held through an entire stride.
+                return abs(now.position.x - start.0) > 10 && (sprite === head || now.contentsRect != start.1)
+            }
+        }
+        print("Moving head, torso and independent steps verified on market")
     }
 
     static func checkRest(_ video: AVPlayerLayer) throws {
         if let stage = walkStage(video) {
             guard let figure = resident(video), figure.contents != nil,
+                  stage.mask?.animationKeys()?.isEmpty ?? true,
                   stage.sublayers?.allSatisfy({ $0.animationKeys()?.isEmpty ?? true }) == true else {
                 throw Failure("Resident did not settle into a stationary pose")
             }

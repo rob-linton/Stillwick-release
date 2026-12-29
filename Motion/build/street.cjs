@@ -4,6 +4,9 @@ const { execFileSync } = require('node:child_process');
 const { open } = require('node:fs/promises');
 const { join } = require('node:path');
 const { root, duration } = require('./scene.cjs');
+const roofs = require('../effects/village/roofs.cjs');
+const sky = require('../effects/aerial/sky.cjs');
+const bunting = require('../effects/village/bunting.cjs');
 const birds = require('../effects/birds.cjs');
 const petals = require('../effects/petals.cjs');
 
@@ -37,7 +40,17 @@ async function preparePainting(panel) {
     '-nostdin','-v','error','-i',path,'-vf',filters.join(','),'-frames:v','1',
     '-f','image2pipe','-c:v','png','-compression_level','1','pipe:1'
   ], { maxBuffer: width * height * 4 });
-  return loadImage(png);
+  const base = createCanvas(width,height);
+  const c = base.getContext('2d');
+  c.drawImage(await loadImage(png),0,0);
+  paintingCoordinates(c);
+  roofs(c,panel);
+  return loadImage(base.toBuffer('image/png'));
+}
+
+function paintingCoordinates(c) {
+  c.translate(-trim,0);
+  c.scale(scaledWidth/sourceWidth,height/sourceHeight);
 }
 
 // A wing shares the market's breeze and birds. Offset each flight so the same
@@ -54,12 +67,13 @@ async function makeStreet(panel) {
     ctx.drawImage(painting, 0, 0);
     ctx.save();
     // Draw paths straight into the output pixels with the painting's transform.
-    ctx.translate(-trim, 0);
-    ctx.scale(scaledWidth/sourceWidth, height/sourceHeight);
+    paintingCoordinates(ctx);
+    sky(ctx, time, panel);
     ctx.save();
     // Give each route the full clock. Birds and petals repeat with the market.
     details(ctx, t);
     ctx.restore();
+    bunting(ctx, time, panel);
     ctx.save();
     ctx.scale(sourceWidth/1585, .82);
     birds(ctx, (time + (east ? 42 : 4.2)) % duration);

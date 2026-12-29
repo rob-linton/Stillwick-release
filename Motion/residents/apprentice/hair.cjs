@@ -1,7 +1,7 @@
 'use strict';
 const { Path2D } = require('@napi-rs/canvas');
 
-const ink='#291b25', shade='#37212a', auburn='#713934', shine='#b76540', edge='#ffca79';
+const ink='#38202a', shade='#39232b', auburn='#7d4231', shine='#b86b45', edge='#ffd585';
 const paths=new Map();
 function paint(c,d,fill,stroke=ink,width=.9) {
   if (!paths.has(d)) paths.set(d,new Path2D(d));
@@ -16,30 +16,41 @@ function dot(c,x,y,w,h,colour) {
   c.fill();
 }
 
-// The silhouette stays broad at the crown, tapering at the nape.
-function crown(c,sway) {
-  paint(c,'M-5 -2 Q-12 -4 -15 -13 C-19 -23 -15 -35 -5 -36 Q-1 -39 4 -36 C14 -36 19 -25 15 -15 Q16 -7 8 -4 L6 -6 Q6 -2 2 -1 L3 -4 Q0 -1 -3 -2 L-6 0 Z',shade,ink,1.2);
-  paint(c,'M-15 -15 C-19 -30 -7 -39 4 -35 Q14 -34 15 -24 L12 -25 Q13 -16 5 -11 L7 -16 Q1 -10 -5 -10 L-1 -14 Q-8 -10 -13 -14 L-11 -11Z','#512b2c',null);
-  paint(c,'M-16 -19 C-16 -33 -6 -38 4 -35 Q-5 -33 -9 -25 L-8 -29 Q-13 -25 -16 -19Z',auburn,null);
+// Soft chestnut washes under two distinct bands of sun and reflected light.
+function chestnut(c,x,y,r) {
+  const colour=c.createRadialGradient(x,y,0,x,y,r);
+  for(const [t,hex] of [[0,'#98523a'],[.42,'#68362d'],[.74,'#4a2b2c'],[1,'#34232b']])
+    colour.addColorStop(t,hex);
+  return colour;
+}
+
+function crown(c,sway,tendril=1) {
+  paint(c,'M-6 -3 C-12 -4 -15 -9 -15 -14 C-20 -24 -14 -35 -6 -36 Q-1 -39 4 -36 C14 -36 19 -25 15 -15 C16 -9 12 -5 8 -4 L8 -6 Q5 -2 2 -2 L3 -4 Q0 -1 -4 -2 L-3 -4Z',
+    chestnut(c,-12,-36,28),ink,1.05);
+  paint(c,'M-15 -11 Q-19 -22 -12 -27 Q-15 -21 -11 -16 Q-12 -18 -11 -21 Q-9 -14 -5 -12 Q-9 -13 -11 -14 Q-8 -9 -5 -9 Q-11 -8 -15 -14Z','#60312f',null);
+  paint(c,'M-16 -19 C-16 -33 -6 -38 4 -35 Q-5 -33 -9 -25 L-8 -29 Q-13 -25 -16 -19Z','#99533580',null);
   paint(c,'M-15 -23 Q-13 -32 -4 -35 Q-11 -31 -12 -26 L-12 -28Z',shine,null);
-  paint(c,'M-15 -24 Q-14 -31 -8 -33.7 M-6 -35 L-5 -35.4',null,edge,.7);
+  paint(c,'M-15.5 -24 Q-14 -31 -8 -33.7 M-6 -35 L-5 -35.4',null,edge,.68);
+  paint(c,'M-16 -20 Q-18 -33 -8 -34 M-7 -32 C-1 -41 11 -38 12 -31 M-6 -36 Q-11 -39 -13 -35',null,ink,.42);
   c.save();
-  c.translate(-12,-15);
-  c.rotate(.11*sway);
-  paint(c,'M-3 -1 Q-2 6 -6 7 Q-3 7 -2 5 Q-2 11 3 12 Q0 8 2 4 L4 1',shade,ink,.74);
-  paint(c,'M-2 0 Q-2 4 -4 5 M-1 6 Q-1 9 1 10',null,shine,.48);
+  c.translate(-12,-15); c.scale(tendril,tendril);
+  c.rotate(.15*sway);
+  paint(c,'M-3 -1 C-2 4 -5 10 -9 8 Q-6 11 -3 7 Q-4 12 0 14 Q-1 11 2 8 L4 1',shade,ink,.59);
+  paint(c,'M-3 2 Q-4 7 -7 8 M-2 7 Q-2 10 -.5 11',null,shine,.48);
+  paint(c,'M-4 -2 C-2 3 -8 5 -5 11 Q-3 14 0 15',null,ink,.43);
   c.restore();
 }
 
 function bun(c,x,y,sway) {
   c.save();
-  c.translate(x,y+.4*sway);
-  paint(c,'M-7 3 Q-10 1 -8 -3 Q-8 -7 -4 -8 Q-1 -11 4 -8 C10 -8 11 1 7 4 Q6 9 -1 8 Q-6 9 -7 3Z',shade,ink,1.2);
-  paint(c,'M-8 -1 Q-7 -10 3 -8 Q-4 -7 -3 -1 Q-1 -5 6 -5 Q1 -2 -1 2 Q-5 3 -7 1Z',auburn,null);
-  paint(c,'M-7 3 Q-8 -5 -2 -7 M-5 1 Q-3 -5 6 -5 M-1 5 Q8 3 8 -3 M4 -8 Q9 -9 10 -4',null,ink,.7);
+  c.translate(x,y+.58*sway);
+  c.rotate(-.075*sway);
+  paint(c,'M-7 3 Q-10 1 -8 -3 Q-8 -7 -4 -8 Q-1 -11 4 -8 C10 -8 11 1 7 4 Q6 9 -1 8 Q-6 9 -7 3Z',chestnut(c,-6,-9,15),ink,.96);
+  paint(c,'M-8 0 Q-7 -10 3 -8 Q-4 -7 -3 -1 Q-1 -5 6 -5 Q1 -3 -1 2 Q-5 4 -7 2Z',auburn,null);
+  paint(c,'M-7 3 Q-8 -5 -2 -7 M-5 1 Q-3 -5 6 -5 M-1 5 Q8 3 8 -3 M4 -8 Q9 -9 10 -4',null,ink,.64);
   paint(c,'M-7 -4 Q-4 -9 1 -8 Q-3 -7 -4 -4 L-4 -5Z M-2 -3 Q1 -5 4 -4 L-1 -2Z',shine,null);
-  paint(c,'M-8 -2 Q-7 -6 -4 -7 M-2 -8.2 Q0 -9 2 -8',null,edge,.82);
-  paint(c,'M-8 1 Q-11 -8 -4 -10 M-1 -8 Q2 -12 6 -9',null,ink,.48);
+  paint(c,'M-8 -2 Q-7 -6 -4 -7 M-2 -8.2 Q0 -9 2 -8',null,edge,.76);
+  paint(c,'M-8 2 C-13 -7 -5 -11 -1 -9 M-3 -8 Q1 -13 6 -9 M3 -6 C7 -9 12 -4 10 1',null,ink,.44);
   c.restore();
 }
 
@@ -47,10 +58,10 @@ function bun(c,x,y,sway) {
 function ribbon(c,x,y,sway) {
   c.save();
   c.translate(x,y);
-  c.rotate(.07*sway);
-  paint(c,'M-1 1 Q-1 8 -6 11 L-4 10 L-3 12 Q2 8 1 1Z','#c5262d',ink,.72);
-  paint(c,'M1 0 Q-3 4 -7 2 Q-6 7 -9 8 Q-5 9 -3 6 Q0 7 1 0Z','#e53c23',ink,.7);
-  paint(c,'M-1 0 C-3 -5 -7 -5 -6 -2 Q-7 3 -5 3 Q-3 4 0 1 Q5 5 6 3 Q7 -2 5 -3 Q2 -3 -1 0Z','#e3332a',ink,.87);
+  c.rotate(.14*sway);
+  paint(c,'M-1 1 Q-1 8 -6 11 L-4 10 L-3 12 Q2 8 1 1Z','#b12a38',ink,.72);
+  paint(c,'M1 0 Q-3 4 -7 2 Q-6 7 -9 8 Q-5 9 -3 6 Q0 7 1 0Z','#e34432',ink,.7);
+  paint(c,'M-1 0 C-3 -5 -7 -5 -6 -2 Q-7 3 -5 3 Q-3 4 0 1 Q5 5 6 3 Q7 -2 5 -3 Q2 -3 -1 0Z','#d9372d',ink,.72);
   paint(c,'M-5 1 Q-3 -1 -1 1 L-5 2Z M1 1 Q5 0 5 2Z','#8f2030',null);
   paint(c,'M-5 -2 Q-5 -4 -2 -2 M2 -.4 L4 -1 M-6 4 L-5 4.5 M-2 8 L-3 9',null,'#ff993b',.76);
   dot(c,0,0,2.35,2.4,ink);
@@ -83,4 +94,4 @@ function nape(c,away) {
   c.restore();
 }
 
-module.exports={paint,dot,ink,shade,auburn,shine,edge,crown,bun,ribbon,nape};
+module.exports={paint,dot,ink,shade,auburn,shine,edge,chestnut,crown,bun,ribbon,nape};

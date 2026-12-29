@@ -9,6 +9,8 @@ const { effects, duration, makeScene } = require('../build/scene.cjs');
 const { makeMix } = require('../audio/mix.cjs');
 const { makeStreet } = require('../build/street.cjs');
 const { eastPeriod } = require('../effects/rail/timetable.cjs');
+const checkVillage = require('./village.cjs');
+const checkAerial = require('./aerial.cjs');
 const checkRiver = require('./river.cjs');
 const checkTrams = require('./tram.cjs');
 const checkResident = require('./resident.cjs');
@@ -45,6 +47,8 @@ function checkAudio() {
 
 async function check() {
   effects.forEach(checkMotion);
+  checkVillage();
+  checkAerial();
   checkRiver();
   checkTrams();
   await checkResident();

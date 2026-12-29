@@ -13,6 +13,10 @@
 
 Rob’s touchstones are the warmth of Studio Ghibli and the improbable machinery of *Howl’s Moving Castle*. Give Stillwick its own buildings, inventions, characters and stories. Let an extraordinary device do an ordinary job. A glass lift can bring tea to the upper balcony.
 
+**Working decisions for the market.** Keep the swept eaves and indigo shop curtains close to the street. Between the hills and the river, let steep tiled gables, limewashed walls and copper bell towers rise through the cherry trees. Pick up the same red enamel, brass and blue-green glass in the baker’s clasp, the hanging shop sign and the flying post boat. Give the boat a working propeller, hinged wings and enough clear sky to see it bank above the walkway.
+
+**The high gardens.** Rob’s reference for the sky is *Castle in the Sky*. Let the wind, water and the age of the stonework tell us how the village lives up here. Roots hang below the western granary. A working windmill pumps water to a garden. Wisteria grows over the ruined arches above the baths. Keep a little clear air between the post boat’s wings and the crystal under the market shrine. Leave patches of empty sky between islands, especially at the far end of each street.
+
 ## Compose from the street out
 
 Draw the route before adding buildings. Follow the paving from a foreground stall across the bridge, up steps and into narrow lanes. Reduce contrast, detail and scale in the distance. Fill the frame while leaving clear paths for workers and processions. A tree can shade a seat or support a shop. Keep the town visible through the branches.
