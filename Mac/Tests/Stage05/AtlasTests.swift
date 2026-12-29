@@ -5,6 +5,7 @@ import AppKit
 @MainActor
 enum AtlasTests {
     static func compare(_ cast: CastArt) {
+        checkOffsets()
         let art = cast.art, route = art.route
         var count = 0
         func verify(_ name: String, _ atlas: CGImage, _ sheet: Delivery.Sheet, _ indices: Set<Int>) {
@@ -43,5 +44,23 @@ enum AtlasTests {
             verify("Gesture", book.image, book.sheet, Set(0..<(book.sheet.columns * book.sheet.rows)))
         }
         print(count, "resting cells matched their original RGBA rows on all six sheets")
+    }
+
+    /// Ranges refer to the shared file. Never read a neighbouring drawing
+    /// when the selected range is empty, outside the file or incomplete.
+    private static func checkOffsets() {
+        let raw = Data([12, 23, 34, 255])
+        let bytes = try! (raw as NSData).compressed(using: .lzfse) as Data
+        let file = Data([0, 0]) + bytes + Data([0])
+        let first = 2, end = first + bytes.count
+        let rect = CGRect(x: 0, y: 0.5, width: 0.5, height: 0.5)
+        func cell(_ range: Range<Int>) -> CGImage? {
+            let book = PoseBook(columns: 2, rows: 2, width: 1, height: 1, cells: [0: range])
+            return book.drawing(rect, from: file, space: CGColorSpaceCreateDeviceRGB())
+        }
+        let image = cell(first..<end)!
+        precondition(image.dataProvider!.data! as Data == raw)
+        precondition(cell(first..<first) == nil && cell(-1..<end) == nil)
+        precondition(cell(first..<(file.count + 1)) == nil && cell(first..<(first + 1)) == nil)
     }
 }

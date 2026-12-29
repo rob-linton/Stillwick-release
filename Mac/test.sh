@@ -16,6 +16,7 @@ for name in Stillwick.app Stillwick.saver; do
     done
 done
 cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.poses
+cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.cells
 swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library)
 "${swift[@]}" Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopPolicy.swift \
     Mac/Tests/DesktopPolicyTests.swift -o "$tmp/policy"

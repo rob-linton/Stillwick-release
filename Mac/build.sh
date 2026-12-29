@@ -48,7 +48,7 @@ package() {
     if [[ ! -e "$work/Resting.poses" ]]; then
         "$work/PackPoses" "$bundle/Contents/Resources" "$work/Resting.poses"
     fi
-    cp "$work/Resting.poses" "$bundle/Contents/Resources/"
+    cp "$work"/Resting.{poses,cells} "$bundle/Contents/Resources/"
     "${compiler[@]}" -module-name "$module" Mac/{Shared,Resident,Village,Routes,Scenes,Transport,Playback}/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
     codesign --force --sign - --timestamp=none "$bundle"

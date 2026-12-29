@@ -313,6 +313,20 @@ Across 600.31 seconds the village stayed at tick 4,188 and both movie positions 
 
 Physical footprint went from 129.3 to 127.7 MiB during the wait. One second after detaching the views it was 111.4 MiB. The extra memory seen in the shorter test persisted. These measurements do not include WindowServer or other system processes.
 
+### Mapping the packed drawings separately
+
+On 30 December 2026, mapping the original combined property list and draining temporary objects reduced resting RSS to 107.9–123.8 MiB over ten pauses. Storing just the drawing ranges in the index brought this down to 86.9–96.5 MiB. The new bundles each include a 26,428-byte index and 19,788,006 bytes of compressed drawings. The [pixel checks](Stage05/AtlasTests.swift) matched all 1,150 cells to their original sheets. They also checked a valid offset into a larger file and rejected negative, empty, out-of-bounds and short ranges.
+
+The ten paired pauses with the separate index took a median 30.9 ms and a maximum 32.7 ms. A separate 70.1-second two-panel trace saw 176 movement samples and both visitors on East. The pause took 1.9 ms. With the same muted offscreen setup, physical footprint was within 1 MiB of the original PNG approach during motion and one second after pausing.
+
+| Process physical footprint | Original PNG crop | Combined file | Separate index |
+| --- | ---: | ---: | ---: |
+| Median after warm-up | 1,138.5 MiB | 1,178.1 MiB | 1,137.9 MiB |
+| Lifetime peak through pause | 1,400.5 MiB | 1,192.9 MiB | 1,153.1 MiB |
+| One second after pausing | 88.1 MiB | 128.4 MiB | 88.9 MiB |
+
+Each column is one run on the M3 Pro. The active footprint remains above the provisional Air target.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

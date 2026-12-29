@@ -6,21 +6,22 @@ import Foundation
 /// The build packs exact premultiplied RGBA rows for each possible hold.
 struct PoseBook: Codable {
     let columns, rows, width, height: Int
-    let cells: [Int: Data]
+    let cells: [Int: Range<Int>]
 
     func fits(_ atlas: CGImage, sheet: Delivery.Sheet) -> Bool {
         columns == sheet.columns && rows == sheet.rows && width == atlas.width / columns &&
             height == atlas.height / rows
     }
 
-    func drawing(_ rect: CGRect, space: CGColorSpace) -> CGImage? {
+    func drawing(_ rect: CGRect, from bytes: Data, space: CGColorSpace) -> CGImage? {
         guard !rect.isEmpty, rect.minX >= 0, rect.maxX <= 1.000001, rect.minY >= 0, rect.maxY <= 1.000001,
               abs(rect.width * CGFloat(columns) - 1) < 0.000001,
               abs(rect.height * CGFloat(rows) - 1) < 0.000001 else { return nil }
         let x = Int((rect.minX * CGFloat(columns)).rounded())
         let y = Int(((1 - rect.maxY) * CGFloat(rows)).rounded())
         guard (0..<columns).contains(x), (0..<rows).contains(y),
-              let bytes = cells[y * columns + x], !bytes.isEmpty else { return nil }
+              let range = cells[y * columns + x], !range.isEmpty,
+              range.lowerBound >= 0, range.upperBound <= bytes.count else { return nil }
 
         // Only the selected cell can survive the last presentation.
         let stride = width * 4
@@ -28,7 +29,7 @@ struct PoseBook: Codable {
         let count = pixels.withUnsafeMutableBytes { dst in
             bytes.withUnsafeBytes { src in
                 compression_decode_buffer(dst.bindMemory(to: UInt8.self).baseAddress!, dst.count,
-                                          src.bindMemory(to: UInt8.self).baseAddress!, src.count,
+                                          src.bindMemory(to: UInt8.self).baseAddress! + range.lowerBound, range.count,
                                           nil, COMPRESSION_LZFSE)
             }
         }

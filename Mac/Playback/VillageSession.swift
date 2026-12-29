@@ -144,7 +144,9 @@ final class VillageSession {
     /// Let a cancelled decode drain before any replacement. A late load
     /// cannot reattach a dismissed view or start a player.
     private func load(_ assets: Bundle) {
-        let work = Task.detached(priority: .utility) { CastArt(bundle: assets) }
+        let work = Task.detached(priority: .utility) {
+            autoreleasepool { CastArt(bundle: assets) }
+        }
         decoding = work
         Task {
             let result = await work.value
