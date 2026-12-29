@@ -12,6 +12,7 @@ struct SceneTests {
         independentCell()
         guard let images = autoreleasepool(invoking: { CastArt(bundle: bundle) })
         else { fatalError("Incomplete village art") }
+        AtlasTests.compare(images)
         let panels = StreetPanel.allCases
         let stages = panels.map { VillageStage(panel: $0, images: images) }
         CATransaction.begin()

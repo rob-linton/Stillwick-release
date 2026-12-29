@@ -21,15 +21,16 @@ struct RestingScene {
                 guard rect != Self.whole, let contents = sprite.contents else { continue }
                 // A failed copy leaves the painting visible. Never keep a
                 // large atlas alive just to hold one unavailable pose.
-                sprite.contents = Self.copyCell(contents, rect: rect)
+                sprite.contents = Self.copyCell(contents, rect: rect, images: stage.images)
                 sprite.contentsRect = Self.whole
             }
         }
     }
 
-    static func copyCell(_ contents: Any, rect: CGRect) -> CGImage? {
+    static func copyCell(_ contents: Any, rect: CGRect, images: CastArt? = nil) -> CGImage? {
         guard CFGetTypeID(contents as CFTypeRef) == CGImage.typeID, !rect.isEmpty else { return nil }
         let atlas = contents as! CGImage
+        if let cell = images?.restingCell(atlas, rect: rect) { return cell }
         let w = CGFloat(atlas.width), h = CGFloat(atlas.height)
         let box = CGRect(x: (rect.minX*w).rounded(), y: ((1-rect.maxY)*h).rounded(),
                          width: (rect.width*w).rounded(), height: (rect.height*h).rounded())

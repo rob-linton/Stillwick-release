@@ -291,6 +291,20 @@ These were offscreen AppKit windows on the locked M3 Pro. The trial released a t
 
 On 30 December 2026 the [process probe](LiveResources.swift) measured the same two muted offscreen views on the M3 Pro. Median physical footprint after warm-up was 1,138.5 MiB over 252 samples. The 70.1-second trace reached a sampled RSS of 1,296.0 MiB during motion. Synchronously holding both views took 1,260 ms. Immediately upon return, RSS was 2,350.0 MiB and lifetime peak physical footprint had risen from 1,153.5 to 1,400.5 MiB. One second later physical footprint was 88.1 MiB and RSS was 101.0 MiB. The four-second wait kept the films and village frozen. These figures exclude other processes. The synchronous measurement includes holding the poses and releasing active artwork. It does not time input detection or audio cutoff.
 
+### Holding full-resolution poses without decoding whole sheets
+
+On 30 December 2026 the [pause trial](LivePauses.swift) repeated ten admissions and pauses per build using the same two sizes, offscreen and muted. The [build step](../Tools/PackPoses.swift) added 19,242,616 bytes per bundle. The [cell comparison](Stage05/AtlasTests.swift) checked every premultiplied RGBA row in all 1,150 held drawings against the six original PNGs. All matched. The movies, drawing sheets and animation timing were unchanged. A separate experiment replacing the live sheets with bitmap contexts reached 3,904.5 MiB of active RSS and failed the memory guard. That approach was discarded.
+
+| Measure | Original PNG crop | Individually packed poses |
+| --- | ---: | ---: |
+| Observed time to players and new layers | 1.63–1.79 s | 1.66–1.73 s |
+| Median synchronous pause | 1,267.4 ms | 30.7 ms |
+| Longest synchronous pause | 1,339.8 ms | 84.8 ms |
+| Lifetime peak physical footprint | 1,395.9 MiB | 1,186.2 MiB |
+| RSS half a second after each pause | 86.1–100.5 MiB | 127.4–137.2 MiB |
+
+A separate 70.0-second trace with the packed poses saw 177 walking samples, both visitors on East, 63 forge cells and 101 cat cells. The pause took 4.0 ms. Lifetime peak footprint stayed at 1,192.9 MiB through the pause. Median active footprint was 1,178.1 MiB, an increase of 39.6 MiB over the earlier long trace. Footprint one second after pausing rose from 88.1 to 128.4 MiB. This trade-off needs further investigation. The tests exclude WindowServer and separate decoder services. The Mac remained locked and the new build has yet to run in the installed host.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

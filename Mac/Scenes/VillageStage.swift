@@ -6,7 +6,7 @@ import QuartzCore
 @MainActor
 final class VillageStage {
     private let panel: StreetPanel
-    private let images: CastArt
+    let images: CastArt
     private let walker: ResidentLayer
     private let smith, cat: GestureLayer?
     private let visitor: SmithStage?

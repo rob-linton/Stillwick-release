@@ -35,6 +35,8 @@ compiler=(xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -O
           -target arm64-apple-macosx15.0 -sdk "$sdk" -framework AppKit
           -framework QuartzCore -framework AVFoundation -framework IOKit
           -framework CoreMedia -framework CoreGraphics)
+echo "Preparing resting poses…"
+"${compiler[@]}" Mac/Resident/Delivery.swift Mac/Scenes/PoseBook.swift Mac/Tools/PackPoses.swift -o "$work/PackPoses"
 package() {
     local name="$1" module="$2"
     shift 2
@@ -43,6 +45,10 @@ package() {
     cp "Mac/Resources/$module.plist" "$bundle/Contents/Info.plist"
     plutil -lint "$bundle/Contents/Info.plist"
     cp "${media[@]}" "$bundle/Contents/Resources/"
+    if [[ ! -e "$work/Resting.poses" ]]; then
+        "$work/PackPoses" "$bundle/Contents/Resources" "$work/Resting.poses"
+    fi
+    cp "$work/Resting.poses" "$bundle/Contents/Resources/"
     "${compiler[@]}" -module-name "$module" Mac/{Shared,Resident,Village,Routes,Scenes,Transport,Playback}/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
     codesign --force --sign - --timestamp=none "$bundle"

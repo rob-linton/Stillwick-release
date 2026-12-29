@@ -15,6 +15,7 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/residents/$media" "Build/$name/Contents/Resources/$media"
     done
 done
+cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.poses
 swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library)
 "${swift[@]}" Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopPolicy.swift \
     Mac/Tests/DesktopPolicyTests.swift -o "$tmp/policy"
@@ -54,5 +55,5 @@ done
     Mac/Tests/Stage05/ContinuityTests.swift -o "$tmp/continuity"
 "$tmp/continuity" "$PWD/Motion/residents/Delivery.json"
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
-    Mac/Tests/Stage05/SceneTests.swift -o "$tmp/scenes"
+    Mac/Tests/Stage05/{Atlas,Scene}Tests.swift -o "$tmp/scenes"
 "$tmp/scenes" "$PWD/Build/Stillwick.app"

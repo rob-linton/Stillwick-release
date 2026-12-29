@@ -6,6 +6,7 @@ import CoreGraphics
 final class CastArt {
     let art: DeliveryArt
     let smith, cat: SpriteBook
+    private var holds: [ObjectIdentifier: PoseBook] = [:]
     private var masks: [StreetDepth: CGImage] = [:]
     private var trips: [StreetPanel: StreetJourney] = [:]
 
@@ -20,6 +21,24 @@ final class CastArt {
         self.art = art
         self.smith = smith
         self.cat = cat
+        // Older development bundles predate the optional acceleration file.
+        if let url = bundle.url(forResource: "Resting", withExtension: "poses") {
+            guard !Task.isCancelled, let bytes = try? Data(contentsOf: url),
+                  let books = try? PropertyListDecoder().decode([String: PoseBook].self, from: bytes)
+            else { return nil }
+            let route = art.route
+            for (name, image, sheet) in [("Apprentice", art.atlas, route.body), ("Steps", art.steps, route.legs),
+                                         ("Hair", art.hair, route.hair), ("Head", art.head, route.heads),
+                                         ("Smith", smith.image, smith.sheet), ("Calico", cat.image, cat.sheet)] {
+                guard let book = books[name], book.fits(image, sheet: sheet) else { return nil }
+                holds[ObjectIdentifier(image)] = book
+            }
+        }
+    }
+
+    func restingCell(_ image: CGImage, rect: CGRect) -> CGImage? {
+        guard let book = holds[ObjectIdentifier(image)], let space = image.colorSpace else { return nil }
+        return book.drawing(rect, space: space)
     }
 
     func mask(_ depth: WalkingPath.Depth) -> CGImage {
