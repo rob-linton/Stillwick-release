@@ -575,6 +575,14 @@ The signed app and saver passed the native suite. With four separate players the
 
 Three projected streets matched the reference through tick 9,559 with eight rolls delivered. The two outer streets had visitors simultaneously in 56 of 561 samples. The [saver test](LiveCycles.swift) completed 100 paired launches in 149.1 seconds, with five size swaps, four interrupted preparations and no active playback in the preview. Sampled active RSS peaked at 375.9 MiB. At 380 ms after dismissal it was 114.7 MiB after the first launch, 123.8 MiB after the last and at most 124.1 MiB across all launches. The tests ran offscreen. The installed host and audible playback still need a test with both updated components.
 
+### Lost confirmation with both streets playing
+
+On 30 December 2026 the [paired playback test](LiveInterruptedPlayback.swift) used a temporary SQLite writer, two offscreen AppKit windows and a [private relay](LiveReplyRelay.swift) that withheld the third acknowledgement. The market player stayed at zero volume. Its playhead crossed a new nonzero PCM buffer at least 200 ms beyond the initial sample before the test requested the third pulse. East stayed muted.
+
+In three trials the writer stopped at tick 689, with four rolls on the stool. Both queues emptied and the reader abandoned the reservation 1,106, 1,054 and 1,109 ms after the relay received that reply. Sending the withheld reply after dismissal did not restart either player. After allowing 250 ms to drain, the market tap received no callbacks for two seconds. A replacement owner reopened the same state. Reversing the two starts and playing past the pickup left one delivery at the forge in all three saved villages, at ticks 767, 766 and 763. Each matched an uninterrupted replay up to the same tick.
+
+The last sampled projection before expiry was at tick 726, 37 ticks ahead of the writer. It still had no rolls at the forge. Core Animation can keep a gesture moving between samples. This check establishes the saved result and cannot tell us the exact pose a viewer saw before the interruption. Loss of contact can therefore replay part of a gesture. These tests used simulated host eligibility and did not check speaker output.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

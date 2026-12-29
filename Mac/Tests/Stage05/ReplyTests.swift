@@ -23,39 +23,27 @@ struct ReplyTests {
         guard state.goods.stool == 4, state.goods.forge == 0 else { throw Failure.setup }
         try VillageLedger(directory: directory).commit(state, events: events)
 
-        let app = "Stillwick.Test." + UUID().uuidString
         let saver = "Stillwick.Test." + UUID().uuidString
+        let omitted: UInt64?
+        switch trial {
+        case .dismissal: omitted = nil
+        case .missingStart: omitted = 1
+        case .missingRenewal: omitted = 2
+        }
+        let relay = ReplyRelay(saver: saver, omit: omitted)
         let owner = VillageRuntime { nil }
-        try owner.activate(support: directory, channel: app, streets: .east) { $0 == .east }
-        let toOwner = SceneSignals(channel: app, listen: []) { _ in }
-        let toSaver = SceneSignals(channel: saver, listen: []) { _ in }
-        var endings = [SceneSignal.Kind]()
-        let forward = SceneSignals(channel: saver, listen: [.request, .pulse, .finish, .abandon]) {
-            if $0.kind != .request && $0.kind != .pulse { endings.append($0.kind) }
-            toOwner.send($0.kind, $0.ticket, $0.streets, number: $0.number)
-        }
-        var acknowledgements = 0, confirmedAt = 0.0
-        let back = SceneSignals(channel: app, listen: [.ready, .ack, .revoke]) { signal in
-            let kind = signal.kind, ticket = signal.ticket, streets = signal.streets
-            if kind == .ack {
-                acknowledgements += 1
-                confirmedAt = ProcessInfo.processInfo.systemUptime
-                if trial == .missingStart || (trial == .missingRenewal && acknowledgements == 2) { return }
-            }
-            toSaver.send(kind, ticket, streets, number: signal.number)
-        }
-        defer { withExtendedLifetime((forward, back)) {} }
+        try owner.activate(support: directory, channel: relay.app, streets: .east) { $0 == .east }
         var replies = [SceneEnvelope?]()
         let reader = SceneReader(file: SceneFile(support: directory), channel: saver) { replies.append($0) }
         reader.request(.east)
-        try wait("first pulse") { acknowledgements == 1 && (trial == .missingStart || replies.count == 1) }
+        try wait("first pulse") { relay.acknowledgements == 1 && (trial == .missingStart || replies.count == 1) }
         guard owner.reserved, trial == .missingStart ? replies.isEmpty : replies[0]?.state == state else {
             throw Failure.setup
         }
         if trial == .missingRenewal {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
             reader.renew()
-            try wait("second pulse") { acknowledgements == 2 }
+            try wait("second pulse") { relay.acknowledgements == 2 }
         }
         let confirmed = owner.state
         guard confirmed.goods.stool == 4 else { throw Failure.setup }
@@ -69,14 +57,15 @@ struct ReplyTests {
         }
         try wait("release") { !owner.reserved }
         let stopped = owner.state
-        let age = ProcessInfo.processInfo.systemUptime - confirmedAt
+        let age = ProcessInfo.processInfo.systemUptime - relay.confirmedAt
         guard !owner.playing, owner.failure == nil else { throw Failure.release }
         owner.close()
         guard try VillageLedger(directory: directory).restore() == stopped else { throw Failure.save }
         // A lost retirement message would also freeze at the pulse,
         // but the desktop would have to wait for the full owner timeout.
         let timely = age < SceneEnvelope.lifetime - 0.05
-        let passed = timely && endings == [trial == .dismissal ? .finish : .abandon] &&
+        let passed = timely && relay.withheld?.number == omitted &&
+            relay.endings == [trial == .dismissal ? .finish : .abandon] &&
             (trial == .dismissal ? stopped.elapsed > confirmed.elapsed : stopped == confirmed)
         print(trial, "last pulse", confirmed.elapsed, "reopened", stopped.elapsed,
               "at forge", stopped.goods.forge, "age ms", Int(age * 1_000), "passed", passed)

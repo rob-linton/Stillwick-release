@@ -51,7 +51,7 @@ done
     Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
 "$tmp/panels"
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
-    Mac/Playback/{SaverHost,VillageRuntime}.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
+    Mac/Playback/{SaverHost,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
 "$tmp/replies"
 "${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
     Mac/Tests/RouteTests.swift -o "$tmp/routes"
