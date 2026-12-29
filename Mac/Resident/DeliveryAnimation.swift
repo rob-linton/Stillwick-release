@@ -61,7 +61,9 @@ extension Delivery {
         if part == \.far {
             keysToPlay.append(keys("zPosition", frames.map { $0.facing < 0 ? 0.5 : 0.0 }, discrete: true))
         }
-        if part == \.head || part == \.hair {
+        let alignedLeg = segment != nil && (part == \.near || part == \.far)
+            && poses.contains { ($0.angle ?? 0) != 0 }
+        if part == \.head || part == \.hair || alignedLeg {
             // Canvas rotates before mirroring in a downward Y axis. Hair
             // is authored in screen space so its facing stays positive.
             let pitch = keys("transform.rotation.z", loop.map { -$0.facing * ($0.angle ?? 0) })

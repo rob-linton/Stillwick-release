@@ -41,8 +41,8 @@ struct RetargetedStep {
     }
 
     static func planted(_ steps: [Self]) -> [StreetPose] {
-        let left = stabilise(steps.map(\.left))
-        let right = stabilise(steps.map(\.right))
+        let left = align(stabilise(steps.map(\.left)), with: steps, side: \.left)
+        let right = align(stabilise(steps.map(\.right)), with: steps, side: \.right)
         return steps.enumerated().map { i, s in
             let frame = Delivery.Frame(
                 x: s.body.x, y: s.body.y, size: s.body.height,
