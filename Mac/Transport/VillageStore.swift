@@ -13,9 +13,17 @@ final class VillageStore {
 
     func restore(streets: District) throws -> VillageState {
         try queue.sync {
-            if let saved = try ledger.restore() { return saved }
-            let state = VillageState(seed: UInt64.random(in: 1...UInt64.max), streets: streets)
-            try ledger.commit(state, events: [])
+            // Keep the writer fenced until the owner explicitly reloads
+            // a validated checkpoint or creates the initial save.
+            failed = true
+            let state: VillageState
+            if let saved = try ledger.restore() {
+                state = saved
+            } else {
+                state = VillageState(seed: UInt64.random(in: 1...UInt64.max), streets: streets)
+                try ledger.commit(state, events: [])
+            }
+            failed = false
             return state
         }
     }
