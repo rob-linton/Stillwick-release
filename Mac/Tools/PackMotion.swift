@@ -2,16 +2,11 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-/// Build the folders consumed by MotionAtlas. Only the cell indices change.
+/// Build full-resolution pages. Only shared empty borders may be omitted.
 @main enum PackMotion {
     enum Failure: Error {
         case invalid(String)
         case differentPixels(URL, cell: Int, row: Int)
-    }
-
-    struct Layout: Encodable {
-        let columns, rows: Int
-        let cells: [Int]
     }
 
     struct Pack {
@@ -54,7 +49,7 @@ import ImageIO
                 }
                 for pack in packs {
                     let base = output.appendingPathComponent(pack.folder).appendingPathComponent(name)
-                    try write(source, sheet: sheet, cells: pack[keyPath: indices], to: base)
+                    try write(source, sheet: sheet, cells: pack[keyPath: indices], to: base, trim: true)
                 }
                 print("Verified \(packs.count) movement sheets for \(name)")
             }
@@ -165,37 +160,40 @@ import ImageIO
         }
     }
 
-    static func write(_ source: CGContext, sheet: Delivery.Sheet, cells: [Int], to base: URL) throws {
+    static func write(_ source: CGContext, sheet: Delivery.Sheet, cells: [Int], to base: URL, trim: Bool = false) throws {
         guard let space = source.colorSpace, !cells.isEmpty,
               cells.allSatisfy({ (0..<(sheet.columns * sheet.rows)).contains($0) }) else {
             throw Failure.invalid(base.path)
         }
-        let w = source.width / sheet.columns, h = source.height / sheet.rows
+        let originalWidth = source.width / sheet.columns, originalHeight = source.height / sheet.rows
+        let edge = trim ? try borders(source, sheet: sheet, cells: cells) : MotionLayout.Margins.zero
+        let w = originalWidth - edge.left - edge.right, h = originalHeight - edge.top - edge.bottom
         let columns = Int(ceil(sqrt(Double(cells.count * h) / Double(w))))
         let rows = (cells.count + columns - 1) / columns
-        let layout = Layout(columns: columns, rows: rows, cells: cells)
+        let layout = MotionLayout(columns: columns, rows: rows, cells: cells, margins: trim ? edge : nil)
+        guard layout.drawing(sheet, width: originalWidth, height: originalHeight) != nil else {
+            throw Failure.invalid(base.path)
+        }
         let png = base.appendingPathExtension("png")
         let width = columns * w, height = rows * h
         guard columns <= 96, rows <= 96 else { throw Failure.invalid("Oversized layout \(base.path)") }
 
         // Both passes use native row strides, including any Core Graphics padding.
-        func transfer(_ page: CGContext, verify: Bool) throws {
+        func transfer(_ page: CGContext) throws {
             defer { withExtendedLifetime((source, page)) {} }
             guard page.width == width, page.height == height,
                   let original = source.data, let packed = page.data else { throw Failure.invalid(png.path) }
             let stride = source.bytesPerRow, pageStride = page.bytesPerRow
             let bytes = w * 4
             for (slot, cell) in cells.enumerated() {
-                let from = (cell / sheet.columns) * h * stride + (cell % sheet.columns) * bytes
+                let sourceY = (cell / sheet.columns) * originalHeight + edge.top
+                let sourceX = (cell % sheet.columns) * originalWidth + edge.left
+                let from = sourceY * stride + sourceX * 4
                 let to = (slot / columns) * h * pageStride + (slot % columns) * bytes
                 for row in 0..<h {
                     let a = original.advanced(by: from + row * stride)
                     let b = packed.advanced(by: to + row * pageStride)
-                    if verify {
-                        guard memcmp(a, b, bytes) == 0 else { throw Failure.differentPixels(png, cell: cell, row: row) }
-                    } else {
-                        memcpy(b, a, bytes)
-                    }
+                    memcpy(b, a, bytes)
                 }
             }
         }
@@ -203,14 +201,14 @@ import ImageIO
         try autoreleasepool {
             let page = try bitmap(width, height, space: space)
             page.clear(CGRect(x: 0, y: 0, width: width, height: height))
-            try transfer(page, verify: false)
+            try transfer(page)
             guard let image = page.makeImage(),
                   let writer = CGImageDestinationCreateWithURL(png as CFURL, "public.png" as CFString, 1, nil)
             else { throw Failure.invalid(png.path) }
             CGImageDestinationAddImage(writer, image, nil)
             guard CGImageDestinationFinalize(writer) else { throw Failure.invalid(png.path) }
         }
-        try transfer(decode(png, into: space), verify: true)
+        try verify(source, sheet: sheet, page: decode(png, into: space), layout: layout, url: png)
         try JSONEncoder().encode(layout).write(to: base.appendingPathExtension("json"))
     }
 }

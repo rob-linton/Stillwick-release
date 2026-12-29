@@ -63,5 +63,5 @@ done
     Mac/Tests/Stage05/{Atlas,Scene}Tests.swift -o "$tmp/scenes"
 "$tmp/scenes" "$PWD/Build/Stillwick.app"
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
-    Mac/Tests/Stage05/{Motion,MotionPlan,SmithPage,SmithLoading}Tests.swift -o "$tmp/motion"
+    Mac/Tests/Stage05/{Motion,MotionPlan,SmithPage,SmithLoading,Margin}Tests.swift -o "$tmp/motion"
 "$tmp/motion" "$PWD/Build/Stillwick.app" "$PWD/Build/Stillwick.app/Contents/Resources/MotionPages"

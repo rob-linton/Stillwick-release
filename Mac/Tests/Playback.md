@@ -523,6 +523,33 @@ Values are elapsed village ticks. After abrupt exit the companion still held the
 
 The existing two-view projection and continuity checks passed with the same test harness. The paired delivery paused at 767, expired at 798 and reopened at 822. The three-view run resumed at 1,454, rejoined West at 9,198 and matched the reference at 9,564 with eight rolls. Both visitors appeared on the outer streets together in 55 of 558 samples.
 
+### Empty margins around the apprentice
+
+On 30 December 2026 two pairs of trials used the same instrumented player and seed 71 on the locked M3 Pro. Both offscreen windows ran muted at 1728 × 1117 and 3440 × 1440. The first pair played the previous movement pages and then the trimmed ones. The second pair reversed that order. Only the apprentice's active sheets changed. All four trials reached tick 7,226 with both visitors seen on East and no fallback. The figures below are process measurements and exclude WindowServer and separate decoder services.
+
+| Measurement | Previous 1 | Trimmed 1 | Trimmed 2 | Previous 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Seconds active | 120.7 | 120.8 | 120.6 | 120.8 |
+| Samples after warm-up | 443 | 443 | 441 | 442 |
+| Median active physical footprint, MiB | 281.1 | 254.3 | 254.0 | 281.0 |
+| 90th percentile, MiB | 444.6 | 390.5 | 390.4 | 444.5 |
+| 99th percentile, MiB | 451.2 | 396.5 | 395.0 | 451.1 |
+| Sampled peak RSS, MiB | 466.6 | 412.5 | 410.9 | 466.0 |
+| Peak physical footprint through pause, MiB | 478.7 | 407.3 | 407.2 | 478.2 |
+| CPU time including startup, seconds | 10.39 | 10.20 | 10.06 | 10.29 |
+| CPU after warm-up, share of one core | 8.34% | 8.21% | 8.11% | 8.29% |
+| Synchronous pause, ms | 53.5 | 51.2 | 51.9 | 47.6 |
+| Physical footprint after five seconds paused, MiB | 90.0 | 152.6 | 89.6 | 87.9 |
+| Physical footprint after detachment, MiB | 76.5 | 76.3 | 76.2 | 76.5 |
+
+The median fell by about 27 MiB in both pairs. It remains above the provisional Air target. These samples do not establish power consumption. One trimmed pause had an unusually high physical footprint even though RSS was 102.7 MiB. The second trial and a separate ten-pause comparison did not reproduce that increase. Half a second into each of those shorter pauses the footprint ranged from 83.3 to 90.8 MiB with trimmed pages and 83.1 to 91.0 MiB with the previous ones. Dropping all actors and then both films left 69.1 and 69.2 MiB respectively. The cause of the higher reading remains unknown.
+
+The [row check](../Tools/MotionBorders.swift) restored even the omitted pixels and matched the original premultiplied RGBA data. An independent control forced ten mismatches in two cells, including each outer border. All ten failed at the expected row. The [geometry test](Stage05/MarginTests.swift) checks native scale, pivot distances and restored anchors across animated and held poses. The [Metal comparison](Stage05/MotionPixels.swift) found 211,598 changed pixels among 3,990,319 with any opacity in 171 apprentice pairs. The largest channel difference was 3/255, up from 2/255 with the previous pages. The 420 smith pairs matched exactly. Static model-layer samples cannot measure live frame cadence.
+
+Across 76 pages the build retained 339,186,482 of 427,877,154 source cell pixels, excluding grid padding. Both signed bundles passed the native test suite. Four separate players recovered the same ledger after dismissal, a lost connection and a companion exit. Observed hold ticks were 755, 779, 804 and 860 with four rolls at the forge. Ten two-view starts took 0.44–0.48 seconds to become ready. Median synchronous pause was 13.5 ms and the longest was 61.1 ms. Muted remote windows passed their sizing, movement and dismissal checks. Three projected streets matched the reference through tick 9,560 with eight rolls. Both outer streets had visitors simultaneously in 56 of 562 samples.
+
+The saver passed another 100 [two-stage launches](LiveCycles.swift) in 150.3 seconds, including five size swaps. Sampled active RSS peaked at 396.3 MiB. At 380 ms after dismissal RSS was 114.4 MiB at the first cycle, 127.3 MiB at the last and at most 127.5 MiB. These AppKit windows were offscreen. The installed host still needs a separate run.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

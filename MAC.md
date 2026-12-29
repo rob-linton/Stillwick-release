@@ -14,7 +14,7 @@ bash Build-Stillwick.command
 
 This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Quit any running copy before rebuilding.
 
-The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice and smith took about 254 MiB per bundle, bringing each to roughly 552 MiB.
+The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice and smith took about 248 MiB per bundle, bringing each to roughly 547 MiB.
 
 ## See the animation
 

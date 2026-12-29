@@ -39,9 +39,11 @@ extension ResidentLayer {
             let angle = resting ? 0 : -(pose.angle ?? 0)
             let x = resting ? pose.restX ?? frame.x : pose.x
             let y = resting ? pose.restY ?? frame.y : pose.y
-            layer.bounds = part.sheet.bounds(size: resting ? frame.size : pose.size)
+            let packed = resting ? nil : page?[part.original]
+            let drawing = packed?.drawing ?? part.sheet
+            layer.anchorPoint = drawing.anchor
+            layer.bounds = drawing.bounds(size: resting ? frame.size : pose.size)
             layer.position = CGPoint(x: x, y: stage.bounds.height - y)
-            let packed = page?[part.original]
             layer.contents = packed?.image ?? part.original
             layer.contentsRect = packed?.rects[pose.cell] ?? part.sheet.rect(resting ? pose.rest : pose.cell)
             layer.transform = CATransform3DRotate(CATransform3DMakeScale(face,1,1),angle,0,0,1)
@@ -65,8 +67,9 @@ extension ResidentLayer {
             target.add(motion, forKey: key)
         }
         for part in sprites {
-            let keys = route.walking(part.pose, on: part.sheet, segment: run.frames, height: stage.bounds.height,
-                                     rectangles: page?[part.original]?.rects)
+            let packed = page?[part.original]
+            let keys = route.walking(part.pose, on: packed?.drawing ?? part.sheet, segment: run.frames,
+                                     height: stage.bounds.height, rectangles: packed?.rects)
             schedule(keys, on: part.layer, key: "walk")
         }
         let changes = run.masks.indices.filter { $0 == 0 || run.masks[$0] != run.masks[$0-1] }

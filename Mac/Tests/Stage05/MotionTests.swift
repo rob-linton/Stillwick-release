@@ -5,9 +5,10 @@ import QuartzCore
 enum MotionTests {
     // Invert the actual layer crop to a top-down slot. Never use the remap
     // dictionary under test to decide which drawing a rectangle represents.
-    struct Grid: Codable {
+    struct Grid: Decodable {
         let columns, rows: Int
         let cells: [Int]
+        let margins: MotionLayout.Margins
 
         func drawing(_ rect: CGRect) -> Int? {
             let x = rect.minX * CGFloat(columns), y = (1 - rect.maxY) * CGFloat(rows)
@@ -82,9 +83,16 @@ enum MotionTests {
             let pose = track.pose(current)
             precondition(grid.drawing(layer.contentsRect) == pose.cell, label)
             precondition(layer.position == CGPoint(x: pose.x, y: height - pose.y), label)
+            let geometry = MarginTests(track: track, image: packed, grid: grid, file: file)
+            geometry.check(layer.bounds, anchor: layer.anchorPoint, size: pose.size)
             let group = layer.animation(forKey: "walk") as! CAAnimationGroup
             checkTiming(group)
             let keys = group.animations!.compactMap { $0 as? CAKeyframeAnimation }
+            let sizes = keys.first { $0.keyPath == "bounds" }!
+            let bounds = sizes.values as! [NSValue]
+            precondition(sizes.duration == group.duration && sizes.keyTimes == nil)
+            precondition(sizes.calculationMode == .linear && bounds.count == count + 1)
+            precondition(bounds[count].rectValue == bounds[count - 1].rectValue)
             let crop = keys.first { $0.keyPath == "contentsRect" }!
             let move = keys.first { $0.keyPath == "position" }!
             let rects = crop.values as! [NSValue], points = move.values as! [NSValue]
@@ -93,17 +101,19 @@ enum MotionTests {
             precondition(rects.count == count && points.count == count + 1 && points[count] == points[count - 1])
             for i in run.frames.indices {
                 let sample = track.pose(run.frames[i])
+                geometry.check(bounds[i].rectValue, anchor: layer.anchorPoint, size: sample.size)
                 precondition(grid.drawing(rects[i].rectValue) == sample.cell, "\(label) drawing at \(i)")
                 precondition(points[i].pointValue == CGPoint(x: sample.x, y: height - sample.y), "\(label) at \(i)")
             }
         }
 
-        walker.stand(run, index: index, resting: true, images: images)
+        walker.stand(run, index: index, resting: true, images: images, page: page)
         precondition(walker.mask.animation(forKey: "crossing") == nil)
         for (track, layer) in zip(tracks, layers) {
             let pose = track.pose(current)
             precondition(layer.contents as AnyObject? === track.original && !layer.isHidden)
             precondition(layer.animation(forKey: "walk") == nil && layer.contentsRect == track.sheet.rect(pose.rest))
+            MarginTests.reset(layer, track: track, size: current.size)
             precondition(images.restingCell(track.original, rect: layer.contentsRect) != nil, track.name)
         }
 
@@ -119,6 +129,17 @@ enum MotionTests {
         for (track, layer) in zip(tracks, layers) {
             precondition(!layer.isHidden && layer.contents as AnyObject? === track.original)
             precondition(layer.contentsRect == track.sheet.rect(track.pose(current).cell))
+            MarginTests.reset(layer, track: track, size: track.pose(current).size)
+        }
+        walker.walk(run, index: index, images: images, page: page)
+        walker.awaitDrawings(run, index: index, images: images)
+        for (track, layer) in zip(tracks, layers) {
+            MarginTests.reset(layer, track: track, size: current.size)
+            precondition(!layer.isHidden && layer.animation(forKey: "walk") == nil)
+            precondition(layer.contentsRect == CGRect(x: 0, y: 0, width: 1, height: 1))
+            let cell = layer.contents as! CGImage
+            precondition(cell.width == track.original.width / track.sheet.columns)
+            precondition(cell.height == track.original.height / track.sheet.rows)
         }
         walker.stand(nil, index: 0, resting: true, images: images)
     }
@@ -217,6 +238,7 @@ enum MotionTests {
         guard args.count == 3, let bundle = Bundle(path: args[1]), let images = CastArt(bundle: bundle),
               images.motion == nil else { fatalError("Missing app or unexpected automatic motion load") }
         let root = URL(fileURLWithPath: args[2], isDirectory: true)
+        MarginTests.invalid()
         MotionPlanTests.check(images)
         try incomplete(images, from: root)
         var seen = Set<Activity>(), folders = Set<String>(), total = 0, swaps = 0
@@ -242,6 +264,7 @@ enum MotionTests {
             }
         }
         precondition(folders.count == 19 && total == 21 && swaps > 0)
+        MarginTests.totals()
         try await interruptedLoad(bundle)
         try await missingPrefetch(images)
         try SmithPageTests.check(bundle)
