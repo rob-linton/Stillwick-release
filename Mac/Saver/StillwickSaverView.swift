@@ -1,0 +1,189 @@
+import AppKit
+import ScreenSaver
+import OSLog
+
+/// Each display owns a panel. Only the market carries sound.
+@MainActor
+@objc(StillwickSaverView)
+final class StillwickSaverView: ScreenSaverView {
+    private static let owners = NSMapTable<NSString, StillwickSaverView>.strongToWeakObjects()
+    private static let log = Logger(subsystem: "com.rob-linton.stillwick.saver", category: "Playback")
+    private static let remoteHost = Bundle.main.bundleIdentifier == "com.apple.ScreenSaver.Engine.legacyScreenSaver"
+    private lazy var sound = SaverSound()
+    override var hasConfigureSheet: Bool { true }
+    override var configureSheet: NSWindow? { sound.sheet }
+    private let scene = SkygardenView(frame: .zero)
+    private var previewOnly = true
+    private var startedAt: TimeInterval?
+    private var startup: Task<Void, Never>?
+    private var expiry: Timer?
+    private var presenting = false
+
+    override init?(frame: NSRect, isPreview: Bool) {
+        super.init(frame: frame, isPreview: isPreview)
+        previewOnly = isPreview
+        installScene()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        // No explicit full-screen request. Keep the poster.
+        installScene()
+    }
+
+    private func installScene() {
+        // The host renews playback permission. AVFoundation supplies frames.
+        animationTimeInterval = previewOnly ? 60 : 0.5
+        scene.frame = bounds
+        scene.autoresizingMask = [.width, .height]
+        addSubview(scene)
+    }
+
+    override func startAnimation() {
+        guard startedAt == nil else { return }
+        startedAt = ProcessInfo.processInfo.systemUptime
+        super.startAnimation()
+        guard !previewOnly else { return }
+        observeSuspension()
+        // A repeat launch can briefly report visibility on the old remote
+        // context. Let AppKit finish ordering the window before attaching video.
+        // Host frame callbacks need not begin during this transition.
+        Self.log.notice("Preparing \(Int(self.bounds.width))x\(Int(self.bounds.height)) remote=\(Self.remoteHost)")
+        startup = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled, let self else { return }
+            self.startup = nil
+            self.renewPlayback()
+        }
+    }
+
+    override func animateOneFrame() {
+        guard startedAt != nil, !previewOnly, startup == nil else { return }
+        renewPlayback()
+    }
+
+    private func renewPlayback() {
+        guard let start = startedAt else { return }
+        let elapsed = ProcessInfo.processInfo.systemUptime - start
+        // A manually invoked saver can begin immediately after a click.
+        // Later activity also ends playback if the host misses its stop.
+        guard InputAge.seconds + 0.15 >= elapsed else {
+            Self.log.notice("Stopped for input")
+            stopAnimation()
+            return
+        }
+        // The service window lives in a different process from the display.
+        // Its local occlusion flag can be false throughout a full-screen run.
+        // Require attachment and live host callbacks, including on repeat runs.
+        guard let window, !bounds.isEmpty,
+              Self.remoteHost || (window.isVisible && !isHiddenOrHasHiddenAncestor &&
+                                  window.occlusionState.contains(.visible)) else {
+            // Allow a brief interval for the host to order the window on screen.
+            if presenting || elapsed > 2 {
+                Self.log.notice("Stopped for window visibility attached=\(self.window != nil) empty=\(self.bounds.isEmpty)")
+                stopAnimation()
+            }
+            return
+        }
+        if !presenting {
+            let screens = StreetPanel.screens
+            let occupied = Set(StreetPanel.allCases.filter {
+                Self.owners.object(forKey: $0.rawValue as NSString) != nil
+            })
+            guard let panel = StreetPanel.saverPanel(
+                size: bounds.size, frames: screens.map(\.frame),
+                reported: window.screen.flatMap { screens.firstIndex(of: $0) }, occupied: occupied
+            ) else { return }
+            scene.frame = bounds
+            scene.layoutSubtreeIfNeeded()
+            scene.show(panel)
+        }
+        if let reason = PowerPolicy.reason {
+            Self.log.notice("Stopped for power policy \(reason, privacy: .public)")
+            stopAnimation()
+            return
+        }
+        if !presenting {
+            // A reused host may retain the previous view after dismissal.
+            let name = scene.panel.rawValue
+            Self.owners.object(forKey: name as NSString)?.stopAnimation()
+            Self.owners.setObject(self, forKey: name as NSString)
+            presenting = true
+            let audible = scene.panel == .market && SaverSound.enabled
+            let visible = window.occlusionState.contains(.visible)
+            Self.log.notice("Start \(name, privacy: .public) \(Int(self.bounds.width))x\(Int(self.bounds.height)) sound=\(audible) localVisible=\(visible)")
+            scene.play(sound: audible)
+            let timer = Timer(timeInterval: 2, target: self, selector: #selector(expire(_:)),
+                              userInfo: nil, repeats: false)
+            expiry = timer
+            RunLoop.main.add(timer, forMode: .common)
+        }
+        expiry?.fireDate = Date(timeIntervalSinceNow: 2)
+    }
+
+    @objc private func expire(_ timer: Timer) {
+        // The host stopped issuing callbacks while the movie was running.
+        guard timer === expiry else { return }
+        Self.log.notice("Host callbacks expired")
+        stopAnimation()
+    }
+
+    override func stopAnimation() {
+        guard startedAt != nil else { return }
+        startedAt = nil
+        startup?.cancel()
+        startup = nil
+        expiry?.invalidate()
+        expiry = nil
+        let name = scene.panel.rawValue
+        if Self.owners.object(forKey: name as NSString) === self {
+            Self.owners.removeObject(forKey: name as NSString)
+            Self.log.notice("Stop \(name, privacy: .public)")
+        }
+        presenting = false
+        scene.stop()
+        stopObservingSuspension()
+        super.stopAnimation()
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil { stopAnimation() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if !previewOnly, !presenting, let screen = window?.screen {
+            let frames = StreetPanel.screens.map(\.frame)
+            if let panel = StreetPanel.saverPanel(size: bounds.size, frames: frames,
+                    reported: frames.firstIndex(of: screen.frame), occupied: []) {
+                scene.show(panel)
+            }
+        }
+    }
+}
+
+private extension StillwickSaverView {
+    static var suspensionEvents: [Notification.Name] {
+        [NSWorkspace.screensDidSleepNotification, NSWorkspace.willSleepNotification,
+         NSWorkspace.sessionDidResignActiveNotification]
+    }
+
+    func observeSuspension() {
+        let center = NSWorkspace.shared.notificationCenter
+        for event in Self.suspensionEvents {
+            center.addObserver(self, selector: #selector(suspend(_:)), name: event, object: nil)
+        }
+    }
+
+    func stopObservingSuspension() {
+        let center = NSWorkspace.shared.notificationCenter
+        for event in Self.suspensionEvents {
+            center.removeObserver(self, name: event, object: nil)
+        }
+    }
+
+    @objc func suspend(_ note: Notification) {
+        stopAnimation()
+    }
+}

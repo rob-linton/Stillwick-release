@@ -2,7 +2,19 @@
 
 *A village that wakes when your Mac rests.*
 
-[Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
+[Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
+
+## Run on macOS
+
+On an Apple silicon Mac running macOS 15 or later, double-click **Build-Stillwick.command**. Choose **Try Motion for 30 Seconds** from the leaf menu while connected to power. Open **Build/Stillwick.saver** to install the separate screen saver. [Setup, local development and checks](MAC.md)
+
+## Skygarden at work
+
+[![The workshop, mill and floating garden at sunrise](Motion/sky.jpg)](Motion/Skygarden.mp4)
+
+Extract the repository and open [the Skygarden player](Motion/index.html). Press **Play** for a 45-second loop of turning gears, steam, swallows and koi leaping in the river. Listen for the splashes among the birdsong, quiet machinery and glass wind bells. [View the animation sources, sound layers and Git LFS guide](Motion/README.md).
+
+The native app and saver extend the street across up to three displays. The [post office and tram](Motion/West.mp4) are west of the market, and the [canal baths](Motion/East.mp4) are east. Both neighbours have their own animation. The market supplies the single sound mix. [Display layout and sound settings](MAC.md#arrange-the-street)
 
 [![The Morning Post. A winged mail boat flies over the canal between a copper workshop and a treehouse tea shop.](ASSETS/market.png)](ASSETS/market.png)
 
@@ -33,7 +45,7 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
-**Available now** — two still paintings with ambient sound, design research, an engineering plan and acceptance criteria. The native macOS app, live screensaver, desktop integration and local model are planned work. No hardware results have been claimed.
+**Available now** — native desktop and screen saver prototypes, the Skygarden movie, two illustrated sound studies and the engineering plans. Both Mac hosts play a pre-rendered loop. The shared simulation, local AI and on-device energy measurements are future work.
 
 | Planned experience | How it works |
 | --- | --- |

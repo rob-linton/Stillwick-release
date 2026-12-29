@@ -1,0 +1,82 @@
+# Run Stillwick on your Mac
+
+The desktop app and screen saver share three local movies. Each bundle runs independently. No Node.js, FFmpeg, account or network access is required to build once the source and Apple developer tools are on your Mac.
+
+## First build
+
+Use an Apple silicon Mac with macOS 15 or later. Install Apple's [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install` if you do not have a working toolchain.
+
+From the project folder, double-click **Build-Stillwick.command** in Finder or run the following in Terminal.
+
+```sh
+bash Build-Stillwick.command
+```
+
+This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Quit any running copy before rebuilding.
+
+## See the animation
+
+1. Connect power. Expose the desktop on the primary display. Click the leaf in the menu bar and choose **Try Motion for 30 Seconds**. This enables the background and temporarily skips the normal idle delay. The desktop is silent unless you select **Desktop Sounds**.
+2. To see automatic motion, leave Finder frontmost and the desktop visible for 60 seconds without input. Returning to work pauses playback. **Show Desktop Background** toggles the whole overlay. Quitting restores the normal desktop immediately.
+3. Choose **Install Screen Saver…** or double-click **Build/Stillwick.saver**. Follow the macOS installation prompt and select Stillwick in **System Settings → Screen Saver**. To hear the full saver, choose **Options… → Play screen saver sounds → OK**. The small settings thumbnail stays still and silent. The macOS inactivity delay is separate from the desktop app's timer.
+
+## Arrange the street
+
+Both hosts use the display arrangement in macOS. Mirrored screens share one view. Each movie and its resting picture fill their screen with a proportional crop. The paintings share landmarks across their edges. Different display shapes, offsets and pixel densities can change where those edges meet.
+
+| Extended displays | Street |
+| --- | --- |
+| One | [Skygarden market](Motion/Skygarden.mp4) |
+| Two | The primary display keeps the market. A neighbour on the left shows the [post office and tram](Motion/West.mp4). A neighbour on the right shows the [canal baths](Motion/East.mp4). |
+| Three | Post office, market and baths in order of horizontal centre. Ties go from top to bottom. |
+
+Only the market has an audio track. A covered desktop panel pauses independently. Both hosts keep a still image on battery, in Low Power Mode, under serious heat or with Reduce Motion enabled. Additional decoders cost energy. The fanless Air baseline still needs measurement.
+
+## Work locally
+
+Check out the development branch in a fresh folder using an account with GitHub access.
+
+```sh
+mkdir -p "$HOME/src"
+git clone --branch stage-03/mac-playback https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
+cd "$HOME/src/stillwick"
+```
+
+If that folder already contains this repository, check `git status` for local work first. In a clean checkout run `git fetch origin`, `git switch stage-03/mac-playback` and `git pull --ff-only`. Keep local edits intact. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
+
+In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
+
+## What has been checked
+
+The [Apple silicon build](https://github.com/rob-linton/Stillwick/actions/runs/52415446570) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
+
+After the normal checks, run `bash Mac/test-live.sh` on AC power with the desktops visible. It opens temporary click-through windows, requests the desktop preview and loads the saver bundle in a separate AppKit host. Avoid input during the short saver check. It checks for advancing frames, silent playback, display sleep permission, independent pauses and teardown. It does not install the saver or change preferences. Test the installed saver separately.
+
+For focused checks without opening visible windows, choose one mode.
+
+| Command | Check |
+| --- | --- |
+| `bash Mac/test-live.sh --queues` | Play three movie queues offscreen and check which can enable sound with player volume held at zero. |
+| `bash Mac/test-live.sh --remote` | Give the built saver each connected screen's dimensions in reverse order. Simulate windows that all report the primary display. Detach the video layers during startup and check reattachment, size, movie selection and shutdown. |
+| `bash Mac/test-live.sh --remote --sound` | Repeat with audible ambience through the first koi splash using a temporary preference in the test process. |
+
+When replacing a development build, macOS can keep the earlier saver loaded even when the Settings preview has updated. Check a full run. The new saver records a start and stop per active panel in Console under `com.rob-linton.stillwick.saver`. If the old build persists, a fresh login starts a new user session. Save work before logging out.
+
+Test a second full-screen launch in the same session. Watch the mill, swallows and river on both runs and listen for the first splash. On this Mac, Core Media's `IQ-CA` log shows the count of frames displayed by each queue and its display size after about six seconds. A queue can decode the entire movie while the viewer sees a still. Check for positive displayed counts on both screens and for both queues to stop on dismissal.
+
+These development bundles use ad hoc signatures. They are not notarised for public distribution. [Local playback checks](Mac/Tests/Playback.md)
+
+The hosts currently share code and artwork. Each has its own playback position. The [planned simulation](PLANS/README.md) will add a common clock, residents, natural resting poses and on-device decisions.
+
+## Where to edit
+
+| Area | Source |
+| --- | --- |
+| Leaf menu and preferences | [App](Mac/App) |
+| Visibility, idle rules and Finder window | [Desktop](Mac/Desktop) |
+| macOS saver lifecycle | [Saver](Mac/Saver) |
+| Poster, movie, power and idle time | [Shared](Mac/Shared) |
+| Build checks | [Tests](Mac/Tests) |
+| Editable art, motion and sound | [Motion](Motion/README.md) |
+
+To remove the background, quit Stillwick. To remove an installed saver, select another saver first and remove only the Stillwick bundle from the Screen Savers folder where you installed it.

@@ -21,6 +21,10 @@ Draw the route before adding buildings. Follow the paving from a foreground stal
 
 Link the engine’s piston to its crank and mesh the gears. Space out chimney breaths, flights of birds and gusts that catch cloth or petals. Leave moments when only the wheel and water move. Keep these effects independently adjustable and inexpensive to play.
 
+Let the river carry light and fallen petals downstream. Make the current easy to follow past the boat and beneath the bridge. A fish occasionally breaks the surface, then disappears under the reflections. Time a small splash to its return and let the rings drift away.
+
+Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
+
 **Working decisions.** The [animated study](https://github.com/rob-linton/Stillwick/tree/d46d30336cc6e45758e66ccd6fdde83ce2e336a8/Motion) sets quiet machinery, steam and occasional glass wind bells behind [morning birds and water](../ASSETS/Stillwick-Morning.mp3). By [dusk](../ASSETS/Stillwick-Dusk.mp3), let the water dominate. This mix uses neither voices nor music.
 
 **Review.** Watch twice at desktop size. Can you trace a route into the distance, tell what the machinery does and hear breathing room between calls? Listen across the loop boundary for clicks or an obvious restart.

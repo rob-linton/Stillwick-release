@@ -2,7 +2,11 @@
 
 The screensaver and desktop need different hosts. They can share a renderer, a clock and every household. Closing the desktop and later starting the saver should show the same apprentice carrying the same parcel.
 
-The first [native playback prototype](../DESIGN/build-and-playback.md) uses the Skygarden MP4 in both hosts. It tests display, pause and dismissal before introducing resident state. An [AVPlayerLooper](https://developer.apple.com/documentation/avfoundation/avplayerlooper) supplies frames independently of the future simulation.
+The [native playback prototype](../DESIGN/build-and-playback.md) uses a separate MP4 for each stretch of street in both hosts. It tests display, pause and dismissal before introducing resident state. An [AVPlayerLooper](https://developer.apple.com/documentation/avfoundation/avplayerlooper) supplies frames independently of the future simulation.
+
+Use the [macOS display arrangement](../Mac/Shared/StreetPanel.swift) to place up to three panels. One screen shows Skygarden. With two, keep the market on the primary screen and show West on a left neighbour or East on a right neighbour. With three, read from left to right regardless of the primary screen. West has the post office and tram, Skygarden the market and East the baths. Where horizontal centres coincide, read from top to bottom.
+
+Check each panel's visibility independently. A covered desktop panel pauses while an exposed neighbour can keep playing if power and activity permit. Share one desktop eligibility check and stop polling when all panels are covered. Verify the installed saver separately, especially where two screens have identical dimensions.
 
 **First simulation experiment** — prove that a signed, installed saver can receive a scene and reliably stop drawing. Use a square for the apprentice and two streets for this experiment. Run it on an 8 GB M1 MacBook Air and a Mac mini before investing in animation or model integration. Start with native arm64 on macOS 15 and test each intended macOS release separately.
 
@@ -25,7 +29,7 @@ The first [native playback prototype](../DESIGN/build-and-playback.md) uses the 
 | `StillwickScene` | Shared Swift scene types, asset catalog and Metal renderer. No database or planner dependency. Compile into each presenting target so the saver can draw offline. |
 | `Stillwick.saver` | Small, separately signed ScreenSaver.framework bundle. Read-only consumer inside a system host. Bundle a resting illustration that works with no companion installed. |
 
-Use a single active world even if six views exist. The initial Air profile animates one display and gives the others a still from the same revision. A single eligible sound source follows the selected presentation. Previews, stale views and fallback scenes remain silent.
+Use a single active world even if six views exist. Measure the initial Air profile with one animated display before qualifying additional displays under the same energy budget. A single eligible sound source follows the selected presentation. System Settings previews, stale views and fallback scenes remain silent.
 
 ## Surface contracts
 
