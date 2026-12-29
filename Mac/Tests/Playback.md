@@ -368,6 +368,10 @@ The second launch started East first and picked up the exact saved state. When r
 
 This exercise uses real file, notification and playback code. It does not test authorization across the macOS saver and app processes or an actual logout.
 
+### Delayed start messages
+
+The [owner test](Stage05/OwnerTests.swift) reproduced a lost presentation by replaying a retired request during a newer paired run on a private channel. With recent request IDs retained, the active reader received another acknowledgement after repeated, refused, cancelled and retired starts. No extra scene was issued. A new reader could still take over without a finish from its predecessor. The test used injected messages. It does not establish how often the Apple host delivers them in this order.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

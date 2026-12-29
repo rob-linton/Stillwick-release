@@ -13,6 +13,7 @@ final class ScenePublisher {
     private let take: (UUID, District, Double) -> SceneEnvelope?
     private let advance: (SceneEnvelope, Double, Bool) -> Void
     private var lease: SceneEnvelope?
+    private var retired = [UUID]()
     static let reservationChanged = Notification.Name("StillwickSceneReservationChanged")
     private var published = false
     private var confirmed = false
@@ -34,12 +35,21 @@ final class ScenePublisher {
 
     var busy: Bool { lease != nil }
 
+    // A new display set always requests a fresh UUID. Remember only recent
+    // completions, including a cancellation that beat its request here.
+    private func retire(_ ticket: UUID) {
+        guard !retired.contains(ticket) else { return }
+        if retired.count == 32 { retired.removeFirst() }
+        retired.append(ticket)
+    }
+
     private func handle(_ kind: SceneSignals.Kind, _ ticket: UUID, _ streets: District) {
         let now = ProcessInfo.processInfo.systemUptime
         if kind == .request {
-            guard ticket != lease?.ticket, eligible(streets) else { return }
+            guard ticket != lease?.ticket, !retired.contains(ticket) else { return }
+            guard eligible(streets) else { retire(ticket); return }
             revoke()
-            guard let scene = take(ticket, streets, now) else { return }
+            guard let scene = take(ticket, streets, now) else { retire(ticket); return }
             lease = scene
             NotificationCenter.default.post(name: Self.reservationChanged, object: self)
             deadline.arm(now)
@@ -57,8 +67,12 @@ final class ScenePublisher {
             }
             return
         }
+        if kind == .finish {
+            if ticket == lease?.ticket { revoke(at: now) }
+            else { retire(ticket) }
+            return
+        }
         guard let scene = lease, ticket == scene.ticket else { return }
-        if kind == .finish { revoke(at: now); return }
         guard published else { return }
         guard kind == .pulse, deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
         confirmed = true
@@ -72,6 +86,7 @@ final class ScenePublisher {
         // An absent or overdue finish pays only to the last confirmed pulse.
         let end = stop.flatMap { deadline.accepts($0) ? $0 : nil } ?? deadline.last
         deadline.cancel()
+        retire(scene.ticket)
         lease = nil
         published = false
         signals.send(.revoke, scene.ticket)
