@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// Reuse one page across repeated hammer strokes and glances. The travelling
@@ -27,6 +26,7 @@ enum SmithPage: String, CaseIterable {
     /// Use the same gesture boundaries as presentation. The private copy
     /// only looks ahead, never publishing events, time or new bookings.
     static func required(_ state: VillageState, visible: Set<StreetPanel>) -> [Self] {
+        guard !visible.isEmpty else { return [] }
         var cursor = state, result = [Self]()
         let end = state.elapsed + VillageClock.rate * 2
         let district = District(Array(visible))

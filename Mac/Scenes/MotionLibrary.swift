@@ -83,7 +83,11 @@ final class MotionLibrary {
     }
 
     @MainActor private func schedule(_ retry: @escaping @MainActor () -> Void) {
-        guard !needsOriginals, work == nil, let next = needed.first(where: { sheets[$0] == nil }) else { return }
+        // A late arrival may need drawings for both walkers at once.
+        // Serve the layers already on screen before any further lookahead.
+        guard !needsOriginals, work == nil,
+              let next = needed.first(where: waiting.contains) ?? needed.first(where: { sheets[$0] == nil })
+        else { return }
         let task = Task.detached(priority: .utility) { [source] in
             autoreleasepool { source.load(next) }
         }

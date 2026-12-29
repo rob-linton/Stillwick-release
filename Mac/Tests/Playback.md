@@ -481,6 +481,14 @@ The two [native bundles](../../MAC.md) each occupied 552 MiB. The [drawing check
 
 In a separate muted ten-pause run, actors were ready in 0.45–0.50 seconds. Median synchronous pause was 14.5 ms and the longest took 58.8 ms. The two-view continuity test paused at tick 768, expired at 799 and reopened the ledger at 823. The three-view run resumed at tick 1,449 and matched replay at tick 9,563 with eight rolls received. These tests used disposable saves.
 
+### Late arrivals and interrupted loads
+
+A [focused test](Stage05/SmithLoadingTests.swift) added the market one tick before the apprentice changed activities. It supplied both current drawings and deliberately omitted a future one. The loader used to request that future drawing before the waiting smith, triggering recovery while the two current drawings were available. After prioritising visible layers, five consecutive trials presented both current actors first. A separate test removed the smith's street during a load, saw no late callback and resumed at 216 ticks into the same trip after exactly one redraw.
+
+The revised loader passed the offscreen two-view continuity test at ticks 765, 800 and 824, along with ten pauses (median 14.5 ms, worst 53.8 ms). The three-view test reopened at tick 1,451 and matched the uninterrupted reference with eight rolls at 9,552. The two outer streets showed both visitors together in 56 of 559 samples. Peak sampled RSS was 479.8 MiB.
+
+The signed saver then passed 100 two-stage launches and dismissals with silent previews and late callbacks on the same two simulated panels. The last cycle ended at 155.1 seconds. Active RSS peaked at 512.5 MiB. Sampled detached RSS rose from 114.8 MiB after the first dismissal to 125.2 MiB after the last. These windows used the real saver bundle outside Apple's system host. They exercised its standalone clock.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

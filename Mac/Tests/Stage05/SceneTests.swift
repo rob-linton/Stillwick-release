@@ -89,8 +89,8 @@ struct SceneTests {
         print("Three rounds of layer timing, single traveller, handoff, market crop and resting cells passed")
     }
 
-    /// A cold wing has a smith layer pointing at the entire book, with
-    /// no cell selected. Pausing before his first visit must release it.
+    /// Pausing an outer street before the smith's first visit should
+    /// leave its hidden drawing empty.
     private static func earlyPause(_ images: CastArt, state: VillageState) {
         var retained = 0
         for panel in StreetPanel.allCases {

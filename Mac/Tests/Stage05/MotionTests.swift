@@ -231,6 +231,10 @@ enum MotionTests {
         try await interruptedLoad(bundle)
         try await missingPrefetch(images)
         try SmithPageTests.check(bundle)
+        try await SmithLoadingTests.visit(bundle)
+        guard try await SmithLoadingTests.priority(images, root: root) else {
+            fatalError("Scheduled a future movement before a waiting resident")
+        }
         print("Checked 19 motion packs and two shortened waits on five tracks, \(swaps) distinct reversed leg pairs")
     }
 }

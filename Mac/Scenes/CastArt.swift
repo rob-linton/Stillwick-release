@@ -5,7 +5,7 @@ import CoreGraphics
 /// presenter. A second screen shares the same drawings and route geometry.
 final class CastArt {
     let art: DeliveryArt
-    private(set) var motion: MotionLibrary?
+    let motion: MotionLibrary?
     let smith, cat: SpriteBook
     private var drawings = Data()
     private var holds: [ObjectIdentifier: PoseBook] = [:]
@@ -23,15 +23,19 @@ final class CastArt {
 
     init?(bundle: Bundle, state: VillageState? = nil, panels: Set<StreetPanel> = []) {
         let pages = state == nil ? nil : bundle.url(forResource: "MotionPages", withExtension: nil)
-        let workshop = pages?.appendingPathComponent("Smith", isDirectory: true)
+        let smithClips = Set(SmithPage.allCases.flatMap(\.clips))
         guard !Task.isCancelled, let art = DeliveryArt.load(from: bundle, lazySheets: pages != nil), art.route.fps == VillageClock.rate,
               art.route.frames.count == 4442, !Task.isCancelled,
-              let smith = SpriteBook("Smith", in: bundle, requiring: ["rest","work","watch","greet","receive",
-                      "walk","turn","stand","vacant","depart","arrive"], lazy: workshop != nil), !Task.isCancelled,
+              let smith = SpriteBook("Smith", in: bundle, requiring: smithClips, lazy: pages != nil),
+              !Task.isCancelled,
               let cat = SpriteBook("Calico", in: bundle, requiring: [
                   "watch","rest","startle","groom","rise","walk","sit","turn","lie","nap","wake"
               ]), !Task.isCancelled else { return nil }
         self.art = art
+        if let pages, let state {
+            let source = SmithPages(smith: smith, root: pages.appendingPathComponent("Smith", isDirectory: true))
+            motion = MotionLibrary(root: pages, art: art, state: state, panels: panels, smith: source)
+        } else { motion = nil }
         guard !Task.isCancelled else { return nil }
         self.smith = smith
         self.cat = cat
@@ -50,10 +54,6 @@ final class CastArt {
                 guard let book = books[name], book.fits(image, sheet: sheet) else { continue }
                 holds[ObjectIdentifier(image)] = book
             }
-        }
-        if let pages, let state {
-            let source = workshop.map { SmithPages(smith: smith, root: $0) }
-            motion = MotionLibrary(root: pages, art: art, state: state, panels: panels, smith: source)
         }
         if Task.isCancelled { return nil }
     }

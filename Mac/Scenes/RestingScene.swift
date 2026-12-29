@@ -11,7 +11,7 @@ struct RestingScene {
         layers = stage.layers
         for root in layers {
             let sprites = root.sublayers ?? []
-            // A visitor who has not arrived still points at an entire sheet.
+            // Hidden layers must not retain an active texture at rest.
             for sprite in sprites where root.isHidden || sprite.isHidden { sprite.contents = nil }
             Self.hold(sprites, images: stage.images)
         }
