@@ -1,5 +1,7 @@
 # The first delivery
 
+Stage 05 uses sections of this reference walk in the [village scheduler](../../Mac/Village/README.md). The timings below describe the original Stage 04 animation and the isolated `--resident` test. In live playback the smith now takes the tray and outings can extend either side of the market.
+
 The bakery apprentice carries rolls to the forge, leaves them on a stool and takes the empty basket to the bridge. One trip takes 4,442 frames at 60 fps, about 74 seconds. The mill and river continue on the 45-second, 24 fps market loop.
 
 This Stage 04 build sets the minimum animation quality for future memory work. Watch the full basket settle against her hip, the tray lift out at the forge, the lighter return stride and the glance down to the river. The market and resident clocks run independently, so a fish can surface at different moments in successive trips.
@@ -49,7 +51,7 @@ The exporter checks process memory between drawings and stops at a sample of 4 G
 
 ## Native playback
 
-The [presenter](../../Mac/Resident/ResidentPresenter.swift) loads artwork off the main thread when the market begins playing. The [layer](../../Mac/Resident/ResidentLayer.swift) follows the market's proportional crop. [Core Animation](../../Mac/Resident/DeliveryAnimation.swift) moves the figure and changes the drawing with a 60 fps preference. Actual display cadence depends on the host. The resident adds no timer, movie player or sound source.
+The [session](../../Mac/Playback/VillageSession.swift) loads the artwork off the main thread for all active views. The [layer](../../Mac/Resident/ResidentLayer.swift) follows the market's proportional crop. [Core Animation](../../Mac/Resident/DeliveryAnimation.swift) moves the figure and changes the drawing with a 60 fps preference. Actual display cadence depends on the host. The resident adds no timer, movie player or sound source.
 
 The head, hair, torso and both legs share a timeline. Head pitch interpolates independently of the mirrored drawing. During a turn each leg follows the same physical foot while its drawing order changes. The [footwork test](../test/footwork.cjs) checks contact on every frame, including the loop seam. The [performance test](../test/performance.cjs) checks the heel roll, head motion, varied timing and tray placement.
 
@@ -59,4 +61,4 @@ The [turn test](../test/turns.cjs) compares the two approaches to front and back
 
 The optional `--resident` check runs a fresh offscreen AppKit process on a Mac with a graphical session. It loads the built artwork, measures setup time and memory, then checks Core Animation presentation layers throughout the loop. It excludes video players and WindowServer. See the [measurement notes](../../Mac/Tests/Playback.md) before comparing variants.
 
-On pause, remove all animations, show the standing pose and save the [walk position](../../Mac/Resident/WalkClock.swift) once. Dismissal releases the layers. The desktop and full saver keep separate progress. A shared village clock and persistent ownership of goods remain [future work](../../PLANS/02-macos.md).
+On pause, remove all animations and copy the standing drawings out of their atlases. Dismissal releases the layers. The app saves the shared [village state](../../Mac/Village/VillageState.swift). The old [walk clock](../../Mac/Resident/WalkClock.swift) is retained for isolated reference tests.

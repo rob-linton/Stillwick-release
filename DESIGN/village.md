@@ -6,7 +6,9 @@
 
 The butcher wraps a parcel, a market trader weighs fruit, a baker opens the shutters and a blacksmith repairs a cart. Follow the goods to the next person. Add growers, carriers, carpenters, tailors, cobblers and other shopkeepers as the town grows. Give people places to meet, sit down and do nothing.
 
-The [first walking resident](../Motion/residents/README.md) wears an indigo coat and red scarf. Follow the bakery apprentice's basket to the forge. The rolls stay on the stool while she takes the empty basket to the bridge and watches the river.
+The [first walking resident](../Motion/residents/README.md) wears an indigo coat and red scarf. Follow the bakery apprentice's basket to the forge. The smith finishes the current stroke, greets her and takes the rolls from the stool. She can watch the water, cross the bridge or take the short walk home.
+
+**Stage 05 streets.** Give both walkers reasons to use every visible street. On three displays, alternate their assignments to the clockmaker, post office and quay. On two, keep them out of each other's way along the narrow path. Plan from the views actually showing the scene. Let a crossing finish naturally if the screen disappears. Keep the calico on the bakery wall where it can watch, wash, sleep or prick up its ears at a splash.
 
 Let her personality show even at street scale. Gather her long jet-black hair loosely at the nape with the red ribbon and wheat pin. Let the ends follow a turn a little late, lift with her stride and stir in the river breeze. Keep the bow visible from behind and the scarf clear when she faces us. Use the embroidered cuffs, pleated apron and little enamel clasp for closer views. Let a glance or smile carry the moment when she notices something in the water.
 

@@ -10,7 +10,7 @@ On an Apple silicon Mac running macOS 15 or later, double-click **Build-Stillwic
 
 ## The first delivery
 
-In the native app and screen saver, look for the red scarf on the market towpath. The bakery apprentice brings bread to the forge, pauses by the river and walks up onto the bridge. Watch the basket empty as the rolls appear on the stool. [Edit the resident, route and delivery](Motion/residents/README.md)
+Look for the red scarf on the market towpath. The apprentice carries four rolls from the bakery to the forge. The smith finishes a stroke, greets her and takes the tray from the stool. A calico watches from the wall. On a larger street, look for both walkers near the canal baths and the post office. [How the village works](Mac/Village/README.md) · [Edit the apprentice](Motion/residents/README.md)
 
 ## Skygarden at work
 
@@ -51,7 +51,7 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
-**Available now** — native desktop and screen saver prototypes with one scripted resident, the Skygarden movie, two illustrated sound studies and the engineering plans. Both Mac hosts play the resident independently of the street movies. The shared simulation, local AI and on-device energy measurements are future work.
+**Stage 05** adds a shared village clock, visible street assignments, persistent bread deliveries, a working smith and a calico. The menu app keeps the save. The full saver also has an independent, unsaved mode. The [local tests](Mac/Tests/Playback.md) cover a two-process handoff. The installed Apple host, baseline energy trials and local AI remain separate milestones.
 
 | Planned experience | How it works |
 | --- | --- |

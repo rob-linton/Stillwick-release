@@ -208,6 +208,35 @@ On 29 December 2026 a separate muted AppKit test process used the built saver re
 
 These measurements exclude WindowServer. The offline review movie was encoding concurrently. Check the installed saver and visible desktop separately for frame timing, sound, memory and energy on the new films. Skygarden now decodes four times as many pixels per frame.
 
+## Stage 05 · Village engine
+
+30 December 2026 AEDT · branch `stage-05/living-village` through `b35e7de` · M3 Pro, 36 GiB, macOS 27.3.1 (26C91), external power. The older OS and build details at the top of this file belong to previous trials.
+
+- Built both development bundles with `bash Mac/build.sh`. Verified ad hoc signatures and compared packaged resources with the working tree. The [test suite](../test.sh) passed. The [Motion suite](../../Motion/package.json) checked the three films, stereo headroom, original apprentice, all 279 smith frames and 299 cat drawings.
+- Simulated twenty minutes at seed 12 for the market, left pair, right pair and three screens. The engine completed 17, 12, 14 and 11 rounds respectively. Small updates and one uninterrupted advance produced equal state. The [visibility tests](Stage05/VisibilityTests.swift) also exercised all eight sets including no demand, a covered market, changing layouts, a delayed outing after unplug and roll counts across 24 rounds.
+- Verified transfers either side of a restart, a single writer, duplicate rejection and rollback. The [handoff harness](Stage05/HandoffTests.swift) ran separate processes with a temporary ledger, a private test channel and simulated host eligibility. Confirmed renewal, explicit stop, missing peers, expiry, stale saves and dropped readers. [File tests](Stage05/FileTests.swift) checked a 64 KiB payload cap, versions, timestamps, tickets, path safety and malformed scenes.
+- Ran `bash Mac/test-live.sh --queues` with three offscreen views. Only the market could enable sound, with test volume held at zero. [Scene tests](Stage05/SceneTests.swift) stepped the native layer trees through three rounds, checked that only one apprentice appeared, observed both workers on both wings, and removed the animation keys at rest.
+- Ran `bash Mac/test-live.sh --remote` in a separate AppKit host. The first attempt stopped for input. Repeats passed with the right-hand ultrawide at 3440 × 1440 and the market at 1728 × 1117. Both players stayed muted and released their queues on dismissal. The installed Stage 04 saver and personal preferences were left unchanged.
+- [Review](../review.sh) rendered 792 silent frames at 24 fps from seed 71. The preview bundle's resources matched the final app byte for byte. Both workers visit East and West across two edited rounds. This is an offline choreography check over the illustrations.
+
+### Two-screen process comparison
+
+One optimized, muted offscreen run per build. Both used the same two display sizes, media and 250 ms measurement cadence. The [Stage 05 probe](LiveVillage.swift) sampled Core Animation presentation layers. The comparison used the Stage 04 sources at `ca3dee4` with the same sampling and lifecycle, omitting Stage 05 actor checks. The Stage 05 trace preceded the final memory-warning observer and handoff hardening. Both bundles and the shorter live checks were rebuilt and rerun after those changes.
+
+| Measurement | Stage 04 | Stage 05 |
+| --- | ---: | ---: |
+| Active duration | 70.0 s | 70.0 s |
+| Initial resident memory | 41.3 MiB | 41.5 MiB |
+| Peak sampled resident memory | 1,138.4 MiB | 1,295.9 MiB |
+| Process CPU after warmup, share of one core | 5.01% | 6.03% |
+| Resident memory after five seconds paused | 1,131.0 MiB | 100.5 MiB |
+| Process CPU time over the last four paused seconds | 0.0195 s | 0.0183 s |
+| Resident memory one second after detaching | 79.2 MiB | 82.9 MiB |
+
+Stage 05 recorded 176 movement samples, both walkers on East, 71 distinct forge cells and 130 cat cells. The saved clock, inventory and schedule held still with no remaining presentation deadline after the last pause. A paused stage keeps a small copy of the current drawings. Resuming after the last view pauses requires another atlas decode.
+
+These are single-process observations. They exclude WindowServer and other services, and no GPU, power or battery trace was collected. Physical three-display playback, the installed sandbox handoff, audible playback of the new build, pressure transitions and the baseline hardware matrix remain unverified.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

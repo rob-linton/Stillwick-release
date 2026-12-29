@@ -4,6 +4,8 @@ A child brings the smith a loaf. Years later the same blue scarf appears under a
 
 Start with 8–12 people, a baker, a smith and a market stall in the square. Grow to 16–24 people across mixed-age households. Add a butcher, a tailor, a carpenter, a cobbler, growers and a carrier. Give people reasons to cross the square, turn into the distant lanes and climb the treehouse steps. Keep the funeral route visible from the square.
 
+The [Stage 05 trial](../Mac/Village/README.md) is smaller. It exercises the apprentice, smith and calico, the twelve-minute date clock, task choices, occluded crossings, real bread stock and interruption recovery. The films still show daylight. The bakery automatically replaces an exhausted batch. Money, household demand, inheritance and generations remain on this plan.
+
 ## One calendar
 
 The Village Agent owns the only world clock and database writer. Advance by **admitted time in Living**. Use a monotonic delta, reset its origin at every transition and discard long scheduler gaps. Presenters interpolate published motion segments. They cannot advance the world, even when several displays show it.

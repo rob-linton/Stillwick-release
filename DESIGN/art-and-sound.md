@@ -31,6 +31,8 @@ Let the river carry light and fallen petals downstream. Make the current easy to
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
 
+**Stage 05 gestures.** The smith sets down the hammer, lifts the paper tray and can disappear behind the forge. Leave the anvil on screen. Match each boot to the paving and let posts, flowers and railings cover the right part of a passing figure. Keep the calico in front on the wall. Borrow the existing splash cue so another screen adds no audio stream.
+
 **Working decisions.** The [animated study](https://github.com/rob-linton/Stillwick/tree/d46d30336cc6e45758e66ccd6fdde83ce2e336a8/Motion) sets quiet machinery, steam and occasional glass wind bells behind [morning birds and water](../ASSETS/Stillwick-Morning.mp3). By [dusk](../ASSETS/Stillwick-Dusk.mp3), let the water dominate. This mix uses neither voices nor music.
 
 **Review.** Watch twice at desktop size. Can you trace a route into the distance, tell what the machinery does and hear breathing room between calls? Listen across the loop boundary for clicks or an obvious restart.

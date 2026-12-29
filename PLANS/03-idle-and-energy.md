@@ -6,6 +6,8 @@ The release gate is a fanless **8 GB M1 MacBook Air** with one display. It must 
 
 Stage 04 uses [the apprentice](../Motion/residents/README.md) at 60 fps as the minimum visual quality for subsequent work. The [offscreen measurements](../Mac/Tests/Playback.md) exceed the Air memory target below. Compare smaller working sets against the full drawings, including the intermediate profiles, short steps, gestures and still behaviour. Recheck actual energy and cadence on the target hardware.
 
+The [Stage 05 measurements](../Mac/Tests/Playback.md) compare active and resting process memory and CPU time on two offscreen views. The drawing sheets are shared and released on the last pause. The presenter has one deadline during playback. The app stops on a memory warning. The installed-host traces and hardware energy targets below still need measurement.
+
 ## One decision for the whole Mac session
 
 The Village Agent owns the governor on a serial control path independent of inference, database writes and drawing. Use a monotonic clock, immutable observations and a pure decision function. Each decision returns the state, limiting reason, allowed work, per-view permissions and earliest useful recheck. Restrict immediately on a negative signal. Relax only after fresh evidence.

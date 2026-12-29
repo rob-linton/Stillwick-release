@@ -1,6 +1,6 @@
 # Run Stillwick on your Mac
 
-The desktop app and screen saver share three local movies and the artwork for the bakery apprentice. Each bundle runs independently. No Node.js, FFmpeg, account or network access is required to build once the source and Apple developer tools are on your Mac.
+The desktop app and screen saver share three local movies and the [Stage 05 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
 
 ## First build
 
@@ -20,7 +20,9 @@ This builds and locally signs both bundles, opens the build folder and starts th
 2. To see automatic motion, leave Finder frontmost and the desktop visible for 60 seconds without input. Returning to work pauses playback. **Show Desktop Background** toggles the whole overlay. Quitting restores the normal desktop immediately.
 3. Choose **Install Screen Saver…** or double-click **Build/Stillwick.saver**. Follow the macOS installation prompt and select Stillwick in **System Settings → Screen Saver**. To hear the full saver, choose **Options… → Play screen saver sounds → OK**. The small settings thumbnail stays still and silent. The macOS inactivity delay is separate from the desktop app's timer.
 
-Look for the apprentice on the market screen. A first run starts on the way to the forge. The loaves arrive about ten seconds in. The walk lasts about 74 seconds, so a single 30-second preview shows only part of it. On pause the apprentice plants both feet. Each host remembers its own position and resumes there on its next run. A change in the walk's duration starts a fresh trip.
+A new village opens with the apprentice on her way to the forge. The rolls arrive about ten seconds in. The smith picks them up, and the cat watches from the bakery wall. A single 30-second preview shows only part of a round. Watch a little longer to see trips along the outer streets.
+
+Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. Two-process tests pass locally. Access from Apple's installed saver host still needs verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
 
 ## Arrange the street
 
@@ -32,7 +34,9 @@ Both hosts use the display arrangement in macOS. Mirrored screens share one view
 | Two | The primary display keeps the market. A neighbour on the left shows the [post office and tram](Motion/West.mp4). A neighbour on the right shows the [canal baths](Motion/East.mp4). |
 | Three | Post office, market and baths in order of horizontal centre. Ties go from top to bottom. |
 
-Only the market has an audio track. A covered desktop panel pauses independently. Both hosts keep a still image on battery, in Low Power Mode, under serious heat or with Reduce Motion enabled. Additional decoders cost energy. The fanless Air baseline still needs measurement.
+Destinations follow the windows that can play. A fully covered desktop panel pauses independently. Both walkers use the visible extension. With two extensions they trade sides on successive rounds. A crossing already under way can finish off camera. If you make the ultrawide the primary display, the animated market keeps its pavement in view and crops more sky.
+
+Only the market has an audio track. Both hosts keep a still image on battery, in Low Power Mode, under serious heat or with Reduce Motion enabled. Additional decoders cost energy. The fanless Air baseline still needs measurement.
 
 ## Work locally
 
@@ -44,13 +48,13 @@ git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. For the walking prototype, use `git switch stage-04/first-resident` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
+If that folder already contains this repository, check `git status` for local work first. For the village engine, use `git switch stage-05/living-village` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
 
 In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
 
 ## What has been checked
 
-The [Apple silicon build](https://github.com/rob-linton/Stillwick/actions/runs/52415446570) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
+An earlier [Apple silicon build](https://github.com/rob-linton/Stillwick/actions/runs/52415446570) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
 
 After the normal checks, run `bash Mac/test-live.sh` on AC power with the desktops visible. It opens temporary click-through windows, requests the desktop preview and loads the saver bundle in a separate AppKit host. Avoid input during the short saver check. It checks for advancing frames, silent playback, display sleep permission, independent pauses and teardown. It does not install the saver or change preferences. Test the installed saver separately.
 
@@ -58,6 +62,8 @@ For focused checks without opening visible windows, choose one mode.
 
 | Command | Check |
 | --- | --- |
+| `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, active and resting process memory, CPU time and a frozen calendar. |
+| `bash Mac/review.sh` | Make a 33-second silent edit of the handoff and both walkers on each street. Requires the Motion dependencies and FFmpeg. |
 | `bash Mac/test-live.sh --queues` | Play three movie queues offscreen and check which can enable sound with player volume held at zero. |
 | `bash Mac/test-live.sh --remote` | Give the built saver each connected screen's dimensions in reverse order. Simulate windows that all report the primary display. Detach the video layers during startup and check reattachment, size, movie selection and shutdown. |
 | `bash Mac/test-live.sh --remote --sound` | Repeat with audible ambience through the first koi splash using a temporary preference in the test process. |
@@ -68,7 +74,7 @@ Test a second full-screen launch in the same session. Watch the mill, swallows a
 
 These development bundles use ad hoc signatures. They are not notarised for public distribution. [Local playback checks](Mac/Tests/Playback.md)
 
-The [planned simulation](PLANS/README.md) will add a common clock, persistent households and on-device decisions.
+The [village engine](Mac/Village/README.md) handles the clock, errands and roll counts. Persistent households and on-device decisions remain [planned](PLANS/README.md).
 
 ## Where to edit
 
@@ -78,9 +84,11 @@ The [planned simulation](PLANS/README.md) will add a common clock, persistent ho
 | Visibility, idle rules and Finder window | [Desktop](Mac/Desktop) |
 | macOS saver lifecycle | [Saver](Mac/Saver) |
 | Poster, movie, power and idle time | [Shared](Mac/Shared) |
-| Apprentice playback, geometry and progress | [Resident](Mac/Resident) |
+| Village clock, errands and delivery stock | [Village](Mac/Village/README.md) |
+| Per-view playback, scene handoff and saves | [Playback](Mac/Playback) · [Transport](Mac/Transport) |
+| Walk geometry, occlusion and native animation | [Routes](Mac/Routes) · [Scenes](Mac/Scenes) · [Resident](Mac/Resident) |
 | Drawings, props and route | [First delivery](Motion/residents/README.md) |
 | Build checks | [Tests](Mac/Tests) |
 | Editable art, motion and sound | [Motion](Motion/README.md) |
 
-To remove the background, quit Stillwick. To remove an installed saver, select another saver first and remove only the Stillwick bundle from the Screen Savers folder where you installed it.
+To remove the background, quit Stillwick. To remove an installed saver, select another saver first and remove only the Stillwick bundle from the Screen Savers folder where you installed it. The saved village stays in Application Support.
