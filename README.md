@@ -2,6 +2,12 @@
 
 *A village that wakes when your Mac rests.*
 
+## Skygarden at work
+
+[![The workshop, mill and floating garden at sunrise](Motion/sky.jpg)](Motion/Skygarden.mp4)
+
+Extract the repository and open [the Skygarden player](Motion/index.html). Press **Play** for a 45-second loop of turning gears, steam, swallows and running water. The stereo mix includes birdsong, quiet machinery and glass wind bells. [View the animation sources, sound layers and Git LFS guide](Motion/README.md).
+
 [![The Morning Post. A winged mail boat flies over the canal between a copper workshop and a treehouse tea shop.](ASSETS/market.png)](ASSETS/market.png)
 
 ## The Morning Post
@@ -31,7 +37,7 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
-**Available now** — two still paintings with ambient sound, design research, an engineering plan and acceptance criteria. The native macOS app, live screensaver, desktop integration and local model are planned work. No hardware results have been claimed.
+**Available now** — an animated Skygarden preview, two still paintings with ambient sound, design research, an engineering plan and acceptance criteria. The native macOS app, live screensaver, desktop integration and local model are planned work. No hardware results have been claimed.
 
 | Planned experience | How it works |
 | --- | --- |
