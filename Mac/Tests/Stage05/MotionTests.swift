@@ -129,19 +129,33 @@ enum MotionTests {
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: tmp) }
         var state = VillageState(seed: 71, streets: [])
-        let span = state.schedule.spans.first { $0.action == .offer }!
+        let span = state.schedule.spans.first { $0.action == .thank }!
         state.advance(span.begin, streets: [])
         let run = WalkingPath(activity: span, panel: .market, route: images.art.route, trip: nil).runs[0]
-        let key = MotionKey(action: .offer, panel: .market, first: 0)
+        let key = MotionKey(action: .thank, panel: .market, first: 0)
         try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
         let copy = tmp.appendingPathComponent(key.folder)
         try FileManager.default.copyItem(at: root.appendingPathComponent(key.folder), to: copy)
         let index = copy.appendingPathComponent("Steps.json")
-        let grid = try JSONDecoder().decode(Grid.self, from: Data(contentsOf: index))
-        let short = Grid(columns: grid.columns, rows: grid.rows, cells: Array(grid.cells.dropLast()))
-        try JSONEncoder().encode(short).write(to: index, options: .atomic)
+        // Isolate the coverage check. Every drawing except one must be
+        // available and there must be no unrelated prefetch failure.
+        let requested = MotionPlan(route: images.art.route).required(state, visible: [.market])
+        precondition(requested == [key])
+        let data = try Data(contentsOf: index)
+        let grid = try JSONDecoder().decode(Grid.self, from: data)
+        let cell = run.frames[0].near.cell
+        let legs = images.art.route.legs
+        let other = (0..<(legs.columns * legs.rows)).first { !grid.cells.contains($0) }!
+        precondition(grid.cells.contains(cell))
+        var map = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        map["cells"] = grid.cells.map { $0 == cell ? other : $0 }.sorted()
+        try JSONSerialization.data(withJSONObject: map).write(to: index, options: .atomic)
+        let page = MotionAtlas(root: tmp, key: key, art: images.art)!
+        precondition(!page.covers(run, art: images.art))
         let library = MotionLibrary(root: tmp, art: images.art, state: state, panels: [.market])
+        precondition(!library.needsOriginals)
         precondition(library.select(key, run: run) == nil && library.needsOriginals)
+        print("One absent shoe drawing triggered fallback only at selection")
         let missing = MotionLibrary(root: tmp.appendingPathComponent("absent"), art: images.art,
                                     state: state, panels: [.market])
         precondition(missing.needsOriginals && missing.select(key, run: run) == nil)
