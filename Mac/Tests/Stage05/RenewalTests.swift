@@ -102,6 +102,46 @@ struct RenewalTests {
         return passed
     }
 
+    /// The second confirmation is valid but slow. It should renew the
+    /// original deadline only to the send time plus one lease lifetime.
+    static func delayedAck(_ file: SceneFile) throws -> Bool {
+        let channel = "Stillwick.Test." + UUID().uuidString
+        let state = VillageState(seed: 71, streets: .east)
+        var replies = [SceneEnvelope?](), pulses = [UInt64]()
+        let reader = SceneReader(file: file, channel: channel) { replies.append($0) }
+        var request: UUID?
+        let observer = SceneSignals(channel: channel, listen: [.request, .pulse]) { signal in
+            if signal.kind == .request { request = signal.ticket }
+            if signal.kind == .pulse && signal.ticket == request { pulses.append(signal.number) }
+        }
+        reader.request(.east)
+        try wait { request != nil }
+        guard let ticket = request else { throw Failure.scene }
+        let scene = SceneEnvelope(ticket: ticket, issued: now, streets: .east, state: state)
+        try file.publish(scene)
+        observer.send(.ready, ticket)
+        try wait { pulses == [1] }
+        observer.send(.ack, ticket, number: 1)
+        try wait { replies == [scene] }
+        pause(0.75)
+        let sent = now
+        reader.renew()
+        try wait { pulses == [1, 2] }
+        pause(0.55)
+        observer.send(.ack, ticket, number: 2)
+
+        let expiry = sent + SceneEnvelope.lifetime
+        // Past the first deadline but still within the second.
+        pause(max(0, expiry - 0.35 - now))
+        guard replies == [scene] else { throw Failure.scene }
+        pause(max(0, expiry + 0.12 - now))
+        reader.renew()
+        let passed = replies == [scene, nil]
+        reader.finish()
+        print("Delayed acknowledgement expires from pulse time", passed)
+        return passed
+    }
+
     static func messages() throws {
         let id = UUID().uuidString
         for invalid in ["", "0", "01", "+1", "-2", "3.1", "18446744073709551616", "987654321098765432100"] {
@@ -125,7 +165,8 @@ struct RenewalTests {
             let file = SceneFile(support: directory)
             let writer = try duplicatePulse(file)
             let reader = try duplicateAck(file)
-            if !writer || !reader { exit(EXIT_FAILURE) }
+            let delayed = try delayedAck(file)
+            if !writer || !reader || !delayed { exit(EXIT_FAILURE) }
         } catch {
             print("Renewal check failed", error)
             exit(EXIT_FAILURE)

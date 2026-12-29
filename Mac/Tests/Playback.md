@@ -505,6 +505,24 @@ With numbered pulses, a regular trial and four optimised trials ignored the repe
 
 The isolated two-view test paused at tick 767, expired at 801 and reopened the saved ledger at 858. Across ten starts the views were ready in 0.45–0.50 seconds. Median synchronous pause was 13.1 ms and the longest took 56.9 ms. Both movies were muted in the remote-window test. At zero test volume the market still decoded nonzero audio before pause, after resume and after natural rollover, with no audio tap callbacks in the two-second hold. The three-view run reopened mid-walk at 1,438 and matched the reference with eight rolls at tick 9,552. All window tests ran offscreen and did not exercise the installed pair.
 
+A further check delayed the second reply by 550 ms. The reader had to remain active past the first deadline and expire 1.8 seconds after sending the second pulse. A control build measured from receipt and was still active 120 ms after the intended deadline. The current implementation passed once in a regular build and three times with optimisation.
+
+### Fresh player processes
+
+On 30 December 2026 the [companion test](LivePeerOwner.swift) ran three times with a private notification channel and temporary SQLite ledger each time. A separate [AppKit process](LivePeers.swift) opened the muted market and East 36 ms apart, reversing their order on alternate launches. All twelve players received the exact expected first snapshot. Each pair shared a single ticket with sequential acknowledgements. The app held the same state and four delivered rolls over 600 ms after each stop.
+
+| Event | First run | Second run | Third run |
+| --- | ---: | ---: | ---: |
+| Started before pickup | 678 | 678 | 678 |
+| Dismissed views 30 ms apart | 756 | 755 | 755 |
+| Player exited without sending a stop | 780 | 780 | 779 |
+| Companion closed while both streets played | 805 | 806 | 804 |
+| Replacement companion reopened, played and saved | 861 | 861 | 861 |
+
+Values are elapsed village ticks. After abrupt exit the companion still held the reservation. Expiry added no ticks. A companion shutdown detached both players before the host callbacks completed. The fourth process started from the saved position and matched uninterrupted simulation through the final dismissal. Reopening the ledger confirmed the last tick. These child processes used the same compiled playback sources and local art, offscreen windows and simulated host eligibility. They did not use Apple's screen saver service or the installed companion.
+
+The existing two-view projection and continuity checks passed with the same test harness. The paired delivery paused at 767, expired at 798 and reopened at 822. The three-view run resumed at 1,454, rejoined West at 9,198 and matched the reference at 9,564 with eight rolls. Both visitors appeared on the outer streets together in 55 of 558 samples.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

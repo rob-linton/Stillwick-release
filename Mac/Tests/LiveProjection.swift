@@ -6,10 +6,10 @@ import AVFoundation
 @MainActor
 final class ProjectionTrial {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    let channel = "Stillwick.Test." + UUID().uuidString
+    let channel: String
     let state: VillageState
     var inaccessible = true
-    var file: SceneFile { SceneFile(support: root) }
+    let file: SceneFile
     lazy var runtime = VillageRuntime { [unowned self] in
         guard !self.inaccessible else { throw SceneFile.Failure.unsafe }
         return (self.file, self.channel)
@@ -31,8 +31,13 @@ final class ProjectionTrial {
         else { self?.pulses.append(ticket) }
     }
 
-    init(panels: [StreetPanel] = [.market, .east], seed: UInt64 = 71) {
-        state = VillageState(seed: seed, streets: District(panels))
+    init(panels: [StreetPanel] = [.market, .east], seed: UInt64 = 71, peer: UUID? = nil) {
+        channel = LivePeers.channel(peer ?? UUID())
+        // Only the local root is removed in close(). A child reads
+        // through the scene file owned by its parent.
+        if let peer { file = SceneFile(support: LivePeers.directory(peer)) }
+        else { file = SceneFile(support: root) }
+        state = VillageState(seed: seed, streets: District(panels), id: peer ?? UUID())
         _ = signals
         for panel in panels {
             let size = panel == .market ? CGSize(width: 1728, height: 1117) : CGSize(width: 3440, height: 1440)
