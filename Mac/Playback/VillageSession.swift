@@ -71,7 +71,7 @@ final class VillageSession {
             }
         }
         for view in removing { view.detach() }
-        for view in holding { view.resident.pause(snapshot) }
+        for view in holding { view.freezeDesktop(snapshot) }
     }
 
     private func endPresentation(at instant: TimeInterval? = nil) {

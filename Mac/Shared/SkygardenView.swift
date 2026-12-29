@@ -18,6 +18,7 @@ final class SkygardenView: NSView {
     private var player: AVQueuePlayer?
     private var looper: AVPlayerLooper?
     private var loading: Task<Void, Never>?
+    private let heldAudio = HeldMovieAudio()
     private var soundRequested = false
     private(set) var panel: StreetPanel = .market
 
@@ -94,6 +95,7 @@ final class SkygardenView: NSView {
         }
         progress.begin(at: tick)
         if let player {
+            heldAudio.restore()
             let offset = (Double(tick)/60).truncatingRemainder(dividingBy: duration)
             if abs(player.currentTime().seconds - offset) > 0.15 {
                 player.seek(to: CMTime(seconds: offset, preferredTimescale: 600),
@@ -137,6 +139,13 @@ final class SkygardenView: NSView {
         suspendMovie()
     }
 
+    /// A desktop left visible at rest keeps its movie and still actors.
+    /// Dismissals and short projection handoffs skip track changes.
+    func freezeDesktop(_ state: VillageState) {
+        if panel == .market, let player { heldAudio.suspend(in: player) }
+        resident.pause(state)
+    }
+
     private func suspendMovie() {
         showing = false
         loading?.cancel()
@@ -163,6 +172,7 @@ final class SkygardenView: NSView {
 
     private func releaseMovie() {
         suspendMovie()
+        heldAudio.discard()
         looper?.disableLooping()
         looper = nil
         video.player = nil

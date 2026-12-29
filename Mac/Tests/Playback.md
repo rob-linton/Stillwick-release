@@ -343,6 +343,14 @@ On 30 December 2026 the [wakeup trial](LiveWakeups.swift) used the same two offs
 
 The process recorded zero package idle wakeups in every interval. The higher interrupt counts tracked the paused market player even with its actors gone. The market film is the only one with an audio track. Both queues were muted. These results alone cannot distinguish audio from other differences between the two files, or establish a system energy saving.
 
+### Holding the market audio tracks
+
+In a follow-up on the same Mac, a muted market queue stayed on the same item and video frame while the test changed only the enabled state of the available audio tracks. There were 148 interrupt wakeups over 60.41 seconds with audio enabled, six over 63.99 seconds with it disabled and 124 over 60.48 seconds after restoration. A separate attempt to remove the looper failed the resting-player check. The implementation keeps the looper.
+
+The [desktop hold](../Playback/HeldMovieAudio.swift) suspends the enabled audio tracks after the group has been muted and paused. A repeat of the seven-condition trial recorded 14, 25, 2, 12, 14, 24 and 11 interrupt wakeups in the same order as above, each over about 64 seconds. No package idle wakeups were recorded. With both films and actors held still the host used 0.0049 CPU seconds. The market alone used 0.0015 CPU seconds. These short paired observations do not establish battery savings.
+
+The [loop test](LiveHeldAudio.swift) failed on the earlier player because muting left audio tracks enabled during a hold. The revised player preserved its video frame through duplicate pauses and restored the audio track before each silent resume. Sound opt-in and three changes of current item passed at zero test volume. The test sought close to the end of the market movie to reach each transition. Verify audible output after a desktop pause in an unlocked session.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

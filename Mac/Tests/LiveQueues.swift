@@ -48,6 +48,7 @@ extension LivePlayback {
             view.play(sound: false)
             guard Set(session.visible) == expected.union([view.panel]) else { throw Failure("Missed a returning street") }
             try await checkResident(layer, panel: view.panel)
+            if view.panel == .market { try await testHeldAudio(view, player) }
             view.stop()
             try stopped(layer, player)
         }
