@@ -410,6 +410,13 @@ The smaller sheets reduced active memory in this pair of trials. CPU time rose, 
 
 **Visual equivalence remains open.** The model layers and animation keys referenced the expected drawing IDs on all five tracks. A separate offscreen raster comparison of first, middle and last poses at two scales found differences in 98 of 114 crops. Of 1,886,440 pixels with any opacity in either result, 152,510 differed by more than eight levels in at least one channel. The control detected an intentionally hidden actor. This is a comparison of model-layer rendering, not a capture of live playback on the displays. The experiment remains separate from the working build.
 
+Two follow-ups on the same Mac helped isolate that difference.
+
+- **Software drawing.** For 42 samples, repeating the same sheet produced identical output. Cropping each drawing to a separate image at integer pixel boundaries before display also gave identical results between source sheets and compact sheets. Both layouts differed from those isolated drawings when using normalized layer rectangles. Insetting each compact rectangle by 0.01 source pixels and trying grids with power-of-two dimensions did not eliminate the discrepancy.
+- **Core Animation on Metal.** An offscreen 512 × 512 BGRA target on the M3 Pro compared the same 114 poses at scales of 1 and 2. The first setup retained old pixels when the actor disappeared and failed its control. Clearing the target on the same command queue before each draw fixed the control. Hiding the actor then changed 11,064 pixels. Repeating each original gave identical results. Of 2,054,923 pixels with any opacity across the paired images, 44,204 changed. The largest difference in any channel was two levels out of 255.
+
+The larger software discrepancies did not reproduce on that Metal target. These checks cannot prove identical compositing in WindowServer, frame pacing through the sheet changes or support for other GPUs.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
