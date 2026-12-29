@@ -13,8 +13,11 @@ struct VillageAgent {
     }
 
     mutating func start(_ now: Double, streets: District) {
-        self.streets = streets
-        clock.start(now)
+        if !streets.visible.isEmpty {
+            state.redirect(streets)
+            self.streets = streets
+            clock.start(now)
+        }
     }
 
     @discardableResult

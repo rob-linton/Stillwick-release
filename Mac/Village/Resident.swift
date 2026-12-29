@@ -36,9 +36,20 @@ struct District: OptionSet, Codable, Equatable {
     let rawValue: Int
     static let east = District(rawValue: 1)
     static let west = District(rawValue: 2)
+    static let marketHidden = District(rawValue: 4)
+    var visible: [Visit] {
+        Visit.allCases.filter { visit in
+            switch visit {
+            case .market: return !contains(.marketHidden)
+            case .west: return contains(.west)
+            case .east: return contains(.east)
+            }
+        }
+    }
     init(rawValue: Int) { self.rawValue = rawValue }
     init(_ panels: [StreetPanel]) {
         self = []
+        if !panels.contains(.market) { insert(.marketHidden) }
         if panels.contains(.east) { insert(.east) }
         if panels.contains(.west) { insert(.west) }
     }

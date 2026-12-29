@@ -5,6 +5,7 @@ import Foundation
 struct VillageState: Codable, Equatable {
     let schema: Int
     let village: UUID
+    let seed: UInt64
     private(set) var elapsed = 0
     private(set) var round = 0
     private(set) var phase = 0
@@ -16,6 +17,7 @@ struct VillageState: Codable, Equatable {
     init(seed: UInt64, streets: District, id: UUID = UUID()) {
         schema = 1
         village = id
+        self.seed = seed
         job = Errand(number: 0, previous: .market, available: streets, seed: seed)
     }
 
@@ -27,6 +29,10 @@ struct VillageState: Codable, Equatable {
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
             && goods.basket == ((plan.offer..<plan.refill).contains(phase) ? 0 : 4)
             && goods.forge == (round + (phase >= plan.take ? 1 : 0)) * 4
+    }
+
+    mutating func redirect(_ streets: District) {
+        job.redirect(streets, phase: phase)
     }
 
     /// Work is proportional to decisions crossed, independent of frame rate.

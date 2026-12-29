@@ -23,8 +23,19 @@ enum Workshop {
             if now < plan.offer { return Gesture(clip: "greet", start: greeting, length: 90) }
             return Gesture(clip: "rest", start: plan.offer, length: receive - plan.offer)
         }
-        let origin = now < greeting ? 0 : receive + 150
-        let limit = now < greeting ? greeting : plan.end
+        let away = plan.smithAway
+        if away.contains(now) {
+            return Gesture(clip: "vacant", start: away.lowerBound, length: away.count)
+        }
+        if !away.isEmpty && (away.lowerBound-90..<away.lowerBound).contains(now) {
+            return Gesture(clip: "depart", start: away.lowerBound-90, length: 90)
+        }
+        if !away.isEmpty && (away.upperBound..<(away.upperBound+90)).contains(now) {
+            return Gesture(clip: "arrive", start: away.upperBound, length: 90)
+        }
+        let returning = !away.isEmpty && now >= away.upperBound
+        let origin = now < greeting ? 0 : returning ? away.upperBound + 90 : receive + 150
+        let limit = now < greeting ? greeting : returning || away.isEmpty ? plan.end : away.lowerBound - 90
         let step = (now - origin) / 90
         let start = origin + step * 90
         let remaining = min(90, limit - start)
