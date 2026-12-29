@@ -447,6 +447,19 @@ The [muted offscreen trial](LiveRest.swift) on 30 December 2026 used the compact
 
 The requested 600-second wait lasted 640.00 seconds. Both film positions and the village stayed at the same point, tick 4,226. The players were muted and paused and the layers had no animation keys at both checks. Physical footprint went from 90.4 to 88.2 MiB during the wait, then 73.5 MiB after detachment. Process CPU time increased by 0.0106 seconds, or 0.0017% of one core. The process registered 23 interrupt wakeups and one package idle wakeup. These counters exclude other processes and cannot establish battery usage.
 
+### Three streets and a mid-walk restart
+
+Two [offscreen trials](LiveStreets.swift) on 30 December 2026 used a temporary SQLite ledger, private notifications and the production projection and playback code in one test process on the locked M3 Pro. A 1728 × 1117 market sat between two simulated 3440 × 1440 streets. Starts were 36 ms apart and stops 24 ms apart. Each trial began at tick 522 with seed 1 and the apprentice about to offer the tray. The [position sampler](LiveStreetTrace.swift) checked for movement on each active route. The trial compared the owner and projected states separately to uninterrupted replay at their respective ticks.
+
+The market withdrew and rejoined while the apprentice was on East and the smith on West. Dismissing all three views stopped the clock. The test closed the writer and opened a new one, which restored the exact checkpoint. The views then launched in reverse order. During the second round the two people swapped streets. West withdrew and returned during the apprentice’s trip. Each trial needed six confirmed projections and ended with eight rolls at the forge. Both final database reads matched the paused state.
+
+| Run | Restart tick | Final tick | Samples with both wings occupied | Peak sampled RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Initial | 1,443 | 9,557 | 56 of 561 | 570.1 MiB |
+| Rebuilt | 1,439 | 9,562 | 56 of 561 | 569.4 MiB |
+
+The rebuild also passed the two-view projection, continuity and simulated remote saver tests. A separate [zero-volume market audio check](LiveAudioFlow.swift) measured 256 ms of nonzero PCM before the pause, another 256 ms after resuming and 256 ms after a natural loop. The tap received no callbacks during the two-second hold. These checks do not establish audible output, physical three-monitor placement or authorisation in the installed Apple host.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

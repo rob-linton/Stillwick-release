@@ -1,13 +1,13 @@
 import AppKit
 import AVFoundation
 
-/// An offscreen full-size market and quay consume the real scene protocol.
+/// Full-size offscreen streets consume the real scene protocol.
 /// Test messages and the only scene file live on an isolated, random channel.
 @MainActor
 final class ProjectionTrial {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let channel = "Stillwick.Test." + UUID().uuidString
-    let state = VillageState(seed: 71, streets: .east)
+    let state: VillageState
     var inaccessible = true
     var file: SceneFile { SceneFile(support: root) }
     lazy var runtime = VillageRuntime { [unowned self] in
@@ -30,10 +30,11 @@ final class ProjectionTrial {
         else { self?.pulses.append(ticket) }
     }
 
-    init() {
+    init(panels: [StreetPanel] = [.market, .east], seed: UInt64 = 71) {
+        state = VillageState(seed: seed, streets: District(panels))
         _ = signals
-        for (panel, size) in [(StreetPanel.market, CGSize(width: 1728, height: 1117)),
-                              (.east, CGSize(width: 3440, height: 1440))] {
+        for panel in panels {
+            let size = panel == .market ? CGSize(width: 1728, height: 1117) : CGSize(width: 3440, height: 1440)
             let rect = CGRect(origin: .zero, size: size)
             let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
@@ -85,20 +86,31 @@ final class ProjectionTrial {
     func start(reversed: Bool = false) async throws {
         stops = 0
         players.removeAll()
-        views[reversed ? 1 : 0].play(sound: false)
-        try await Task.sleep(for: .milliseconds(36))
-        views[reversed ? 0 : 1].play(sound: false)
+        let order = reversed ? Array(views.reversed()) : views
+        for (index, view) in order.enumerated() {
+            if index > 0 { try await Task.sleep(for: .milliseconds(36)) }
+            view.play(sound: false)
+        }
     }
 
     func connected(reversed: Bool = false) async throws -> UUID {
         let index = requests.count
         try await start(reversed: reversed)
-        try await LivePlayback.wait("Two projected streets did not appear", attempts: 160) {
-            self.views.allSatisfy { self.actors($0) && $0.video.player?.rate == 1 && $0.video.isReadyForDisplay }
+        return try await admitted(views, after: index)
+    }
+
+    func admitted(_ active: [SkygardenView], after index: Int) async throws -> UUID {
+        let panels = active.map(\.panel)
+        try await LivePlayback.wait("Projected streets did not appear", attempts: 160) {
+            self.requests.count > index && self.runtime.playing && active.allSatisfy {
+                self.actors($0) && $0.video.player?.rate == 1 && $0.video.isReadyForDisplay
+            }
         }
-        players = views.compactMap { $0.video.player as? AVQueuePlayer }
-        guard players.count == 2, players.allSatisfy({ $0.isMuted }),
-              requests.count == index + 1, requests[index].1 == .east, runtime.projection,
+        let queues = active.compactMap { $0.video.player as? AVQueuePlayer }
+        for queue in queues where !players.contains(where: { $0 === queue }) { players.append(queue) }
+        guard queues.count == active.count, queues.allSatisfy({ $0.isMuted }),
+              Set(session.visible) == Set(panels), requests.count == index + 1,
+              requests[index].1 == District(panels), runtime.projection,
               runtime.playing, runtime.state.village == state.village,
               LiveResources().rss < 2300 && PowerPolicy.permitsMotion
         else { throw Failure("Wrong projected generation, player, or resource limit") }
