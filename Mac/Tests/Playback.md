@@ -351,6 +351,14 @@ The [desktop hold](../Playback/HeldMovieAudio.swift) suspends the enabled audio 
 
 The [loop test](LiveHeldAudio.swift) failed on the earlier player because muting left audio tracks enabled during a hold. The revised player preserved its video frame through duplicate pauses and restored the audio track before each silent resume. Sound opt-in and three changes of current item passed at zero test volume. The test sought close to the end of the market movie to reach each transition. Verify audible output after a desktop pause in an unlocked session.
 
+### Decoded audio across a pause and loop
+
+On 30 December 2026 the [audio flow test](LiveAudioFlow.swift) ran the two offscreen views at 1728 × 1117 and 3440 × 1440. It kept the market player at zero volume and the other player muted. A separate [meter](LiveAudioMeter.swift) on each of two successive market items counted nonzero PCM buffers before effects. The test checked that fresh buffers covered at least 250 ms of source time and that the playhead advanced past them. It retained only counts and timestamps.
+
+Before the pause, after resuming on the same item and after the natural 45-second loop, the measured spans were each 256 ms. After allowing one second for work to drain, the held movie position and village state stayed fixed and neither meter received a callback for two seconds. A disposable build that deliberately skipped restoring the audio tracks passed the first measurement and failed on resume as expected.
+
+These checks confirm decoded audio from the bundled market movie. They do not measure speaker output, prove an audible transition is seamless or test the installed Apple host. The meters are compiled only into the test process.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

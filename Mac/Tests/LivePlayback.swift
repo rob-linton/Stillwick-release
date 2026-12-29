@@ -21,6 +21,10 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--audio-flow") {
+                    try await withPanels(testAudioFlow)
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--wakeups") {
                     try await withPanels(testWakeups)
                     exit(EXIT_SUCCESS)
