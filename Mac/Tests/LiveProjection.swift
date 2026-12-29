@@ -24,7 +24,8 @@ final class ProjectionTrial {
     private(set) var pulses = [UUID]()
     private(set) var acknowledgements = [UUID]()
     lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .ack]) {
-        [weak self] kind, ticket, streets in
+        [weak self] signal in
+        let kind = signal.kind, ticket = signal.ticket, streets = signal.streets
         if kind == .request { self?.requests.append((ticket, streets)) }
         else if kind == .ack { self?.acknowledgements.append(ticket) }
         else { self?.pulses.append(ticket) }
@@ -152,7 +153,7 @@ extension LivePlayback {
         }
         trial.signals.send(.revoke, token)
         try await trial.ended(2)
-        trial.signals.send(.ack, token)
+        trial.signals.send(.ack, token, number: 1)
         trial.signals.send(.ready, token)
         print("Unavailable storage, withheld acknowledgement and cancelled starts passed")
 
@@ -167,7 +168,7 @@ extension LivePlayback {
         try await wait("Publisher retained after exit") { retired == nil }
         try await trial.ended(2)
         let frozen = trial.runtime.state
-        trial.signals.send(.ack, next)
+        trial.signals.send(.ack, next, number: 1)
         trial.signals.send(.ready, next)
         try await Task.sleep(for: .milliseconds(250))
         guard trial.detached, trial.runtime.state == frozen else { throw Failure("Dead owner revived") }
@@ -181,7 +182,7 @@ extension LivePlayback {
         try await wait("No request from remaining market") { trial.requests.count > index }
         let (market, district) = trial.requests[index]
         trial.signals.send(.revoke, pair)
-        trial.signals.send(.ack, pair)
+        trial.signals.send(.ack, pair, number: 1)
         try await Task.sleep(for: .milliseconds(200))
         guard district == [], market != pair, trial.runtime.waiting,
               trial.views[0].video.player?.rate == 0, trial.views[0].video.player?.isMuted == true,

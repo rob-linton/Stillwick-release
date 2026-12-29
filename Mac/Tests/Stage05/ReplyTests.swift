@@ -27,21 +27,22 @@ struct ReplyTests {
         let saver = "Stillwick.Test." + UUID().uuidString
         let owner = VillageRuntime { nil }
         try owner.activate(support: directory, channel: app, streets: .east) { $0 == .east }
-        let toOwner = SceneSignals(channel: app, listen: []) { _, _, _ in }
-        let toSaver = SceneSignals(channel: saver, listen: []) { _, _, _ in }
-        var endings = [SceneSignals.Kind]()
+        let toOwner = SceneSignals(channel: app, listen: []) { _ in }
+        let toSaver = SceneSignals(channel: saver, listen: []) { _ in }
+        var endings = [SceneSignal.Kind]()
         let forward = SceneSignals(channel: saver, listen: [.request, .pulse, .finish, .abandon]) {
-            if $0 != .request && $0 != .pulse { endings.append($0) }
-            toOwner.send($0, $1, $2)
+            if $0.kind != .request && $0.kind != .pulse { endings.append($0.kind) }
+            toOwner.send($0.kind, $0.ticket, $0.streets, number: $0.number)
         }
         var acknowledgements = 0, confirmedAt = 0.0
-        let back = SceneSignals(channel: app, listen: [.ready, .ack, .revoke]) { kind, ticket, streets in
+        let back = SceneSignals(channel: app, listen: [.ready, .ack, .revoke]) { signal in
+            let kind = signal.kind, ticket = signal.ticket, streets = signal.streets
             if kind == .ack {
                 acknowledgements += 1
                 confirmedAt = ProcessInfo.processInfo.systemUptime
                 if trial == .missingStart || (trial == .missingRenewal && acknowledgements == 2) { return }
             }
-            toSaver.send(kind, ticket, streets)
+            toSaver.send(kind, ticket, streets, number: signal.number)
         }
         defer { withExtendedLifetime((forward, back)) {} }
         var replies = [SceneEnvelope?]()

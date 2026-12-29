@@ -497,6 +497,14 @@ After separating failure from dismissal, the normal build and three optimised ru
 
 The revised owner and reader also passed the offscreen two-view continuity test at ticks 767, 801 and 858. The ten-pause run took a median of 13.8 ms and a maximum of 59.6 ms to pause synchronously. The three-view run reopened mid-walk at tick 1,456 and matched replay with eight rolls at tick 9,563. All these tests used disposable saves or standalone playback.
 
+### Repeated notifications under one ticket
+
+The [renewal test](Stage05/RenewalTests.swift) sent duplicate notifications on private channels. In the earlier build a second copy of pulse one earned a second clock update. A copy of reply one while the reader was waiting for reply two let it send pulse three. Checking the scene identifier alone could not distinguish those copies.
+
+With numbered pulses, a regular trial and four optimised trials ignored the repeated and skipped numbers in both directions, then accepted the correct next number. An older request on the unversioned channel left the writer free. The tests also rejected invalid display sets, malformed numbers and values above the 64-bit range. The transfer and storage checks used a temporary directory. This protocol orders notifications and provides no sender authentication.
+
+The isolated two-view test paused at tick 767, expired at 801 and reopened the saved ledger at 858. Across ten starts the views were ready in 0.45–0.50 seconds. Median synchronous pause was 13.1 ms and the longest took 56.9 ms. Both movies were muted in the remote-window test. At zero test volume the market still decoded nonzero audio before pause, after resume and after natural rollover, with no audio tap callbacks in the two-second hold. The three-view run reopened mid-walk at 1,438 and matched the reference with eight rolls at tick 9,552. All window tests ran offscreen and did not exercise the installed pair.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

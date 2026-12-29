@@ -1,15 +1,14 @@
 import Foundation
 
-/// Only a generation and a three-bit display set cross the notification
-/// center. Notifications are hints. They never convey stock, time or poses.
+/// Messages are hints. Keep the version in the name so a peer that
+/// cannot echo a pulse number never acquires a partial reservation.
 @MainActor
 final class SceneSignals: NSObject {
-    enum Kind: String { case request, ready, pulse, ack, finish, abandon, revoke }
     private let prefix: String
-    private let receive: (Kind, UUID, District) -> Void
+    private let receive: (SceneSignal) -> Void
 
-    init(channel: String, listen: [Kind], receive: @escaping (Kind, UUID, District) -> Void) {
-        prefix = channel + "."
+    init(channel: String, listen: [SceneSignal.Kind], receive: @escaping (SceneSignal) -> Void) {
+        prefix = channel + ".v2."
         self.receive = receive
         super.init()
         for kind in listen {
@@ -20,20 +19,20 @@ final class SceneSignals: NSObject {
 
     deinit { DistributedNotificationCenter.default().removeObserver(self) }
 
-    func send(_ kind: Kind, _ ticket: UUID, _ streets: District = []) {
+    func send(_ kind: SceneSignal.Kind, _ ticket: UUID, _ streets: District = [], number: UInt64 = 0) {
+        let value = kind == .request ? String(streets.rawValue) : String(number)
         DistributedNotificationCenter.default().postNotificationName(
-            Notification.Name(prefix + kind.rawValue), object: "\(ticket.uuidString).\(streets.rawValue)",
+            Notification.Name(prefix + kind.rawValue), object: "\(ticket.uuidString).\(value)",
             userInfo: nil, deliverImmediately: true)
     }
 
     @objc private nonisolated func message(_ note: Notification) {
-        guard let id = note.object as? String, id.utf8.count == 38 else { return }
+        guard let object = note.object as? String, (38...57).contains(object.utf8.count) else { return }
         let name = note.name.rawValue
         DispatchQueue.main.async { [weak self] in
-            guard let self, let kind = Kind(rawValue: String(name.dropFirst(self.prefix.count))),
-                  let token = UUID(uuidString: String(id.prefix(36))), id.dropFirst(36).first == ".",
-                  let raw = Int(id.suffix(1)), (0...7).contains(raw), raw != 4 else { return }
-            self.receive(kind, token, District(rawValue: raw))
+            guard let self, let kind = SceneSignal.Kind(rawValue: String(name.dropFirst(self.prefix.count))),
+                  let signal = SceneSignal(kind, object: object) else { return }
+            self.receive(signal)
         }
     }
 }

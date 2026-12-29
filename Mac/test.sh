@@ -42,7 +42,7 @@ for suite in Engine Visibility ChangingStreets LongReplay; do
     "${swift[@]}" "${engine[@]}" "Mac/Tests/Stage05/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done
-for suite in File Handoff Owner Recovery; do
+for suite in File Handoff Owner Recovery Renewal; do
     "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift "Mac/Tests/Stage05/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done

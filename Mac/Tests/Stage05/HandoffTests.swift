@@ -24,7 +24,8 @@ struct HandoffTests {
         let expected = try JSONDecoder().decode(VillageState.self, from: data)
         var replies = [SceneEnvelope?]()
         var acknowledgements = [UUID]()
-        let signals = SceneSignals(channel: args[3], listen: [.ack]) { _, ticket, _ in
+        let signals = SceneSignals(channel: args[3], listen: [.ack]) { signal in
+            let ticket = signal.ticket
             acknowledgements.append(ticket)
         }
         let reader = SceneReader(file: file, channel: args[3]) { replies.append($0) }
@@ -44,7 +45,7 @@ struct HandoffTests {
         // A late callback must neither resume a stopped reader nor advance
         // the writer for a ticket whose view already went away.
         signals.send(.ready, scene.ticket)
-        signals.send(.pulse, scene.ticket)
+        signals.send(.pulse, scene.ticket, number: 1)
         signals.send(.revoke, scene.ticket)
         reader.renew()
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.12))
@@ -94,14 +95,14 @@ struct HandoffTests {
         // A posted request by itself earns no time. Even an eligible
         // request must be confirmed by a reader after the file is ready.
         var offered = [UUID]()
-        let hints = SceneSignals(channel: channel, listen: [.ready]) { _, token, _ in offered.append(token) }
+        let hints = SceneSignals(channel: channel, listen: [.ready]) { offered.append($0.ticket) }
         let unclaimed = UUID()
         hints.send(.request, UUID(), .marketHidden)
         hints.send(.request, UUID(), .west)
         hints.send(.request, unclaimed, streets)
         try wait("unclaimed scene") { offered == [unclaimed] }
         publisher.revoke()
-        hints.send(.pulse, unclaimed)
+        hints.send(.pulse, unclaimed, number: 1)
         precondition(!publisher.busy && pulses == 0 && stops == 0)
 
         try launch("finish", root, channel, agent.state)
@@ -144,7 +145,8 @@ struct HandoffTests {
         let channel = "Stillwick.Test." + UUID().uuidString
         let file = SceneFile(support: root.appendingPathComponent("Deadline"))
         var tokens = [Int: UUID](), pulses = [UUID]()
-        let signals = SceneSignals(channel: channel, listen: [.request, .pulse]) { kind, ticket, layout in
+        let signals = SceneSignals(channel: channel, listen: [.request, .pulse]) { signal in
+            let kind = signal.kind, ticket = signal.ticket, layout = signal.streets
             if kind == .request { tokens[layout.rawValue] = ticket }
             else { pulses.append(ticket) }
         }
@@ -161,13 +163,13 @@ struct HandoffTests {
         signals.send(.ready, first.ticket)
         try wait("initial pulse") { pulses == [first.ticket] }
         precondition(active.isEmpty)
-        signals.send(.ack, first.ticket)
+        signals.send(.ack, first.ticket, number: 1)
         try wait("confirmed first read") { active == [first] }
 
         // Withhold the real acknowledgement. A stray one before the read
         // cannot authorise playback. No foreground timer drives renewals.
         let held = SceneEnvelope(ticket: tokens[0]!, issued: now, streets: [], state: state)
-        signals.send(.ack, held.ticket)
+        signals.send(.ack, held.ticket, number: 1)
         try file.publish(held)
         signals.send(.ready, held.ticket)
         try wait("unconfirmed read") { pulses == [first.ticket, held.ticket] }
@@ -179,9 +181,9 @@ struct HandoffTests {
         }
         let late = SceneEnvelope(ticket: tokens[District.west.rawValue]!, issued: now, streets: .west, state: state)
         try file.publish(late)
-        signals.send(.ack, first.ticket)
+        signals.send(.ack, first.ticket, number: 1)
         signals.send(.ready, late.ticket)
-        signals.send(.ack, held.ticket)
+        signals.send(.ack, held.ticket, number: 1)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
         walking.renew()
         waiting.renew()
@@ -195,7 +197,8 @@ struct HandoffTests {
         let file = SceneFile(support: root)
         var requests = [UUID](), layouts = [District](), replies = [SceneEnvelope?]()
         var pulses = [UUID]()
-        let signals = SceneSignals(channel: channel, listen: [.request, .pulse]) { kind, ticket, layout in
+        let signals = SceneSignals(channel: channel, listen: [.request, .pulse]) { signal in
+            let kind = signal.kind, ticket = signal.ticket, layout = signal.streets
             if kind == .pulse { pulses.append(ticket); return }
             requests.append(ticket)
             layouts.append(layout)
@@ -222,7 +225,7 @@ struct HandoffTests {
         signals.send(.ready, fresh.ticket)
         try wait("fresh pulse") { pulses == [fresh.ticket] }
         precondition(replies == [nil])
-        signals.send(.ack, fresh.ticket)
+        signals.send(.ack, fresh.ticket, number: 1)
         try wait("fresh reply") { replies.count >= 2 }
         precondition(replies == [nil, fresh])
         signals.send(.revoke, fresh.ticket)

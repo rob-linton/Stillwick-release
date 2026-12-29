@@ -44,7 +44,8 @@ struct OwnerTests {
             }, advance: { scene, _, stopping in
                 if stopping { released.append(scene.ticket) }
             })
-        let signals = SceneSignals(channel: channel, listen: [.ready, .ack]) { kind, ticket, _ in
+        let signals = SceneSignals(channel: channel, listen: [.ready, .ack]) { signal in
+            let kind = signal.kind, ticket = signal.ticket
             if kind == .ready { ready.append(ticket) }
             else { acks.append(ticket) }
         }
@@ -71,7 +72,7 @@ struct OwnerTests {
         signals.send(.request, first, .east)
         signals.send(.finish, cancelled)
         signals.send(.request, cancelled, .east)
-        signals.send(.pulse, first)
+        signals.send(.pulse, first, number: 1)
         signals.send(.finish, first)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
         guard accepted == [first, active], released == [first], ready == accepted,
@@ -111,7 +112,8 @@ struct OwnerTests {
         gate.async { _ = permit.wait(timeout: .now() + 3) }
         defer { permit.signal() }
         var ready = [UUID]()
-        let signals = SceneSignals(channel: channel, listen: [.ready]) { _, ticket, _ in
+        let signals = SceneSignals(channel: channel, listen: [.ready]) { signal in
+            let ticket = signal.ticket
             ready.append(ticket)
         }
         func open(_ target: DispatchQueue? = nil) -> ScenePublisher {

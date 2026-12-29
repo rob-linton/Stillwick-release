@@ -13,8 +13,9 @@ final class SceneReader {
     private lazy var deadline = SceneDeadline { [weak self] in self?.fail() }
     private var requested = District()
     private var lastPulse = 0.0
+    private var number: UInt64 = 0
     private lazy var signals = SceneSignals(channel: channel, listen: [.ready,.ack,.revoke]) {
-        [weak self] kind, token, _ in self?.handle(kind, token)
+        [weak self] signal in self?.handle(signal)
     }
 
     init(file: SceneFile, channel: String, receive: @escaping (SceneEnvelope?) -> Void) {
@@ -33,14 +34,16 @@ final class SceneReader {
         signals.send(.request, token, streets)
     }
 
-    private func handle(_ kind: SceneSignals.Kind, _ token: UUID) {
+    private func handle(_ signal: SceneSignal) {
+        let kind = signal.kind, token = signal.ticket
         guard ticket == token else { return }
         // A queued reply can arrive after expiry but before the next
         // eligible host callback. It cannot revive an expired generation.
         let now = ProcessInfo.processInfo.systemUptime
         guard kind != .revoke, deadline.accepts(now) else { fail(); return }
-        if kind == .ack && lastPulse > deadline.last {
-            deadline.arm(now)
+        if kind == .ack && signal.number == number && lastPulse > deadline.last {
+            // A slow reply must not extend the lease by its transit time.
+            deadline.arm(lastPulse)
             if let prepared {
                 self.prepared = nil
                 receive(prepared)
@@ -62,8 +65,7 @@ final class SceneReader {
                 // The owner rechecks eligibility on the first pulse. A
                 // published file alone cannot start a film or its sound.
                 self.prepared = scene
-                self.lastPulse = received
-                self.signals.send(.pulse, token)
+                self.pulse(token, at: received)
             }
         }
     }
@@ -74,9 +76,15 @@ final class SceneReader {
         let now = ProcessInfo.processInfo.systemUptime
         if !deadline.accepts(now) { fail(); return }
         if lastPulse > 0 && lastPulse <= deadline.last && now - lastPulse >= 0.4 {
-            lastPulse = now
-            signals.send(.pulse, ticket)
+            pulse(ticket, at: now)
         }
+    }
+
+    private func pulse(_ token: UUID, at now: Double) {
+        guard number < UInt64.max else { fail(); return }
+        lastPulse = now
+        number += 1
+        signals.send(.pulse, token, number: number)
     }
 
     private func fail() {
@@ -100,5 +108,6 @@ final class SceneReader {
         pending = false
         prepared = nil
         lastPulse = 0
+        number = 0
     }
 }

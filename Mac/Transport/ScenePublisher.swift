@@ -17,10 +17,10 @@ final class ScenePublisher {
     static let reservationChanged = Notification.Name("StillwickSceneReservationChanged")
     private var closed = false
     private var published = false
-    private var confirmed = false
+    private var confirmed: UInt64 = 0
     private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
     private lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .finish, .abandon]) {
-        [weak self] kind, ticket, streets in self?.handle(kind, ticket, streets)
+        [weak self] signal in self?.handle(signal)
     }
 
     init(file: SceneFile, channel: String, writeTarget: DispatchQueue? = nil,
@@ -46,8 +46,9 @@ final class ScenePublisher {
         retired.append(ticket)
     }
 
-    private func handle(_ kind: SceneSignals.Kind, _ ticket: UUID, _ streets: District) {
+    private func handle(_ signal: SceneSignal) {
         guard !closed else { return }
+        let kind = signal.kind, ticket = signal.ticket, streets = signal.streets
         let now = ProcessInfo.processInfo.systemUptime
         if kind == .request {
             guard ticket != lease?.ticket, !retired.contains(ticket) else { return }
@@ -80,12 +81,14 @@ final class ScenePublisher {
             return
         }
         guard let scene = lease, ticket == scene.ticket else { return }
-        guard published else { return }
-        guard kind == .pulse, deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
-        confirmed = true
+        // Only the next pulse can extend this ticket. A delayed copy
+        // must not earn time or provide a second acknowledgement.
+        guard published, kind == .pulse, signal.number - 1 == confirmed else { return }
+        guard deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
+        confirmed = signal.number
         deadline.arm(now)
         advance(scene, now, false)
-        if lease != nil { signals.send(.ack, ticket) }
+        if lease?.ticket == ticket { signals.send(.ack, ticket, number: confirmed) }
     }
 
     /// Only at shutdown, while the companion still holds the writer lock.
@@ -107,8 +110,9 @@ final class ScenePublisher {
         lease = nil
         published = false
         signals.send(.revoke, scene.ticket)
-        if confirmed { advance(scene, end, true) }
-        confirmed = false
+        let active = confirmed > 0
+        confirmed = 0
+        if active { advance(scene, end, true) }
         NotificationCenter.default.post(name: Self.reservationChanged, object: self)
     }
 }
