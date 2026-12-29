@@ -16,8 +16,7 @@ final class ScenePublisher {
     static let reservationChanged = Notification.Name("StillwickSceneReservationChanged")
     private var published = false
     private var confirmed = false
-    private var last = 0.0
-    private var expiry: Timer?
+    private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
     private lazy var signals = SceneSignals(channel: channel, listen: [.request,.pulse,.finish]) {
         [weak self] kind, ticket, streets in self?.handle(kind, ticket, streets)
     }
@@ -43,12 +42,15 @@ final class ScenePublisher {
             guard let scene = take(ticket, streets, now) else { return }
             lease = scene
             NotificationCenter.default.post(name: Self.reservationChanged, object: self)
-            arm(now)
+            deadline.arm(now)
             writes.async { [weak self, file] in
                 let ok = (try? file.publish(scene)) != nil
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.lease?.ticket == ticket else { return }
-                    guard ok else { self.revoke(); return }
+                    guard ok, self.deadline.accepts(ProcessInfo.processInfo.systemUptime) else {
+                        self.revoke()
+                        return
+                    }
                     self.published = true
                     self.signals.send(.ready, ticket)
                 }
@@ -58,37 +60,22 @@ final class ScenePublisher {
         guard let scene = lease, ticket == scene.ticket else { return }
         if kind == .finish { revoke(at: now); return }
         guard published else { return }
-        guard kind == .pulse, now-last < SceneEnvelope.lifetime, eligible(scene.streets) else { revoke(); return }
+        guard kind == .pulse, deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
         confirmed = true
-        arm(now)
+        deadline.arm(now)
         advance(scene, now, false)
         if lease != nil { signals.send(.ack, ticket) }
     }
 
-    private func arm(_ now: Double) {
-        last = now
-        if let expiry { expiry.fireDate = Date(timeIntervalSinceNow: SceneEnvelope.lifetime); return }
-        let timer = Timer(timeInterval: SceneEnvelope.lifetime, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.revoke() }
-        }
-        expiry = timer
-        RunLoop.main.add(timer, forMode: .common)
-    }
-
     func revoke(at stop: Double? = nil) {
-        expiry?.invalidate()
-        expiry = nil
         guard let scene = lease else { return }
+        // An absent or overdue finish pays only to the last confirmed pulse.
+        let end = stop.flatMap { deadline.accepts($0) ? $0 : nil } ?? deadline.last
+        deadline.cancel()
         lease = nil
         published = false
         signals.send(.revoke, scene.ticket)
-        // A missing stop pays only for the last confirmed visible interval.
-        if confirmed {
-            // A late finish can arrive ahead of an overdue expiry timer.
-            let end = stop ?? last
-            let current = end >= last && end < last + SceneEnvelope.lifetime
-            advance(scene, current ? end : last, true)
-        }
+        if confirmed { advance(scene, end, true) }
         confirmed = false
         NotificationCenter.default.post(name: Self.reservationChanged, object: self)
     }

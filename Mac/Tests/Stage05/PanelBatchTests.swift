@@ -96,7 +96,7 @@ struct PanelBatchTests {
             precondition(batch.pending && !owner.busy)
             panels = [first, first == .east ? .market : .east]
             changed()
-            wait { renewals == startCount + 1 && transitions.last == true }
+            wait { renewals == startCount + 1 && replies.count == renewals && transitions.last == true }
             precondition(requests.count == startCount + 1 && requests.last == .east)
             precondition(replies.last?.state == state && !batch.pending)
             panels.removeLast()
@@ -110,7 +110,7 @@ struct PanelBatchTests {
         // A genuine change in demand must still propagate.
         panels = [.market]
         changed()
-        wait { renewals == 3 }
+        wait { renewals == 3 && replies.count == 3 }
         precondition(requests == [.east, .east, []])
         // Simulate a delayed finish racing an expired timer, without
         // delaying the real machine or leaving the reader subscribed.
