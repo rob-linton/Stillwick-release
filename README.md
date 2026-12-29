@@ -20,6 +20,8 @@ Extract the repository and open [the Skygarden player](Motion/index.html). Press
 
 The native app and saver extend the street across up to three displays. The [post office and tram](Motion/West.mp4) are west of the market, and the [canal baths](Motion/East.mp4) are east. Both neighbours have their own animation. The market supplies the single sound mix. [Display layout and sound settings](MAC.md#arrange-the-street)
 
+The [background guide](Backgrounds/Market/Masters.md) covers the four high-resolution paintings, how to open the architecture as separate layers and how to preview a resident behind a stair rail.
+
 [![The Morning Post. A winged mail boat flies over the canal between a copper workshop and a treehouse tea shop.](ASSETS/market.png)](ASSETS/market.png)
 
 ## The Morning Post

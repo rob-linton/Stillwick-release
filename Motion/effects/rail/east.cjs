@@ -1,7 +1,6 @@
 'use strict';
 const { eastRun } = require('./timetable.cjs');
 const { drawCar } = require('./car.cjs');
-const pass = require('./east-pass.cjs');
 const { drawRail, shadow } = require('./east-track.cjs');
 const { pose } = require('./east-motion.cjs');
 
@@ -16,7 +15,6 @@ function openings(c) {
 }
 
 module.exports = function eastTram(c,t) {
-  pass(c);
   c.save();
   openings(c);
   drawRail(c);

@@ -20,9 +20,9 @@ struct MediaTests {
             precondition(audio.count == (panel == .market ? 1 : 0))
             let size = try await video[0].load(.naturalSize)
             let fps = try await video[0].load(.nominalFrameRate)
-            if panel != .market {
-                precondition(size == CGSize(width: 3440, height: 1440), "Unexpected resolution for \(panel)")
-            }
+            let expectedSize = panel == .market ? CGSize(width: 3168, height: 1984)
+                                                : CGSize(width: 3440, height: 1440)
+            precondition(size == expectedSize, "Unexpected resolution for \(panel)")
             precondition(fps == (panel == .east ? 25 : 24) && size == image.size,
                          "Poster or frame rate mismatch for \(panel)")
         }

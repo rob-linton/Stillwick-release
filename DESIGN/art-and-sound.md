@@ -21,7 +21,7 @@ Rob’s touchstones are the warmth of Studio Ghibli and the improbable machinery
 
 Draw the route before adding buildings. Follow the paving from a foreground stall across the bridge, up steps and into narrow lanes. Reduce contrast, detail and scale in the distance. Fill the frame while leaving clear paths for workers and processions. A tree can shade a seat or support a shop. Keep the town visible through the branches.
 
-**Ultrawide streets.** Review both sides at actual display size. Keep window frames and roof trim crisp, distant hills soft and bright edges free of distracting halos. Refine painted outlines once during [export](../Motion/README.md#how-playback-works), before drawing the moving layers. Judge the source painting and the finished movie separately.
+**Painting and depth.** Paint each background at twice the intended movie size in both dimensions. Keep important buildings, machinery and foreground objects independently editable. Let an entire roof or stairway cross underlying section joins. Draw a separate, sharp silhouette wherever a resident can pass behind an object. Keep the traveller visible through gaps between posts. [Assemble and reduce the painting](../Backgrounds/Market/Masters.md) once before drawing the moving layers. Review all streets at actual display size. Keep window frames and roof trim crisp, distant hills soft and edges free of visible seams.
 
 ## Give the scene a rhythm
 

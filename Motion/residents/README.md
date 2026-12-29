@@ -19,7 +19,7 @@ From a fresh start, watch the short steps on the forge tread at 12 seconds, the 
 | Weight and posture | [draw.cjs](apprentice/draw.cjs) locates the hip and chin. [upper.cjs](apprentice/upper.cjs) turns the shoulders |
 | Coat, scarf, bag and grip | [costume.cjs](apprentice/costume.cjs), [arms.cjs](apprentice/arms.cjs) and [basket.cjs](apprentice/basket.cjs) |
 | Step timing | [timing.cjs](timing.cjs) gives each step a duration in frames. The pace varies with the load, grade and destination |
-| Footprints and slopes | [market.cjs](market.cjs) sets one centre point per step, apparent height and optional headings in the 1584 × 992 painting |
+| Footprints and slopes | [market.cjs](market.cjs) sets one centre point per step, apparent height and optional headings on the 1584 × 992 route grid |
 | Body movement | [path.cjs](path.cjs) interpolates the hips and direction of travel between footfalls |
 | Heel lift, contact and turns | [footfalls.cjs](footfalls.cjs) keeps a supporting shoe fixed on the paving as the other swings forward |
 | Leg drawings | [stride.cjs](apprentice/stride.cjs) places each foot, [shoe.cjs](apprentice/shoe.cjs) turns the toe around the heel and [leg-poses.cjs](leg-poses.cjs) reuses similar bends of the knee |
@@ -43,7 +43,7 @@ bash Mac/test-live.sh --resident
 node Motion/residents/preview.cjs Build/First-Delivery.mp4
 ```
 
-Keep the generated `Apprentice.png`, `Head.png`, `Hair.png`, `Steps.png`, `StepsStone.png`, `MarketMask.png`, `BridgeMask.png`, `Loaves.png` and `Delivery.json` with the sources in ordinary Git. Both Mac bundles copy those files directly. The review movie combines the same drawings with the existing market sound for inspection. It is outside the playback path.
+Keep the generated `Apprentice.png`, `Head.png`, `Hair.png`, `Steps.png`, `StepsStone.png`, `MarketMask.png`, `BridgeMask.png`, `Loaves.png` and `Delivery.json` with the sources in ordinary Git. Both Mac bundles copy those files directly. The offline review movie draws the same sprites at 3168 × 1984, twice the route grid in each direction, and includes the existing market sound. The native hosts continue to place the sprites independently of the movie.
 
 The exporter checks process memory between drawings and stops at a sample of 4 GiB or more. This covers native canvas allocations as well as the JavaScript heap. A single allocation can exceed that threshold before the next check. When cutting a mask from a sheet, copy only the required cell into a reusable canvas.
 

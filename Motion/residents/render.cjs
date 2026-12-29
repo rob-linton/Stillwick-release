@@ -3,11 +3,13 @@
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const {join}=require('node:path');
 const data=require('./Delivery.json');
-async function renderer(){
+async function renderer({residentOnly=false,scale=1}={}){
+  if(scale!==1 && scale!==2) throw Error('Use the route or movie resolution');
   const [art,legs,heads,hair,mask,farMask,bread,stone]=await Promise.all(
     ['Apprentice','Steps','Head','Hair','MarketMask','BridgeMask','Loaves','StepsStone']
     .map(name=>loadImage(join(__dirname,name+'.png'))));
-  const layer=createCanvas(mask.width,mask.height), c=layer.getContext('2d');
+  const layer=createCanvas(mask.width*scale,mask.height*scale), c=layer.getContext('2d');
+  c.scale(scale,scale);
   const {frames,fps,bridge}=data;
   function sprite(image,sheet,anchor,cell){
     const {width,height,columns,rows,pivot,foot}=sheet;
@@ -22,9 +24,9 @@ async function renderer(){
   return function render(t,rest=false){
     const f=frames[Math.floor(t*fps+1e-7)%frames.length];
     c.clearRect(0,0,mask.width,mask.height);
-    c.drawImage(stone,450,738,120,100);
+    if(!residentOnly) c.drawImage(stone,450,738,120,100);
     const a=data.tray, clock=t%(frames.length/fps);
-    if(clock>=a.arrives && clock<a.clears) {
+    if(!residentOnly && clock>=a.arrives && clock<a.clears) {
       c.save(); c.globalAlpha=Math.min(1,(a.clears-clock)*2);
       c.drawImage(bread,a.x,a.y,a.width,a.height); c.restore();
     }
@@ -36,6 +38,7 @@ async function renderer(){
     piece(art,data,f.torso);
     piece(hair,data.hair,f.hair);
     piece(heads,data.heads,f.head);
+    if(residentOnly) return layer;
     c.save(); c.globalCompositeOperation='destination-in';
     c.drawImage(clock>=bridge.enter && clock<bridge.leave?farMask:mask,0,0);
     c.restore();

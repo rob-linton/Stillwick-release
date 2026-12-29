@@ -10,6 +10,8 @@ Keep the sunlit plaster warm and the deep shade under the eaves cool. Paint clou
 
 ## The layout
 
+The current [master paintings](../Backgrounds/Market/Masters.md) use separate transparent layers for architectural features. Align each resident to the original route coordinates. Select occluding silhouettes by the path the resident takes through the scene. At a stair landing the near post can cover a basket while a more distant rail stays behind the walker. Check the result both ways before enabling a route.
+
 Keep the market painting at approximately 16∶10. Paint extra scenery at the sides for wider displays. In both native hosts, scale the poster and movie proportionally to fill each screen and crop the excess at the edges. Check the crop on laptop and ultrawide displays. Protect the entire route of the red boat, the wind rotor, the child and smith, the sleeping cat and the upper tea shop. Leave room for Finder icons without hiding a recurring event.
 
 | Place | What happens here |

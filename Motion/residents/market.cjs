@@ -1,5 +1,5 @@
 'use strict';
-// Footfall centres in the 1584 × 992 painting. Height gives perspective.
+// Footfall centres on the 1584 × 992 route grid. Height gives perspective.
 // A heading in degrees overrides the tangent on stairs and tight bends.
 const bakery=[350,791,156,162], smith=[1282,927,192,-16];
 const lookout=[755,797,145,-35], landing=[680,665,104,-73], crest=[1030,569,84,80];

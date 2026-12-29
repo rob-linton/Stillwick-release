@@ -16,11 +16,11 @@ The [bakery apprentice](residents/README.md) is a separate animated layer in the
 
 ## How playback works
 
-The preview plays one H.264 movie with a stereo AAC track. At 24 frames per second it contains 1,080 frames. The export discards the rightmost column of the 1585 × 992 painting for an even 1584 × 992 frame. The twelve [artwork sections](../Backgrounds/Market/Skygarden/README.md) stay intact.
+The preview plays a 3168 × 1984 H.264 movie with a stereo AAC track. At 24 frames per second it contains 1,080 frames. The [twelve original sections](../Backgrounds/Market/Skygarden/README.md) locate the artwork. The 1584 × 992 route occupies exactly twice as many pixels in each direction in the movie.
 
 The [West](West.mp4) and [East](East.mp4) movies extend the street on neighbouring displays in the [native hosts](../MAC.md). Both export at 3440 × 1440. West shares the market's 1,080 frames at 24 fps. East has 2,250 frames at 25 fps so each frame can last two refreshes on the 50 Hz ultrawide. Its river and birds repeat every 45 seconds. Only the market carries audio.
 
-The two street paintings are 1942 × 809. At export the renderer enlarges each to 3456 × 1440 with Lanczos, crops eight pixels from either side and [tightens the painted outlines](build/street-detail.cjs) once. It samples both sides of an edge with the same offset for all colour channels, bounded to 0.62 output pixels. This improves definition but cannot recover detail missing from the original. The hill streets, railway, river effects and other overlays are drawn afterwards at output resolution. Neither native host runs the filter.
+The [four full-resolution masters](../Backgrounds/Market/Masters.md) come from overlapping original drawings with separate object layers. At export, [painting.cjs](build/painting.cjs) downsamples each assembled master by exactly two in RGB. It draws the hillside roofs, then the moving layers at output resolution. No native player loads the master files or stitches artwork at runtime.
 
 The renderer runs only at export. Video decoding and display still use energy. Measure the MacBook Air with a single display first, then test each additional display separately.
 
@@ -48,14 +48,14 @@ The renderer runs only at export. Video decoding and display still use energy. M
 | [Arcade](effects/aerial/arcade.cjs), [tree](effects/aerial/tree.cjs), [vines](effects/aerial/arcade-garden.cjs) and [high walk](effects/aerial/walkway.cjs) | Eastern ruins, canopy, hanging gardens and swinging glass pendants |
 | [Carriage](effects/rail/car.cjs) and [timetable](effects/rail/timetable.cjs) | Shared tram artwork and independent departure and stop times |
 | [Market](effects/rail/market.cjs), [East](effects/rail/east.cjs) and [West](effects/rail/west.cjs) | Track alignment, perspective and visibility along each route |
-| [Eastern pass](effects/rail/east-pass.cjs) | Distant hills behind the original painted tram |
+| [Empty tracks](build/street/layers.cjs) | The Pass and Station layers replace the parked trams with clear track |
 | [Eastern track](effects/rail/east-track.cjs) | Continuous curve above the baths, brasswork, reflections and the shadow on the rail |
 | [Eastern motion](effects/rail/east-motion.cjs) | Travel along the curve, speed over the crest and tilt from the two wheel positions |
 | [Station](effects/rail/west-station.cjs), [track](effects/rail/west-track.cjs), [trees](effects/rail/west-trees.cjs) and [palette](effects/rail/west-style.cjs) | Independently drawn layers of the post office stop |
 | [west](effects/west.cjs) | Postal beacon, flywheel, canal and chimney |
 | [east](effects/east.cjs) | Bathhouse steam, canal reflections, lanterns and forge |
 | [street](build/street.cjs) | Shared bird and petal timing for the two [neighbouring paintings](../Backgrounds/Market/Street/Prompts.md) |
-| [street detail](build/street-detail.cjs) | Definition of the painted outlines in both side movies and their still posters |
+| [Background assembly](build/street/assemble.cjs) and [street depth](effects/village/street-depth.cjs) | Registered high-resolution sections, transparent foregrounds and stair occlusion |
 | [mix](audio/mix.cjs) | Source files and volume of each sound layer |
 
 The soundtrack combines [morning birds and water](../ASSETS/Stillwick-Morning.mp3), [clockwork and steam](audio/workshop.mp3) and [glass bells](audio/wind-bells.mp3). The workshop uses generated mechanical and air sounds. The bell strikes use decaying glass resonances. Each of these three stems decodes to 45 seconds. Keep the release near 1.9 seconds and then every nine seconds if you replace the workshop track. There are no voices or music.
@@ -64,12 +64,13 @@ Three short cuts from a [fish splash](audio/splash.mp3) generated with Sound pla
 
 ## Build locally
 
-Viewing the supplied movies needs no tools. For a new export install Node.js 20 or newer and FFmpeg with libx264 and AAC. Fetch the two PNG masters with Git LFS before testing or rendering them. Run these commands from this folder with the rest of the repository present.
+Viewing the supplied movies needs no tools. For a new export install Node.js 20 or newer and FFmpeg with libx264 and AAC. Fetch the PNG masters and their sources with Git LFS before testing or rendering them. Run these commands from this folder with the rest of the repository present.
 
 ```sh
 npm install
 npm test
 node build/render.cjs --still 18 /tmp/sky-test.png
+node build/render.cjs --still 0 /tmp/sky-review.jpg
 node audio/mix.cjs /tmp/sky-mix.wav
 npm run render -- /tmp/sky-review.mp4
 node build/render.cjs --panel East --still 0 /tmp/east-review.jpg
@@ -78,7 +79,7 @@ node build/render.cjs --panel West --still 0 /tmp/west-review.jpg
 npm run render -- --panel West /tmp/west-review.mp4
 ```
 
-Use fresh output names. The audio and movie exporters refuse to overwrite files. Review the render before replacing the bundled preview. Tests check loop closure at each panel's duration, check for visible movement, reassemble the artwork and verify the stereo mix length and peak. Each movie ends one frame before its loop boundary so playback does not show the starting frame twice.
+Use fresh output names. The audio and movie exporters refuse to overwrite files. Review the render before replacing the bundled preview. Tests check master sizes, section joins, depth masks, movement, loop closure and stereo mix length and peak. Follow the [background guide](../Backgrounds/Market/Masters.md#rebuild-and-review) to reassemble the source paintings and verify the layered exports. Each movie ends one frame before its loop boundary so playback does not show the starting frame twice.
 
 ## Large files
 

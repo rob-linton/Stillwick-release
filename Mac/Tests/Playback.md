@@ -198,6 +198,16 @@ On the same Mac, the 1942 × 809 East and West originals were enlarged once and 
 
 At 22:56 AEDT the system host opened the new East movie and jet-black drawings by file identity. It played Skygarden at 1728 × 1117 with sound and East at 3440 × 1440 with no duplicate sound. A system output sample contained the market ambience. Each queue dropped one frame in the first six seconds and none in the next three six-second samples. East reported no frames more than 16 ms late in those four samples. The market reported 17–24 per sample. Helper RSS was about 1.12 GiB during playback and 68 MiB after both views stopped at about 25 seconds. Memory pressure was normal and swap usage was zero at the checks. West was tested offscreen. The external display was physically on the right.
 
+### Stage 04 · Layered background masters
+
+The [four master paintings](../../Backgrounds/Market/Masters.md) rebuilt byte for byte from their source sections. Recombining the transparent layers from each OpenRaster export in a separate canvas gave a largest difference of two 8-bit channel levels. Checked the joins, the empty and occupied tracks, paving, bridge posts and the apprentice’s visits to both shops at playback scale.
+
+FFprobe decoded each frame and verified evenly spaced timestamps. East and West retain 3440 × 1440 with 2,250 and 1,080 frames respectively. Skygarden now has 1,080 frames at 3168 × 1984. Its AAC stream matched the checkpoint at `9a38cd7` byte for byte. The Motion tests, Mac build, signature and resource checks, saver smoke test, three queues and simulated remote views passed. One soundtrack was routed with test volume zero.
+
+On 29 December 2026 a separate muted AppKit test process used the built saver resources in two offscreen views sized for the connected displays. Skygarden used 1728 × 1117 points and East used 3440 × 1440. The test ran for 75.7 seconds after the first hair presentation. Both movie clocks advanced, the market looped and 367 samples showed a change in the hair drawing. Peak sampled RSS was 1,132.6 MiB. The players, queues and resident detached on stop, with 53.8 MiB RSS remaining after 450 ms.
+
+These measurements exclude WindowServer. The offline review movie was encoding concurrently. Check the installed saver and visible desktop separately for frame timing, sound, memory and energy on the new films. Skygarden now decodes four times as many pixels per frame.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

@@ -14,7 +14,7 @@ const checkAerial = require('./aerial.cjs');
 const checkRiver = require('./river.cjs');
 const checkTrams = require('./tram.cjs');
 const checkResident = require('./resident.cjs');
-const checkStreetDetail = require('./street-detail.cjs');
+const {checkMasters,checkDepth} = require('./masters.cjs');
 
 function checkMotion(id) {
   const draw = require('../effects/' + id + '.cjs');
@@ -52,15 +52,18 @@ async function check() {
   checkAerial();
   checkRiver();
   checkTrams();
-  checkStreetDetail();
+  checkMasters();
   await checkResident();
   const scene = await makeScene();
-  const first = Buffer.from(scene(0).data());
+  const opening = scene(0);
+  assert.deepEqual([opening.width,opening.height], [3168,1984], 'Skygarden output size');
+  const first = Buffer.from(opening.data());
   scene(18);
   assert(first.equals(scene(duration).data()), 'Composed image changes after seeking');
   for (const panel of ['West','East']) {
     const paint = await makeStreet(panel);
     const firstFrame = paint(0);
+    checkDepth(panel,firstFrame);
     assert.deepEqual([firstFrame.width, firstFrame.height], [3440, 1440], panel+' output size');
     const start = Buffer.from(firstFrame.data());
     assert(!start.equals(paint(.65).data()), panel+' appears static');

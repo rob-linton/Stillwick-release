@@ -1,56 +1,12 @@
 'use strict';
-const { createCanvas, loadImage, ImageData } = require('@napi-rs/canvas');
-const { execFileSync } = require('node:child_process');
-const { open } = require('node:fs/promises');
-const { join } = require('node:path');
-const { root, duration } = require('./scene.cjs');
-const restoreEdges = require('./street-detail.cjs');
-const roofs = require('../effects/village/roofs.cjs');
+const { createCanvas } = require('@napi-rs/canvas');
+const { duration } = require('./scene.cjs');
+const { preparePainting, paintingCoordinates } = require('./painting.cjs');
+const { grid } = require('./street/layout.cjs').East;
 const sky = require('../effects/aerial/sky.cjs');
 const bunting = require('../effects/village/bunting.cjs');
 const birds = require('../effects/birds.cjs');
 const petals = require('../effects/petals.cjs');
-
-const sourceWidth = 1942, sourceHeight = 809;
-const width = 3440, height = 1440;
-// Round to an even width so the centre crop takes eight pixels off each side.
-const scaledWidth = 2 * Math.round(sourceWidth * height / sourceHeight / 2);
-const trim = (scaledWidth - width) / 2;
-
-// Reconstruct the static painting once in RGB, before adding native-size art.
-async function preparePainting(panel) {
-  const path = join(root, 'Backgrounds/Market/Street', panel+'.png');
-  // Check the PNG's IHDR before resizing would obscure a changed anchor grid.
-  const file = await open(path,'r');
-  try {
-    const header = Buffer.alloc(24);
-    const { bytesRead } = await file.read(header);
-    if (bytesRead < 24 || header.readUInt32BE(16) !== sourceWidth ||
-        header.readUInt32BE(20) !== sourceHeight) throw Error('Check street effect anchors');
-  } finally {
-    await file.close();
-  }
-  const filters = [
-    `scale=${scaledWidth}:${height}:flags=lanczos+accurate_rnd:param0=2`,
-    'format=rgba', `crop=${width}:${height}:${trim}:0`
-  ];
-  // Read the master directly. Only the resized frame crosses a pipe.
-  const pixels = execFileSync('ffmpeg', [
-    '-nostdin','-v','error','-i',path,'-vf',filters.join(','),'-frames:v','1',
-    '-f','rawvideo','-pix_fmt','rgba','pipe:1'
-  ], { maxBuffer: width * height * 4 });
-  const base = createCanvas(width,height);
-  const c = base.getContext('2d');
-  c.putImageData(new ImageData(restoreEdges(pixels,width,height),width,height),0,0);
-  paintingCoordinates(c);
-  roofs(c,panel);
-  return loadImage(base.toBuffer('image/png'));
-}
-
-function paintingCoordinates(c) {
-  c.translate(-trim,0);
-  c.scale(scaledWidth/sourceWidth,height/sourceHeight);
-}
 
 // A wing shares the market's breeze and birds. Offset each flight so the same
 // flock never appears to cross two neighbouring streets in lockstep.
@@ -59,14 +15,14 @@ async function makeStreet(panel) {
   const east = panel === 'East';
   const details = require('../effects/'+panel.toLowerCase()+'.cjs');
   const painting = await preparePainting(panel);
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(painting.width, painting.height);
   const ctx = canvas.getContext('2d');
   return function render(t) {
     const time = t % duration;
     ctx.drawImage(painting, 0, 0);
     ctx.save();
     // Draw paths straight into the output pixels with the painting's transform.
-    paintingCoordinates(ctx);
+    paintingCoordinates(ctx,panel);
     sky(ctx, time, panel);
     ctx.save();
     // Give each route the full clock. Birds and petals repeat with the market.
@@ -74,7 +30,7 @@ async function makeStreet(panel) {
     ctx.restore();
     bunting(ctx, time, panel);
     ctx.save();
-    ctx.scale(sourceWidth/1585, .82);
+    ctx.scale(grid.width/1585, .82);
     birds(ctx, (time + (east ? 42 : 4.2)) % duration);
     ctx.restore();
     ctx.save();
