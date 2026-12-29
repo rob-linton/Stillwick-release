@@ -103,6 +103,10 @@ final class VillageRuntime {
                 return
             }
         }
+        // An added view replaces a live projection between alarms.
+        // Freeze its neighbours at the handoff tick, before waiting for
+        // permission. Only the companion can commit that elapsed time.
+        if projection && playing { sample(now, pausing: true) }
         waiting = true
         projection = true
         reader?.request(streets)

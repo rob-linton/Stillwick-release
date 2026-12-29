@@ -13,7 +13,45 @@ struct PanelBatchTests {
         precondition(satisfied())
     }
 
+    /// A returning market replaces a projection of the two wings. The
+    /// camera change can fall between alarms, just after a pickup. Keep
+    /// the new request pending so a fast reply cannot conceal a stale pose.
+    static func returningMarket() {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = SceneFile(support: root)
+        let channel = "Stillwick.Test." + UUID().uuidString
+        let wings = District([.west, .east])
+        var state = VillageState(seed: 1, streets: wings)
+        state.advance(state.schedule.take - 30, streets: wings)
+        var issued = 0.0
+        let owner = ScenePublisher(file: file, channel: channel, eligible: { $0 == wings },
+            take: { ticket, streets, time in
+                issued = time
+                return SceneEnvelope(ticket: ticket, issued: time, streets: streets, state: state)
+            }, advance: { _, _, _ in })
+        let client = VillageRuntime { (file, channel) }
+        defer { client.close(); owner.close() }
+        client.present(wings, now: ProcessInfo.processInfo.systemUptime)
+        wait { client.playing }
+        precondition(client.projection && client.state == state && client.state.goods.stool == 4)
+
+        client.present([.west, .east], now: issued + 0.875)
+        var expected = state
+        expected.advance(52, streets: wings)
+        let held = client.state
+        client.sample(issued + 1.5)
+        guard client.waiting, !client.playing, held == expected, client.state == held,
+              held.goods.forge == 4, held.goods.stool == 0 else {
+            print("Returning market expected", expected.elapsed, "held", held.elapsed,
+                  "while waiting", client.state.elapsed)
+            exit(1)
+        }
+        print("Returning market froze both wings after pickup at tick", held.elapsed)
+    }
+
     static func main() throws {
+        returningMarket()
         // Simulate a late lock-screen start, then two successive full
         // savers. Old callbacks cannot borrow the second host's lifetime.
         var orphan = SaverHost()

@@ -288,6 +288,10 @@ The trial used a temporary file and a random notification channel. It started a 
 
 These were offscreen AppKit windows on the locked M3 Pro. The trial released a test publisher in the same process to simulate a lost owner. It did not terminate the running companion, use its database or exercise Apple's installed full-screen host. The revised handoff still needs an installed run.
 
+### Returning between two alarms
+
+On 30 December 2026 a [projection regression test](Stage05/PanelBatchTests.swift) started both outer streets at tick 709, thirty ticks before pickup. It added the market 0.875 seconds after admission and withheld approval of the replacement request. The original reader held tick 709 and a later clock sample reached 799 while still waiting. The corrected [runtime](../Playback/VillageRuntime.swift) sampled the outgoing scene once at the handoff, held tick 761 and stayed there on the later sample. The four rolls were at the forge. This test uses simulated timestamps and a private channel. It checks the local projection and gives no extra time to the saved village.
+
 ### Physical footprint during a pause
 
 On 30 December 2026 the [process probe](LiveResources.swift) measured the same two muted offscreen views on the M3 Pro. Median physical footprint after warm-up was 1,138.5 MiB over 252 samples. The 70.1-second trace reached a sampled RSS of 1,296.0 MiB during motion. Synchronously holding both views took 1,260 ms. Immediately upon return, RSS was 2,350.0 MiB and lifetime peak physical footprint had risen from 1,153.5 to 1,400.5 MiB. One second later physical footprint was 88.1 MiB and RSS was 101.0 MiB. The four-second wait kept the films and village frozen. These figures exclude other processes. The synchronous measurement includes holding the poses and releasing active artwork. It does not time input detection or audio cutoff.
@@ -436,6 +440,12 @@ A separate muted offscreen host used disposable resource directories on 30 Decem
 The recovered cast used the original sheets. The first animated apprentice appeared after 1.83–1.88 seconds for the damaged delivery, compared with 0.56 seconds on intact resources. The later replacement briefly reached 1,560.2 MiB sampled RSS. Without `Resting.cells`, synchronous pauses took 1,509.8 and 1,621.2 ms. Loading the entire cast up front still took 1,461.9 and 1,235.4 ms to pause. Letting the still painting remain visible when a resident has no complete pose brought this to 59.2 and 9.7 ms with compact sheets. The two intact pauses were 69.9 and 10.2 ms. These limited samples do not establish worst-case latency.
 
 An earlier signed compact build also passed 100 paired offscreen launches, delayed callbacks, previews and dismissals in 159.3 seconds. Sampled active RSS peaked at 603.7 MiB. Detached RSS started at 114.5 MiB, peaked at 126.9 and ended at 126.7 MiB. This test preceded the damaged-resource changes.
+
+### Ten minutes at rest with compact drawings
+
+The [muted offscreen trial](LiveRest.swift) on 30 December 2026 used the compact build at `9382a0c` on the locked M3 Pro. Over 70.6 seconds on the market and East, median physical footprint after warm-up was 366.5 MiB over 252 samples, peak sampled RSS was 463.3 MiB and CPU after warm-up was 7.75% of one core. Both people travelled on East. Holding the two views took 50.8 ms.
+
+The requested 600-second wait lasted 640.00 seconds. Both film positions and the village stayed at the same point, tick 4,226. The players were muted and paused and the layers had no animation keys at both checks. Physical footprint went from 90.4 to 88.2 MiB during the wait, then 73.5 MiB after detachment. Process CPU time increased by 0.0106 seconds, or 0.0017% of one core. The process registered 23 interrupt wakeups and one package idle wakeup. These counters exclude other processes and cannot establish battery usage.
 
 ## Remaining checks
 
