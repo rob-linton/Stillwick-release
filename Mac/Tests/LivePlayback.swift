@@ -48,6 +48,7 @@ struct LivePlayback {
                 }
                 if CommandLine.arguments.contains("--continuity") {
                     try await testContinuity()
+                    try await testRecoveredReply()
                     try await testInterruptedPlayback()
                     exit(EXIT_SUCCESS)
                 }

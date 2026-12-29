@@ -18,8 +18,9 @@ final class ScenePublisher {
     private var closed = false
     private var published = false
     private var confirmed: UInt64 = 0
+    private var repeated = false
     private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
-    private lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .finish, .abandon]) {
+    private lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .repeatAck, .finish, .abandon]) {
         [weak self] signal in self?.handle(signal)
     }
 
@@ -80,12 +81,20 @@ final class ScenePublisher {
             else { retire(ticket) }
             return
         }
-        guard let scene = lease, ticket == scene.ticket else { return }
-        // Only the next pulse can extend this ticket. A delayed copy
-        // must not earn time or provide a second acknowledgement.
-        guard published, kind == .pulse, signal.number - 1 == confirmed else { return }
+        guard published, let scene = lease, ticket == scene.ticket else { return }
+        // Repeat only a reply we already sent for this exact renewal.
+        // Neither the deadline nor the village clock moves on a repeat.
+        if kind == .repeatAck {
+            guard signal.number == confirmed, !repeated else { return }
+            guard deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
+            repeated = true
+            signals.send(.ack, ticket, number: confirmed)
+            return
+        }
+        guard kind == .pulse, signal.number - 1 == confirmed else { return }
         guard deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
         confirmed = signal.number
+        repeated = false
         deadline.arm(now)
         advance(scene, now, false)
         if lease?.ticket == ticket { signals.send(.ack, ticket, number: confirmed) }

@@ -13,7 +13,7 @@ extension LivePlayback {
         let receipts = seed.advance(seed.schedule.take - 144, streets: .east)
         guard seed.goods.stool == 4, seed.goods.forge == 0 else { throw Failure("Missing tray") }
         try VillageLedger(directory: trial.root).commit(seed, events: receipts)
-        let relay = ReplyRelay(saver: trial.channel, omit: 3)
+        let relay = ReplyRelay(saver: trial.channel, omit: 3, omitRepeat: true)
         func open(_ expected: VillageState) throws -> VillageRuntime {
             let owner = VillageRuntime { nil }
             try owner.activate(support: trial.root, channel: relay.app, streets: .east) {
@@ -83,6 +83,8 @@ extension LivePlayback {
         try await wait("Missing immediate abandon") { !owner.reserved && !relay.endings.isEmpty }
         let age = ProcessInfo.processInfo.systemUptime - relay.confirmedAt
         guard let atExpiry, atExpiry.village == seed.village, relay.acknowledgements == 3,
+              relay.repeatRequests.count == 1, relay.repeatRequests[0].ticket == first,
+              relay.repeatRequests[0].number == 3, relay.repeats == 1,
               relay.endings == [.abandon], age < SceneEnvelope.lifetime - 0.05,
               owner.state == checkpoint, owner.failure == nil, player.isMuted, player.items().isEmpty
         else { throw Failure("Lost reply earned time or failed to release the queue") }
@@ -113,7 +115,7 @@ extension LivePlayback {
         guard relay.endings == [.abandon, .finish], owner.failure == nil, end == expected,
               end.goods.forge == 4, try VillageLedger(directory: trial.root).restore() == end,
               meter.count == count else { throw Failure("Wrong final pickup or old audio resumed") }
-        print("Dropped reply 3, owner held", checkpoint.elapsed, "player at expiry", atExpiry.elapsed,
+        print("Dropped both copies of reply 3, owner held", checkpoint.elapsed, "player at expiry", atExpiry.elapsed,
               "projected forge", atExpiry.goods.forge, "abandoned in", Int(age * 1000),
               "ms, no tap callbacks in two seconds, one saved pickup by", end.elapsed)
     }

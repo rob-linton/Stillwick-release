@@ -14,6 +14,7 @@ final class SceneReader {
     private var requested = District()
     private var lastPulse = 0.0
     private var number: UInt64 = 0
+    private var askedAgain = false
     private lazy var signals = SceneSignals(channel: channel, listen: [.ready,.ack,.revoke]) {
         [weak self] signal in self?.handle(signal)
     }
@@ -75,14 +76,21 @@ final class SceneReader {
         guard let ticket else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if !deadline.accepts(now) { fail(); return }
-        if lastPulse > 0 && lastPulse <= deadline.last && now - lastPulse >= 0.4 {
+        guard lastPulse > 0, now - lastPulse >= 0.4 else { return }
+        if lastPulse <= deadline.last {
             pulse(ticket, at: now)
+        } else if number > 1 && !askedAgain {
+            // A single lost reply need not interrupt both films. Ask on
+            // an existing host callback, keeping the original send time.
+            askedAgain = true
+            signals.send(.repeatAck, ticket, number: number)
         }
     }
 
     private func pulse(_ token: UUID, at now: Double) {
         guard number < UInt64.max else { fail(); return }
         lastPulse = now
+        askedAgain = false
         number += 1
         signals.send(.pulse, token, number: number)
     }

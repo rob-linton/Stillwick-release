@@ -577,11 +577,23 @@ Three projected streets matched the reference through tick 9,559 with eight roll
 
 ### Lost confirmation with both streets playing
 
-On 30 December 2026 the [paired playback test](LiveInterruptedPlayback.swift) used a temporary SQLite writer, two offscreen AppKit windows and a [private relay](LiveReplyRelay.swift) that withheld the third acknowledgement. The market player stayed at zero volume. Its playhead crossed a new nonzero PCM buffer at least 200 ms beyond the initial sample before the test requested the third pulse. East stayed muted.
+On 30 December 2026 at `032d663`, before the repeat request was added, the [paired playback test](LiveInterruptedPlayback.swift) used a temporary SQLite writer, two offscreen AppKit windows and a [private relay](LiveReplyRelay.swift) that withheld the third acknowledgement. The market player stayed at zero volume. Its playhead crossed a new nonzero PCM buffer at least 200 ms beyond the initial sample before the test requested the third pulse. East stayed muted.
 
 In three trials the writer stopped at tick 689, with four rolls on the stool. Both queues emptied and the reader abandoned the reservation 1,106, 1,054 and 1,109 ms after the relay received that reply. Sending the withheld reply after dismissal did not restart either player. After allowing 250 ms to drain, the market tap received no callbacks for two seconds. A replacement owner reopened the same state. Reversing the two starts and playing past the pickup left one delivery at the forge in all three saved villages, at ticks 767, 766 and 763. Each matched an uninterrupted replay up to the same tick.
 
 The last sampled projection before expiry was at tick 726, 37 ticks ahead of the writer. It still had no rolls at the forge. Core Animation can keep a gesture moving between samples. This check establishes the saved result and cannot tell us the exact pose a viewer saw before the interruption. Loss of contact can therefore replay part of a gesture. These tests used simulated host eligibility and did not check speaker output.
+
+### Keeping both screens playing after a lost renewal reply
+
+On 30 December 2026 the [recovery test](LiveRecoveredReply.swift) first reproduced an interruption on the previous transport. Suppressing the third reply stopped the two players even though the writer had accepted that pulse. With the repeat request, the original queues kept playing on the original ticket. The first successful trial held the writer at tick 657 during the repeat and ended with four rolls at the forge at tick 761. When the relay withheld both copies, the writer held at 689 and the last sampled projection was 727. Both players stopped and the village reopened with the tray still waiting. A single pickup was saved by tick 764.
+
+Three optimised runs of the [publisher checks](Stage05/RepeatTests.swift) each sent three requests for the same reply and received exactly one repeat. The expiry and final tick stayed anchored to the accepted pulse. A missing pulse, retired ticket, old number and loss of eligibility could not renew the scene. The [reader checks](Stage05/RenewalTests.swift) verified a single repeat request across two callbacks and the original expiry after a delayed acknowledgement. The tests used private channels. A lost reply cannot always be recovered before the deadline.
+
+The signed rebuild passed the native suite and two further runs of the paired checks. In each, one missing reply was recovered with the owner still at tick 658. Both original queues continued through the pickup and the saved state had one delivery at tick 765. Dropping both copies held the owner at 689 and 690 respectively. Both last sampled projections were at 726 with no rolls at the forge. The players released their queues and abandoned the reservation in 1,100 and 1,113 ms. After a 250 ms drain there were no audio tap callbacks for two seconds. Reopening the two villages produced one saved pickup each, by ticks 757 and 755.
+
+Four fresh AppKit players exercised dismissal, disconnection, companion shutdown and reopening. The writer paused at ticks 754, 779, 806 and 861 with four rolls at the forge throughout. The projection, simulated remote window, three-queue and zero-volume audio checks passed. At 256 ms per sample the market had nonzero PCM before pause, after resume and after rollover. Three streets matched the replay at tick 9,559 with eight rolls delivered. Both outer streets had a visitor in 56 of 560 samples.
+
+The saver loaded in an offscreen host for 100 paired launches over 147.8 seconds, with four interrupted starts, five simulated display swaps and a silent preview. Sampled active RSS peaked at 379.0 MiB. At 380 ms after dismissal RSS was 114.6 MiB on the first run, 126.4 on the last and at most 126.7 across all runs. These checks used the M3 Pro on mains power with the Mac locked. They do not verify speaker output or the updated pair in the installed host.
 
 ## Remaining checks
 

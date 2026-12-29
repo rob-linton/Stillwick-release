@@ -1,9 +1,9 @@
 import Foundation
 
-/// The request carries a three-bit display set. Only a pulse or its reply
-/// can carry a number. No notification conveys stock, time or poses.
+/// The request carries a three-bit display set. Renewal messages use
+/// pulse numbers. No notification conveys stock, time or poses.
 struct SceneSignal: Equatable {
-    enum Kind: String { case request, ready, pulse, ack, finish, abandon, revoke }
+    enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke }
 
     let kind: Kind
     let ticket: UUID
@@ -19,6 +19,7 @@ struct SceneSignal: Equatable {
         switch kind {
         case .request: guard value <= 7 && value != 4 else { return nil }
         case .pulse, .ack: guard value > 0 else { return nil }
+        case .repeatAck: guard value > 1 else { return nil }
         default: guard value == 0 else { return nil }
         }
         self.kind = kind

@@ -70,11 +70,12 @@ struct RenewalTests {
         let state = VillageState(seed: 71, streets: .east)
         var replies = [SceneEnvelope?]()
         let reader = SceneReader(file: file, channel: channel) { replies.append($0) }
-        var request: UUID?, pulses = 0
-        let observer = SceneSignals(channel: channel, listen: [.request, .pulse]) { signal in
+        var request: UUID?, pulses = 0, requests = [UInt64]()
+        let observer = SceneSignals(channel: channel, listen: [.request, .pulse, .repeatAck]) { signal in
             let kind = signal.kind, token = signal.ticket
             if kind == .request { request = token }
             if kind == .pulse && token == request { pulses += 1 }
+            if kind == .repeatAck && token == request { requests.append(signal.number) }
         }
         reader.request(.east)
         try wait { request != nil }
@@ -92,8 +93,9 @@ struct RenewalTests {
         observer.send(.ack, ticket, number: 3)
         pause(0.5)
         reader.renew()
+        reader.renew()
         pause(0.15)
-        guard pulses == 2 && replies == [scene] else { throw Failure.scene }
+        guard pulses == 2, replies == [scene], requests == [2] else { throw Failure.scene }
         observer.send(.ack, ticket, number: 2)
         try wait { reader.renew(); return pulses == 3 }
         let passed = replies == [scene]
@@ -128,6 +130,7 @@ struct RenewalTests {
         reader.renew()
         try wait { pulses == [1, 2] }
         pause(0.55)
+        reader.renew()
         observer.send(.ack, ticket, number: 2)
 
         let expiry = sent + SceneEnvelope.lifetime
@@ -146,10 +149,13 @@ struct RenewalTests {
         let id = UUID().uuidString
         for invalid in ["", "0", "01", "+1", "-2", "3.1", "18446744073709551616", "987654321098765432100"] {
             guard SceneSignal(.pulse, object: id + "." + invalid) == nil,
-                  SceneSignal(.ack, object: id + "." + invalid) == nil else { throw Failure.scene }
+                  SceneSignal(.ack, object: id + "." + invalid) == nil,
+                  SceneSignal(.repeatAck, object: id + "." + invalid) == nil else { throw Failure.scene }
         }
         guard SceneSignal(.pulse, object: id + ".1")?.number == 1,
               SceneSignal(.ack, object: id + "." + String(UInt64.max))?.number == UInt64.max,
+              SceneSignal(.repeatAck, object: id + ".1") == nil,
+              SceneSignal(.repeatAck, object: id + ".2")?.number == 2,
               SceneSignal(.finish, object: id + ".1") == nil,
               SceneSignal(.request, object: id + ".7")?.streets.rawValue == 7,
               SceneSignal(.request, object: id + ".4") == nil,
