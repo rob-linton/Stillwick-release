@@ -2,6 +2,8 @@
 
 *A village that wakes when your Mac rests.*
 
+[Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
+
 [![The Morning Post. A winged mail boat flies over the canal between a copper workshop and a treehouse tea shop.](ASSETS/market.png)](ASSETS/market.png)
 
 ## The Morning Post

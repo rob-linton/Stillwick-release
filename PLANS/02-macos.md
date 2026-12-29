@@ -2,7 +2,9 @@
 
 The screensaver and desktop need different hosts. They can share a renderer, a clock and every household. Closing the desktop and later starting the saver should show the same apprentice carrying the same parcel.
 
-**First engineering decision** — prove that a signed, installed saver can receive a scene and reliably stop drawing. Use a square for the apprentice and two streets for this experiment. Run it on an 8 GB M1 MacBook Air and a Mac mini before investing in animation or model integration. Start with native arm64 on macOS 15 and test each intended macOS release separately.
+The first [native playback prototype](../DESIGN/build-and-playback.md) uses the Skygarden MP4 in both hosts. It tests display, pause and dismissal before introducing resident state. An [AVPlayerLooper](https://developer.apple.com/documentation/avfoundation/avplayerlooper) supplies frames independently of the future simulation.
+
+**First simulation experiment** — prove that a signed, installed saver can receive a scene and reliably stop drawing. Use a square for the apprentice and two streets for this experiment. Run it on an 8 GB M1 MacBook Air and a Mac mini before investing in animation or model integration. Start with native arm64 on macOS 15 and test each intended macOS release separately.
 
 ## What existing projects demonstrate
 

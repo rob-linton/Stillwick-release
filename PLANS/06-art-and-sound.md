@@ -4,7 +4,7 @@
 
 ## Paint a place people will remember
 
-Use **The Morning Post** as the primary reference for the village and **The Last Delivery** for the evening light. Stillwick is a Japanese hillside town in the tradition of hand-painted anime. Let the eye travel from the calico cat asleep beside the peaches, past the figures on the stone bridge and up through layers of cool distant roofs. The red post boat against the blue sky is the clearest sign of magic. The three little spirits above the bakery are small enough to discover on a second look.
+Follow the [visual references](../DESIGN/art-and-sound.md). Use **Skygarden** for the streets, architecture and machinery, **The Morning Post** for the people and **The Last Delivery** for evening light. Stillwick is a Japanese hillside town in the tradition of hand-painted anime. Let the eye travel from the calico cat asleep beside the peaches, past the figures on the stone bridge and up through layers of cool distant roofs. The red post boat against the blue sky is the clearest sign of magic. The three little spirits above the bakery are small enough to discover on a second look.
 
 Keep the sunlit plaster warm and the deep shade under the eaves cool. Paint cloud forms and mountain ridges with broad, quiet masses of colour. Save fine linework for gestures, shop tools, hanging laundry and the uprights of the walkway. Give the people clear silhouettes, a few strong folds of cloth and simple cel shadows. For most everyday actions the direction of a head or a change of weight should tell the story.
 
