@@ -12,16 +12,16 @@ enum EastWalk {
         leave: .init(
             start: forge,
             spans: [
-                WalkSpan(.casks, 664...719, .init(.market, 1290, 929, 192)),
-                WalkSpan(.casks, 2816...2895, .init(.market, 1410, 960, 199), mirror: true),
-                WalkSpan(.casks, 2895...3028, barrels, mirror: true),
+                WalkSpan(.casks, 664...697, .init(.market, 1282, 927, 192)),
+                WalkSpan(.casks, 1946...2034, .init(.market, 1410, 960, 199)),
+                WalkSpan(.casks, 2034...2180, barrels),
             ], duration: 4.4),
         away: .init(
             start: gate,
             spans: [
                 WalkSpan(.eastWall, 1946...2121, VillageMap.anchor(.hydrangeas)),
                 WalkSpan(.eastWall, 1946...2062, VillageMap.anchor(.canalSteps)),
-                WalkSpan(.eastWall, 944...1105, look, mirror: true),
+                WalkSpan(.eastWall, 944...1105, look, mirror: true, upper: (2062, 1857)),
                 WalkSpan(.eastWall, 1306...1492, look),
                 WalkSpan(.eastWall, 1492...1584, .init(.east, 1213, 1192, 225)),
                 WalkSpan(.eastWall, 1024...1189, .init(.east, 927, 1118, 199)),

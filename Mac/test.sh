@@ -50,5 +50,8 @@ done
     Mac/Tests/RouteTests.swift -o "$tmp/routes"
 "$tmp/routes" "$PWD/Motion/residents/Delivery.json"
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+    Mac/Tests/Stage05/ContinuityTests.swift -o "$tmp/continuity"
+"$tmp/continuity" "$PWD/Motion/residents/Delivery.json"
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
     Mac/Tests/Stage05/SceneTests.swift -o "$tmp/scenes"
 "$tmp/scenes" "$PWD/Build/Stillwick.app"

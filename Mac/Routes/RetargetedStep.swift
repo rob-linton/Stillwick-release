@@ -7,7 +7,7 @@ struct RetargetedStep {
     let depth: StreetDepth
     let body: VillageMap.Anchor
     let facing: CGFloat
-    let torso, hair, head: Pose
+    var torso, hair, head: Pose
     let left, right: Leg
 
     struct Leg {
@@ -15,27 +15,29 @@ struct RetargetedStep {
         let pose: Pose
     }
 
-    init(_ f: Delivery.Frame, at point: VillageMap.Anchor, span: WalkSpan) {
-        let ratio = point.height / f.size
-        let sign: CGFloat = span.mirrored ? -1 : 1
+    init(_ f: Delivery.Frame, at point: VillageMap.Anchor, span: WalkSpan, upper: Delivery.Frame? = nil) {
+        let legSign: CGFloat = span.mirrored ? -1 : 1
+        let bodySign: CGFloat = upper == nil ? legSign : 1
         depth = span.depth
         body = point
-        facing = f.facing * sign
-        func x(_ value: CGFloat) -> CGFloat { point.x + sign * ratio * (value - f.x) }
-        func y(_ value: CGFloat) -> CGFloat { point.y + ratio * (value - f.y) }
-        func move(_ p: Pose) -> Pose {
-            Pose(
+        let look = upper ?? f
+        facing = look.facing * bodySign
+        func move(_ p: Pose, from anchor: Delivery.Frame, sign: CGFloat) -> Pose {
+            let ratio = point.height / anchor.size
+            func x(_ value: CGFloat) -> CGFloat { point.x + sign * ratio * (value - anchor.x) }
+            func y(_ value: CGFloat) -> CGFloat { point.y + ratio * (value - anchor.y) }
+            return Pose(
                 x: x(p.x), y: y(p.y), size: p.size * ratio, facing: p.facing * sign, cell: p.cell,
                 rest: p.rest, restX: p.restX.map(x), restY: p.restY.map(y), angle: p.angle)
         }
         func leg(_ p: Pose) -> Leg {
-            Leg(contact: CGPoint(x: p.x, y: p.y), pose: move(p))
+            Leg(contact: CGPoint(x: p.x, y: p.y), pose: move(p, from: f, sign: legSign))
         }
-        torso = move(f.torso)
-        head = move(f.head)
-        hair = move(f.hair)
-        left = leg(facing < 0 ? f.near : f.far)
-        right = leg(facing < 0 ? f.far : f.near)
+        torso = move(look.torso, from: look, sign: bodySign)
+        head = move(look.head, from: look, sign: bodySign)
+        hair = move(look.hair, from: look, sign: bodySign)
+        left = leg(f.facing * legSign < 0 ? f.near : f.far)
+        right = leg(f.facing * legSign < 0 ? f.far : f.near)
     }
 
     static func planted(_ steps: [Self]) -> [StreetPose] {

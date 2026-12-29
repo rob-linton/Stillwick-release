@@ -34,7 +34,7 @@ struct WalkingPath {
             flush(activity.length)
             runs = paths
         } else if panel == .market {
-            let turn = activity.action == .shortcut ? Self.shortTurn(route) : []
+            let turn = activity.action == .shortcut ? RiverTurn.frames(route) : []
             var frames = [Delivery.Frame](), depths = [Depth]()
             for i in 0..<activity.length {
                 let index = activity.drawing(at: activity.begin + i)
@@ -47,19 +47,4 @@ struct WalkingPath {
     }
 
     func run(at tick: Int) -> Run? { runs.first { ($0.first..<$0.end).contains(tick) } }
-
-    /// Reuse the smithy turn on the level pavement at the river. Walk a
-    /// small arc to join the bakery path without climbing the bridge.
-    private static func shortTurn(_ route: Delivery) -> [Delivery.Frame] {
-        let donor = WalkSpan(.bakery, 697...817, .init(.market,720,812,150))
-        let start = route.frames[1491], end = route.frames[3510]
-        let steps = (0..<120).map { i -> RetargetedStep in
-            let f = route.frames[697+i], t = CGFloat(i)/120
-            let a = max(0, (t - 0.45)/0.55), u = a*a*(3-2*a)
-            let x = start.x + (f.x-1282)*0.75 + (end.x-start.x+22.71)*u
-            let y = start.y + (f.y-927)*0.75 + (end.y-start.y-4.365)*u
-            return RetargetedStep(f, at: .init(.market,x,y,start.size+(end.size-start.size)*t), span: donor)
-        }
-        return RetargetedStep.planted(steps).map(\.frame)
-    }
 }
