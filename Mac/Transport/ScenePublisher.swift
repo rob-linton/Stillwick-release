@@ -7,7 +7,7 @@ final class ScenePublisher {
     private let file: SceneFile
     // A late write from a superseded display set must never replace the
     // scene for a newly joined screen. Submit directly in admission order.
-    private let writes = DispatchQueue(label: "Stillwick.SceneFile", qos: .utility)
+    private let writes: DispatchQueue
     private let channel: String
     private let eligible: (District) -> Bool
     private let take: (UUID, District, Double) -> SceneEnvelope?
@@ -15,6 +15,7 @@ final class ScenePublisher {
     private var lease: SceneEnvelope?
     private var retired = [UUID]()
     static let reservationChanged = Notification.Name("StillwickSceneReservationChanged")
+    private var closed = false
     private var published = false
     private var confirmed = false
     private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
@@ -22,10 +23,12 @@ final class ScenePublisher {
         [weak self] kind, ticket, streets in self?.handle(kind, ticket, streets)
     }
 
-    init(file: SceneFile, channel: String, eligible: @escaping (District) -> Bool,
+    init(file: SceneFile, channel: String, writeTarget: DispatchQueue? = nil,
+         eligible: @escaping (District) -> Bool,
          take: @escaping (UUID, District, Double) -> SceneEnvelope?,
          advance: @escaping (SceneEnvelope, Double, Bool) -> Void) {
         self.file = file
+        writes = DispatchQueue(label: "Stillwick.SceneFile", qos: .utility, target: writeTarget)
         self.channel = channel
         self.eligible = eligible
         self.take = take
@@ -44,14 +47,16 @@ final class ScenePublisher {
     }
 
     private func handle(_ kind: SceneSignals.Kind, _ ticket: UUID, _ streets: District) {
+        guard !closed else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if kind == .request {
             guard ticket != lease?.ticket, !retired.contains(ticket) else { return }
             guard eligible(streets) else { retire(ticket); return }
             revoke()
-            guard let scene = take(ticket, streets, now) else { retire(ticket); return }
+            // Both revocation and desktop suspension can notify observers.
+            guard !closed else { return }
+            guard let scene = take(ticket, streets, now), !closed else { retire(ticket); return }
             lease = scene
-            NotificationCenter.default.post(name: Self.reservationChanged, object: self)
             deadline.arm(now)
             writes.async { [weak self, file] in
                 let ok = (try? file.publish(scene)) != nil
@@ -65,6 +70,8 @@ final class ScenePublisher {
                     self.signals.send(.ready, ticket)
                 }
             }
+            // A synchronous observer can close the owner. Enqueue first.
+            NotificationCenter.default.post(name: Self.reservationChanged, object: self)
             return
         }
         if kind == .finish {
@@ -79,6 +86,16 @@ final class ScenePublisher {
         deadline.arm(now)
         advance(scene, now, false)
         if lease != nil { signals.send(.ack, ticket) }
+    }
+
+    /// Only at shutdown, while the companion still holds the writer lock.
+    /// File work never waits for main. A replacement must not be overtaken
+    /// by our last atomic rename after it acquires the lock.
+    func close() {
+        guard !closed else { return }
+        closed = true
+        revoke()
+        writes.sync {}
     }
 
     func revoke(at stop: Double? = nil) {

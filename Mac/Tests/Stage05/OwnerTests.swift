@@ -20,6 +20,7 @@ struct OwnerTests {
         do {
             defer { try? FileManager.default.removeItem(at: root) }
             try replay(SceneFile(support: root))
+            try shutdown(SceneFile(support: root.appendingPathComponent("Restart")))
         } catch {
             print("Owner test failed", error)
             exit(EXIT_FAILURE)
@@ -98,5 +99,47 @@ struct OwnerTests {
         replacement.finish()
         try wait("fresh finish") { released == accepted && !owner.busy }
         print("Repeated, rejected and retired requests, early finish, live renewal and replacement passed")
+    }
+
+    /// Hold the first owner's file queue until it starts closing, then
+    /// reopen the very same path through an independent publisher.
+    static func shutdown(_ file: SceneFile) throws {
+        let channel = "Stillwick.Test." + UUID().uuidString
+        let state = VillageState(seed: 37, streets: .east)
+        let gate = DispatchQueue(label: "Stillwick.Test.WriteGate")
+        let permit = DispatchSemaphore(value: 0)
+        gate.async { _ = permit.wait(timeout: .now() + 3) }
+        defer { permit.signal() }
+        var ready = [UUID]()
+        let signals = SceneSignals(channel: channel, listen: [.ready]) { _, ticket, _ in
+            ready.append(ticket)
+        }
+        func open(_ target: DispatchQueue? = nil) -> ScenePublisher {
+            ScenePublisher(file: file, channel: channel, writeTarget: target, eligible: { _ in true },
+                take: { ticket, streets, time in
+                    SceneEnvelope(ticket: ticket, issued: time, streets: streets, state: state)
+                }, advance: { _, _, _ in })
+        }
+
+        let old = UUID(), fresh = UUID()
+        var original: ScenePublisher? = open(gate)
+        signals.send(.request, old, .east)
+        try wait("queued first scene") { original?.busy == true }
+        // No main-thread callback can release an in-flight write while the
+        // owner is draining it. Let a separate worker finish the operation.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.25) { permit.signal() }
+        original?.close()
+        original = nil
+        let drained = (try? file.read(ticket: old, now: now)) != nil
+        let next = open()
+        defer { next.close() }
+        signals.send(.request, fresh, .east)
+        try wait("replacement published") { ready.contains(fresh) }
+        permit.signal()
+        gate.sync {}
+        let current = try? file.read(ticket: fresh, now: now)
+        guard current?.state == state else { throw Failure.unexpected("old write replaced the new scene") }
+        guard drained, ready == [fresh] else { throw Failure.unexpected("publisher closed with outstanding work") }
+        print("Shutdown drained the queued scene before a replacement published to the same path")
     }
 }

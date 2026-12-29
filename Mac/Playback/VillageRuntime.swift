@@ -159,9 +159,10 @@ final class VillageRuntime {
     }
 
     func close() {
-        publisher?.revoke()
+        let instant = ProcessInfo.processInfo.systemUptime
+        publisher?.close()
         publisher = nil
-        rest(ProcessInfo.processInfo.systemUptime)
+        rest(instant)
         store?.flush()
         store = nil
     }

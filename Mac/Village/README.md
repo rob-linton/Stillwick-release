@@ -52,6 +52,8 @@ The [panel batch](../Playback/PanelBatch.swift) groups starts over 120 ms using 
 
 The [publisher](../Transport/ScenePublisher.swift) remembers the last 32 distinct retired requests, including rejected starts and cancellations received before their requests. A duplicate cannot evict the live scene while its identifier remains in this list. A fresh identifier can take over without waiting for the previous host to finish. This in-memory history cannot catch an unseen older request, a request beyond the bound or one from before the app restarted.
 
+At shutdown the app waits for pending scene writes before giving up the writer lock. The retiring publisher cannot then replace the next owner's scene file. The file queue may send results asynchronously to the main thread and must never wait for it. Normal pauses, street changes and saver dismissal do not wait for the file queue.
+
 The system can ask for a remote background again after the full saver has exited. Each remote view checks for the [original full-screen engine](../Playback/SaverHost.swift) at startup and checks its lifetime during regular callbacks. An unconfirmed launch stays on the still painting. The shared owner independently checks current eligibility. A failed handoff ends the affected presentations and their timers.
 
 When the menu app is closed at startup, the full saver can still play a self-contained, unsaved village with the regular host stop and audio rules. Standalone time never changes the saved village. No login item is registered. The [installed trial](../Tests/Playback.md) confirmed shared progress on one setup before the additional process check. Check the new guard inside the Apple host on a future run. The full [installed-host gate](../../PLANS/02-macos.md) remains open.

@@ -372,6 +372,8 @@ This exercise uses real file, notification and playback code. It does not test a
 
 The [owner test](Stage05/OwnerTests.swift) reproduced a lost presentation by replaying a retired request during a newer paired run on a private channel. With recent request IDs retained, the active reader received another acknowledgement after repeated, refused, cancelled and retired starts. No extra scene was issued. A new reader could still take over without a finish from its predecessor. The test used injected messages. It does not establish how often the Apple host delivers them in this order.
 
+The same test held the first publisher's file queue while closing it, then opened a second publisher on the same temporary path. Before the shutdown fix, the delayed file replaced the second publisher's scene. With the queue drained on close, the replacement scene was readable and only its request received a ready message. This was a controlled test of two publishers in one process.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
