@@ -20,7 +20,7 @@ The preview plays one H.264 movie with a stereo AAC track. At 24 frames per seco
 
 The [West](West.mp4) and [East](East.mp4) movies extend the street on neighbouring displays in the [native hosts](../MAC.md). Both export at 3440 × 1440. West shares the market's 1,080 frames at 24 fps. East has 2,250 frames at 25 fps so each frame can last two refreshes on the 50 Hz ultrawide. Its river and birds repeat every 45 seconds. Only the market carries audio.
 
-The renderer enlarges the original 1942 × 809 paintings once, applies mild contrast-adaptive sharpening and crops eight pixels from either side. It draws the moving details directly at output resolution. The original paintings still limit the detail in distant buildings.
+The two street paintings are 1942 × 809. At export the renderer enlarges each to 3456 × 1440 with Lanczos, crops eight pixels from either side and [tightens the painted outlines](build/street-detail.cjs) once. It samples both sides of an edge with the same offset for all colour channels, bounded to 0.62 output pixels. This improves definition but cannot recover detail missing from the original. The hill streets, railway, river effects and other overlays are drawn afterwards at output resolution. Neither native host runs the filter.
 
 The renderer runs only at export. Video decoding and display still use energy. Measure the MacBook Air with a single display first, then test each additional display separately.
 
@@ -55,6 +55,7 @@ The renderer runs only at export. Video decoding and display still use energy. M
 | [west](effects/west.cjs) | Postal beacon, flywheel, canal and chimney |
 | [east](effects/east.cjs) | Bathhouse steam, canal reflections, lanterns and forge |
 | [street](build/street.cjs) | Shared bird and petal timing for the two [neighbouring paintings](../Backgrounds/Market/Street/Prompts.md) |
+| [street detail](build/street-detail.cjs) | Definition of the painted outlines in both side movies and their still posters |
 | [mix](audio/mix.cjs) | Source files and volume of each sound layer |
 
 The soundtrack combines [morning birds and water](../ASSETS/Stillwick-Morning.mp3), [clockwork and steam](audio/workshop.mp3) and [glass bells](audio/wind-bells.mp3). The workshop uses generated mechanical and air sounds. The bell strikes use decaying glass resonances. Each of these three stems decodes to 45 seconds. Keep the release near 1.9 seconds and then every nine seconds if you replace the workshop track. There are no voices or music.
@@ -63,7 +64,7 @@ Three short cuts from a [fish splash](audio/splash.mp3) generated with Sound pla
 
 ## Build locally
 
-Viewing the supplied movies needs no tools. For a new export install Node.js 20 or newer and FFmpeg with libx264, AAC and the `cas` filter. Fetch the two PNG masters with Git LFS before testing or rendering them. Run these commands from this folder with the rest of the repository present.
+Viewing the supplied movies needs no tools. For a new export install Node.js 20 or newer and FFmpeg with libx264 and AAC. Fetch the two PNG masters with Git LFS before testing or rendering them. Run these commands from this folder with the rest of the repository present.
 
 ```sh
 npm install
@@ -73,6 +74,7 @@ node audio/mix.cjs /tmp/sky-mix.wav
 npm run render -- /tmp/sky-review.mp4
 node build/render.cjs --panel East --still 0 /tmp/east-review.jpg
 npm run render -- --panel East /tmp/east-review.mp4
+node build/render.cjs --panel West --still 0 /tmp/west-review.jpg
 npm run render -- --panel West /tmp/west-review.mp4
 ```
 

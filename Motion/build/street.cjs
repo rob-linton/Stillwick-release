@@ -1,9 +1,10 @@
 'use strict';
-const { createCanvas, loadImage } = require('@napi-rs/canvas');
+const { createCanvas, loadImage, ImageData } = require('@napi-rs/canvas');
 const { execFileSync } = require('node:child_process');
 const { open } = require('node:fs/promises');
 const { join } = require('node:path');
 const { root, duration } = require('./scene.cjs');
+const restoreEdges = require('./street-detail.cjs');
 const roofs = require('../effects/village/roofs.cjs');
 const sky = require('../effects/aerial/sky.cjs');
 const bunting = require('../effects/village/bunting.cjs');
@@ -16,8 +17,7 @@ const width = 3440, height = 1440;
 const scaledWidth = 2 * Math.round(sourceWidth * height / sourceHeight / 2);
 const trim = (scaledWidth - width) / 2;
 
-// Reconstruct the static painting once in RGB. A short Lanczos kernel limits
-// ringing along ink outlines before gentle contrast-adaptive sharpening.
+// Reconstruct the static painting once in RGB, before adding native-size art.
 async function preparePainting(panel) {
   const path = join(root, 'Backgrounds/Market/Street', panel+'.png');
   // Check the PNG's IHDR before resizing would obscure a changed anchor grid.
@@ -32,17 +32,16 @@ async function preparePainting(panel) {
   }
   const filters = [
     `scale=${scaledWidth}:${height}:flags=lanczos+accurate_rnd:param0=2`,
-    'format=gbrp', `crop=${width}:${height}:${trim}:0`,
-    'cas=strength=0.15', 'format=rgb24'
+    'format=rgba', `crop=${width}:${height}:${trim}:0`
   ];
   // Read the master directly. Only the resized frame crosses a pipe.
-  const png = execFileSync('ffmpeg', [
+  const pixels = execFileSync('ffmpeg', [
     '-nostdin','-v','error','-i',path,'-vf',filters.join(','),'-frames:v','1',
-    '-f','image2pipe','-c:v','png','-compression_level','1','pipe:1'
+    '-f','rawvideo','-pix_fmt','rgba','pipe:1'
   ], { maxBuffer: width * height * 4 });
   const base = createCanvas(width,height);
   const c = base.getContext('2d');
-  c.drawImage(await loadImage(png),0,0);
+  c.putImageData(new ImageData(restoreEdges(pixels,width,height),width,height),0,0);
   paintingCoordinates(c);
   roofs(c,panel);
   return loadImage(base.toBuffer('image/png'));

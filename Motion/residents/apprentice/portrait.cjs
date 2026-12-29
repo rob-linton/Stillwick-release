@@ -1,5 +1,5 @@
 'use strict';
-const {paint,dot,ink}=require('./hair.cjs');
+const {paint,dot,warmInk:ink}=require('./hair.cjs');
 const {profile,ease}=require('./profile.cjs');
 const {lerp}=require('../path.cjs');
 const umber='#52282a', warmth='#f39a69';

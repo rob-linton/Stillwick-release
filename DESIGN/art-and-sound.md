@@ -21,6 +21,8 @@ Rob’s touchstones are the warmth of Studio Ghibli and the improbable machinery
 
 Draw the route before adding buildings. Follow the paving from a foreground stall across the bridge, up steps and into narrow lanes. Reduce contrast, detail and scale in the distance. Fill the frame while leaving clear paths for workers and processions. A tree can shade a seat or support a shop. Keep the town visible through the branches.
 
+**Ultrawide streets.** Review both sides at actual display size. Keep window frames and roof trim crisp, distant hills soft and bright edges free of distracting halos. Refine painted outlines once during [export](../Motion/README.md#how-playback-works), before drawing the moving layers. Judge the source painting and the finished movie separately.
+
 ## Give the scene a rhythm
 
 Link the engine’s piston to its crank and mesh the gears. Space out chimney breaths, flights of birds and gusts that catch cloth or petals. Leave moments when only the wheel and water move. Keep these effects independently adjustable and inexpensive to play.

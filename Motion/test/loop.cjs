@@ -14,6 +14,7 @@ const checkAerial = require('./aerial.cjs');
 const checkRiver = require('./river.cjs');
 const checkTrams = require('./tram.cjs');
 const checkResident = require('./resident.cjs');
+const checkStreetDetail = require('./street-detail.cjs');
 
 function checkMotion(id) {
   const draw = require('../effects/' + id + '.cjs');
@@ -51,6 +52,7 @@ async function check() {
   checkAerial();
   checkRiver();
   checkTrams();
+  checkStreetDetail();
   await checkResident();
   const scene = await makeScene();
   const first = Buffer.from(scene(0).data());

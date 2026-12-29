@@ -8,7 +8,7 @@ The butcher wraps a parcel, a market trader weighs fruit, a baker opens the shut
 
 The [first walking resident](../Motion/residents/README.md) wears an indigo coat and red scarf. Follow the bakery apprentice's basket to the forge. The rolls stay on the stool while she takes the empty basket to the bridge and watches the river.
 
-Let her personality show even at street scale. Gather her long chestnut hair loosely at the nape with the red ribbon and wheat pin. Let the ends follow a turn a little late, lift with her stride and stir in the river breeze. Keep the bow visible from behind and the scarf clear when she faces us. Use the embroidered cuffs, pleated apron and little enamel clasp for closer views. Let a glance or smile carry the moment when she notices something in the water.
+Let her personality show even at street scale. Gather her long jet-black hair loosely at the nape with the red ribbon and wheat pin. Let the ends follow a turn a little late, lift with her stride and stir in the river breeze. Keep the bow visible from behind and the scarf clear when she faces us. Use the embroidered cuffs, pleated apron and little enamel clasp for closer views. Let a glance or smile carry the moment when she notices something in the water.
 
 Give the apprentice a tall, slim silhouette, longer legs and a narrower coat. Check her proportions beside the counters, the forge tread and the stone rail. Her hand should reach the same stool, and the bread basket should keep its shape as she turns.
 

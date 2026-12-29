@@ -12,6 +12,7 @@ From a fresh start, watch the short steps on the forge tread at 12 seconds, the 
 | --- | --- |
 | Stature and build | [proportions.cjs](apprentice/proportions.cjs) sets hip and collar height, shoulder width, coat width and arm length. The shoulder, knee and handoff calculations use those dimensions. Footprints and shop heights remain fixed |
 | Head, expressions, fringe and ribbon | [head.cjs](apprentice/head.cjs), [portrait.cjs](apprentice/portrait.cjs) and [hair.cjs](apprentice/hair.cjs) |
+| Hair colour | [hair-colour.cjs](apprentice/hair-colour.cjs) shares the jet-black palette and sky reflections across the crown, fringe and ponytail |
 | Long hair | [tie.cjs](apprentice/tie.cjs) locates the ribbon on the turning head. [hair-motion.cjs](hair-motion.cjs) calculates the trailing locks. [ponytail.cjs](apprentice/ponytail.cjs) paints them and [hair-layer.cjs](hair-layer.cjs) lets the scarf and shoulders pass in front |
 | Facial angles | [profile.cjs](apprentice/profile.cjs) places the eyes, nose, lips and jaw between the guide views. [drawings.cjs](drawings.cjs) samples the moving head to the nearest quarter degree |
 | Light and shadow | [lighting.cjs](apprentice/lighting.cjs) moves the sleeves and stockings through half-light as they change sides |

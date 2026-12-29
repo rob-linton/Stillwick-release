@@ -175,6 +175,29 @@ The first long-hair export on 29 December retained full torso sheets while prepa
 
 The corrected exporter copies a single torso drawing at a time. The successful export peaked at 3,292,807,168 bytes of resident memory. The installed bundle matched the signed build. The 21:50 full-screen attempt did not confirm Stillwick playback. The system store subsequently showed Sequoia. A full-screen test of the new artwork and live sound on both displays remains open.
 
+### Stage 04 · After reboot and jet-black hair
+
+29 December 2026 · M3 Pro, 36 GiB, AC, macOS 27.3.1 (26C91). The installed chestnut version matched the signed bundle. In an isolated process its resident passed 22,445 presentation checks. The saver windows stopped on input, so a temporary two-window AppKit preview used the shared renderer with the same resources and muted players. After the preview passed, System Settings was set back to Stillwick with sound enabled. The system host then played the market and East together.
+
+For the jet-black revision based on `7bafb13`, the two replacement sheets have identical alpha coverage to the chestnut drawings. The timeline is unchanged. Both native bundles passed the tests. The offscreen probe verified all 4,442 frames and zero animation keys on pause. Image rows still occupied 927.11 MiB.
+
+Each windowed test ran 75.7 seconds from the first hair presentation and sampled 364 drawing changes. The market movie looped while the resident kept walking. Both queues emptied and the resident detached on stop. Values are process RSS in MiB. The peak comes from the process high-water mark. The two averages cover 8–23 seconds and 60 seconds to the end.
+
+| Artwork | Early | Late | Peak | After stop |
+| --- | ---: | ---: | ---: | ---: |
+| Chestnut | 1,137.7 | 1,138.4 | 1,145.6 | 85.9 |
+| Jet black | 1,136.6 | 1,137.2 | 1,144.4 | 86.2 |
+
+At 22:47 AEDT the full-screen helper retained its loaded executable and opened the new jet-black head and hair files from the verified installation. Skygarden ran at 1728 × 1117 with sound on and East at 3440 × 1440 with sound off. The system output contained birds and water. Each movie dropped one frame in the first six-second sample and none in the next. Some frames arrived over 16 ms late. The helper used about 1.11 GiB RSS during playback. Memory pressure remained normal and swap usage was zero at the checks. These figures exclude WindowServer and do not measure long-term stability or energy use.
+
+### Stage 04 · Sharper ultrawide streets
+
+On the same Mac, the 1942 × 809 East and West originals were enlarged once and their outlines refined before drawing the hills and animated layers. At 1:1, the bathhouse trim and western tower windows were clearer in the encoded movies. This is a visual comparison of the same crop, with no higher-resolution source available. The market and its soundtrack stayed byte-identical.
+
+`npm test` in Motion passed, including the new edge checks, both loop seams, tram contact and river timing. FFprobe decoded 2,250 East and 1,080 West frames at 3440 × 1440 with uniform timestamps at 25 and 24 fps respectively. Both native builds passed the signature, resource and playback tests. The three-player test passed movement, one sound route at test volume zero, pause and teardown.
+
+At 22:56 AEDT the system host opened the new East movie and jet-black drawings by file identity. It played Skygarden at 1728 × 1117 with sound and East at 3440 × 1440 with no duplicate sound. A system output sample contained the market ambience. Each queue dropped one frame in the first six seconds and none in the next three six-second samples. East reported no frames more than 16 ms late in those four samples. The market reported 17–24 per sample. Helper RSS was about 1.12 GiB during playback and 68 MiB after both views stopped at about 25 seconds. Memory pressure was normal and swap usage was zero at the checks. West was tested offscreen. The external display was physically on the right.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
