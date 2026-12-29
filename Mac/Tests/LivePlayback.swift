@@ -58,12 +58,13 @@ struct LivePlayback {
               asset.url.lastPathComponent == expected else {
             throw Failure("Wrong movie, audio or sleep policy for \(expected)")
         }
+        try await checkResident(video, panel: StreetPanel.panel(for: screen))
         print("Decoded \(expected) silently with display sleep allowed")
         return player
     }
 
     static func stopped(_ video: AVPlayerLayer, _ player: AVQueuePlayer) throws {
-        guard video.player == nil, player.rate == 0, player.items().isEmpty else {
+        guard video.player == nil, player.rate == 0, player.items().isEmpty, walkStage(video) == nil else {
             throw Failure("Player remained attached or queued after stop")
         }
     }

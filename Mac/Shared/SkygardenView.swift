@@ -9,6 +9,8 @@ import AVFoundation
 final class SkygardenView: NSView {
     private let assets = Bundle(for: SkygardenView.self)
     private let video = AVPlayerLayer()
+    private let resident = ResidentPresenter()
+    var walkDefaults: UserDefaults?
     private var player: AVQueuePlayer?
     private var looper: AVPlayerLooper?
     private var loading: Task<Void, Never>?
@@ -57,6 +59,7 @@ final class SkygardenView: NSView {
             layer.addSublayer(video)
         }
         video.frame = bounds
+        resident.place(in: layer, above: video)
         CATransaction.commit()
     }
 
@@ -65,6 +68,7 @@ final class SkygardenView: NSView {
         if let player {
             player.isMuted = !soundRequested
             if player.rate == 0 { player.play() }
+            presentResident()
             return
         }
         guard loading == nil,
@@ -87,11 +91,19 @@ final class SkygardenView: NSView {
             self.attachVideo()
             self.video.player = queue
             queue.play()
+            self.presentResident()
+        }
+    }
+
+    private func presentResident() {
+        if panel == .market {
+            resident.play(assets: assets, defaults: walkDefaults, above: video)
         }
     }
 
     /// Hold the last decoded frame and keep its place for the next idle period.
     func pause() {
+        resident.pause()
         loading?.cancel()
         loading = nil
         player?.isMuted = true
@@ -101,6 +113,7 @@ final class SkygardenView: NSView {
     /// A dismissed view must have no live queue or asynchronous start pending.
     func stop() {
         pause()
+        resident.detach()
         looper?.disableLooping()
         looper = nil
         video.player = nil

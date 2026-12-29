@@ -35,6 +35,9 @@ final class StillwickSaverView: ScreenSaverView {
         // The host renews playback permission. AVFoundation supplies frames.
         animationTimeInterval = previewOnly ? 60 : 0.5
         scene.frame = bounds
+        if !previewOnly, Self.remoteHost {
+            scene.walkDefaults = ScreenSaverDefaults(forModuleWithName: "com.rob-linton.stillwick.saver")
+        }
         scene.autoresizingMask = [.width, .height]
         addSubview(scene)
     }

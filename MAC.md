@@ -1,6 +1,6 @@
 # Run Stillwick on your Mac
 
-The desktop app and screen saver share three local movies. Each bundle runs independently. No Node.js, FFmpeg, account or network access is required to build once the source and Apple developer tools are on your Mac.
+The desktop app and screen saver share three local movies and the artwork for the bakery apprentice. Each bundle runs independently. No Node.js, FFmpeg, account or network access is required to build once the source and Apple developer tools are on your Mac.
 
 ## First build
 
@@ -20,6 +20,8 @@ This builds and locally signs both bundles, opens the build folder and starts th
 2. To see automatic motion, leave Finder frontmost and the desktop visible for 60 seconds without input. Returning to work pauses playback. **Show Desktop Background** toggles the whole overlay. Quitting restores the normal desktop immediately.
 3. Choose **Install Screen Saver…** or double-click **Build/Stillwick.saver**. Follow the macOS installation prompt and select Stillwick in **System Settings → Screen Saver**. To hear the full saver, choose **Options… → Play screen saver sounds → OK**. The small settings thumbnail stays still and silent. The macOS inactivity delay is separate from the desktop app's timer.
 
+Look for the apprentice on the market screen. A first run starts on the way to the forge. The loaves arrive about ten seconds in. The walk lasts about 74 seconds, so a single 30-second preview shows only part of it. On pause the apprentice plants both feet. Each host remembers its own position and resumes there on its next run. A change in the walk's duration starts a fresh trip.
+
 ## Arrange the street
 
 Both hosts use the display arrangement in macOS. Mirrored screens share one view. Each movie and its resting picture fill their screen with a proportional crop. The paintings share landmarks across their edges. Different display shapes, offsets and pixel densities can change where those edges meet.
@@ -34,15 +36,15 @@ Only the market has an audio track. A covered desktop panel pauses independently
 
 ## Work locally
 
-Check out the development branch in a fresh folder using an account with GitHub access.
+For a fresh checkout, use an account with GitHub access.
 
 ```sh
 mkdir -p "$HOME/src"
-git clone --branch stage-03/mac-playback https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
+git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. In a clean checkout run `git fetch origin`, `git switch stage-03/mac-playback` and `git pull --ff-only`. Keep local edits intact. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
+If that folder already contains this repository, check `git status` for local work first. For the walking prototype, use `git switch stage-04/first-resident` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
 
 In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
 
@@ -66,7 +68,7 @@ Test a second full-screen launch in the same session. Watch the mill, swallows a
 
 These development bundles use ad hoc signatures. They are not notarised for public distribution. [Local playback checks](Mac/Tests/Playback.md)
 
-The hosts currently share code and artwork. Each has its own playback position. The [planned simulation](PLANS/README.md) will add a common clock, residents, natural resting poses and on-device decisions.
+The [planned simulation](PLANS/README.md) will add a common clock, persistent households and on-device decisions.
 
 ## Where to edit
 
@@ -76,6 +78,8 @@ The hosts currently share code and artwork. Each has its own playback position. 
 | Visibility, idle rules and Finder window | [Desktop](Mac/Desktop) |
 | macOS saver lifecycle | [Saver](Mac/Saver) |
 | Poster, movie, power and idle time | [Shared](Mac/Shared) |
+| Apprentice playback, geometry and progress | [Resident](Mac/Resident) |
+| Drawings, props and route | [First delivery](Motion/residents/README.md) |
 | Build checks | [Tests](Mac/Tests) |
 | Editable art, motion and sound | [Motion](Motion/README.md) |
 

@@ -64,6 +64,150 @@ An extended desktop preview stopped early and another attempt found a covered de
 
 Layout tests placed the 3440 × 1440 display to the left of the primary MacBook, including a simulated saver host reporting the primary for both views. West went to the ultrawide and the market stayed on the MacBook. The physical arrangement stayed unchanged.
 
+## Stage 04 · The first delivery
+
+29 December 2026 · `stage-04/first-resident` based on `fb4f249` · same M3 Pro, macOS and two extended displays as above.
+
+- Both local builds passed signature and resource checks. The existing street movies were unchanged. The four resident files added about 3 MiB to each bundle on disk. The native tests checked sprite orientation, foot placement, proportional crop, requested frame rate, duplicate callbacks and progress across pauses and relaunches.
+- The motion suite rebuilt 151 distinct drawings and compared the artwork and route to the bundled files. It checked one handoff per circuit, basket contents, bridge railings and a standing pose at rest. FFmpeg decoded the complete 1,686-frame review export with its stereo soundtrack.
+- The visible desktop and windowed saver tests observed changes in both position and pose on the market. East had no apprentice. After the final layer-order, facing and frame-rate adjustments, the running installed Stage 03 saver covered the desktops and test windows, preventing another visible pass.
+- On the final build, `bash Mac/test-live.sh --queues` verified movement before and after a pause, no resident animation at rest, one audio route with test volume at zero and full teardown. `bash Mac/test-live.sh --remote` verified changing poses and position in the simulated 1728 × 1117 market view, a separate 3440 × 1440 East view and dismissal. Both checks used offscreen windows.
+
+### Installed build at 18:40 AEDT
+
+The full-screen helper loaded the installed `b2588b1` executable and apprentice artwork. Two captured frames showed the apprentice in different positions and poses. At 18:40:30 the first six-second sample showed 150 displayed frames on East and 142 on Skygarden, with zero drops in that interval. Only Skygarden was audible. A system output sample contained the village ambience. Both queues stopped for input at 18:40:55. Rob observed sideways movement, sliding shoes and collisions with scenery despite the positive playback checks.
+
+### Revised footwork on the Stage 04 branch
+
+The revised build uses independent shoe anchors, a separate upper body and a timed bridge mask. The motion suite verified contact over the final 1,742 frames and tested the artwork, route and handoff. Both native bundles passed the build and signature checks. The three-queue test and the two simulated remote views showed movement of both legs and the body and removed all animations at rest.
+
+A temporary offscreen AppKit probe sampled the midpoint of every frame interval and the first interval after wraparound. All 5,229 sprite selections, facing and layer-order checks matched. The probe verified the foreground mask at each sample, including after the return from the bridge. The full review movie decoded with stereo audio.
+
+The six images would occupy about 83.4 MiB when expanded to RGBA8, up from 30.3 MiB for the installed drawings. This estimate excludes compositor copies, animation data and decoding overhead. At the time of that check, the revised walk had yet to run in Apple's full-screen host. The two bookmarks are local to their respective hosts. Cross-host handoff, actual compositor frame cadence and energy consumption remain unmeasured.
+
+The 1,742-frame revision was subsequently installed. Rob found the footing improved but the gait still robotic. That revision remained installed while the next prototype was tested.
+
+### Stage 04 · Detailed walk and handoff
+
+29 December 2026 · same M3 Pro and two displays. The local app and saver use the new drawings. The installed saver and street movies stayed unchanged.
+
+- The motion tests rebuilt and checked 3,801 torso drawings, 1,991 heads and 2,415 leg poses. They checked shoe contacts over all 4,169 frames, changes of pace, heel roll, gestures, smooth head turns, bridge depth and the position of the tray at handoff. FFmpeg decoded the complete 69.48-second, 60 fps review movie with stereo sound and the silent side-by-side comparison.
+- Both bundles passed the build and native tests. The three simultaneous queues advanced and stopped, with one audio route at zero volume. The simulated remote views showed moving legs, torso and head on the 1728 × 1117 market and a separate 3440 × 1440 East panel. Both were muted. The running installed saver covered the desktops. This version has yet to run in the full-screen system host.
+- `bash Mac/test-live.sh --resident` ran three times in fresh offscreen AppKit processes. Each run checked 16,864 sprite presentations at 4,216 points in the timeline, including every frame interval, depth and facing changes, the handoff, and wraparound. No animation keys remained after pausing. The test drives the layer clock directly and cannot measure real-time display cadence.
+
+| Measurement | Result |
+| --- | --- |
+| Bundled resident assets | 71.5 MiB on disk per bundle, up from 7.1 MiB |
+| Decoded image rows | 681.82 MiB, up from an estimated 83.4 MiB |
+| Load and decode | 850 ms median over three runs |
+| Total setup through the first Core Animation flush | 923 ms median, 919–975 ms range |
+| Process RSS | 17.47 MiB median before loading, 792.98 MiB active, 793.08 MiB paused |
+| Increment over the initial process RSS | 775.47 MiB median across paired measurements |
+
+This measurement isolates the resident and its animation setup. It excludes video playback, the system host and WindowServer. Pausing retains decoded drawings. The [Air release targets](../../PLANS/03-idle-and-energy.md) still need testing, including actual energy consumption. Treat this build as a visual reference for future comparisons.
+
+### Installed detailed walk at 19:37 AEDT
+
+The full-screen helper loaded the 4,169-frame build after a reload without logging out. It presented the market with sound on the built-in display and East on the ultrawide. Captures showed the apprentice moving. The first six-second display sample recorded two drops per movie. Subsequent samples showed no further drops, with some late frames. These are movie queue measurements. Rob found the walk improved and noticed that she stopped to turn on the spot.
+
+### Stage 04 · Walking through turns and the hill streets
+
+29 December 2026 · same M3 Pro on AC power. The revised local build keeps each turn inside a walking path. The three films include the new hill streets and pennants. The flying post boat and hanging bakery sign appear in the market film.
+
+- The motion tests reproduced 3,673 torso drawings, 2,020 heads and 2,496 leg poses. They checked planted shoes, travel during changes of direction, tray placement, bridge visibility and loop closure. They also checked the flight over the walkway, sign hinge and all three lines of pennants. The three regenerated posters matched fresh renders.
+- FFmpeg decoded all three movies, a 4,048-frame review with stereo sound and a 1,974-frame silent comparison with the installed walk. The market AAC packets matched the installed build byte for byte. The two extensions have no audio track.
+- Both bundles passed the build, signature, resource, playback and policy checks. All three queues played together, paused and stopped with one audio route at test volume zero. The simulated remote views showed movement on the 1728 × 1117 market and a separate 3440 × 1440 East. Both were muted. The installed saver remained active over the desktops. The new build still needs a visible desktop and full-screen system test.
+- Each offscreen probe checked 16,380 sprite presentations at 4,095 times and found no animation keys after pausing. During concurrent tests the first three probes added 753.75–771.03 MiB to process RSS and took 1,191–1,822 ms to set up. Three more probes ran sequentially after those tests completed.
+
+| Sequential probes | Result |
+| --- | --- |
+| Resident assets per bundle | 78.4 MiB on disk, 670.78 MiB of decoded image rows |
+| Median load and decode | 915 ms |
+| Setup through first Core Animation flush | 988 ms median, 987–994 ms range |
+| Median process RSS | 17.53 MiB before loading, 787.91 MiB active, 787.97 MiB paused |
+| Increment over the initial RSS | 770.48 MiB median across paired measurements |
+
+The probe retains decoded artwork at rest. Its measurements exclude movie players, WindowServer and the active system saver. They do not establish energy use, smoothness on a physical display or a memory budget for the Air.
+
+### Installed hill streets at 20:03 AEDT
+
+The reloaded system helper used the new 4,048-frame artwork, with the market on the 1728 × 1117 display and East at 3440 × 1440. The first six-second display sample had one drop on East and two on the market. A later interval showed 150 and 144 displayed frames respectively with zero drops, though 17 market frames were over 16 ms late. Captures showed the apprentice with bread on the street and later at the river with an empty basket. A system audio sample contained the market ambience.
+
+### Stage 04 · High gardens and revised proportions
+
+29 December 2026 · same M3 Pro on AC power. The local build has a taller apprentice and three new films. The motion tests verified the garden loops and margins, post boat clearance, all 4,048 frames of shoe contact, bridge depth and tray placement. The three poster renders matched the bundled images. FFmpeg decoded the complete films and 60 fps review. The market's encoded audio matched the installed version.
+
+Both native bundles passed the signature, resource and playback checks. Three simultaneous queues, the single sound route at zero test volume, pause and teardown passed. Two simulated remote views showed the market and East at their respective sizes. Both were muted.
+
+One offscreen resident probe checked 16,380 sprite presentations at 4,095 times. Image rows occupied 667.09 MiB. The probe measured 971 ms for decoding and 1,136 ms through setup. Process RSS increased by 767.36 MiB. Pausing removed all animation keys while retaining the artwork. This sample excludes the movies and compositor. The high gardens build still needs a visible full-screen test and energy measurement.
+
+### Installed high gardens at 20:36 AEDT
+
+The 4,048-frame version ran in Apple's full-screen host on both displays with the new artwork. The market had sound on and East had sound off. A system audio sample contained water, a chime and birds. Captures showed the apprentice at different points on the way to the forge. The first complete six-second sample had two market drops and three East drops. The next three samples had no drops, though some frames arrived late. These counts describe the movies. Rob saw occasional flashes on turns, an awkward face and large steps. The saver stopped on input after about 62 seconds.
+
+### Stage 04 · Intermediate profiles and shorter steps
+
+29 December 2026 · same M3 Pro. The new local build uses 3,602 head drawings, 4,067 torso drawings and 3,079 leg drawings. Each trip includes 16 extra footfalls. At a common figure scale the largest horizontal shoe separation on the outward stretch between market x coordinates 634 and 1140 fell from 57.8 to 43.8 drawing units.
+
+The motion suite checked all 4,442 frames, the front and back drawing seams, lighting at eight reversals, profile rounding, planted foot positions, bridge masks and handoff. FFmpeg decoded the 74-second stereo review and a separate silent 21.9-second comparison. Both native bundles passed resource and signature checks. The three queues and two simulated remote views passed, including the separate East panel and cleanup. The live tests used silent output.
+
+Three fresh offscreen resident probes each checked 17,956 sprite presentations at 4,489 times. Each paused with zero remaining animation keys. The image rows occupied 752.80 MiB. Decode took 1,106–1,135 ms, setup took 1,224–2,307 ms and process RSS increased by 870.36–880.66 MiB. The median increase was 877.62 MiB. The artwork stayed resident on pause. These tests exclude the movies and compositor. The new profiles still need a full-screen viewing on hardware and an energy measurement.
+
+### Installed intermediate profiles at 21:02 AEDT
+
+The 4,442-frame version ran in the full-screen host on both displays after a reload without logging out. Captures showed the apprentice walking, reaching the forge and changing direction. A system audio sample contained water, a chime and birds. The first display sample recorded one dropped frame on East and two on the market. The next three had no drops, though some frames arrived late. These counts describe the movies. Rob noticed the oval shadows under her shoes.
+
+### Stage 04 · Paving beneath the shoes
+
+The local rebuild removes the oval shadows. The delivery data matched the installed version byte for byte. The motion suite checked shoe contact across all 4,442 frames and transparency behind the heels in the baked drawings. FFmpeg decoded the full 74-second stereo review. Both native builds, the three queues and two simulated remote views passed.
+
+One offscreen resident probe verified 17,956 sprite presentations at 4,489 times and zero animation keys on pause. Image rows occupied 752.80 MiB and process RSS increased by 831.86 MiB. This excludes movie playback and the compositor. The change to the shoes has only been reviewed locally. Full-screen viewing of this revision and energy measurement remain outstanding.
+
+### Stage 04 · Long hair
+
+29 December 2026 · same M3 Pro. The fourth sheet contains 4,758 drawings of the apprentice’s hair. The loop still takes 4,442 frames. The offscreen probe checked 22,445 sprite presentations at 4,489 times with zero animation keys after pause. Both native bundles passed the signature, resource, placement and rest checks. Three simultaneous queues, the single sound route and two simulated remote views passed with silent output.
+
+One probe measured 927.11 MiB of image rows, up from 752.80 MiB. Decode took 1,491 ms and setup took 1,771 ms overall. RSS increased by 1,081.22 MiB. Active RSS was 1,099.16 MiB and paused RSS was 1,099.30 MiB. This sample excludes the movies, host and WindowServer. It does not measure energy consumption on either Mac.
+
+### Interrupted export and system preview
+
+The first long-hair export on 29 December retained full torso sheets while preparing the masks. The Mac’s memory reports at 21:43:36 and 21:43:54 AEDT showed Node as the largest process, reaching about 71.6 GiB. The first report lists WallpaperAgent among the terminated processes. This happened during authoring, before installing the new saver. Rob reported a lock and the loss of the Stillwick selection. These observations do not establish exactly what caused the selection to change.
+
+The corrected exporter copies a single torso drawing at a time. The successful export peaked at 3,292,807,168 bytes of resident memory. The installed bundle matched the signed build. The 21:50 full-screen attempt did not confirm Stillwick playback. The system store subsequently showed Sequoia. A full-screen test of the new artwork and live sound on both displays remains open.
+
+### Stage 04 · After reboot and jet-black hair
+
+29 December 2026 · M3 Pro, 36 GiB, AC, macOS 27.3.1 (26C91). The installed chestnut version matched the signed bundle. In an isolated process its resident passed 22,445 presentation checks. The saver windows stopped on input, so a temporary two-window AppKit preview used the shared renderer with the same resources and muted players. After the preview passed, System Settings was set back to Stillwick with sound enabled. The system host then played the market and East together.
+
+For the jet-black revision based on `7bafb13`, the two replacement sheets have identical alpha coverage to the chestnut drawings. The timeline is unchanged. Both native bundles passed the tests. The offscreen probe verified all 4,442 frames and zero animation keys on pause. Image rows still occupied 927.11 MiB.
+
+Each windowed test ran 75.7 seconds from the first hair presentation and sampled 364 drawing changes. The market movie looped while the resident kept walking. Both queues emptied and the resident detached on stop. Values are process RSS in MiB. The peak comes from the process high-water mark. The two averages cover 8–23 seconds and 60 seconds to the end.
+
+| Artwork | Early | Late | Peak | After stop |
+| --- | ---: | ---: | ---: | ---: |
+| Chestnut | 1,137.7 | 1,138.4 | 1,145.6 | 85.9 |
+| Jet black | 1,136.6 | 1,137.2 | 1,144.4 | 86.2 |
+
+At 22:47 AEDT the full-screen helper retained its loaded executable and opened the new jet-black head and hair files from the verified installation. Skygarden ran at 1728 × 1117 with sound on and East at 3440 × 1440 with sound off. The system output contained birds and water. Each movie dropped one frame in the first six-second sample and none in the next. Some frames arrived over 16 ms late. The helper used about 1.11 GiB RSS during playback. Memory pressure remained normal and swap usage was zero at the checks. These figures exclude WindowServer and do not measure long-term stability or energy use.
+
+### Stage 04 · Sharper ultrawide streets
+
+On the same Mac, the 1942 × 809 East and West originals were enlarged once and their outlines refined before drawing the hills and animated layers. At 1:1, the bathhouse trim and western tower windows were clearer in the encoded movies. This is a visual comparison of the same crop, with no higher-resolution source available. The market and its soundtrack stayed byte-identical.
+
+`npm test` in Motion passed, including the new edge checks, both loop seams, tram contact and river timing. FFprobe decoded 2,250 East and 1,080 West frames at 3440 × 1440 with uniform timestamps at 25 and 24 fps respectively. Both native builds passed the signature, resource and playback tests. The three-player test passed movement, one sound route at test volume zero, pause and teardown.
+
+At 22:56 AEDT the system host opened the new East movie and jet-black drawings by file identity. It played Skygarden at 1728 × 1117 with sound and East at 3440 × 1440 with no duplicate sound. A system output sample contained the market ambience. Each queue dropped one frame in the first six seconds and none in the next three six-second samples. East reported no frames more than 16 ms late in those four samples. The market reported 17–24 per sample. Helper RSS was about 1.12 GiB during playback and 68 MiB after both views stopped at about 25 seconds. Memory pressure was normal and swap usage was zero at the checks. West was tested offscreen. The external display was physically on the right.
+
+### Stage 04 · Layered background masters
+
+The [four master paintings](../../Backgrounds/Market/Masters.md) rebuilt byte for byte from their source sections. Recombining the transparent layers from each OpenRaster export in a separate canvas gave a largest difference of two 8-bit channel levels. Checked the joins, the empty and occupied tracks, paving, bridge posts and the apprentice’s visits to both shops at playback scale.
+
+FFprobe decoded each frame and verified evenly spaced timestamps. East and West retain 3440 × 1440 with 2,250 and 1,080 frames respectively. Skygarden now has 1,080 frames at 3168 × 1984. Its AAC stream matched the checkpoint at `9a38cd7` byte for byte. The Motion tests, Mac build, signature and resource checks, saver smoke test, three queues and simulated remote views passed. One soundtrack was routed with test volume zero.
+
+On 29 December 2026 a separate muted AppKit test process used the built saver resources in two offscreen views sized for the connected displays. Skygarden used 1728 × 1117 points and East used 3440 × 1440. The test ran for 75.7 seconds after the first hair presentation. Both movie clocks advanced, the market looped and 367 samples showed a change in the hair drawing. Peak sampled RSS was 1,132.6 MiB. The players, queues and resident detached on stop, with 53.8 MiB RSS remaining after 450 ms.
+
+These measurements exclude WindowServer. The offline review movie was encoding concurrently. Check the installed saver and visible desktop separately for frame timing, sound, memory and energy on the new films. Skygarden now decodes four times as many pixels per frame.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

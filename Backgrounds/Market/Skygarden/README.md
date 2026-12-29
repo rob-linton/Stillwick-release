@@ -4,6 +4,8 @@ The elevated railway curves out of the hills into the old treehouse. An astronom
 
 This is a daylight painting for stage one. The streets and shops are empty. The glass lift, waterfalls and clock hands are painted into the scenery and remain still.
 
+The [high-resolution master](../Masters.md) uses this layout to align redrawn sections. Update the corresponding master pieces when changing the guide.
+
 ## Editing the scenery
 
 Open the twelve PNGs in [sections](sections) as aligned layers. Each one uses a 1585 × 992 canvas. Preserve its transparency and export at the same size and origin. For a new silhouette that crosses a boundary, change both neighbouring masks together. Regions share edges and have no hidden scenery underneath them.

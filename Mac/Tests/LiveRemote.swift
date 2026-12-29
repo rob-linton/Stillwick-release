@@ -70,6 +70,7 @@ extension LivePlayback {
                 throw Failure("Movie did not match its remote display size")
             }
             playing.insert(panel)
+            try await checkResident(layer, panel: panel)
             print("Simulated remote view", view.bounds.size, panel.rawValue, "muted", player.isMuted)
         }
         guard playing == expected else { throw Failure("Duplicate or missing remote panels") }

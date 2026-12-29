@@ -18,7 +18,8 @@ if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; t
     echo "Run xcode-select --install in Terminal, finish installation, then run this again." >&2
     exit 1
 fi
-media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4})
+media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
+       Motion/residents/{Apprentice.png,Hair.png,Head.png,Steps.png,StepsStone.png,Delivery.json,MarketMask.png,BridgeMask.png,Loaves.png})
 for file in "${media[@]}"; do
     if [[ ! -s "$file" || $(wc -c < "$file") -lt 1024 ]]; then
         echo "Missing artwork or video at $file. Extract the full Stillwick package." >&2
@@ -41,7 +42,7 @@ package() {
     cp "Mac/Resources/$module.plist" "$bundle/Contents/Info.plist"
     plutil -lint "$bundle/Contents/Info.plist"
     cp "${media[@]}" "$bundle/Contents/Resources/"
-    "${compiler[@]}" -module-name "$module" Mac/Shared/*.swift "$@" \
+    "${compiler[@]}" -module-name "$module" Mac/Shared/*.swift Mac/Resident/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
     codesign --force --sign - --timestamp=none "$bundle"
     codesign --verify --strict "$bundle"
