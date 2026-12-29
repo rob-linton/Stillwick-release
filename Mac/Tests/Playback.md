@@ -595,6 +595,14 @@ Four fresh AppKit players exercised dismissal, disconnection, companion shutdown
 
 The saver loaded in an offscreen host for 100 paired launches over 147.8 seconds, with four interrupted starts, five simulated display swaps and a silent preview. Sampled active RSS peaked at 379.0 MiB. At 380 ms after dismissal RSS was 114.6 MiB on the first run, 126.4 on the last and at most 126.7 across all runs. These checks used the M3 Pro on mains power with the Mac locked. They do not verify speaker output or the updated pair in the installed host.
 
+### Ten minutes at rest with the full cast
+
+On 30 December 2026 the [offscreen village trace](LiveVillage.swift) at `6f5aa67` ran on the locked M3 Pro on mains power. The muted market and East windows measured 1728 × 1117 and 3440 × 1440. In 70.5 seconds the apprentice moved on both streets and the smith visited East. The trace recorded 175 changes in the apprentice’s horizontal position greater than three points. It also saw 66 distinct drawing rectangles at the forge and 164 for the cat. These counts describe the sampled layers, since different sheets can reuse the same rectangle. After warm-up the process used 8.66% of one core. Median physical footprint was 233.3 MiB across 252 samples. Peak sampled RSS was 322.1 MiB. Holding both views took 51.2 ms synchronously.
+
+The [rest check](LiveRest.swift) allowed one second for outstanding work to settle, then requested a single 600-second wait. It resumed after 639.99 seconds. At both checks the village was at tick 4,220 with no pending presentation, both movie positions were identical to their respective starting values and the players were muted and paused. No sampled village layer retained animation keys. Physical footprint fell from 90.7 to 88.5 MiB over the wait and reached 74.1 MiB one second after detachment. The process recorded 0.0132 CPU seconds over the wait, or 0.0021% of one core, with 22 interrupt wakeups and zero package idle wakeups.
+
+The process CPU result was below the [initial resting target](../../PLANS/03-idle-and-energy.md). The test compared the endpoints without polling during the wait. It did not count individual frames or audio callbacks in between. It excluded WindowServer and separate decoder services and did not measure power consumption, a live companion handoff or the baseline Air.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
