@@ -26,6 +26,10 @@ struct LivePlayback {
                     try await traceVillage(restSeconds: longRest ? 600 : 4)
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--projection") {
+                    try await testProjection()
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--queues") {
                     try await testQueues()
                     exit(EXIT_SUCCESS)

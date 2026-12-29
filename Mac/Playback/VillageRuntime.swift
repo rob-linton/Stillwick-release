@@ -6,6 +6,8 @@ import AppKit
 final class VillageRuntime {
     static let channel = "com.rob-linton.stillwick.stage5.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
+    typealias Source = (file: SceneFile, channel: String)
+    private let source: () throws -> Source?
     private var store: VillageStore?
     private var publisher: ScenePublisher?
     private var reader: SceneReader?
@@ -19,6 +21,22 @@ final class VillageRuntime {
     var state: VillageState { agent.state }
     var reserved: Bool { publisher?.busy == true || failure != nil }
     var playing: Bool { !reserved && !waiting && agent.clock.living }
+
+    init(source: @escaping () throws -> Source?) {
+        self.source = source
+    }
+
+    /// No companion means standalone motion. An inaccessible companion
+    /// keeps the poster until the next launch, without replacing the village.
+    convenience init() {
+        self.init {
+            guard SaverHost.remote,
+                  !NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty
+            else { return nil }
+            guard let url = SceneFile.support else { throw SceneFile.Failure.unsafe }
+            return (SceneFile(support: url), Self.channel)
+        }
+    }
 
     func activate() {
         guard store == nil else { return }
@@ -57,25 +75,35 @@ final class VillageRuntime {
 
     func present(_ streets: District, now: Double) {
         guard !reserved else { return }
-        if SaverHost.remote && (reader != nil || !NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty) {
-            guard let url = SceneFile.support else { fail("Scene unavailable"); return }
-            if reader == nil {
-                reader = SceneReader(file: SceneFile(support: url), channel: Self.channel) { [weak self] scene in
-                    guard let self else { return }
-                    self.waiting = false
-                    guard let scene else { self.suspend?(); return }
-                    self.agent = VillageAgent(scene.state, streets: scene.streets)
-                    self.agent.start(scene.issued, streets: scene.streets)
-                    self.changed?()
+        if reader == nil {
+            do {
+                guard let endpoint = try source() else {
+                    sample(now)
+                    agent.start(now, streets: streets)
+                    return
                 }
+                reader = SceneReader(file: endpoint.file, channel: endpoint.channel) { [weak self] scene in
+                    self?.receive(scene)
+                }
+            } catch {
+                // The host must end its callbacks even when discovery fails
+                // before a reader exists. Leave the next launch free to retry.
+                projection = true
+                suspend?()
+                return
             }
-            waiting = true
-            projection = true
-            reader?.request(streets)
-        } else {
-            sample(now)
-            agent.start(now, streets: streets)
         }
+        waiting = true
+        projection = true
+        reader?.request(streets)
+    }
+
+    private func receive(_ scene: SceneEnvelope?) {
+        waiting = false
+        guard let scene else { suspend?(); return }
+        agent = VillageAgent(scene.state, streets: scene.streets)
+        agent.start(scene.issued, streets: scene.streets)
+        changed?()
     }
 
     func renew() { reader?.renew() }

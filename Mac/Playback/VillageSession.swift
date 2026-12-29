@@ -4,8 +4,8 @@ import AppKit
 /// is a second. Shorter intervals are exact activity or receipt boundaries.
 @MainActor
 final class VillageSession {
-    static let shared = VillageSession()
-    let runtime = VillageRuntime()
+    static let shared = VillageSession(runtime: VillageRuntime())
+    let runtime: VillageRuntime
     private let views = NSHashTable<SkygardenView>.weakObjects()
     private var images: CastArt?
     private var decoding: Task<CastArt?, Never>?
@@ -14,9 +14,13 @@ final class VillageSession {
     private var district: District?
     private var now: Double { ProcessInfo.processInfo.systemUptime }
     var visible: [StreetPanel] { views.allObjects.map(\.panel) }
-    var resting: Bool { alarm == nil && !runtime.playing && images == nil && decoding == nil && !batch.pending }
+    var resting: Bool {
+        alarm == nil && !runtime.playing && !runtime.waiting && !batch.pending &&
+            views.allObjects.isEmpty && images == nil && decoding == nil
+    }
 
-    private init() {
+    init(runtime: VillageRuntime) {
+        self.runtime = runtime
         runtime.changed = { [weak self] in self?.render() }
         runtime.suspend = { [weak self] in
             guard let self else { return }

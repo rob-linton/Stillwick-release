@@ -11,6 +11,7 @@ final class SkygardenView: NSView {
     let video = AVPlayerLayer()
     let resident = ResidentPresenter()
     var playbackFailed: (() -> Void)?
+    private let session: VillageSession
     private var progress = MovieProgress()
     private var showing = false
     private var duration = 0.0
@@ -20,7 +21,12 @@ final class SkygardenView: NSView {
     private var soundRequested = false
     private(set) var panel: StreetPanel = .market
 
-    override init(frame: NSRect) {
+    override convenience init(frame: NSRect) {
+        self.init(frame: frame, session: .shared)
+    }
+
+    init(frame: NSRect, session: VillageSession) {
+        self.session = session
         super.init(frame: frame)
         wantsLayer = true
         layer?.backgroundColor = NSColor(calibratedRed: 0.06, green: 0.09, blue: 0.13, alpha: 1).cgColor
@@ -69,7 +75,7 @@ final class SkygardenView: NSView {
     func play(sound: Bool) {
         soundRequested = sound && panel == .market
         if showing { player?.isMuted = !soundRequested }
-        VillageSession.shared.join(self)
+        session.join(self)
     }
 
     /// A local decoder can stall without a host stop. Try one fresh queue
@@ -116,13 +122,13 @@ final class SkygardenView: NSView {
             self.player = queue
             self.attachVideo()
             self.video.player = queue
-            self.showMovie(at: VillageSession.shared.runtime.state.elapsed)
+            self.showMovie(at: self.session.runtime.state.elapsed)
         }
         return true
     }
 
     func pause() {
-        VillageSession.shared.settle(holding: [self])
+        session.settle(holding: [self])
     }
 
     /// Hold the last decoded frame for the next idle period.
@@ -141,7 +147,7 @@ final class SkygardenView: NSView {
 
     /// A dismissed view must have no live queue or asynchronous start pending.
     func stop() {
-        VillageSession.shared.settle(removing: [self])
+        session.settle(removing: [self])
     }
 
     func failPlayback() {

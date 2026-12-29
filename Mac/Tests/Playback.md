@@ -279,6 +279,14 @@ On 30 December 2026 the [long replay](Stage05/LongReplayTests.swift) ran 86,400 
 
 Three additional [recovery cases](Stage05/RecoveryTests.swift) exposed errors in deliberately inconsistent data. The writer had accepted a pickup one tick after an offer in a completed round and an edit to a previously saved pickup time. A corrupted interval also survived a reload in the oldest retained round. The corrected checks rejected all three and all 16 recovery cases passed. An isolated backup of the earlier installed village reopened at tick 36,576 and crossed another 200 round boundaries. The original saved state remained byte-identical.
 
+### Losing the companion on two streets
+
+On 30 December 2026 the [projection trial](LiveProjection.swift) reproduced a startup error. After reading a valid scene the saver started playback while the companion's acknowledgement was still missing. With the revised reader, both players stayed absent until confirmation. Two-process tests also checked premature replies and expiry without further host callbacks in debug and optimised builds.
+
+The trial used a temporary file and a random notification channel. It started a 1728 × 1117 market and a 3440 × 1440 East view 36 ms apart. Both recovered from unavailable storage in the same process. Once the publisher confirmed the request, each view attached actors and a muted player ready for display. Explicit revocation and silent publisher loss each stopped both queues, discarded their items and detached the actors before either host received a failure callback. Withdrawing East held the market still and muted while it awaited a new scene. A late reply for the previous pair could not restart it.
+
+These were offscreen AppKit windows on the locked M3 Pro. The trial released a test publisher in the same process to simulate a lost owner. It did not terminate the running companion, use its database or exercise Apple's installed full-screen host. The revised handoff still needs an installed run.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
