@@ -79,11 +79,23 @@ final class SceneReader {
         }
     }
 
-    private func fail() { finish(); receive(nil) }
+    private func fail() {
+        release(dismissed: false)
+        receive(nil)
+    }
 
-    func finish() {
+    func finish() { release(dismissed: true) }
+
+    /// A lost reply can expire here while the owner's newer deadline
+    /// is still live. Only dismissal of an admitted, current presentation
+    /// credits the gap between the last pulse and the host stopping.
+    private func release(dismissed: Bool) {
+        if let ticket {
+            let live = dismissed && lastPulse > 0 && prepared == nil &&
+                deadline.accepts(ProcessInfo.processInfo.systemUptime)
+            signals.send(live ? .finish : .abandon, ticket)
+        }
         deadline.cancel()
-        if let ticket { signals.send(.finish, ticket) }
         ticket = nil
         pending = false
         prepared = nil

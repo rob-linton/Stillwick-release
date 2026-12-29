@@ -489,6 +489,14 @@ The revised loader passed the offscreen two-view continuity test at ticks 765, 8
 
 The signed saver then passed 100 two-stage launches and dismissals with silent previews and late callbacks on the same two simulated panels. The last cycle ended at 155.1 seconds. Active RSS peaked at 512.5 MiB. Sampled detached RSS rose from 114.8 MiB after the first dismissal to 125.2 MiB after the last. These windows used the real saver bundle outside Apple's system host. They exercised its standalone clock.
 
+### Interrupted replies during a delivery
+
+The [reply checks](Stage05/ReplyTests.swift) relayed real notifications between two private channels in one process. The owner committed to a temporary ledger. Each run started 75 ticks before the pickup. Losing a renewal reply left the owner with a later expiry than the reader. The reader used to report a normal dismissal on timeout. This advanced the saved clock from the last confirmed tick of 708 to 786 and transferred four rolls during the gap. Dismissing while the first acknowledgement was withheld also advanced the clock from 678 to 694.
+
+After separating failure from dismissal, the normal build and three optimised runs reopened at exactly the owner's most recent pulse on both loss paths, 678 and 709 respectively. The rolls stayed on the stool. The owner released the desktop before its own timeout. The ordinary dismissal control still credited 15–16 ticks after the first pulse. This checks the interval after the last accepted pulse. It does not measure how long the first file read took.
+
+The revised owner and reader also passed the offscreen two-view continuity test at ticks 767, 801 and 858. The ten-pause run took a median of 13.8 ms and a maximum of 59.6 ms to pause synchronously. The three-view run reopened mid-walk at tick 1,456 and matched replay with eight rolls at tick 9,563. All these tests used disposable saves or standalone playback.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

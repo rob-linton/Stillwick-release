@@ -4,7 +4,7 @@ import Foundation
 /// center. Notifications are hints. They never convey stock, time or poses.
 @MainActor
 final class SceneSignals: NSObject {
-    enum Kind: String { case request, ready, pulse, ack, finish, revoke }
+    enum Kind: String { case request, ready, pulse, ack, finish, abandon, revoke }
     private let prefix: String
     private let receive: (Kind, UUID, District) -> Void
 

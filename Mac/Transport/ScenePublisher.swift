@@ -19,7 +19,7 @@ final class ScenePublisher {
     private var published = false
     private var confirmed = false
     private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
-    private lazy var signals = SceneSignals(channel: channel, listen: [.request,.pulse,.finish]) {
+    private lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .finish, .abandon]) {
         [weak self] kind, ticket, streets in self?.handle(kind, ticket, streets)
     }
 
@@ -74,8 +74,8 @@ final class ScenePublisher {
             NotificationCenter.default.post(name: Self.reservationChanged, object: self)
             return
         }
-        if kind == .finish {
-            if ticket == lease?.ticket { revoke(at: now) }
+        if kind == .finish || kind == .abandon {
+            if ticket == lease?.ticket { revoke(at: kind == .finish ? now : nil) }
             else { retire(ticket) }
             return
         }
