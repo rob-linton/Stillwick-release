@@ -360,6 +360,14 @@ Before the pause, after resuming on the same item and after the natural 45-secon
 
 These checks confirm decoded audio from the bundled market movie. They do not measure speaker output, prove an audible transition is seamless or test the installed Apple host. The meters are compiled only into the test process.
 
+### Saving across paired launches
+
+On 30 December 2026 the [continuity test](LiveContinuity.swift) ran the companion's writer and two muted offscreen views in one process. It used a temporary SQLite directory, a private notification channel and a simulated host eligibility check. The market and East started 36 ms apart. The first launch began 45 ticks before the smith collected four rolls. Dismissing the pair paused the owner at tick 802. Its state held for 750 ms.
+
+The second launch started East first and picked up the exact saved state. When renewals ceased, the owner credited time only through the last confirmed pulse. The first test then failed to reopen the database because the closed owner still held the writer lock. After releasing the publisher and writer on close, a replacement owner could open the village at tick 866 while the first object was still alive. Closing during a third paired run detached both players. The final saved state at tick 951 matched an uninterrupted replay with one delivery. The ticks are observations from one run and can vary with callback timing.
+
+This exercise uses real file, notification and playback code. It does not test authorization across the macOS saver and app processes or an actual logout.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

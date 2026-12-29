@@ -42,27 +42,37 @@ final class VillageRuntime {
         guard store == nil else { return }
         do {
             guard let support = SceneFile.support else { throw VillageLedger.Failure.invalid }
-            let store = try VillageStore(support: support)
             let streets = District(StreetPanel.layout(StreetPanel.screens.map(\.frame)))
-            let saved = try store.restore(streets: streets)
-            self.store = store
-            lastSave = saved.elapsed
-            agent = VillageAgent(saved, streets: streets)
-            publisher = ScenePublisher(file: SceneFile(support: support), channel: Self.channel,
-                eligible: { [weak self] district in self?.eligible(district) == true },
-                take: { [weak self] ticket, streets, now in
-                    guard let self else { return nil }
-                    // The outgoing desktop and the new projection meet at
-                    // the issue tick, before any window teardown work.
-                    self.sample(now, pausing: true)
-                    self.suspend?()
-                    return SceneEnvelope(ticket: ticket, issued: now, streets: streets, state: self.state)
-                }, advance: { [weak self] scene, now, stop in
-                    guard let self else { return }
-                    if !self.agent.clock.living { self.agent.start(scene.issued, streets: scene.streets) }
-                    self.sample(now, pausing: stop)
-                })
+            try activate(support: support, channel: Self.channel, streets: streets) { [weak self] district in
+                self?.eligible(district) == true
+            }
         } catch { fail("Village paused • Can’t open the save") }
+    }
+
+    /// The menu supplies the real storage, channel and host checks. An
+    /// isolated owner can exercise the same writer without a system saver.
+    func activate(support: URL, channel: String, streets: District,
+                  eligible: @escaping (District) -> Bool) throws {
+        guard store == nil else { return }
+        let store = try VillageStore(support: support)
+        let saved = try store.restore(streets: streets)
+        self.store = store
+        lastSave = saved.elapsed
+        agent = VillageAgent(saved, streets: streets)
+        publisher = ScenePublisher(file: SceneFile(support: support), channel: channel,
+            eligible: eligible,
+            take: { [weak self] ticket, streets, now in
+                guard let self else { return nil }
+                // The outgoing desktop and the new projection meet at
+                // the issue tick, before any window teardown work.
+                self.sample(now, pausing: true)
+                self.suspend?()
+                return SceneEnvelope(ticket: ticket, issued: now, streets: streets, state: self.state)
+            }, advance: { [weak self] scene, now, stop in
+                guard let self else { return }
+                if !self.agent.clock.living { self.agent.start(scene.issued, streets: scene.streets) }
+                self.sample(now, pausing: stop)
+            })
     }
 
     private func eligible(_ streets: District) -> Bool {
@@ -150,7 +160,9 @@ final class VillageRuntime {
 
     func close() {
         publisher?.revoke()
+        publisher = nil
         rest(ProcessInfo.processInfo.systemUptime)
         store?.flush()
+        store = nil
     }
 }

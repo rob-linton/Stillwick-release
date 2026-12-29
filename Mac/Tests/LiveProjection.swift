@@ -4,7 +4,7 @@ import AVFoundation
 /// An offscreen full-size market and quay consume the real scene protocol.
 /// Test messages and the only scene file live on an isolated, random channel.
 @MainActor
-private final class ProjectionTrial {
+final class ProjectionTrial {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let channel = "Stillwick.Test." + UUID().uuidString
     let state = VillageState(seed: 71, streets: .east)
@@ -71,17 +71,26 @@ private final class ProjectionTrial {
             }, advance: { _, _, _ in })
     }
 
-    func start() async throws {
-        stops = 0
-        players.removeAll()
-        views[0].play(sound: false)
-        try await Task.sleep(for: .milliseconds(36))
-        views[1].play(sound: false)
+    func renewals() -> Task<Void, Never> {
+        Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(500))
+                if !Task.isCancelled { runtime.renew() }
+            }
+        }
     }
 
-    func connected() async throws -> UUID {
+    func start(reversed: Bool = false) async throws {
+        stops = 0
+        players.removeAll()
+        views[reversed ? 1 : 0].play(sound: false)
+        try await Task.sleep(for: .milliseconds(36))
+        views[reversed ? 0 : 1].play(sound: false)
+    }
+
+    func connected(reversed: Bool = false) async throws -> UUID {
         let index = requests.count
-        try await start()
+        try await start(reversed: reversed)
         try await LivePlayback.wait("Two projected streets did not appear", attempts: 160) {
             self.views.allSatisfy { self.actors($0) && $0.video.player?.rate == 1 && $0.video.isReadyForDisplay }
         }
@@ -108,12 +117,7 @@ extension LivePlayback {
     static func testProjection() async throws {
         let trial = ProjectionTrial()
         defer { trial.close() }
-        let renewal = Task { @MainActor in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(500))
-                if !Task.isCancelled { trial.runtime.renew() }
-            }
-        }
+        let renewal = trial.renewals()
         defer { renewal.cancel() }
 
         // Discovery can fail before any reader exists. The next launch

@@ -38,6 +38,10 @@ struct LivePlayback {
                     try await withPanels { try await traceVillage($0, restSeconds: longRest ? 600 : 4) }
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--continuity") {
+                    try await testContinuity()
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--projection") {
                     try await testProjection()
                     exit(EXIT_SUCCESS)

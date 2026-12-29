@@ -40,7 +40,7 @@ The [scheduler](Scheduler.swift) uses a saved seed and picks a round at a time. 
 
 ## Ownership and recovery
 
-The menu app owns the exclusive writer lock in `~/Library/Application Support/Stillwick`. It saves one versioned snapshot and the matching delivery events in a SQLite transaction. Receipts are keyed by round and action and trimmed to recent rounds. Save on transfers, at ten seconds of progress between transfers, and on pause. Quitting drains queued writes. A crash can lose progress since the last successful commit. Restart uses a fresh monotonic origin. No simulation runs to repay the gap.
+The menu app owns the exclusive writer lock in `~/Library/Application Support/Stillwick`. It saves one versioned snapshot and the matching delivery events in a SQLite transaction. Receipts are keyed by round and action and trimmed to recent rounds. Save on transfers, at ten seconds of progress between transfers, and on pause. Closing the owner ends any projection, stops listening for new requests, drains queued writes and releases the writer lock. A crash can lose progress since the last successful commit. Restart uses a fresh monotonic origin. No simulation runs to repay the gap.
 
 The writer checks the previous state inside its transaction. The [checkpoint checks](DeliveryCheckpoint.swift) verify stock and retained receipts on restore. An outing can change while it is still pending. It cannot change an already recorded transfer time. Even after an earlier schedule has been discarded, its offer and pickup must allow the smith time to reach the tray. A failed restore or save pauses the app and leaves the previous checkpoint intact. A successful explicit restore is required before the writer can continue.
 
