@@ -389,6 +389,25 @@ On 30 December 2026 a disposable build replaced only the apprentice's torso PNG 
 
 Both traces showed the apprentice and smith on East and a frozen clock during the four-second rest. The mapped version used more memory through detachment. The working build keeps the PNGs. These observations do not identify which subsystem retained the additional storage or measure system-wide energy.
 
+### Packing the drawings for each movement
+
+An isolated experiment on 30 December 2026 used the source at `e3f012c` and a modified test host. It packed the apprentice's four sheets separately for each of 19 visible walks and waits. Each movement reused the original drawing IDs, poses and timing. The packer reopened all 76 PNGs and compared 27,315 cells including repeated drawings. All 427,877,154 pixels matched the original premultiplied RGBA rows. The extra files occupied about 244 MiB per bundle.
+
+Two consecutive muted trials used the same executable, seed 71 and the offscreen market and East windows on the locked M3 Pro. The compact version ran first. The control used the full sheets. Each passed 7,200 ticks, including a delivery, the East trip, bridge, descent and start of the next round. Neither trial repeated a delivery. In the compact run, all 19 requested movements had their sheets ready when needed.
+
+| Test process | Compact sheets | Full sheets |
+| --- | ---: | ---: |
+| Active interval | 120.8 s | 120.7 s |
+| Median physical footprint after warm-up | 366.4 MiB | 1,146.1 MiB |
+| Peak sampled RSS | 629.0 MiB | 1,297.4 MiB |
+| Process CPU time including startup | 10.97 s | 10.14 s |
+| CPU after warm-up as a share of one core | 8.73% | 7.12% |
+| Physical footprint one second after pausing | 87.5 MiB | 83.8 MiB |
+
+The smaller sheets reduced active memory in this pair of trials. CPU time rose, and the footprint still exceeded the provisional Air target. The measurements exclude other processes and do not establish energy usage.
+
+**Visual equivalence remains open.** The model layers and animation keys referenced the expected drawing IDs on all five tracks. A separate offscreen raster comparison of first, middle and last poses at two scales found differences in 98 of 114 crops. Of 1,886,440 pixels with any opacity in either result, 152,510 differed by more than eight levels in at least one channel. The control detected an intentionally hidden actor. This is a comparison of model-layer rendering, not a capture of live playback on the displays. The experiment remains separate from the working build.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
