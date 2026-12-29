@@ -1,0 +1,62 @@
+#!/bin/bash
+# Local development build using the Apple toolchain. No dependency downloads.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ "$(uname -s)" != Darwin ]]; then
+    echo "Stillwick needs macOS 15 or later on Apple silicon." >&2
+    exit 1
+fi
+if [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" != 1 ]]; then
+    echo "This prototype targets Apple silicon only." >&2
+    exit 1
+fi
+if [[ "$(sw_vers -productVersion | cut -d. -f1)" -lt 15 ]]; then
+    echo "This prototype needs macOS 15 or later." >&2
+    exit 1
+fi
+if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; then
+    echo "Run xcode-select --install in Terminal, finish installation, then run this again." >&2
+    exit 1
+fi
+if [[ ! -s Motion/sky.jpg || ! -s Motion/Skygarden.mp4 ]] || [[ $(wc -c < Motion/Skygarden.mp4) -lt 1024 ]]; then
+    echo "Missing Skygarden artwork or video. Extract the full Stillwick package." >&2
+    exit 1
+fi
+mkdir -p Build
+work="$(mktemp -d "$PWD/Build/.stillwick.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+sdk="$(xcrun --sdk macosx --show-sdk-path)"
+compiler=(xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -O
+          -target arm64-apple-macosx15.0 -sdk "$sdk" -framework AppKit
+          -framework QuartzCore -framework AVFoundation -framework IOKit
+          -framework CoreMedia -framework CoreGraphics)
+package() {
+    local name="$1" module="$2"
+    shift 2
+    local bundle="$work/$name"
+    mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
+    cp "Mac/Resources/$module.plist" "$bundle/Contents/Info.plist"
+    plutil -lint "$bundle/Contents/Info.plist"
+    cp Motion/sky.jpg Motion/Skygarden.mp4 "$bundle/Contents/Resources/"
+    "${compiler[@]}" -module-name "$module" Mac/Shared/*.swift "$@" \
+        -o "$bundle/Contents/MacOS/$module"
+    codesign --force --sign - --timestamp=none "$bundle"
+    codesign --verify --strict "$bundle"
+}
+echo "Building the Stillwick menu bar app…"
+package Stillwick.app Stillwick Mac/App/*.swift Mac/Desktop/*.swift
+echo "Building the separate macOS screen saver…"
+package Stillwick.saver StillwickSaver -Xlinker -bundle -framework ScreenSaver Mac/Saver/*.swift
+
+# Publish only complete builds. Leave anything unrelated in Build alone.
+for name in Stillwick.app Stillwick.saver; do
+    if [[ -e "Build/$name" ]]; then
+        cmp -s "Build/$name/Contents/Info.plist" "$work/$name/Contents/Info.plist" ||
+            { echo "Move the previous Build/$name aside first." >&2; exit 1; }
+    fi
+done
+for name in Stillwick.app Stillwick.saver; do
+    if [[ -e "Build/$name" ]]; then mv "Build/$name" "$work/old-$name"; fi
+    mv "$work/$name" Build/
+done
+echo "Built $PWD/Build/Stillwick.app and Stillwick.saver."

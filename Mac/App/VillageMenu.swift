@@ -1,0 +1,102 @@
+import AppKit
+
+/// A menu bar control keeps the drawing free of controls and mouse handling.
+@MainActor
+final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private let desktop = DesktopController()
+    private let settings = UserDefaults.standard
+    private var status: NSStatusItem?
+    private let menu = NSMenu()
+    private let state = NSMenuItem()
+    private let background = NSMenuItem()
+    private let sound = NSMenuItem()
+    private let trial = NSMenuItem()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        status = item
+        item.button?.image = NSImage(systemSymbolName: "leaf.fill", accessibilityDescription: "Stillwick")
+        item.button?.toolTip = "Stillwick • Skygarden"
+        configureMenu()
+        item.menu = menu
+        desktop.soundEnabled = settings.bool(forKey: "sound")
+        desktop.enabled = settings.bool(forKey: "desktop")
+        if !desktop.enabled { showMenu() }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMenu()
+        return true
+    }
+
+    func applicationWillTerminate(_ notification: Notification) { desktop.stop() }
+
+    private func showMenu() {
+        DispatchQueue.main.async { [weak self] in self?.status?.button?.performClick(nil) }
+    }
+
+    private func configureMenu() {
+        menu.delegate = self
+        menu.autoenablesItems = false
+        let heading = NSMenuItem()
+        heading.title = "Stillwick   /   Skygarden"
+        heading.isEnabled = false
+        state.isEnabled = false
+        menu.addItem(heading)
+        menu.addItem(state)
+        menu.addItem(.separator())
+        add(background, "Show Desktop Background", #selector(toggleDesktop))
+        add(trial, "Try Motion for 30 Seconds", #selector(preview))
+        add(sound, "Desktop Sounds", #selector(toggleSound))
+        menu.addItem(.separator())
+        add(NSMenuItem(), "Install Screen Saver…", #selector(openSaver))
+        menu.addItem(.separator())
+        add(NSMenuItem(), "Quit Stillwick", #selector(quit), key: "q")
+    }
+
+    private func add(_ item: NSMenuItem, _ label: String, _ action: Selector, key: String = "") {
+        item.title = label
+        item.target = self
+        item.action = action
+        item.keyEquivalent = key
+        menu.addItem(item)
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        let restriction = PowerPolicy.reason
+        state.title = restriction ?? desktop.summary
+        background.state = desktop.enabled ? .on : .off
+        sound.state = desktop.soundEnabled ? .on : .off
+        trial.isEnabled = restriction == nil
+    }
+
+    @objc private func toggleDesktop() {
+        desktop.enabled.toggle()
+        settings.set(desktop.enabled, forKey: "desktop")
+    }
+
+    @objc private func preview() {
+        desktop.preview()
+        settings.set(desktop.enabled, forKey: "desktop")
+    }
+
+    @objc private func toggleSound() {
+        desktop.soundEnabled.toggle()
+        settings.set(desktop.soundEnabled, forKey: "sound")
+    }
+
+    @objc private func openSaver() {
+        // macOS owns installation, selection and authentication.
+        let saver = Bundle.main.bundleURL.deletingLastPathComponent()
+            .appendingPathComponent("Stillwick.saver")
+        if FileManager.default.fileExists(atPath: saver.path), NSWorkspace.shared.open(saver) {
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = "Open Stillwick.saver from the build folder"
+        alert.informativeText = "The screen saver and desktop can run separately. Double-click Stillwick.saver in Finder to open the macOS installer."
+        alert.runModal()
+    }
+
+    @objc private func quit() { NSApplication.shared.terminate(nil) }
+}

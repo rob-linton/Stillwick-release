@@ -1,0 +1,22 @@
+name: Stillwick Mac playback
+on:
+  push:
+    branches: [stage-03/mac-playback]
+    paths: ['Mac/**', 'Build-Stillwick.command', '.github/workflows/mac-playback.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-build:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build Apple silicon app and screen saver
+        run: bash Mac/build.sh
+      - name: Verify signatures, playback policy and saver loading
+        run: bash Mac/test.sh

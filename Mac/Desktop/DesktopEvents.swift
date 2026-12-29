@@ -1,0 +1,77 @@
+import AppKit
+
+/// Independent blocks avoid waking on a display change while the session is locked.
+@MainActor
+final class DesktopEvents: NSObject {
+    private enum Block { case computer, display, session, saver, lock }
+    private var blocks = Set<Block>()
+    var awake: Bool { blocks.isEmpty }
+
+    // Distributed events are extra stop hints. A resume still needs visible
+    // wallpaper, current foreground and input checks and healthy power.
+    private static let saverOn = Notification.Name("com.apple.screensaver.didstart")
+    private static let saverOff = Notification.Name("com.apple.screensaver.didstop")
+    private static let locked = Notification.Name("com.apple.screenIsLocked")
+    private static let unlocked = Notification.Name("com.apple.screenIsUnlocked")
+
+    var changed: ((_ rebuild: Bool, _ resetIdle: Bool) -> Void)?
+
+    override init() {
+        super.init()
+        let action = #selector(received(_:))
+        for name in [
+            NSApplication.didChangeScreenParametersNotification,
+            NSWindow.didChangeOcclusionStateNotification,
+            ProcessInfo.thermalStateDidChangeNotification
+        ] {
+            NotificationCenter.default.addObserver(self, selector: action, name: name, object: nil)
+        }
+        for name in [
+            NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification,
+            NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification,
+            NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification,
+            NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification,
+            NSWorkspace.accessibilityDisplayOptionsDidChangeNotification
+        ] {
+            NSWorkspace.shared.notificationCenter.addObserver(self, selector: action, name: name, object: nil)
+        }
+        for name in [Self.saverOn, Self.saverOff, Self.locked, Self.unlocked] {
+            DistributedNotificationCenter.default().addObserver(
+                self, selector: action, name: name, object: nil, suspensionBehavior: .deliverImmediately
+            )
+        }
+    }
+
+    func stop() {
+        changed = nil
+        NotificationCenter.default.removeObserver(self)
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        DistributedNotificationCenter.default().removeObserver(self)
+    }
+
+    @objc private nonisolated func received(_ notification: Notification) {
+        let name = notification.name
+        // Thermal notifications can arrive off the main thread. Also avoid
+        // re-entering AppKit in the middle of a window ordering notification.
+        DispatchQueue.main.async { [weak self] in self?.update(name) }
+    }
+
+    private func update(_ name: Notification.Name) {
+        let wasAwake = awake
+        switch name {
+        case NSWorkspace.willSleepNotification: blocks.insert(.computer)
+        case NSWorkspace.didWakeNotification: blocks.remove(.computer)
+        case NSWorkspace.screensDidSleepNotification: blocks.insert(.display)
+        case NSWorkspace.screensDidWakeNotification: blocks.remove(.display)
+        case NSWorkspace.sessionDidResignActiveNotification: blocks.insert(.session)
+        case NSWorkspace.sessionDidBecomeActiveNotification: blocks.remove(.session)
+        case Self.saverOn: blocks.insert(.saver)
+        case Self.saverOff: blocks.remove(.saver)
+        case Self.locked: blocks.insert(.lock)
+        case Self.unlocked: blocks.remove(.lock)
+        default: break
+        }
+        let rebuild = name == NSApplication.didChangeScreenParametersNotification
+        changed?(rebuild, rebuild || wasAwake != awake)
+    }
+}
