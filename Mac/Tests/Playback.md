@@ -460,6 +460,27 @@ The market withdrew and rejoined while the apprentice was on East and the smith 
 
 The rebuild also passed the two-view projection, continuity and simulated remote saver tests. A separate [zero-volume market audio check](LiveAudioFlow.swift) measured 256 ms of nonzero PCM before the pause, another 256 ms after resuming and 256 ms after a natural loop. The tap received no callbacks during the two-second hold. These checks do not establish audible output, physical three-monitor placement or authorisation in the installed Apple host.
 
+### Loading the smith by activity
+
+On 30 December 2026 the [smith](../Scenes/SmithPage.swift) changed from one 116.6 MiB decoded image to four separately loaded groups. Reassembling these groups at runtime from the compressed resting cells first increased median physical footprint from 367.6 to 464.2 MiB. Footprint after detachment rose from 75.5 to 202.2 MiB. Those two muted 70-second trials used the same test executable and seed 71. The runtime assembly experiment was discarded.
+
+A second pair used [lossless PNG groups](../Tools/PackMotion.swift) made at build time, keeping the full original for comparisons and recovery. They add about 9.4 MiB to each target. A single instrumented executable ran the smaller sheets first, then the original, on the offscreen market and East with seed 71. The apprentice used the previously verified movement sheets in both runs. The compact run made six smith loads, three for forge work and one each for the exchange, doorway and visit. All six completed before the drawings were requested.
+
+| Process measurement | Four groups | Original smith |
+| --- | ---: | ---: |
+| Active interval | 70.8 s | 70.5 s |
+| Median physical footprint after warm-up, 252 samples | 281.2 MiB | 366.3 MiB |
+| Sampled peak RSS | 379.9 MiB | 463.5 MiB |
+| CPU time with startup | 6.73 s | 6.41 s |
+| CPU after warm-up, share of one core | 9.13% | 8.46% |
+| Physical footprint after detaching | 74.5 MiB | 74.4 MiB |
+
+The two walkers reached East in both trials. Active memory fell by about 85 MiB while CPU time rose. This single pair on the M3 Pro does not predict energy use on an Air. The footprint still exceeds the preliminary Air target.
+
+The two [native bundles](../../MAC.md) each occupied 552 MiB. The [drawing checks](Stage05/SmithPageTests.swift) matched all 208 unique cells, 1,008 street animation keys and 10,800 selections across the two-second lookahead. The [Metal comparison](Stage05/SmithPixels.swift) at 1× and 2× matched the original at all 8,940,446 pixels with any opacity across 420 pairs, including repeated cells. Hiding the actor changed 34,250 pixels across four controls. This covers static texture sampling. It cannot detect live frame pacing.
+
+In a separate muted ten-pause run, actors were ready in 0.45–0.50 seconds. Median synchronous pause was 14.5 ms and the longest took 58.8 ms. The two-view continuity test paused at tick 768, expired at 799 and reopened the ledger at 823. The three-view run resumed at tick 1,449 and matched replay at tick 9,563 with eight rolls received. These tests used disposable saves.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

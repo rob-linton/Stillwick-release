@@ -176,6 +176,7 @@ enum MotionTests {
         for _ in 0..<400 where callbacks == 0 { try await Task.sleep(for: .milliseconds(10)) }
         precondition(library.select(key, run: run)?.key == key && !library.needsOriginals)
         library.suspend()
+        for _ in 0..<400 where !library.idle { try await Task.sleep(for: .milliseconds(10)) }
         precondition(callbacks == 1 && library.idle)
         print("Cancelled motion load, no late redraw and one fresh admission passed")
     }
@@ -229,6 +230,7 @@ enum MotionTests {
         precondition(folders.count == 19 && total == 21 && swaps > 0)
         try await interruptedLoad(bundle)
         try await missingPrefetch(images)
+        try SmithPageTests.check(bundle)
         print("Checked 19 motion packs and two shortened waits on five tracks, \(swaps) distinct reversed leg pairs")
     }
 }

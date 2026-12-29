@@ -59,6 +59,35 @@ import ImageIO
                 print("Verified \(packs.count) movement sheets for \(name)")
             }
         }
+        let smith = output.appendingPathComponent("Smith", isDirectory: true)
+        try FileManager.default.createDirectory(at: smith, withIntermediateDirectories: true)
+        try packSmith(input: input, to: smith)
+    }
+
+    private static func packSmith(input: URL, to output: URL) throws {
+        struct Index: Decodable {
+            struct Clip: Decodable { let cells: [Int] }
+            let clips: [String: Clip]
+        }
+        let data = try Data(contentsOf: input.appendingPathComponent("Smith.json"))
+        let sheet = try JSONDecoder().decode(Delivery.Sheet.self, from: data)
+        let index = try JSONDecoder().decode(Index.self, from: data)
+        let source = try decode(input.appendingPathComponent("Smith.png"))
+        guard sheet.valid && source.width % sheet.columns == 0 && source.height % sheet.rows == 0 else {
+            throw Failure.invalid("Smith")
+        }
+        var covered = Set<Int>()
+        for page in SmithPage.allCases {
+            var ids = Set<Int>()
+            for name in page.clips {
+                guard let clip = index.clips[name], !clip.cells.isEmpty else { throw Failure.invalid(name) }
+                ids.formUnion(clip.cells)
+            }
+            try write(source, sheet: sheet, cells: ids.sorted(), to: output.appendingPathComponent(page.rawValue))
+            covered.formUnion(ids)
+        }
+        guard covered.count == sheet.columns * sheet.rows else { throw Failure.invalid("Missing smith cells") }
+        print("Verified", covered.count, "smith drawings across", SmithPage.allCases.count, "sheets")
     }
 
     static func movements(_ route: Delivery) throws -> [Pack] {

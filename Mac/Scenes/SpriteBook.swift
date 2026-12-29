@@ -24,7 +24,7 @@ struct SpriteBook {
     let origin: CGPoint
     let clips: [String: Clip]
 
-    init?(_ name: String, in bundle: Bundle, requiring clips: Set<String>) {
+    init?(_ name: String, in bundle: Bundle, requiring clips: Set<String>, lazy: Bool = false) {
         guard let url = bundle.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let index = try? JSONDecoder().decode(Index.self, from: data),
@@ -37,7 +37,7 @@ struct SpriteBook {
               let png = bundle.url(forResource: name, withExtension: "png"),
               let source = CGImageSourceCreateWithURL(png as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0,
-                     [kCGImageSourceShouldCacheImmediately: true] as CFDictionary),
+                     (lazy ? [kCGImageSourceShouldCache: false] : [kCGImageSourceShouldCacheImmediately: true]) as CFDictionary),
               sheet.fits(image) else { return nil }
         self.image = image
         self.sheet = sheet

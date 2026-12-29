@@ -3,27 +3,57 @@ import Foundation
 /// Build the initial selection on the cast's decode task. Once attached,
 /// the main actor admits one background load at a time for all displays.
 final class MotionLibrary {
-    private let root: URL
-    private let art: DeliveryArt
-    private let plan: MotionPlan
-    private var needed: [MotionKey]
-    private var sheets = [MotionKey: MotionAtlas]()
-    private(set) var needsOriginals = false
-    private var waiting = Set<MotionKey>()
-    private var work: Task<MotionAtlas?, Never>?
-    private var loading: MotionKey?
+    private enum Request: Hashable {
+        case apprentice(MotionKey)
+        case smith(SmithPage)
+    }
 
-    init(root: URL, art: DeliveryArt, state: VillageState, panels: Set<StreetPanel>) {
-        self.root = root
-        self.art = art
-        plan = MotionPlan(route: art.route)
-        needed = plan.required(state, visible: panels)
+    private enum Page {
+        case apprentice(MotionAtlas)
+        case smith(MotionAtlas.Sheet)
+    }
+
+    private struct Source {
+        let root: URL
+        let art: DeliveryArt
+        let smith: SmithPages?
+        let plan: MotionPlan
+
+        func required(_ state: VillageState, panels: Set<StreetPanel>) -> [Request] {
+            var result = plan.required(state, visible: panels).map(Request.apprentice)
+            if smith != nil {
+                result += SmithPage.required(state, visible: panels).map(Request.smith)
+            }
+            return result
+        }
+
+        func load(_ request: Request) -> Page? {
+            switch request {
+            case .apprentice(let key):
+                return MotionAtlas(root: root, key: key, art: art).map(Page.apprentice)
+            case .smith(let page):
+                return smith?.load(page).map(Page.smith)
+            }
+        }
+    }
+    private let source: Source
+    var packsSmith: Bool { source.smith != nil }
+    private var needed: [Request]
+    private var sheets = [Request: Page]()
+    private(set) var needsOriginals = false
+    private var waiting = Set<Request>()
+    private var work: Task<Page?, Never>?
+    private var loading: Request?
+
+    init(root: URL, art: DeliveryArt, state: VillageState, panels: Set<StreetPanel>, smith: SmithPages? = nil) {
+        source = Source(root: root, art: art, smith: smith, plan: MotionPlan(route: art.route))
+        needed = source.required(state, panels: panels)
         for key in needed where !Task.isCancelled && !needsOriginals {
-            store(MotionAtlas(root: root, key: key, art: art), for: key)
+            store(source.load(key), for: key)
         }
     }
 
-    private func store(_ result: MotionAtlas?, for key: MotionKey) {
+    private func store(_ result: Page?, for key: Request) {
         if let result { sheets[key] = result }
         else { needsOriginals = true }
     }
@@ -42,7 +72,7 @@ final class MotionLibrary {
     @MainActor func update(_ state: VillageState, panels: Set<StreetPanel>,
                            retry: @escaping @MainActor () -> Void) {
         guard !needsOriginals else { return }
-        let desired = plan.required(state, visible: panels)
+        let desired = source.required(state, panels: panels)
         if desired != needed {
             needed = desired
             waiting.formIntersection(needed)
@@ -54,8 +84,8 @@ final class MotionLibrary {
 
     @MainActor private func schedule(_ retry: @escaping @MainActor () -> Void) {
         guard !needsOriginals, work == nil, let next = needed.first(where: { sheets[$0] == nil }) else { return }
-        let task = Task.detached(priority: .utility) { [root, art] in
-            autoreleasepool { MotionAtlas(root: root, key: next, art: art) }
+        let task = Task.detached(priority: .utility) { [source] in
+            autoreleasepool { source.load(next) }
         }
         work = task
         loading = next
@@ -75,9 +105,24 @@ final class MotionLibrary {
     /// Until the replacement cast is ready, hold one complete pose.
     /// Sending lazy source images to the compositor here blocks dismissal.
     @MainActor func select(_ key: MotionKey, run: WalkingPath.Run) -> MotionAtlas? {
+        guard case let .apprentice(page) = select(.apprentice(key)) else { return nil }
+        guard page.covers(run, art: source.art) else {
+            needsOriginals = true
+            suspend()
+            return nil
+        }
+        return page
+    }
+
+    @MainActor func smith(_ key: SmithPage) -> MotionAtlas.Sheet? {
+        guard case let .smith(page) = select(.smith(key)) else { return nil }
+        return page
+    }
+
+    @MainActor private func select(_ key: Request) -> Page? {
         guard !needsOriginals else { return nil }
-        if let page = sheets[key], page.covers(run, art: art) { return page }
-        if sheets[key] == nil && needed.contains(key) {
+        if let page = sheets[key] { return page }
+        if needed.contains(key) {
             waiting.insert(key)
         } else {
             needsOriginals = true

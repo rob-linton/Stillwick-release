@@ -41,7 +41,6 @@ final class SmithStage {
         stage.name = "Stillwick.SmithVisit"
         stage.zPosition = 2
         stage.isHidden = true
-        drawing.contents = images.smith.image
         drawing.anchorPoint = images.smith.sheet.anchor
         stage.addSublayer(drawing)
     }
@@ -50,6 +49,7 @@ final class SmithStage {
         let plan = state.schedule, away = plan.smithAway
         guard state.job.smith.panel == panel, away.contains(state.phase) else {
             stage.isHidden = true
+            drawing.contents = nil
             drawing.removeAllAnimations()
             stage.mask = nil
             round = nil
@@ -59,7 +59,10 @@ final class SmithStage {
         if moving, state.round == round { return remaining }
         let elapsed = state.phase - away.lowerBound
         guard let pose = SmithWalk.sample(on: panel, tick: elapsed) else { return remaining }
-        round = moving ? state.round : nil
+        let compact = moving && images.motion?.packsSmith == true
+        let page = compact ? images.motion?.smith(.visit) : nil
+        let waiting = compact && page == nil
+        round = moving && !waiting ? state.round : nil
         let mask = CALayer()
         mask.frame = stage.bounds
         mask.contents = images.mask(.route(pose.depth))
@@ -69,13 +72,16 @@ final class SmithStage {
         let book = images.smith
         func position(_ p: SmithWalk.Sample) -> CGPoint { CGPoint(x: p.x, y: stage.bounds.height - p.y) }
         func rect(_ p: SmithWalk.Sample, _ tick: Int) -> CGRect {
-            book.sheet.rect(book.sample(p.gesture, at: tick).cell)
+            let id = book.sample(p.gesture, at: tick).cell
+            return page?.rects[id] ?? book.sheet.rect(id)
         }
+        drawing.contents = page?.image ?? book.image
         drawing.position = position(pose)
         drawing.bounds = book.sheet.bounds(size: 160 * pose.scale)
         drawing.contentsRect = rect(pose, elapsed)
         drawing.transform = CATransform3DMakeScale(pose.facing, 1, 1)
-        guard moving else { return remaining }
+        if waiting { RestingScene.hold([drawing], images: images) }
+        guard moving && !waiting else { return remaining }
 
         let duration = Double(away.count)/60
         var positions = [NSValue](), sizes = [NSValue](), cells = [NSValue](), faces = [NSValue]()

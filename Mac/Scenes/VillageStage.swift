@@ -79,7 +79,14 @@ final class VillageStage {
         walker.tray.opacity = state.goods.stool == 0 ? 0 : 1
         if plan.take > state.phase { delay = min(delay, plan.take - state.phase) }
         let work = Workshop.action(state)
-        smith?.show(work, at: state.phase, cycle: state.round, moving: moving)
+        if let smith {
+            let library = images.motion
+            let compact = moving && library?.packsSmith == true
+            let page = compact ? library?.smith(.market(work, schedule: plan)) : nil
+            let waiting = compact && page == nil
+            smith.show(work, at: state.phase, cycle: state.round, moving: moving && !waiting, page: page)
+            if waiting { RestingScene.hold([smith.sprite], images: images) }
+        }
         let lap = state.elapsed / Calico.period, time = state.elapsed % Calico.period
         if let pose = Calico.actions(seed: state.seed, lap: lap).first(where: { $0.end > time }) {
             cat?.show(pose, at: time, cycle: lap, moving: moving)

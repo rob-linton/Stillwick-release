@@ -20,12 +20,14 @@ final class GestureLayer {
         stage.addSublayer(sprite)
     }
 
-    func show(_ gesture: Gesture, at tick: Int, cycle: Int, moving: Bool) {
+    func show(_ gesture: Gesture, at tick: Int, cycle: Int, moving: Bool, page: MotionAtlas.Sheet? = nil) {
         if moving, let last, last.0 == gesture, last.1 == cycle { return }
         last = moving ? (gesture, cycle) : nil
         sprite.removeAllAnimations()
         let sample = book.sample(gesture, at: tick)
-        sprite.contentsRect = book.sheet.rect(sample.cell)
+        func rect(_ cell: Int) -> CGRect { page?.rects[cell] ?? book.sheet.rect(cell) }
+        sprite.contents = page?.image ?? book.image
+        sprite.contentsRect = rect(sample.cell)
         sprite.setAffineTransform(CGAffineTransform(scaleX: sample.facing, y: 1))
         sprite.position = CGPoint(x: sample.x, y: Delivery.market.height - book.origin.y)
         guard moving else { return }
@@ -44,7 +46,7 @@ final class GestureLayer {
         if clip.cells.count > 1 {
             let frames = CAKeyframeAnimation(keyPath: "contentsRect")
             let count = Int((length * Double(clip.fps)).rounded(.up))
-            frames.values = (0..<count).map { NSValue(rect: book.sheet.rect(clip.cells[$0 % clip.cells.count])) }
+            frames.values = (0..<count).map { NSValue(rect: rect(clip.cells[$0 % clip.cells.count])) }
             frames.calculationMode = .discrete
             play(frames, "gesture")
         }

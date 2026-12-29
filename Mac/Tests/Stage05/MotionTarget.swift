@@ -34,9 +34,13 @@ import QuartzCore
 
     func capture(_ walker: ResidentLayer, frame: Delivery.Frame, scale: CGFloat,
                  _ apply: () -> Void) -> [UInt8] {
+        let center = CGPoint(x: frame.x, y: walker.stage.bounds.height - frame.y + frame.size / 2)
+        return capture(walker.stage, center: center, scale: scale, apply)
+    }
+
+    func capture(_ layer: CALayer, center: CGPoint, scale: CGFloat, _ apply: () -> Void) -> [UInt8] {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let layer = walker.stage
         if layer.superlayer !== root {
             root.sublayers = nil
             root.addSublayer(layer)
@@ -44,8 +48,8 @@ import QuartzCore
         apply()
         layer.anchorPoint = .zero
         layer.setAffineTransform(CGAffineTransform(scaleX: scale, y: scale))
-        layer.position = CGPoint(x: root.bounds.midX - frame.x * scale,
-                                 y: root.bounds.midY - (layer.bounds.height - frame.y + frame.size / 2) * scale)
+        layer.position = CGPoint(x: root.bounds.midX - center.x * scale,
+                                 y: root.bounds.midY - center.y * scale)
         CATransaction.commit()
         CATransaction.flush()
 

@@ -3,7 +3,7 @@ import AppKit
 /// Compare the actual layer crops on Metal. The packer checks the source
 /// bytes separately, before Core Animation filters or scales a drawing.
 @main @MainActor enum MotionPixels {
-    private struct Difference {
+    struct Difference {
         var samples = 0, visible = 0, changed = 0, large = 0, largest = 0
 
         mutating func add(_ a: [UInt8], _ b: [UInt8]) {
@@ -52,6 +52,7 @@ import AppKit
         print("Original and compact", results)
         guard control.changed == 0, missing.samples == 19 * 3, results.large == 0,
               results.samples == 19 * 3 * scales.count else { exit(EXIT_FAILURE) }
+        compareSmith(bundle, images: images, target: target)
     }
 
     private static func check(_ run: WalkingPath.Run, key: MotionKey, images: CastArt,

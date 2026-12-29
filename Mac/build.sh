@@ -38,7 +38,7 @@ compiler=(xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -O
 echo "Preparing resting poses…"
 "${compiler[@]}" Mac/Resident/Delivery.swift Mac/Scenes/PoseBook.swift Mac/Tools/PackPoses.swift -o "$work/PackPoses"
 "${compiler[@]}" Mac/Shared/StreetPanel.swift Mac/Resident/Delivery{,Animation}.swift \
-    Mac/{Routes,Village}/*.swift Mac/Scenes/WalkingPath.swift Mac/Tools/PackMotion.swift -o "$work/PackMotion"
+    Mac/{Routes,Village}/*.swift Mac/Scenes/{WalkingPath,SmithPage}.swift Mac/Tools/PackMotion.swift -o "$work/PackMotion"
 package() {
     local name="$1" module="$2"
     shift 2
