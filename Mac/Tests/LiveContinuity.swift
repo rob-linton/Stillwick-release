@@ -28,9 +28,15 @@ extension LivePlayback {
         func launch(_ owner: VillageRuntime, reversed: Bool) async throws {
             let frozen = owner.state
             let index = received.count
-            _ = try await trial.connected(reversed: reversed)
+            let ticket = try await trial.connected(reversed: reversed)
             guard received.count == index + 1, received[index] == frozen, owner.reserved,
                   owner.failure == nil else { throw Failure("Did not resume the owner's exact snapshot") }
+            // Both views can finish loading before the first renewal. Wait
+            // for the owner's reply to it before testing expiry or shutdown.
+            try await wait("No confirmed progress after launch") {
+                owner.reserved && owner.state.elapsed > frozen.elapsed &&
+                    trial.acknowledgements.filter { $0 == ticket }.count >= 2
+            }
         }
         let owner = try open(seed)
         let renewal = trial.renewals()

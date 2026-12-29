@@ -368,6 +368,8 @@ The second launch started East first and picked up the exact saved state. When r
 
 This exercise uses real file, notification and playback code. It does not test authorization across the macOS saver and app processes or an actual logout.
 
+With faster artwork loading, both windows could appear before the first renewal. Three such runs closed the replacement at the same confirmed tick as its initial snapshot. The stock, replay and saved state matched, but the test required a later tick. The test now waits for an acknowledgement of a renewal for each new ticket and checks that the owner has advanced before testing expiry or closure. Three consecutive runs of the faster host passed, as did the original host. The owner's rules for crediting time are unchanged.
+
 ### Delayed start messages
 
 The [owner test](Stage05/OwnerTests.swift) reproduced a lost presentation by replaying a retired request during a newer paired run on a private channel. With recent request IDs retained, the active reader received another acknowledgement after repeated, refused, cancelled and retired starts. No extra scene was issued. A new reader could still take over without a finish from its predecessor. The test used injected messages. It does not establish how often the Apple host delivers them in this order.

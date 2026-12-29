@@ -22,9 +22,11 @@ final class ProjectionTrial {
     private var players = [AVQueuePlayer]()
     private(set) var requests = [(UUID, District)]()
     private(set) var pulses = [UUID]()
-    lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse]) {
+    private(set) var acknowledgements = [UUID]()
+    lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .ack]) {
         [weak self] kind, ticket, streets in
         if kind == .request { self?.requests.append((ticket, streets)) }
+        else if kind == .ack { self?.acknowledgements.append(ticket) }
         else { self?.pulses.append(ticket) }
     }
 
