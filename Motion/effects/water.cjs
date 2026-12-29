@@ -1,3 +1,5 @@
+const current = require('./current.cjs');
+const fish = require('./fish.cjs');
 const mill = require('./mill.cjs')
 const tau = Math.PI * 2
 const fract = x => x-Math.floor(x)
@@ -43,22 +45,14 @@ function stream(g, phase) {
   // Follow the two banks, including the island of reflected tree shade.
   g.save()
   g.beginPath()
-  g.moveTo(948,690);g.lineTo(1046,690);g.lineTo(1058,706)
-  g.lineTo(1213,725);g.lineTo(1180,770);g.lineTo(1142,820)
-  g.lineTo(1107,881);g.lineTo(875,812);g.lineTo(954,783)
+  g.moveTo(954,691);g.lineTo(1019,691);g.lineTo(1027,705)
+  g.lineTo(1199,726);g.lineTo(1186,761);g.lineTo(1168,770);g.lineTo(1148,818)
+  g.lineTo(1101,878);g.lineTo(877,813);g.lineTo(965,782)
+  g.lineTo(962,749);g.lineTo(972,732);g.lineTo(970,711)
   g.closePath()
   g.clip()
-  for(let i=0;i<190;i++){
-    const z=seed(i+300)
-    const x=908+seed(i+100)*295
-    const a=tau*(phase*(10+i%13)+seed(i+90))
-    const y=691+186*z + Math.sin(a)*2
-    const w=(3+seed(i+50)*13)*(.38+z)
-    const glow=Math.pow((1+Math.cos(a))*.5,3)
-    const dark=i%4===0
-    const c=x+Math.sin(tau*(phase*(5+i%4)+seed(i+12)))*6
-    streak(g,c-w,y,c+w,y+.12,glow*(dark?.4:.68),.7+z, dark?'#006d82':'#d5ffff')
-  }
+  fish.below(g,'market',phase*45)
+  current(g,phase,'market')
   // Occasional solar glints briefly grow a vertical ray.
   for(let i=0;i<24;i++){
     const a=tau*(phase*(8+i%8)+seed(i))
@@ -70,6 +64,7 @@ function stream(g, phase) {
     streak(g,x-r,y,x+r,y,flash,1.8,'#ffffef')
     streak(g,x,y-r*.78,x,y+r*.78,flash*.91,1,'#ffffff')
   }
+  fish.rise(g,'market',phase*45)
   g.restore()
 }
 

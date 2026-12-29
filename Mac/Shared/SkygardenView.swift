@@ -13,40 +13,62 @@ final class SkygardenView: NSView {
     private var looper: AVPlayerLooper?
     private var loading: Task<Void, Never>?
     private var soundRequested = false
+    private(set) var panel: StreetPanel = .market
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
         layer?.backgroundColor = NSColor(calibratedRed: 0.06, green: 0.09, blue: 0.13, alpha: 1).cgColor
-        if let url = assets.url(forResource: "sky", withExtension: "jpg"),
-           let image = NSImage(contentsOf: url) {
-            layer?.contents = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
-            layer?.contentsGravity = .resizeAspect
-        }
-        video.videoGravity = .resizeAspect
-        video.frame = bounds
-        layer?.addSublayer(video)
+        layer?.masksToBounds = true
+        layer?.contentsGravity = .resizeAspectFill
+        show(.market)
+        video.videoGravity = .resizeAspectFill
+        video.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
+        attachVideo()
     }
 
     required init?(coder: NSCoder) { nil }
 
-    override func layout() {
-        super.layout()
+    func show(_ next: StreetPanel) {
+        guard next != panel || layer?.contents == nil else { return }
+        stop()
+        panel = next
+        guard let url = assets.url(forResource: panel.poster, withExtension: "jpg"),
+              let image = NSImage(contentsOf: url) else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        layer?.contents = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        CATransaction.commit()
+    }
+
+    override func layout() {
+        super.layout()
+        attachVideo()
+    }
+
+    // The remote saver host can replace the backing layer when it reorders
+    // its windows. Bind the player to the current layer at playback time.
+    private func attachVideo() {
+        guard let layer else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if video.superlayer !== layer {
+            video.removeFromSuperlayer()
+            layer.addSublayer(video)
+        }
         video.frame = bounds
         CATransaction.commit()
     }
 
     func play(sound: Bool) {
-        soundRequested = sound
+        soundRequested = sound && panel == .market
         if let player {
-            player.isMuted = !sound
+            player.isMuted = !soundRequested
             if player.rate == 0 { player.play() }
             return
         }
         guard loading == nil,
-              let url = assets.url(forResource: "Skygarden", withExtension: "mp4")
+              let url = assets.url(forResource: panel.rawValue, withExtension: "mp4")
         else { return }
 
         loading = Task { [weak self] in
@@ -62,6 +84,7 @@ final class SkygardenView: NSView {
             queue.isMuted = !self.soundRequested
             self.looper = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(asset: asset))
             self.player = queue
+            self.attachVideo()
             self.video.player = queue
             queue.play()
         }

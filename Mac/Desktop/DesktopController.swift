@@ -8,22 +8,23 @@ final class DesktopController: NSObject {
             if enabled {
                 show()
             } else {
-                removeWindow()
+                removeWindows()
                 summary = "Desktop off"
             }
         }
     }
     var soundEnabled = false {
         didSet {
-            if playing && oldValue != soundEnabled { evaluate(refreshSound: true) }
+            if playing && oldValue != soundEnabled { evaluate() }
         }
     }
     private(set) var summary = "Desktop off"
 
     private let events = DesktopEvents()
-    private var window: DesktopWindow?
+    // All panels share the same policy and timer.
+    private var windows: [DesktopWindow] = []
     private var timer: Timer?
-    private var playing = false
+    private var playing: Bool { windows.contains { $0.isPlaying } }
     private var previewUntil: TimeInterval = 0
     private var idleSince = ProcessInfo.processInfo.systemUptime
 
@@ -36,7 +37,7 @@ final class DesktopController: NSObject {
                 self.previewUntil = 0
             }
             if rebuild {
-                self.removeWindow()
+                self.removeWindows()
                 self.show()
             } else {
                 self.evaluate()
@@ -57,40 +58,43 @@ final class DesktopController: NSObject {
     }
 
     private func show() {
-        guard let screen = NSScreen.screens.first,
-              let desktop = DesktopWindow.make(on: screen) else {
+        for screen in StreetPanel.screens {
+            guard let window = DesktopWindow.make(on: screen) else { break }
+            windows.append(window)
+        }
+        guard !windows.isEmpty else {
             summary = "Desktop unavailable"
             return
         }
-        window = desktop
-        desktop.orderFrontRegardless()
+        for window in windows { window.orderFrontRegardless() }
         evaluate()
     }
 
-    private func removeWindow() {
+    private func removeWindows() {
         timer?.invalidate()
         timer = nil
-        playing = false
         previewUntil = 0
-        window?.scene.stop()
-        window?.close()
-        window = nil
+        for window in windows {
+            window.scene.stop()
+            window.close()
+        }
+        windows.removeAll()
     }
 
-    private func evaluate(refreshSound: Bool = false) {
+    private func evaluate() {
         timer?.invalidate()
         timer = nil
-        guard enabled, let window else { return }
+        guard enabled, !windows.isEmpty else { return }
 
         let now = ProcessInfo.processInfo.systemUptime
-        let visible = window.isVisible && window.occlusionState.contains(.visible)
+        let visible = windows.filter { $0.isVisible && $0.occlusionState.contains(.visible) }
         let finder = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
         let preview = now < previewUntil
-        let candidate = events.awake && visible && (finder || preview)
+        let candidate = events.awake && !visible.isEmpty && (finder || preview)
         let age = candidate && !preview ? InputAge.seconds : 0
         let decision = DesktopPolicy.decide(
-            awake: events.awake, visible: visible, finderActive: finder, preview: preview,
-            powerOK: candidate && PowerPolicy.permitsMotion,
+            awake: events.awake, visible: !visible.isEmpty, finderActive: finder, preview: preview,
+            limit: candidate ? PowerPolicy.limit : nil, observesPower: events.observesPower,
             idleSeconds: min(age, now - idleSince)
         )
 
@@ -98,20 +102,20 @@ final class DesktopController: NSObject {
         case .suspended: summary = "Resting · session inactive"
         case .covered: summary = "Resting · desktop covered"
         case .working: summary = "Resting · switch to Finder"
-        case .powerLimited: summary = "Resting · power or motion settings"
+        case .powerLimited:
+            previewUntil = 0
+            summary = "Resting · power or motion settings"
         case .waiting: summary = "Resting · waiting for idle"
         case .playing: summary = "Village awake"
         case .previewing: summary = "Previewing for 30 seconds"
         }
 
-        if decision.runsMovie {
-            if !playing || refreshSound { window.scene.play(sound: soundEnabled) }
-        } else {
-            // Do not revive a playing trial after it was hidden or suspended.
-            if playing || decision == .powerLimited || decision == .suspended { previewUntil = 0 }
-            if playing { window.scene.pause() }
+        // A covered panel can rejoin a visible trial. Covering all ends it.
+        if !decision.runsMovie && (playing || decision == .suspended) { previewUntil = 0 }
+        for window in windows {
+            window.setPlayback(active: decision.runsMovie && visible.contains(window),
+                               sound: soundEnabled)
         }
-        playing = decision.runsMovie
         if let delay = decision.nextCheck { schedule(after: delay) }
     }
 

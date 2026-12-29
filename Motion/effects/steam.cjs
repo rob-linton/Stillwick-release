@@ -68,3 +68,6 @@ module.exports = function steam(ctx,t) {
     ctx.restore();
   }
 };
+
+// Neighbouring districts place their own vents using the same wind model.
+module.exports.plume = plume;

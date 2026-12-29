@@ -3,34 +3,54 @@ const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { join, resolve } = require('node:path');
 const { writeFile } = require('node:fs/promises');
-const { duration, makeScene } = require('./scene.cjs');
+const { duration: marketPeriod, makeScene } = require('./scene.cjs');
+const { eastPeriod } = require('../effects/rail/timetable.cjs');
+const { makeStreet } = require('./street.cjs');
 const { tmpdir } = require('node:os');
 const { mkdtempSync, rmSync } = require('node:fs');
 const { makeMix } = require('../audio/mix.cjs');
+const { createCanvas } = require('@napi-rs/canvas');
 
 async function renderMovie() {
-  const fps = 24;
-  const frame = await makeScene();
-  if (process.argv[2] === '--still') {
-    const t = Number(process.argv[3] ?? 0);
-    await writeFile(process.argv[4] || 'frame.png', frame(t).toBuffer('image/png'));
+  const args = process.argv.slice(2);
+  const side = args[0] === '--panel';
+  const panel = side ? args.splice(0,2)[1] : 'Skygarden';
+  // The 50 Hz ultrawide can hold each East frame for exactly two refreshes.
+  const fps = panel === 'East' ? 25 : 24;
+  const duration = panel === 'East' ? eastPeriod : marketPeriod;
+  const frame = side ? await makeStreet(panel) : await makeScene();
+  if (args[0] === '--still') {
+    const t = Number(args[1] ?? 0);
+    const path = args[2] || 'frame.png';
+    const still = frame(t);
+    const poster = path.endsWith('.jpg');
+    // JPEG posters must have the same even crop and origin as the movie.
+    // Keep the whole canvas for lossless artwork checks.
+    if (poster && (still.width % 2 || still.height % 2)) {
+      const cropped = createCanvas(still.width - still.width%2, still.height - still.height%2);
+      cropped.getContext('2d').drawImage(still,0,0);
+      await writeFile(path, cropped.toBuffer('image/jpeg',94));
+    } else {
+      await writeFile(path, still.toBuffer(poster ? 'image/jpeg' : 'image/png',94));
+    }
     return;
   }
-  const target = resolve(process.argv[2] || 'Skygarden.mp4');
+  const target = resolve(args[0] || panel+'.mp4');
   if (!target.endsWith('.mp4')) throw Error('Choose an MP4 path');
   const tmp = mkdtempSync(join(tmpdir(),'stillwick-'));
   process.on('exit',()=>rmSync(tmp,{recursive:true,force:true}));
-  const sound = makeMix(join(tmp,'morning.wav'));
+  // Only the central market has an audio stream, even on three displays.
+  const audio = side ? ['-map','0:v','-an'] :
+    ['-i', makeMix(join(tmp,'morning.wav')), '-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-ar','48000'];
+  const { width, height } = frame(0);
   const cmd = spawn('ffmpeg', [
-    '-v','error','-n','-f','rawvideo','-pixel_format','rgba','-video_size','1585x992',
-    '-framerate',String(fps),'-i','pipe:0','-i',sound,
-    '-map','0:v','-map','1:a','-t',String(duration),
-    // Omit one rightmost column for even-sized 4:2:0 video. Artwork stays untouched.
-    '-vf','crop=1584:992:0:0,scale=out_color_matrix=bt709,format=yuv420p',
+    '-v','error','-n','-f','rawvideo','-pixel_format','rgba','-video_size',width+'x'+height,
+    '-framerate',String(fps),'-i','pipe:0',...audio,'-t',String(duration),
+    // H.264 4:2:0 needs even dimensions. Preserve the landmarks' origin.
+    '-vf','crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,scale=out_color_matrix=bt709,format=yuv420p',
     '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
-    '-c:v','libx264','-crf','20','-preset','medium','-threads','4','-g',String(15*fps),
-    '-c:a','aac','-b:a','160k','-ar','48000','-movflags','+faststart',
-    '-metadata','title=Stillwick | Skygarden at work',target
+    '-c:v','libx264','-crf','17','-preset','medium','-threads','4','-g',String(15*fps),
+    '-movflags','+faststart','-metadata','title=Stillwick | '+panel+' at work',target
   ],{stdio:['pipe','ignore','inherit']});
   const finished = once(cmd,'close');
   cmd.stdin.on('error',()=>{}); // An encoder error is reported by its exit code below.

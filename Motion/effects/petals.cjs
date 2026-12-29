@@ -57,3 +57,4 @@ module.exports=function petals(c,t) {
     c.restore();
   }
 };
+module.exports.flake = flake;

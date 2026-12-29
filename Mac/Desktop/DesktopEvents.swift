@@ -1,4 +1,5 @@
 import AppKit
+import IOKit.ps
 
 /// Independent blocks avoid waking on a display change while the session is locked.
 @MainActor
@@ -6,6 +7,9 @@ final class DesktopEvents: NSObject {
     private enum Block { case computer, display, session, saver, lock }
     private var blocks = Set<Block>()
     var awake: Bool { blocks.isEmpty }
+    private static let powerChanged = Notification.Name("StillwickPowerSourceChanged")
+    private var powerSource: CFRunLoopSource?
+    var observesPower: Bool { powerSource.map(CFRunLoopSourceIsValid) ?? false }
 
     // Distributed events are extra stop hints. A resume still needs visible
     // wallpaper, current foreground and input checks and healthy power.
@@ -22,7 +26,8 @@ final class DesktopEvents: NSObject {
         for name in [
             NSApplication.didChangeScreenParametersNotification,
             NSWindow.didChangeOcclusionStateNotification,
-            ProcessInfo.thermalStateDidChangeNotification
+            ProcessInfo.thermalStateDidChangeNotification,
+            .NSProcessInfoPowerStateDidChange, Self.powerChanged
         ] {
             NotificationCenter.default.addObserver(self, selector: action, name: name, object: nil)
         }
@@ -40,10 +45,17 @@ final class DesktopEvents: NSObject {
                 self, selector: action, name: name, object: nil, suspensionBehavior: .deliverImmediately
             )
         }
+        // Only AC ↔ battery/UPS transitions matter, not charge estimates.
+        powerSource = IOPSCreateLimitedPowerNotification({ _ in
+            NotificationCenter.default.post(name: DesktopEvents.powerChanged, object: nil)
+        }, nil)?.takeRetainedValue()
+        if let powerSource { CFRunLoopAddSource(CFRunLoopGetMain(), powerSource, .commonModes) }
     }
 
     func stop() {
         changed = nil
+        if let powerSource { CFRunLoopSourceInvalidate(powerSource) }
+        powerSource = nil
         NotificationCenter.default.removeObserver(self)
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         DistributedNotificationCenter.default().removeObserver(self)

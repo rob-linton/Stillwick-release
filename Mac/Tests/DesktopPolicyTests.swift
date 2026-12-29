@@ -2,9 +2,10 @@
 struct DesktopPolicyTests {
     static func main() {
         func decide(awake: Bool = true, visible: Bool = true, finder: Bool = true,
-                    preview: Bool = false, power: Bool = true, idle: Double = 60) -> DesktopPolicy.Decision {
+                    preview: Bool = false, limit: PowerPolicy.Limit? = nil,
+                    observesPower: Bool = true, idle: Double = 60) -> DesktopPolicy.Decision {
             DesktopPolicy.decide(awake: awake, visible: visible, finderActive: finder,
-                                 preview: preview, powerOK: power, idleSeconds: idle)
+                                 preview: preview, limit: limit, observesPower: observesPower, idleSeconds: idle)
         }
 
         precondition(decide(idle: 0) == .waiting(60))
@@ -21,8 +22,14 @@ struct DesktopPolicyTests {
             precondition(decide(awake: false, preview: trial) == .suspended)
             precondition(decide(visible: false, preview: trial) == .covered)
             precondition(decide(visible: false, preview: trial).nextCheck == nil)
-            precondition(decide(preview: trial, power: false) == .powerLimited)
-            precondition(!decide(preview: trial, power: false).runsMovie)
+            for limit in PowerPolicy.Limit.allCases {
+                let blocked = decide(preview: trial, limit: limit)
+                precondition(!blocked.runsMovie)
+                precondition(blocked.nextCheck == (limit == .unknown ? 10 : nil))
+            }
+            precondition(decide(preview: trial, limit: .battery, observesPower: false).nextCheck == 10)
+            precondition(decide(awake: false, preview: trial, limit: .unknown).nextCheck == nil)
+            precondition(decide(visible: false, preview: trial, limit: .unknown).nextCheck == nil)
         }
         print("Desktop idle, preview, visibility and power checks passed")
     }

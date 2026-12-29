@@ -11,7 +11,7 @@ These are the standing design requirements. Each section links to examples and r
 | Principle | Apply it to every stage |
 | --- | --- |
 | [Let people watch](DESIGN/village.md) | Residents live their own lives. The viewer has no chores, objectives, scores or decisions to make for them. |
-| [Give the town depth](DESIGN/art-and-sound.md) | Fill the frame with a hand-painted Japanese anime village. Favour receding streets over extra houses. Make room for trees, working shops and fantastical, futuristic steam machinery. |
+| [Give the town depth](DESIGN/art-and-sound.md) | Fill each display with a hand-painted Japanese anime village. Let the street continue onto neighbouring screens. Favour receding streets over extra houses. Make room for trees, working shops and fantastical, futuristic steam machinery. |
 | [Make quiet moments interesting](DESIGN/art-and-sound.md) | Even on an empty street, gears turn, steam rises, a breeze passes and birds fly. Keep the sound pleasant, with birdsong and no need for voices. |
 | [Let lives unfold](DESIGN/village.md) | Use on-device AI to guide daily work, meetings and relationships. Follow familiar people through day and night, marriage, childhood, ageing, death and funerals. |
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the village come naturally to rest when work resumes. |

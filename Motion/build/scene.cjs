@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const duration = 45;
 const root = path.resolve(__dirname, '../..');
 const scene = path.join(root, 'Backgrounds/Market/Skygarden');
-const effects = ['water', 'engine', 'clock', 'wind', 'steam', 'birds', 'petals'];
+const effects = ['water', 'engine', 'clock', 'wind', 'steam', 'rail/market', 'birds', 'petals'];
 
 async function assemble() {
   const [size, ...ids] = (await fs.readFile(path.join(scene, 'layout.txt'), 'utf8')).trim().split(/\s+/);

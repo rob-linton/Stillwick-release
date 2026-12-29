@@ -10,15 +10,17 @@ Keep the sunlit plaster warm and the deep shade under the eaves cool. Paint clou
 
 ## The layout
 
-Use the landscape frame at approximately 16∶10. Paint extra scenery at the sides for wider displays. Protect the entire route of the red boat, the wind rotor, the child and smith, the sleeping cat and the upper tea shop. Fit the full painting until wider scenery is available. Leave room for Finder icons without hiding a recurring event.
+Keep the market painting at approximately 16∶10. Paint extra scenery at the sides for wider displays. In both native hosts, scale the poster and movie proportionally to fill each screen and crop the excess at the edges. Check the crop on laptop and ultrawide displays. Protect the entire route of the red boat, the wind rotor, the child and smith, the sleeping cat and the upper tea shop. Leave room for Finder icons without hiding a recurring event.
 
 | Place | What happens here |
 | --- | --- |
 | Bakery and fruit stall at left | Bread changes hands. Old friends share a pot of tea. The cat stretches, turns and sleeps again. |
 | Central street and stone bridge | Stagger crossings so the shopfronts stay readable. Leave enough space for a wedding or funeral procession. |
+| River | Follow the bend with ripples and drifting petals. Keep the koi behind the banks and pilings. Let their jumps be as occasional as the swallows. |
 | Forge at right | The smith strikes a single spark, inspects a pin and lowers the hammer when work pauses. The child watches from outside the working area. |
 | Copper workshop | The waterwheel turns under a round boiler. A basket hoist hangs below the projecting glasshouse. Steam catches the light above the roof. |
 | High walkway and treehouse | Tea arrives on the upper balcony. Keep the gap above the walkway clear for incoming post. |
+| Elevated railway | The tram follows the bend under the treehouse. Give the post office a longer stop on one visit. Send the gold carriage above the baths on one round trip over two market loops, leaving different waits at either end. |
 | Air route | The pilot banks into the wind. The smith and child look up in succession. The other customers carry on. |
 | Upper market | Bring the butcher, well and windmill from the [ink study](../ASSETS/market-study.png) into a later district. |
 
@@ -52,6 +54,7 @@ Listen for the distance between calls. Leave room for the viewer's own surroundi
 | Village moment | Mix |
 | --- | --- |
 | Dawn | Morning birds above the bakery and water below the bridge. Leave a gap after each phrase. |
+| Koi | Share landing times between the animation and the single market soundtrack. Keep a visible cause for each splash on a one-screen Mac. |
 | Trading hours | Lower the birds. Trial a soft wheel or shutter once when its visible cause occurs. Skip repetitive hammer blows. |
 | Dusk and night | Fade towards the quieter water recording. At night leave stretches of almost complete silence. |
 | Wedding or funeral | Let changes in the ordinary ambience carry the moment. No fanfare or musical cue. |

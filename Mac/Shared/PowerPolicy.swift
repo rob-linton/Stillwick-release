@@ -5,21 +5,30 @@ import IOKit.ps
 /// available on battery, under thermal pressure and with Reduce Motion.
 @MainActor
 enum PowerPolicy {
-    static var permitsMotion: Bool { reason == nil }
+    enum Limit: String, CaseIterable {
+        case reduceMotion = "Still • Reduce Motion"
+        case lowPower = "Still • Low Power Mode"
+        case thermal = "Still • Cooling down"
+        case unknown = "Still • Checking power"
+        case battery = "Still • Connect power for motion"
+    }
 
-    static var reason: String? {
+    static var permitsMotion: Bool { limit == nil }
+    static var reason: String? { limit?.rawValue }
+
+    static var limit: Limit? {
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            return "Still • Reduce Motion"
+            return .reduceMotion
         }
         let system = ProcessInfo.processInfo
-        if system.isLowPowerModeEnabled { return "Still • Low Power Mode" }
+        if system.isLowPowerModeEnabled { return .lowPower }
         switch system.thermalState {
         case .nominal, .fair: break
-        default: return "Still • Cooling down"
+        default: return .thermal
         }
         guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let source = IOPSGetProvidingPowerSourceType(snapshot)?.takeUnretainedValue()
-        else { return "Still • Checking power" }
-        return (source as String) == kIOPSACPowerValue ? nil : "Still • Connect power for motion"
+        else { return .unknown }
+        return (source as String) == kIOPSACPowerValue ? nil : .battery
     }
 }

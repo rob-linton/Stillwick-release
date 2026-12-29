@@ -7,6 +7,10 @@ const { tmpdir } = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { effects, duration, makeScene } = require('../build/scene.cjs');
 const { makeMix } = require('../audio/mix.cjs');
+const { makeStreet } = require('../build/street.cjs');
+const { eastPeriod } = require('../effects/rail/timetable.cjs');
+const checkRiver = require('./river.cjs');
+const checkTrams = require('./tram.cjs');
 
 function checkMotion(id) {
   const draw = require('../effects/' + id + '.cjs');
@@ -40,10 +44,31 @@ function checkAudio() {
 
 async function check() {
   effects.forEach(checkMotion);
+  checkRiver();
+  checkTrams();
   const scene = await makeScene();
   const first = Buffer.from(scene(0).data());
   scene(18);
   assert(first.equals(scene(duration).data()), 'Composed image changes after seeking');
+  for (const panel of ['West','East']) {
+    const paint = await makeStreet(panel);
+    const firstFrame = paint(0);
+    assert.deepEqual([firstFrame.width, firstFrame.height], [3440, 1440], panel+' output size');
+    const start = Buffer.from(firstFrame.data());
+    assert(!start.equals(paint(.65).data()), panel+' appears static');
+    const period = panel === 'East' ? eastPeriod : duration;
+    assert(start.equals(paint(period).data()), panel+' fails to close the loop');
+    if (panel === 'East') {
+      // The market soundtrack repeats twice. Keep the koi in phase while
+      // allowing the tram to make a different journey in the second half.
+      const firstTrip = Buffer.from(paint(12).data());
+      const secondTrip = paint(12+duration).data();
+      const river = firstFrame.width * 900 * 4;
+      assert(firstTrip.subarray(river).equals(secondTrip.subarray(river)), 'East river drift');
+      assert(!firstTrip.equals(secondTrip), 'East tram repeated after only one market loop');
+    }
+    console.log('Motion and loop verified for', panel);
+  }
   checkAudio();
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });

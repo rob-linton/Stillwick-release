@@ -1,0 +1,78 @@
+import AppKit
+import AVFoundation
+
+struct Failure: Error, CustomStringConvertible {
+    let description: String
+    init(_ message: String) { description = message }
+}
+
+/// Opt-in, temporary AppKit host. No menu, installation or preference writes.
+@main
+@MainActor
+struct LivePlayback {
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do {
+                guard !StreetPanel.screens.isEmpty else { throw Failure("No active screen") }
+                if let reason = PowerPolicy.reason { throw Failure("Motion unavailable • \(reason)") }
+                if CommandLine.arguments.contains("--queues") {
+                    try await testQueues()
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--remote") {
+                    try await testRemote(sound: CommandLine.arguments.contains("--sound"))
+                    exit(EXIT_SUCCESS)
+                }
+                try await testDesktop()
+                try await testSaver()
+                exit(EXIT_SUCCESS)
+            } catch {
+                fputs("Live playback check failed • \(error)\n", stderr)
+                exit(EXIT_FAILURE)
+            }
+        }
+        app.run()
+    }
+
+    static func videoLayer(in scene: NSView) throws -> AVPlayerLayer {
+        scene.layoutSubtreeIfNeeded()
+        scene.displayIfNeeded()
+        guard let layer = scene.layer, layer.contents != nil,
+              let video = layer.sublayers?.compactMap({ $0 as? AVPlayerLayer }).first,
+              video.frame == scene.bounds, video.videoGravity == .resizeAspectFill else {
+            throw Failure("Missing poster or incorrectly sized video layer")
+        }
+        return video
+    }
+
+    static func playing(_ video: AVPlayerLayer, on screen: NSScreen) async throws -> AVQueuePlayer {
+        let expected = StreetPanel.panel(for: screen).rawValue + ".mp4"
+        try await wait("No moving frames for \(expected). Keep the screen visible and avoid input.") {
+            video.isReadyForDisplay && (video.player?.currentTime().seconds ?? 0) > 0.3
+        }
+        guard let player = video.player as? AVQueuePlayer, player.rate > 0, player.isMuted,
+              !player.preventsDisplaySleepDuringVideoPlayback,
+              let asset = player.currentItem?.asset as? AVURLAsset,
+              asset.url.lastPathComponent == expected else {
+            throw Failure("Wrong movie, audio or sleep policy for \(expected)")
+        }
+        print("Decoded \(expected) silently with display sleep allowed")
+        return player
+    }
+
+    static func stopped(_ video: AVPlayerLayer, _ player: AVQueuePlayer) throws {
+        guard video.player == nil, player.rate == 0, player.items().isEmpty else {
+            throw Failure("Player remained attached or queued after stop")
+        }
+    }
+
+    static func wait(_ message: String, until ready: () -> Bool) async throws {
+        for _ in 0..<100 {
+            if ready() { return }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        throw Failure(message)
+    }
+}

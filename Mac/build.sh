@@ -18,10 +18,13 @@ if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; t
     echo "Run xcode-select --install in Terminal, finish installation, then run this again." >&2
     exit 1
 fi
-if [[ ! -s Motion/sky.jpg || ! -s Motion/Skygarden.mp4 ]] || [[ $(wc -c < Motion/Skygarden.mp4) -lt 1024 ]]; then
-    echo "Missing Skygarden artwork or video. Extract the full Stillwick package." >&2
-    exit 1
-fi
+media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4})
+for file in "${media[@]}"; do
+    if [[ ! -s "$file" || $(wc -c < "$file") -lt 1024 ]]; then
+        echo "Missing artwork or video at $file. Extract the full Stillwick package." >&2
+        exit 1
+    fi
+done
 mkdir -p Build
 work="$(mktemp -d "$PWD/Build/.stillwick.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -37,7 +40,7 @@ package() {
     mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
     cp "Mac/Resources/$module.plist" "$bundle/Contents/Info.plist"
     plutil -lint "$bundle/Contents/Info.plist"
-    cp Motion/sky.jpg Motion/Skygarden.mp4 "$bundle/Contents/Resources/"
+    cp "${media[@]}" "$bundle/Contents/Resources/"
     "${compiler[@]}" -module-name "$module" Mac/Shared/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
     codesign --force --sign - --timestamp=none "$bundle"

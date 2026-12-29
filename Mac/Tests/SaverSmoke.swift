@@ -26,7 +26,10 @@ struct SaverSmoke {
                 fatalError("No Skygarden view in the saver")
             }
             precondition(view.isPreview == preview)
+            precondition(view.hasConfigureSheet && view.configureSheet != nil)
             precondition(scene.layer?.contents != nil, "Missing poster")
+            precondition(scene.layer?.contentsGravity == .resizeAspectFill)
+            precondition(video.videoGravity == .resizeAspectFill)
             // Neither a settings preview nor a detached full saver may play.
             for _ in 0..<3 {
                 view.startAnimation()
