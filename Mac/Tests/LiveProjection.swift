@@ -89,7 +89,7 @@ private final class ProjectionTrial {
         guard players.count == 2, players.allSatisfy({ $0.isMuted }),
               requests.count == index + 1, requests[index].1 == .east, runtime.projection,
               runtime.playing, runtime.state.village == state.village,
-              LivePlayback.sampleRSS() < 2300 && PowerPolicy.permitsMotion
+              LiveResources().rss < 2300 && PowerPolicy.permitsMotion
         else { throw Failure("Wrong projected generation, player, or resource limit") }
         return requests[index].0
     }

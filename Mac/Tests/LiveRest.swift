@@ -6,7 +6,10 @@ extension LivePlayback {
     /// The power plan's ten-minute target is diagnostic, not a hardware claim.
     static func traceRest(_ views: [SkygardenView], seconds: Int) async throws {
         let session = VillageSession.shared
+        let pause = ProcessInfo.processInfo.systemUptime
         session.settle(holding: views)
+        let elapsed = ProcessInfo.processInfo.systemUptime - pause
+        print(String(format: "Synchronous pause %.1f ms", elapsed * 1000), LiveResources())
         let frozen = session.runtime.state
         // Let any outstanding AVFoundation work drain before the measurement.
         try await Task.sleep(for: .seconds(1))
@@ -28,18 +31,22 @@ extension LivePlayback {
             }
         }
         let positions = try inspect()
-        let initial = sampleRSS()
-        print(String(format: "Resting for %d s at tick %d, RSS %.1f MiB", seconds, frozen.elapsed, initial))
+        print("Resting for", seconds, "s at tick", frozen.elapsed, LiveResources())
         fflush(stdout)
+        let initial = LiveResources()
         let start = ProcessInfo.processInfo.systemUptime
         let quiet = clock()
         try await Task.sleep(for: .seconds(seconds), clock: .suspending)
         let cost = Double(clock() - quiet) / Double(CLOCKS_PER_SEC)
         let duration = ProcessInfo.processInfo.systemUptime - start
+        let final = LiveResources()
         guard try inspect() == positions, duration >= Double(seconds) - 0.05 else {
             throw Failure("A resting movie advanced or test interval was incomplete")
         }
-        print(String(format: "Resting %.2f s, RSS %.1f MiB, CPU %.4f s (%.4f%% of one core), clocks unchanged",
-                     duration, sampleRSS(), cost, 100 * cost / duration))
+        print(String(format: "Resting %.2f s, CPU %.4f s (%.4f%% of one core), clocks unchanged",
+                     duration, cost, 100 * cost / duration))
+        print("End of rest", final)
+        print("Process wakeups during rest", final.interrupts - initial.interrupts, "interrupt,",
+              final.idleWakeups - initial.idleWakeups, "package idle")
     }
 }

@@ -58,7 +58,7 @@ extension LivePlayback {
         for i in 0..<120 {
             if i % 9 == 0 {
                 for view in views { view.saver.animateOneFrame() }
-                guard PowerPolicy.permitsMotion, sampleRSS() < 2300 else {
+                guard PowerPolicy.permitsMotion, LiveResources().rss < 2300 else {
                     throw Failure("Stopped at the power or memory guard")
                 }
             }
@@ -120,13 +120,13 @@ extension LivePlayback {
                 guard let after = view.video.player?.currentTime().seconds else { return false }
                 return after > t || after < 0.25 && t > 44
             }), preview.video.player == nil else { throw Failure("Movie stalled or preview played") }
-            peak = max(peak, sampleRSS())
+            peak = max(peak, LiveResources().rss)
             try preview.stop()
             try order.first!.stop()
             try await Task.sleep(for: .milliseconds(30))
             for view in order.dropFirst() { try view.stop() }
             try await Task.sleep(for: .milliseconds(380))
-            let rest = sampleRSS()
+            let rest = LiveResources().rss
             if cycle == 1 { first = rest }
             peakRest = max(peakRest,rest)
             if cycle == 1 || cycle.isMultiple(of: 10) {
@@ -137,7 +137,7 @@ extension LivePlayback {
             guard rest < 600, peak < 2300 else { throw Failure("Unexpected resident memory after dismissal") }
         }
         try await Task.sleep(for: .seconds(2))
-        guard sampleRSS() < first + 100 else { throw Failure("Sustained detached memory growth") }
+        guard LiveResources().rss < first + 100 else { throw Failure("Sustained detached memory growth") }
         print("100 two-stage launches, previews, late callbacks and dismissals passed on",views.count,"simulated panels")
     }
 }

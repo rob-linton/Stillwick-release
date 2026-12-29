@@ -287,6 +287,10 @@ The trial used a temporary file and a random notification channel. It started a 
 
 These were offscreen AppKit windows on the locked M3 Pro. The trial released a test publisher in the same process to simulate a lost owner. It did not terminate the running companion, use its database or exercise Apple's installed full-screen host. The revised handoff still needs an installed run.
 
+### Physical footprint during a pause
+
+On 30 December 2026 the [process probe](LiveResources.swift) measured the same two muted offscreen views on the M3 Pro. Median physical footprint after warm-up was 1,138.5 MiB over 252 samples. The 70.1-second trace reached a sampled RSS of 1,296.0 MiB during motion. Synchronously holding both views took 1,260 ms. Immediately upon return, RSS was 2,350.0 MiB and lifetime peak physical footprint had risen from 1,153.5 to 1,400.5 MiB. One second later physical footprint was 88.1 MiB and RSS was 101.0 MiB. The four-second wait kept the films and village frozen. These figures exclude other processes. The synchronous measurement includes holding the poses and releasing active artwork. It does not time input detection or audio cutoff.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
