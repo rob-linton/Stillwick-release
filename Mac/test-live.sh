@@ -8,6 +8,16 @@ for bundle in Build/Stillwick.app Build/Stillwick.saver; do
     codesign --verify --strict "$bundle"
 done
 
+# Compare the same model layers on a cleared Metal target. The app and
+# saver never allocate this extra comparison target during playback.
+if [[ "$*" == "--motion-pixels" ]]; then
+    xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -O \
+        Mac/Shared/{StreetPanel,PowerPolicy}.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+        Mac/Tests/Stage05/Motion{Target,Pixels}.swift -o "$tmp/MotionPixels"
+    "$tmp/MotionPixels" "$PWD/Build/Stillwick.app"
+    exit
+fi
+
 # Measure only the resident in a fresh process, with no active movie.
 if [[ "$*" == "--resident" ]]; then
     xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -O \
@@ -31,6 +41,6 @@ case "$*" in
     "") echo "Expose the desktops and avoid input during the short saver check." ;;
     --cycles|--village|--pauses|--audio-flow|--wakeups|--rest|--continuity|--projection|--queues|--remote) ;;
     "--remote --sound") echo "The market soundscape will play briefly." ;;
-    *) echo "Usage: bash Mac/test-live.sh [--resident | --cycles | --village | --pauses | --audio-flow | --wakeups | --rest | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
+    *) echo "Usage: bash Mac/test-live.sh [--resident | --motion-pixels | --cycles | --village | --pauses | --audio-flow | --wakeups | --rest | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
 esac
 "$tmp/StillwickLive" "$PWD/Build/Stillwick.saver" "$@"

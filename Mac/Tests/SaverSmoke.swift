@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import ImageIO
 import ScreenSaver
 
 /// Run as a separate executable so loading the bundle tests NSPrincipalClass,
@@ -17,6 +18,17 @@ struct SaverSmoke {
         }
         precondition(bundle.url(forResource: "sky", withExtension: "jpg") != nil)
         precondition(bundle.url(forResource: "Skygarden", withExtension: "mp4") != nil)
+
+        guard let pages = bundle.url(forResource: "MotionPages", withExtension: nil) else {
+            fatalError("Missing movement resources in saver bundle")
+        }
+        let delivery = pages.appendingPathComponent("deliver-Skygarden-0", isDirectory: true)
+        let png = delivery.appendingPathComponent("Apprentice.png")
+        let index = delivery.appendingPathComponent("Apprentice.json")
+        guard let file = CGImageSourceCreateWithURL(png as CFURL, nil), CGImageSourceGetCount(file) == 1,
+              let data = try? Data(contentsOf: index), !data.isEmpty else {
+            fatalError("Cannot read the nested delivery drawings from a foreign host")
+        }
 
         for preview in [true, false] {
             let frame = NSRect(x: 0, y: 0, width: 800, height: 500)

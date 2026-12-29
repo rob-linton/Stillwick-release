@@ -36,7 +36,8 @@ extension Delivery {
     /// A planted shoe has identical position keys throughout the step. The
     /// torso can continue moving independently, with no Swift frame callbacks.
     func walking(_ part: KeyPath<Frame, Pose>, on sheet: Sheet,
-                 segment: [Frame]? = nil, height: CGFloat = 992) -> CAAnimationGroup {
+                 segment: [Frame]? = nil, height: CGFloat = 992,
+                 rectangles: [Int: CGRect]? = nil) -> CAAnimationGroup {
         let frames = segment ?? self.frames
         let duration = Double(frames.count) / Double(fps)
         let poses = frames.map { track(part, at: $0) }
@@ -55,7 +56,7 @@ extension Delivery {
         var keysToPlay = [
             keys("position", loop.map { NSValue(point: CGPoint(x: $0.x, y: height - $0.y)) }),
             keys("bounds", loop.map { NSValue(rect: sheet.bounds(size: $0.size)) }),
-            keys("contentsRect", poses.map { NSValue(rect: sheet.rect($0.cell)) }, discrete: true),
+            keys("contentsRect", poses.map { NSValue(rect: rectangles?[$0.cell] ?? sheet.rect($0.cell)) }, discrete: true),
             keys("transform", poses.map { $0.facing < 0 ? left : right }, discrete: true)
         ]
         if part == \.far {

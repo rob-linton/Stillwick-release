@@ -37,6 +37,8 @@ compiler=(xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -O
           -framework CoreMedia -framework CoreGraphics)
 echo "Preparing resting poses…"
 "${compiler[@]}" Mac/Resident/Delivery.swift Mac/Scenes/PoseBook.swift Mac/Tools/PackPoses.swift -o "$work/PackPoses"
+"${compiler[@]}" Mac/Shared/StreetPanel.swift Mac/Resident/Delivery{,Animation}.swift \
+    Mac/{Routes,Village}/*.swift Mac/Scenes/WalkingPath.swift Mac/Tools/PackMotion.swift -o "$work/PackMotion"
 package() {
     local name="$1" module="$2"
     shift 2
@@ -49,6 +51,10 @@ package() {
         "$work/PackPoses" "$bundle/Contents/Resources" "$work/Resting.poses"
     fi
     cp "$work"/Resting.{poses,cells} "$bundle/Contents/Resources/"
+    if [[ ! -d "$work/MotionPages" ]]; then
+        "$work/PackMotion" "$bundle/Contents/Resources" "$work/MotionPages"
+    fi
+    cp -R "$work/MotionPages" "$bundle/Contents/Resources/"
     "${compiler[@]}" -module-name "$module" Mac/{Shared,Resident,Village,Routes,Scenes,Transport,Playback}/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
     codesign --force --sign - --timestamp=none "$bundle"

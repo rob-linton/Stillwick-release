@@ -5,14 +5,25 @@ import CoreGraphics
 /// presenter. A second screen shares the same drawings and route geometry.
 final class CastArt {
     let art: DeliveryArt
+    let motion: MotionLibrary?
     let smith, cat: SpriteBook
     private var drawings = Data()
     private var holds: [ObjectIdentifier: PoseBook] = [:]
     private var masks: [StreetDepth: CGImage] = [:]
     private var trips: [StreetPanel: StreetJourney] = [:]
 
-    init?(bundle: Bundle) {
-        guard !Task.isCancelled, let art = DeliveryArt.load(from: bundle), art.route.fps == VillageClock.rate,
+    /// If the first page is unreadable, release it and decode the full
+    /// sheets on the same utility task before showing any of the cast.
+    static func prepared(bundle: Bundle, state: VillageState?, panels: Set<StreetPanel>) -> CastArt? {
+        var cast = autoreleasepool { CastArt(bundle: bundle, state: state, panels: panels) }
+        guard cast?.motion?.needsOriginals == true else { return cast }
+        cast = nil
+        return autoreleasepool { CastArt(bundle: bundle) }
+    }
+
+    init?(bundle: Bundle, state: VillageState? = nil, panels: Set<StreetPanel> = []) {
+        let pages = state == nil ? nil : bundle.url(forResource: "MotionPages", withExtension: nil)
+        guard !Task.isCancelled, let art = DeliveryArt.load(from: bundle, lazySheets: pages != nil), art.route.fps == VillageClock.rate,
               art.route.frames.count == 4442, !Task.isCancelled,
               let smith = SpriteBook("Smith", in: bundle, requiring: ["rest","work","watch","greet","receive",
                       "walk","turn","stand","vacant","depart","arrive"]), !Task.isCancelled,
@@ -20,10 +31,14 @@ final class CastArt {
                   "watch","rest","startle","groom","rise","walk","sit","turn","lie","nap","wake"
               ]), !Task.isCancelled else { return nil }
         self.art = art
+        if let pages, let state {
+            motion = MotionLibrary(root: pages, art: art, state: state, panels: panels)
+        } else { motion = nil }
+        guard !Task.isCancelled else { return nil }
         self.smith = smith
         self.cat = cat
         // Map the packed drawings once. Only the small index is decoded up
-        // front. Missing or invalid optional data leaves the PNG crop path.
+        // front. Never decode a deferred PNG just to hold an actor.
         if let url = bundle.url(forResource: "Resting", withExtension: "poses"),
            let cells = bundle.url(forResource: "Resting", withExtension: "cells"),
            let index = try? Data(contentsOf: url),

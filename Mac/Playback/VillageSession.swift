@@ -81,6 +81,7 @@ final class VillageSession {
         district = nil
         runtime.rest(instant ?? now)
         decoding?.cancel()
+        images?.motion?.suspend()
         images = nil
     }
 
@@ -104,6 +105,8 @@ final class VillageSession {
     private func holdClients() {
         let clients = views.allObjects
         for view in clients { view.hold() }
+        decoding?.cancel()
+        images?.motion?.suspend()
         for view in clients { view.resident.pause(runtime.state) }
     }
 
@@ -115,6 +118,7 @@ final class VillageSession {
         guard runtime.playing, !batch.pending else { return }
         runtime.sample(now)
         let state = runtime.state
+        images?.motion?.update(state, panels: Set(visible)) { [weak self] in self?.render() }
         var ticks = VillageClock.rate
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -132,7 +136,9 @@ final class VillageSession {
         }
         CATransaction.commit()
         guard let first = views.allObjects.first, !batch.pending else { return }
-        if images == nil && decoding == nil { load(first.assets) }
+        if decoding == nil && (images == nil || images?.motion?.needsOriginals == true) {
+            load(first.assets)
+        }
         let timer = Timer(timeInterval: Double(max(1,ticks)) / 60, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.render() }
         }
@@ -144,8 +150,12 @@ final class VillageSession {
     /// Let a cancelled decode drain before any replacement. A late load
     /// cannot reattach a dismissed view or start a player.
     private func load(_ assets: Bundle) {
+        // A missing movement falls back once for this presentation.
+        // Keep the clock and both movies alive during the replacement.
+        let state = images == nil ? runtime.state : nil
+        let panels = Set(visible)
         let work = Task.detached(priority: .utility) {
-            autoreleasepool { CastArt(bundle: assets) }
+            CastArt.prepared(bundle: assets, state: state, panels: panels)
         }
         decoding = work
         Task {

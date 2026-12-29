@@ -12,11 +12,19 @@ extension ResidentLayer {
         }
     }
 
-    func stand(_ run: WalkingPath.Run?, index: Int, resting: Bool, images: CastArt) {
+    /// A last-moment display change can redirect an outing during a load.
+    /// Use the small standing drawings until the requested sheet is ready.
+    func awaitDrawings(_ run: WalkingPath.Run, index: Int, images: CastArt) {
+        stand(run, index: index, resting: true, images: images)
+        RestingScene.hold(sprites.map(\.layer), images: images)
+    }
+
+    func stand(_ run: WalkingPath.Run?, index: Int, resting: Bool, images: CastArt, page: MotionAtlas? = nil) {
         mask.removeAllAnimations()
         for sprite in sprites {
             sprite.layer.removeAllAnimations()
             sprite.layer.isHidden = run == nil
+            if run == nil { sprite.layer.contents = nil }
         }
         guard let run else {
             mask.contents = art.mask
@@ -33,7 +41,9 @@ extension ResidentLayer {
             let y = resting ? pose.restY ?? frame.y : pose.y
             layer.bounds = part.sheet.bounds(size: resting ? frame.size : pose.size)
             layer.position = CGPoint(x: x, y: stage.bounds.height - y)
-            layer.contentsRect = part.sheet.rect(resting ? pose.rest : pose.cell)
+            let packed = page?[part.original]
+            layer.contents = packed?.image ?? part.original
+            layer.contentsRect = packed?.rects[pose.cell] ?? part.sheet.rect(resting ? pose.rest : pose.cell)
             layer.transform = CATransform3DRotate(CATransform3DMakeScale(face,1,1),angle,0,0,1)
             if part.pose == \.far { layer.zPosition = frame.facing < 0 ? 0.5 : 0 }
         }
@@ -41,8 +51,8 @@ extension ResidentLayer {
 
     /// Submit one finite animation per visible segment. Holding the final
     /// drawing until the next transaction avoids flashes on a late callback.
-    func walk(_ run: WalkingPath.Run, index: Int, images: CastArt) {
-        stand(run, index: index, resting: false, images: images)
+    func walk(_ run: WalkingPath.Run, index: Int, images: CastArt, page: MotionAtlas? = nil) {
+        stand(run, index: index, resting: false, images: images, page: page)
         let now = stage.convertTime(CACurrentMediaTime(), from: nil)
         let length = Double(run.frames.count) / 60
         func schedule(_ motion: CAAnimation, on target: CALayer, key: String) {
@@ -55,7 +65,8 @@ extension ResidentLayer {
             target.add(motion, forKey: key)
         }
         for part in sprites {
-            let keys = route.walking(part.pose, on: part.sheet, segment: run.frames, height: stage.bounds.height)
+            let keys = route.walking(part.pose, on: part.sheet, segment: run.frames, height: stage.bounds.height,
+                                     rectangles: page?[part.original]?.rects)
             schedule(keys, on: part.layer, key: "walk")
         }
         let changes = run.masks.indices.filter { $0 == 0 || run.masks[$0] != run.masks[$0-1] }

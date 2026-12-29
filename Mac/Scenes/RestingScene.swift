@@ -10,20 +10,25 @@ struct RestingScene {
     init(_ stage: VillageStage) {
         layers = stage.layers
         for root in layers {
-            for sprite in root.sublayers ?? [] {
-                // A visitor who has not arrived yet still has the default
-                // full-sheet rectangle. Release hidden contents first.
-                if sprite.isHidden || root.isHidden {
-                    sprite.contents = nil
-                    continue
-                }
-                let rect = sprite.contentsRect
-                guard rect != Self.whole, let contents = sprite.contents else { continue }
-                // A failed copy leaves the painting visible. Never keep a
-                // large atlas alive just to hold one unavailable pose.
-                sprite.contents = Self.copyCell(contents, rect: rect, images: stage.images)
-                sprite.contentsRect = Self.whole
-            }
+            let sprites = root.sublayers ?? []
+            // A visitor who has not arrived still points at an entire sheet.
+            for sprite in sprites where root.isHidden || sprite.isHidden { sprite.contents = nil }
+            Self.hold(sprites, images: stage.images)
+        }
+    }
+
+    /// Props use their entire image. All the cropped parts of a resident
+    /// must settle together, even if a single drawing is unreadable.
+    static func hold(_ sprites: [CALayer], images: CastArt) {
+        let parts = sprites.filter { $0.contentsRect != whole && $0.contents != nil }
+        var complete = true
+        for part in parts {
+            part.contents = copyCell(part.contents!, rect: part.contentsRect, images: images)
+            part.contentsRect = whole
+            if part.contents == nil { complete = false }
+        }
+        if !complete {
+            for part in parts { part.contents = nil }
         }
     }
 
@@ -31,6 +36,9 @@ struct RestingScene {
         guard CFGetTypeID(contents as CFTypeRef) == CGImage.typeID, !rect.isEmpty else { return nil }
         let atlas = contents as! CGImage
         if let cell = images?.restingCell(atlas, rect: rect) { return cell }
+        // With motion pages the original PNG may be hundreds of MiB
+        // and still compressed. Leave the last movie frame visible.
+        guard images?.motion == nil else { return nil }
         let w = CGFloat(atlas.width), h = CGFloat(atlas.height)
         let box = CGRect(x: (rect.minX*w).rounded(), y: ((1-rect.maxY)*h).rounded(),
                          width: (rect.width*w).rounded(), height: (rect.height*h).rounded())

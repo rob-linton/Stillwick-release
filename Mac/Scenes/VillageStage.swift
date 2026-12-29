@@ -57,12 +57,20 @@ final class VillageStage {
         let next = run?.end ?? path?.runs.first(where: { $0.first > local })?.first ?? span.length
         var delay = next - local
         if !moving || first != (run?.first ?? -1) {
+            first = moving ? (run?.first ?? -1) : nil
             if moving, let run {
-                walker.walk(run, index: local - run.first, images: images)
+                let key = MotionKey(action: span.action, panel: panel, first: run.first)
+                let index = local - run.first
+                let page = images.motion?.select(key, run: run)
+                if images.motion != nil && page == nil {
+                    walker.awaitDrawings(run, index: index, images: images)
+                    first = nil
+                } else {
+                    walker.walk(run, index: index, images: images, page: page)
+                }
             } else {
                 walker.stand(run, index: local - (run?.first ?? 0), resting: true, images: images)
             }
-            first = moving ? (run?.first ?? -1) : nil
         }
         walker.stage.isHidden = panel != .market && run == nil
         if let visitor {

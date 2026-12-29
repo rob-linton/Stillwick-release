@@ -408,7 +408,7 @@ Two consecutive muted trials used the same executable, seed 71 and the offscreen
 
 The smaller sheets reduced active memory in this pair of trials. CPU time rose, and the footprint still exceeded the provisional Air target. The measurements exclude other processes and do not establish energy usage.
 
-**Visual equivalence remains open.** The model layers and animation keys referenced the expected drawing IDs on all five tracks. A separate offscreen raster comparison of first, middle and last poses at two scales found differences in 98 of 114 crops. Of 1,886,440 pixels with any opacity in either result, 152,510 differed by more than eight levels in at least one channel. The control detected an intentionally hidden actor. This is a comparison of model-layer rendering, not a capture of live playback on the displays. The experiment remains separate from the working build.
+**Visual equivalence remains open.** The model layers and animation keys referenced the expected drawing IDs on all five tracks. A separate offscreen raster comparison of first, middle and last poses at two scales found differences in 98 of 114 crops. Of 1,886,440 pixels with any opacity in either result, 152,510 differed by more than eight levels in at least one channel. The control detected an intentionally hidden actor. This is a comparison of model-layer rendering, not a capture of live playback on the displays. This initial comparison used a separate experimental build.
 
 Two follow-ups on the same Mac helped isolate that difference.
 
@@ -416,6 +416,26 @@ Two follow-ups on the same Mac helped isolate that difference.
 - **Core Animation on Metal.** An offscreen 512 × 512 BGRA target on the M3 Pro compared the same 114 poses at scales of 1 and 2. The first setup retained old pixels when the actor disappeared and failed its control. Clearing the target on the same command queue before each draw fixed the control. Hiding the actor then changed 11,064 pixels. Repeating each original gave identical results. Of 2,054,923 pixels with any opacity across the paired images, 44,204 changed. The largest difference in any channel was two levels out of 255.
 
 The larger software discrepancies did not reproduce on that Metal target. These checks cannot prove identical compositing in WindowServer, frame pacing through the sheet changes or support for other GPUs.
+
+### Compact motion in the two native builds
+
+The Stage 05 build now includes [the compact drawings](../Village/README.md#resource-bounds) alongside the full originals. Each signed bundle occupied about 542 MiB on this Mac. The earlier control with full sheets alone was 298 MiB. CPU, memory and disk estimates above refer to the paired experiment.
+
+The [selection test](Stage05/MotionPlanTests.swift) checked 3,552 combinations of timing and visibility. The [layer test](Stage05/MotionTests.swift) checked all 19 movements, two shortened waits, five tracks and 3,867 distinct reversed leg pairs. It also exercised a damaged step index, cancelled load, failed prefetch, incomplete resting pose and fresh admission. The [saver smoke test](SaverSmoke.swift) opened a nested delivery sheet and its index from a foreign host.
+
+On this M3 Pro, the [Metal check](Stage05/MotionPixels.swift) sampled 171 poses across scales of 1, 2 and 2234/992. Repeated originals matched, and hiding the apprentice changed the output for every movement. Across the original and compact pairs, 66,699 of 3,990,246 pixels with any opacity differed. The largest channel difference was 2/255. Check the installed hosts again for movement, depth at crossings and smooth changes between pages.
+
+A separate muted offscreen host used disposable resource directories on 30 December. It sampled the main actor with a requested 20 ms interval. Each condition had two short launches, except the later missing page, which used one longer run. These are maximum gaps between samples, including startup and scheduling delays. They do not measure display frame times.
+
+| Damage in a disposable resource directory | First compact loader | Utility task recovery |
+| --- | ---: | ---: |
+| Delivery head sheet missing | 1,118.2 / 1,238.7 ms | 114.3 / 99.2 ms |
+| Last entry missing from the delivery steps index | 1,119.1 / 1,207.8 ms | 106.9 / 101.2 ms |
+| Head sheet missing later at the forge | 1,254.4 ms | 169.1 ms |
+
+The recovered cast used the original sheets. The first animated apprentice appeared after 1.83–1.88 seconds for the damaged delivery, compared with 0.56 seconds on intact resources. The later replacement briefly reached 1,560.2 MiB sampled RSS. Without `Resting.cells`, synchronous pauses took 1,509.8 and 1,621.2 ms. Loading the entire cast up front still took 1,461.9 and 1,235.4 ms to pause. Letting the still painting remain visible when a resident has no complete pose brought this to 59.2 and 9.7 ms with compact sheets. The two intact pauses were 69.9 and 10.2 ms. These limited samples do not establish worst-case latency.
+
+An earlier signed compact build also passed 100 paired offscreen launches, delayed callbacks, previews and dismissals in 159.3 seconds. Sampled active RSS peaked at 603.7 MiB. Detached RSS started at 114.5 MiB, peaked at 126.9 and ended at 126.7 MiB. This test preceded the damaged-resource changes.
 
 ## Remaining checks
 

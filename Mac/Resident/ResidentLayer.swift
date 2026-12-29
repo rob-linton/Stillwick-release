@@ -6,6 +6,7 @@ import QuartzCore
 final class ResidentLayer {
     struct Sprite {
         let layer: CALayer
+        let original: CGImage
         let pose: KeyPath<Delivery.Frame, Delivery.Pose>
         let sheet: Delivery.Sheet
     }
@@ -56,7 +57,7 @@ final class ResidentLayer {
         layer.contents = image
         layer.anchorPoint = sheet.anchor
         stage.addSublayer(layer)
-        sprites.append(Sprite(layer: layer, pose: pose, sheet: sheet))
+        sprites.append(Sprite(layer: layer, original: image, pose: pose, sheet: sheet))
     }
 
     func place(in parent: CALayer, above video: CALayer) {

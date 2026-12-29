@@ -81,15 +81,16 @@ struct DeliveryArt {
     let atlas, hair, head, steps, mask, bridgeMask, loaves, stair: CGImage
 
     // Decode bundled resources once off the presenter thread.
-    static func load(from bundle: Bundle) -> DeliveryArt? {
+    static func load(from bundle: Bundle, lazySheets: Bool = false) -> DeliveryArt? {
         func image(_ name: String) -> CGImage? {
             // ImageIO finishes a decode already in progress. Stop before
             // starting the next sheet when the final view has gone away.
             guard !Task.isCancelled, let url = bundle.url(forResource: name, withExtension: "png"),
                   let source = CGImageSourceCreateWithURL(url as CFURL, nil),
                   !Task.isCancelled else { return nil }
-            return CGImageSourceCreateImageAtIndex(source, 0,
-                [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+            let deferDecode = lazySheets && ["Apprentice", "Steps", "Head", "Hair"].contains(name)
+            let options = deferDecode ? [kCGImageSourceShouldCache: false] : [kCGImageSourceShouldCacheImmediately: true]
+            return CGImageSourceCreateImageAtIndex(source, 0, options as CFDictionary)
         }
         guard !Task.isCancelled, let url = bundle.url(forResource: "Delivery", withExtension: "json"),
               let bytes = try? Data(contentsOf: url), bytes.count <= 5 * 1024 * 1024,

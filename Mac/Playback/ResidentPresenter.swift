@@ -6,7 +6,7 @@ final class ResidentPresenter {
     private var frozen: RestingScene?
 
     func show(_ state: VillageState, panel: StreetPanel, images: CastArt, above video: CALayer) -> Int {
-        if stage == nil {
+        if stage?.images !== images {
             detach()
             stage = VillageStage(panel: panel, images: images)
             stage?.place(above: video)
