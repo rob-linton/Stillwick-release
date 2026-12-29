@@ -273,6 +273,12 @@ After the 70.2-second run above, [the test host](LiveRest.swift) paused both vie
 
 This was a muted, offscreen process at `7e47d55` on the M3 Pro. The Mac was locked. An independent launch stress test ran during part of the interval. The two samples do not count intermediate callbacks, measure physical footprint, or establish an energy budget for the installed system or the baseline Air.
 
+### One day of accelerated playback
+
+On 30 December 2026 the [long replay](Stage05/LongReplayTests.swift) ran 86,400 seconds of admitted time through a test clock. It cycled through all seven nonempty street layouts and skipped 30-second scheduling gaps and week-long pauses. Each ten-minute block ended in a save, a closed database and a new read. Every block matched an in-memory run with larger time steps. The 144 restarts reached day 121 at 06:00, with 947 full rounds and 2,843 transfers. Twelve comparisons matched every retained receipt against the reference history, including after compaction to the preceding 128 rounds. The test groups writes and uses a temporary ledger. It measures simulation correctness without real-time display or battery load.
+
+Three additional [recovery cases](Stage05/RecoveryTests.swift) exposed errors in deliberately inconsistent data. The writer had accepted a pickup one tick after an offer in a completed round and an edit to a previously saved pickup time. A corrupted interval also survived a reload in the oldest retained round. The corrected checks rejected all three and all 16 recovery cases passed. An isolated backup of the earlier installed village reopened at tick 36,576 and crossed another 200 round boundaries. The original saved state remained byte-identical.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
