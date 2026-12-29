@@ -117,6 +117,7 @@ struct HandoffTests {
             fallbacks.append($0)
         }
         orphan.request(streets)
+        try expiredSignals(root, agent.state)
         try wait("expiry") {
             orphan.renew()
             return !publisher.busy && stops == 2 && !fallbacks.isEmpty
@@ -135,6 +136,39 @@ struct HandoffTests {
         store.flush()
         try wait("stale write callback") { failed }
         return saved
+    }
+
+    /// A delayed signal can beat the host's next renew callback. Exercise
+    /// both the initial request and a confirmed read during the same timeout.
+    static func expiredSignals(_ root: URL, _ state: VillageState) throws {
+        let channel = "Stillwick.Test." + UUID().uuidString
+        let file = SceneFile(support: root.appendingPathComponent("Deadline"))
+        var tokens = [Int: UUID](), pulses = [UUID]()
+        let signals = SceneSignals(channel: channel, listen: [.request, .pulse]) { kind, ticket, layout in
+            if kind == .request { tokens[layout.rawValue] = ticket }
+            else { pulses.append(ticket) }
+        }
+        var active = [SceneEnvelope?](), pending = [SceneEnvelope?]()
+        let walking = SceneReader(file: file, channel: channel) { active.append($0) }
+        let waiting = SceneReader(file: file, channel: channel) { pending.append($0) }
+        walking.request(.east)
+        waiting.request(.west)
+        try wait("deadline requests") { tokens.count == 2 }
+        let first = SceneEnvelope(ticket: tokens[District.east.rawValue]!, issued: now, streets: .east, state: state)
+        try file.publish(first)
+        signals.send(.ready, first.ticket)
+        try wait("initial pulse") { active == [first] && pulses == [first.ticket] }
+
+        // The second file is fresh, but the request for it has expired.
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 1.86))
+        let late = SceneEnvelope(ticket: tokens[District.west.rawValue]!, issued: now, streets: .west, state: state)
+        try file.publish(late)
+        signals.send(.ack, first.ticket)
+        signals.send(.ready, late.ticket)
+        try wait("expired signals") { active.count == 2 && !pending.isEmpty }
+        walking.renew()
+        waiting.renew()
+        precondition(active == [first, nil] && pending == [nil] && pulses == [first.ticket])
     }
 
     static func lateReplies(_ root: URL, _ state: VillageState) throws {

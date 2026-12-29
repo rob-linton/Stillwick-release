@@ -4,7 +4,30 @@ import Foundation
 struct EngineTests {
     static let both: District = [.west,.east]
 
+    static func pickupHandoff() {
+        var state = VillageState(seed: 73, streets: .east)
+        state.advance(state.schedule.take - 1, streets: .east)
+        var owner = VillageAgent(state, streets: .east)
+        owner.start(1, streets: .east)
+        owner.update(1.01, pausing: true) // Pause after 0.6 tick.
+        precondition(owner.state == state && state.goods.stool == 4)
+
+        var saver = VillageAgent(owner.state, streets: .east)
+        owner.start(20, streets: .east)
+        saver.start(20, streets: .east)
+        var receipts = [Receipt]()
+        for (now, ticks) in [(20.01, 0), (20.02, 1), (20.5, 30)] {
+            let updates = owner.update(now)
+            let projected = saver.update(now)
+            precondition(owner.state == saver.state && updates == projected)
+            precondition(owner.state.elapsed == state.elapsed + ticks)
+            receipts += updates
+        }
+        precondition(receipts.map(\.event) == [.received] && owner.state.goods.forge == 4)
+    }
+
     static func main() throws {
+        pickupHandoff()
         var state = VillageState(seed: 71, streets: both)
         let id = state.village
         var host = VillageAgent(state, streets: both)

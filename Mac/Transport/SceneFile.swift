@@ -4,6 +4,7 @@ import Foundation
 /// One handoff, bound to the requesting presentation. Both version fields
 /// are decoded from the file so a missing field fails closed on upgrade.
 struct SceneEnvelope: Codable, Equatable {
+    static let lifetime: TimeInterval = 1.8
     private static let currentSchema = 1, currentArtwork = 5
     private let schema, artwork: Int
     let ticket: UUID
@@ -123,7 +124,7 @@ struct SceneFile {
         }
         let scene = try JSONDecoder().decode(SceneEnvelope.self, from: data)
         guard scene.valid, scene.ticket == ticket else { throw Failure.invalid }
-        guard now.isFinite, now >= scene.issued, now <= scene.issued + 1.8 else { throw Failure.expired }
+        guard now.isFinite, now >= scene.issued, now <= scene.issued + SceneEnvelope.lifetime else { throw Failure.expired }
         return scene
     }
 }

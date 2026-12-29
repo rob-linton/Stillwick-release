@@ -34,9 +34,12 @@ final class SceneReader {
 
     private func handle(_ kind: SceneSignals.Kind, _ token: UUID) {
         guard ticket == token else { return }
-        if kind == .revoke { fail(); return }
-        if kind == .ack && !pending {
-            confirmed = ProcessInfo.processInfo.systemUptime
+        // A queued reply can arrive after expiry but before the next
+        // eligible host callback. It cannot revive an expired generation.
+        let now = ProcessInfo.processInfo.systemUptime
+        guard kind != .revoke, now - confirmed < SceneEnvelope.lifetime else { fail(); return }
+        if kind == .ack && lastPulse > 0 {
+            confirmed = now
         } else if kind == .ready && pending {
             pending = false
             Task { [weak self, file] in
@@ -44,12 +47,14 @@ final class SceneReader {
                     try? file.read(ticket: token, now: ProcessInfo.processInfo.systemUptime)
                 }.value
                 guard let self, self.ticket == token else { return }
+                let received = ProcessInfo.processInfo.systemUptime
                 guard let scene, scene.streets == self.requested,
-                      ProcessInfo.processInfo.systemUptime - scene.issued < 1.8 else {
+                      received - self.confirmed < SceneEnvelope.lifetime,
+                      received - scene.issued < SceneEnvelope.lifetime else {
                     self.fail()
                     return
                 }
-                self.lastPulse = ProcessInfo.processInfo.systemUptime
+                self.lastPulse = received
                 self.signals.send(.pulse, token)
                 self.receive(scene)
             }
@@ -60,7 +65,7 @@ final class SceneReader {
     func renew() {
         guard let ticket else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        if now - confirmed >= 1.8 { fail(); return }
+        if now - confirmed >= SceneEnvelope.lifetime { fail(); return }
         if lastPulse > 0 && now - lastPulse >= 0.4 {
             lastPulse = now
             signals.send(.pulse, ticket)

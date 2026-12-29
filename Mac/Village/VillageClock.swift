@@ -26,8 +26,12 @@ struct VillageClock {
     }
 
     mutating func pause(_ now: TimeInterval) -> Int {
-        defer { origin = nil }
-        return sample(now)
+        let ticks = sample(now)
+        origin = nil
+        // Snapshots carry whole ticks. Resume at the same boundary as a
+        // fresh projection, even if a pickup is less than a tick away.
+        fraction = 0
+        return ticks
     }
 }
 

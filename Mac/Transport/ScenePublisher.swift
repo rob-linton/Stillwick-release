@@ -58,7 +58,7 @@ final class ScenePublisher {
         guard let scene = lease, ticket == scene.ticket else { return }
         if kind == .finish { revoke(at: now); return }
         guard published else { return }
-        guard kind == .pulse, now-last < 1.8, eligible(scene.streets) else { revoke(); return }
+        guard kind == .pulse, now-last < SceneEnvelope.lifetime, eligible(scene.streets) else { revoke(); return }
         confirmed = true
         arm(now)
         advance(scene, now, false)
@@ -67,8 +67,8 @@ final class ScenePublisher {
 
     private func arm(_ now: Double) {
         last = now
-        if let expiry { expiry.fireDate = Date(timeIntervalSinceNow: 1.8); return }
-        let timer = Timer(timeInterval: 1.8, repeats: false) { [weak self] _ in
+        if let expiry { expiry.fireDate = Date(timeIntervalSinceNow: SceneEnvelope.lifetime); return }
+        let timer = Timer(timeInterval: SceneEnvelope.lifetime, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.revoke() }
         }
         expiry = timer
@@ -83,7 +83,12 @@ final class ScenePublisher {
         published = false
         signals.send(.revoke, scene.ticket)
         // A missing stop pays only for the last confirmed visible interval.
-        if confirmed { advance(scene, min(stop ?? last, last + 1.8), true) }
+        if confirmed {
+            // A late finish can arrive ahead of an overdue expiry timer.
+            let end = stop ?? last
+            let current = end >= last && end < last + SceneEnvelope.lifetime
+            advance(scene, current ? end : last, true)
+        }
         confirmed = false
         NotificationCenter.default.post(name: Self.reservationChanged, object: self)
     }
