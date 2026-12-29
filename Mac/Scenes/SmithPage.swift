@@ -2,7 +2,7 @@ import Foundation
 
 /// Reuse one page across repeated hammer strokes and glances. The travelling
 /// page contains a complete out-and-back walk, including both turns.
-enum SmithPage: String, CaseIterable {
+enum SmithPage: String, GesturePage {
     case forge, exchange, doorway, visit
 
     var clips: [String] {

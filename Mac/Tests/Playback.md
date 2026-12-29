@@ -477,7 +477,7 @@ A second pair used [lossless PNG groups](../Tools/PackMotion.swift) made at buil
 
 The two walkers reached East in both trials. Active memory fell by about 85 MiB while CPU time rose. This single pair on the M3 Pro does not predict energy use on an Air. The footprint still exceeds the preliminary Air target.
 
-The two [native bundles](../../MAC.md) each occupied 552 MiB. The [drawing checks](Stage05/SmithPageTests.swift) matched all 208 unique cells, 1,008 street animation keys and 10,800 selections across the two-second lookahead. The [Metal comparison](Stage05/SmithPixels.swift) at 1× and 2× matched the original at all 8,940,446 pixels with any opacity across 420 pairs, including repeated cells. Hiding the actor changed 34,250 pixels across four controls. This covers static texture sampling. It cannot detect live frame pacing.
+The two [native bundles](../../MAC.md) each occupied 552 MiB. The [drawing checks](Stage05/SmithPageTests.swift) matched all 208 unique cells, 1,008 street animation keys and 10,800 selections across the two-second lookahead. The [Metal comparison](Stage05/GesturePixels.swift) at 1× and 2× matched the original at all 8,940,446 pixels with any opacity across 420 pairs, including repeated cells. Hiding the actor changed 34,250 pixels across four controls. This covers static texture sampling. It cannot detect live frame pacing.
 
 In a separate muted ten-pause run, actors were ready in 0.45–0.50 seconds. Median synchronous pause was 14.5 ms and the longest took 58.8 ms. The two-view continuity test paused at tick 768, expired at 799 and reopened the ledger at 823. The three-view run resumed at tick 1,449 and matched replay at tick 9,563 with eight rolls received. These tests used disposable saves.
 
@@ -549,6 +549,31 @@ The [row check](../Tools/MotionBorders.swift) restored even the omitted pixels a
 Across 76 pages the build retained 339,186,482 of 427,877,154 source cell pixels, excluding grid padding. Both signed bundles passed the native test suite. Four separate players recovered the same ledger after dismissal, a lost connection and a companion exit. Observed hold ticks were 755, 779, 804 and 860 with four rolls at the forge. Ten two-view starts took 0.44–0.48 seconds to become ready. Median synchronous pause was 13.5 ms and the longest was 61.1 ms. Muted remote windows passed their sizing, movement and dismissal checks. Three projected streets matched the reference through tick 9,560 with eight rolls. Both outer streets had visitors simultaneously in 56 of 562 samples.
 
 The saver passed another 100 [two-stage launches](LiveCycles.swift) in 150.3 seconds, including five size swaps. Sampled active RSS peaked at 396.3 MiB. At 380 ms after dismissal RSS was 114.4 MiB at the first cycle, 127.3 MiB at the last and at most 127.5 MiB. These AppKit windows were offscreen. The installed host still needs a separate run.
+
+### Drawing the calico on demand
+
+The [cell checks](Stage05/GestureSheetTests.swift) covered all 299 calico drawings and rejected a complete grid with one wrong index. Advancing the lookahead from tick 329 to 330 requested only the new Calico movement sheet. Cancelling that load suppressed its callback. A second trial isolated recovery for the damaged sheet against the same valid control. The [timing checks](Stage05/CalicoPageTests.swift) examined 21,600 consecutive ticks across four laps. A returning market held the correct pose while the new sheet loaded. The mirrored return walk resumed 24 ticks into its stride, with all 48 paw keys aligned to the travel animation. The [Metal comparison](Stage05/GesturePixels.swift) matched the original at every one of 1,997,819 pixels with any opacity across 602 calico pairs at 1× and 2×. Three hidden controls changed 4,407 pixels. The smith remained an exact match and the apprentice's largest channel difference remained 3/255.
+
+Two pairs of trials on 30 December 2026 used the same optimised test player, seed 71 and two muted offscreen windows on the M3 Pro. The 1728 × 1117 market and 3440 × 1440 East were active for 120.7 seconds in each run. The order below alternates which version runs first in each pair. The first two minutes included a complete 90-second cat cycle, both walkers on East and 442 samples after warm-up. All four trials reached tick 7,226 or 7,227 without a late cat sheet or a fallback to the original cast.
+
+| Measurement | Single sheet 1 | Three sheets 1 | Three sheets 2 | Single sheet 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Median active physical footprint, MiB | 254.0 | 233.5 | 232.6 | 254.2 |
+| 90th percentile, MiB | 390.5 | 370.6 | 370.0 | 390.2 |
+| 99th percentile, MiB | 397.3 | 378.5 | 376.7 | 396.7 |
+| Sampled peak RSS, MiB | 412.8 | 390.2 | 389.1 | 411.8 |
+| Peak physical footprint through pause, MiB | 407.2 | 387.5 | 386.8 | 407.2 |
+| CPU time including startup, seconds | 10.03 | 10.37 | 10.29 | 10.35 |
+| CPU after warm-up, share of one core | 8.07% | 8.39% | 8.31% | 8.34% |
+| Synchronous pause, ms | 56.8 | 56.0 | 57.9 | 56.5 |
+| Physical footprint after five seconds paused, MiB | 92.9 | 94.4 | 93.6 | 92.8 |
+| Physical footprint after detachment, MiB | 76.3 | 77.2 | 76.3 | 76.4 |
+
+Splitting the cat's sheet reduced the median by 20.5 and 21.6 MiB. It adds 3.1 MiB to each bundle. CPU time rose in the first pair and fell slightly in the second. The median is below 250 MiB in these two runs, while the 90th percentile is about 370 MiB in both. These are process measurements. They exclude WindowServer and separate decoder services. They do not establish steady memory usage or energy consumption on the baseline Air.
+
+The signed app and saver passed the native suite. With four separate players the writer paused at ticks 753, 777, 801 and 857 after dismissal, a lost connection, companion shutdown and restart. All four had one delivery at the forge. Ten starts took 0.41–0.46 seconds to become ready. Median synchronous pause was 12.5 ms and the longest took 56.3 ms. The projection and muted remote-window tests passed. At zero player volume the market produced 256 ms of nonzero PCM in each sample before pause, after resume and after a natural loop. The two-second hold had no audio tap callbacks.
+
+Three projected streets matched the reference through tick 9,559 with eight rolls delivered. The two outer streets had visitors simultaneously in 56 of 561 samples. The [saver test](LiveCycles.swift) completed 100 paired launches in 149.1 seconds, with five size swaps, four interrupted preparations and no active playback in the preview. Sampled active RSS peaked at 375.9 MiB. At 380 ms after dismissal it was 114.7 MiB after the first launch, 123.8 MiB after the last and at most 124.1 MiB across all launches. The tests ran offscreen. The installed host and audible playback still need a test with both updated components.
 
 ## Remaining checks
 

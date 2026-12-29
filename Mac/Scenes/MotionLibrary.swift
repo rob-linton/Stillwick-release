@@ -6,23 +6,28 @@ final class MotionLibrary {
     private enum Request: Hashable {
         case apprentice(MotionKey)
         case smith(SmithPage)
+        case calico(CalicoPage)
     }
 
     private enum Page {
         case apprentice(MotionAtlas)
-        case smith(MotionAtlas.Sheet)
+        case gesture(MotionAtlas.Sheet)
     }
 
     private struct Source {
         let root: URL
         let art: DeliveryArt
-        let smith: SmithPages?
+        let smith: GesturePages<SmithPage>?
+        let calico: GesturePages<CalicoPage>?
         let plan: MotionPlan
 
         func required(_ state: VillageState, panels: Set<StreetPanel>) -> [Request] {
             var result = plan.required(state, visible: panels).map(Request.apprentice)
             if smith != nil {
                 result += SmithPage.required(state, visible: panels).map(Request.smith)
+            }
+            if calico != nil {
+                result += CalicoPage.required(state, visible: panels).map(Request.calico)
             }
             return result
         }
@@ -32,12 +37,15 @@ final class MotionLibrary {
             case .apprentice(let key):
                 return MotionAtlas(root: root, key: key, art: art).map(Page.apprentice)
             case .smith(let page):
-                return smith?.load(page).map(Page.smith)
+                return smith?.load(page).map(Page.gesture)
+            case .calico(let page):
+                return calico?.load(page).map(Page.gesture)
             }
         }
     }
     private let source: Source
     var packsSmith: Bool { source.smith != nil }
+    var packsCalico: Bool { source.calico != nil }
     private var needed: [Request]
     private var sheets = [Request: Page]()
     private(set) var needsOriginals = false
@@ -45,8 +53,9 @@ final class MotionLibrary {
     private var work: Task<Page?, Never>?
     private var loading: Request?
 
-    init(root: URL, art: DeliveryArt, state: VillageState, panels: Set<StreetPanel>, smith: SmithPages? = nil) {
-        source = Source(root: root, art: art, smith: smith, plan: MotionPlan(route: art.route))
+    init(root: URL, art: DeliveryArt, state: VillageState, panels: Set<StreetPanel>,
+         smith: GesturePages<SmithPage>? = nil, calico: GesturePages<CalicoPage>? = nil) {
+        source = Source(root: root, art: art, smith: smith, calico: calico, plan: MotionPlan(route: art.route))
         needed = source.required(state, panels: panels)
         for key in needed where !Task.isCancelled && !needsOriginals {
             store(source.load(key), for: key)
@@ -119,7 +128,12 @@ final class MotionLibrary {
     }
 
     @MainActor func smith(_ key: SmithPage) -> MotionAtlas.Sheet? {
-        guard case let .smith(page) = select(.smith(key)) else { return nil }
+        guard case let .gesture(page) = select(.smith(key)) else { return nil }
+        return page
+    }
+
+    @MainActor func calico(_ key: CalicoPage) -> MotionAtlas.Sheet? {
+        guard case let .gesture(page) = select(.calico(key)) else { return nil }
         return page
     }
 

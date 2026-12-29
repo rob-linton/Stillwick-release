@@ -14,7 +14,7 @@ bash Build-Stillwick.command
 
 This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Quit any running copy before rebuilding.
 
-The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice and smith took about 248 MiB per bundle, bringing each to roughly 547 MiB.
+The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB.
 
 ## See the animation
 
@@ -66,7 +66,7 @@ For focused checks without opening visible windows, choose one mode.
 
 | Command | Check |
 | --- | --- |
-| `bash Mac/test-live.sh --motion-pixels` | Compare original and compact drawings on an offscreen Metal target. Check three apprentice poses per movement at three scales and all 208 smith drawings at two scales. Each group includes a hidden-actor control. Requires mains power. |
+| `bash Mac/test-live.sh --motion-pixels` | Compare original and compact drawings on an offscreen Metal target. Check three apprentice poses per movement at three scales and all 208 smith and 299 calico drawings at two scales. Each group includes a hidden-actor control. Requires mains power. |
 | `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, process RSS, physical footprint, CPU time, synchronous pause duration and a frozen calendar. |
 | `bash Mac/test-live.sh --pauses` | Pause and resume ten times with the same offscreen windows and muted players. Check fresh actors, stopped clocks, release of the drawing sheets and synchronous pause times. |
 | `bash Mac/test-live.sh --rest` | Extend the village trace with ten minutes at rest. Sample process CPU time, wakeup counters, movie positions, animation keys, memory and village state on each side of a single wait. |

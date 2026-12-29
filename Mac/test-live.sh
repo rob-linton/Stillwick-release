@@ -13,7 +13,7 @@ done
 if [[ "$*" == "--motion-pixels" ]]; then
     xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -O \
         Mac/Shared/{StreetPanel,PowerPolicy}.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
-        Mac/Tests/Stage05/{MotionTarget,MotionPixels,SmithPixels}.swift -o "$tmp/MotionPixels"
+        Mac/Tests/Stage05/{MotionTarget,MotionPixels,GesturePixels}.swift -o "$tmp/MotionPixels"
     "$tmp/MotionPixels" "$PWD/Build/Stillwick.app"
     exit
 fi

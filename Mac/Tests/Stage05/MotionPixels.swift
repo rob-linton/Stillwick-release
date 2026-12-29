@@ -52,7 +52,7 @@ import AppKit
         print("Original and compact", results)
         guard control.changed == 0, missing.samples == 19 * 3, results.large == 0,
               results.samples == 19 * 3 * scales.count else { exit(EXIT_FAILURE) }
-        compareSmith(bundle, images: images, target: target)
+        compareGestures(bundle, images: images, target: target)
     }
 
     private static func check(_ run: WalkingPath.Run, key: MotionKey, images: CastArt,

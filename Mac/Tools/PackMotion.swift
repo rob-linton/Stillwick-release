@@ -54,35 +54,38 @@ import ImageIO
                 print("Verified \(packs.count) movement sheets for \(name)")
             }
         }
-        let smith = output.appendingPathComponent("Smith", isDirectory: true)
-        try FileManager.default.createDirectory(at: smith, withIntermediateDirectories: true)
-        try packSmith(input: input, to: smith)
+        try gestures("Smith", pages: SmithPage.allCases, count: 208, input: input, output: output)
+        // The last slot in the cat's 15 × 20 source grid is empty.
+        try gestures("Calico", pages: CalicoPage.allCases, count: 299, input: input, output: output)
     }
 
-    private static func packSmith(input: URL, to output: URL) throws {
-        struct Index: Decodable {
-            struct Clip: Decodable { let cells: [Int] }
-            let clips: [String: Clip]
-        }
-        let data = try Data(contentsOf: input.appendingPathComponent("Smith.json"))
+    private struct GestureIndex: Decodable {
+        struct Clip: Decodable { let cells: [Int] }
+        let clips: [String: Clip]
+    }
+
+    private static func gestures(_ actor: String, pages: [some GesturePage], count: Int,
+                                 input: URL, output: URL) throws {
+        let data = try Data(contentsOf: input.appendingPathComponent(actor + ".json"))
         let sheet = try JSONDecoder().decode(Delivery.Sheet.self, from: data)
-        let index = try JSONDecoder().decode(Index.self, from: data)
-        let source = try decode(input.appendingPathComponent("Smith.png"))
-        guard sheet.valid && source.width % sheet.columns == 0 && source.height % sheet.rows == 0 else {
-            throw Failure.invalid("Smith")
-        }
+        let index = try JSONDecoder().decode(GestureIndex.self, from: data)
+        let source = try decode(input.appendingPathComponent(actor + ".png"))
+        guard sheet.valid, source.width % sheet.columns == 0, source.height % sheet.rows == 0,
+              Set(index.clips.keys) == Set(pages.flatMap(\.clips)) else { throw Failure.invalid(actor) }
+        let directory = output.appendingPathComponent(actor, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var covered = Set<Int>()
-        for page in SmithPage.allCases {
+        for page in pages {
             var ids = Set<Int>()
             for name in page.clips {
                 guard let clip = index.clips[name], !clip.cells.isEmpty else { throw Failure.invalid(name) }
                 ids.formUnion(clip.cells)
             }
-            try write(source, sheet: sheet, cells: ids.sorted(), to: output.appendingPathComponent(page.rawValue))
+            try write(source, sheet: sheet, cells: ids.sorted(), to: directory.appendingPathComponent(page.rawValue))
             covered.formUnion(ids)
         }
-        guard covered.count == sheet.columns * sheet.rows else { throw Failure.invalid("Missing smith cells") }
-        print("Verified", covered.count, "smith drawings across", SmithPage.allCases.count, "sheets")
+        guard covered == Set(0..<count) else { throw Failure.invalid("Missing \(actor) cells") }
+        print("Verified", covered.count, actor, "drawings across", pages.count, "sheets")
     }
 
     static func movements(_ route: Delivery) throws -> [Pack] {

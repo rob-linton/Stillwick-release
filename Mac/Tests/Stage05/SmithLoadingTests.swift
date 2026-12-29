@@ -16,7 +16,7 @@ enum SmithLoadingTests {
         state.advance(state.schedule.spans[0].end - 1, streets: .east)
         let span = state.schedule.activity(at: state.phase)
         let run = WalkingPath(activity: span, panel: .market, route: images.art.route, trip: nil).runs[0]
-        let smith = SmithPages(smith: images.smith, root: root.appendingPathComponent("Smith"))
+        let smith = GesturePages<SmithPage>(book: images.smith, root: root.appendingPathComponent("Smith"))
         let library = MotionLibrary(root: temporary, art: images.art, state: state, panels: [.east], smith: smith)
         var complete = false
         library.update(state, panels: [.market]) {

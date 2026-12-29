@@ -24,17 +24,21 @@ final class CastArt {
     init?(bundle: Bundle, state: VillageState? = nil, panels: Set<StreetPanel> = []) {
         let pages = state == nil ? nil : bundle.url(forResource: "MotionPages", withExtension: nil)
         let smithClips = Set(SmithPage.allCases.flatMap(\.clips))
+        let catClips = Set(CalicoPage.allCases.flatMap(\.clips))
+        // Older resource sets have movement pages for people only.
+        let catRoot = pages == nil ? nil : bundle.url(forResource: "Calico", withExtension: nil,
+                                                       subdirectory: "MotionPages")
         guard !Task.isCancelled, let art = DeliveryArt.load(from: bundle, lazySheets: pages != nil), art.route.fps == VillageClock.rate,
               art.route.frames.count == 4442, !Task.isCancelled,
               let smith = SpriteBook("Smith", in: bundle, requiring: smithClips, lazy: pages != nil),
               !Task.isCancelled,
-              let cat = SpriteBook("Calico", in: bundle, requiring: [
-                  "watch","rest","startle","groom","rise","walk","sit","turn","lie","nap","wake"
-              ]), !Task.isCancelled else { return nil }
+              let cat = SpriteBook("Calico", in: bundle, requiring: catClips, lazy: catRoot != nil),
+              !Task.isCancelled else { return nil }
         self.art = art
         if let pages, let state {
-            let source = SmithPages(smith: smith, root: pages.appendingPathComponent("Smith", isDirectory: true))
-            motion = MotionLibrary(root: pages, art: art, state: state, panels: panels, smith: source)
+            let forge = GesturePages<SmithPage>(book: smith, root: pages.appendingPathComponent("Smith"))
+            let wall = catRoot.map { GesturePages<CalicoPage>(book: cat, root: $0) }
+            motion = MotionLibrary(root: pages, art: art, state: state, panels: panels, smith: forge, calico: wall)
         } else { motion = nil }
         guard !Task.isCancelled else { return nil }
         self.smith = smith

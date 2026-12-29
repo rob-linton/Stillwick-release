@@ -78,18 +78,27 @@ final class VillageStage {
         }
         walker.tray.opacity = state.goods.stool == 0 ? 0 : 1
         if plan.take > state.phase { delay = min(delay, plan.take - state.phase) }
+        // Keep just the current pose until a late page arrives. Do not
+        // latch a new cycle until we can animate it from the current tick.
+        func show(_ actor: GestureLayer, _ gesture: Gesture, at tick: Int, cycle: Int,
+                  packed: Bool, select: () -> MotionAtlas.Sheet?) {
+            let page = moving && packed ? select() : nil
+            let waiting = moving && packed && page == nil
+            actor.show(gesture, at: tick, cycle: cycle, moving: moving && !waiting, page: page)
+            if waiting { RestingScene.hold([actor.sprite], images: images) }
+        }
         let work = Workshop.action(state)
+        let library = images.motion
         if let smith {
-            let library = images.motion
-            let compact = moving && library?.packsSmith == true
-            let page = compact ? library?.smith(.market(work, schedule: plan)) : nil
-            let waiting = compact && page == nil
-            smith.show(work, at: state.phase, cycle: state.round, moving: moving && !waiting, page: page)
-            if waiting { RestingScene.hold([smith.sprite], images: images) }
+            show(smith, work, at: state.phase, cycle: state.round, packed: library?.packsSmith == true) {
+                library?.smith(.market(work, schedule: plan))
+            }
         }
         let lap = state.elapsed / Calico.period, time = state.elapsed % Calico.period
-        if let pose = Calico.actions(seed: state.seed, lap: lap).first(where: { $0.end > time }) {
-            cat?.show(pose, at: time, cycle: lap, moving: moving)
+        if let cat, let pose = Calico.actions(seed: state.seed, lap: lap).first(where: { $0.end > time }) {
+            show(cat, pose, at: time, cycle: lap, packed: library?.packsCalico == true) {
+                library?.calico(.page(for: pose))
+            }
             delay = min(delay, pose.end - time)
         }
         return min(delay, work.end - state.phase)

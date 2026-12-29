@@ -1,10 +1,25 @@
 import AppKit
 
 extension MotionPixels {
+    static func compareGestures(_ bundle: Bundle, images: CastArt, target: MotionTarget) {
+        let plan = VillageState(seed: 1, streets: [.east, .west]).schedule
+        let away = plan.smithAway.lowerBound
+        compare("Smith", bundle, target, book: images.smith, count: 208, samples: 420,
+                visits: [(SmithPage.forge, 0), (.exchange, plan.take), (.doorway, away), (.visit, away)]) {
+            $0.smith($1)
+        }
+        let nap = Calico.actions(seed: 1, lap: 0).first { $0.clip == "nap" }!
+        compare("Calico", bundle, target, book: images.cat, count: 299, samples: 602,
+                visits: [(CalicoPage.watch, 0), (.move, 450), (.sleep, nap.start)]) {
+            $0.calico($1)
+        }
+    }
+
     /// Compare the complete extent of each drawing. The 1× and 2×
     /// placements both fit in the 512-pixel square target.
-    static func compareSmith(_ bundle: Bundle, images: CastArt, target: MotionTarget) {
-        let book = images.smith
+    private static func compare<Key>(_ label: String, _ bundle: Bundle, _ target: MotionTarget,
+                                     book: SpriteBook, count: Int, samples: Int, visits: [(Key, Int)],
+                                     pageAt: (MotionLibrary, Key) -> MotionAtlas.Sheet?) {
         let frame = book.sheet.bounds(size: 160)
         let center = CGPoint(x: frame.midX, y: frame.midY)
         precondition(max(frame.width, frame.height) * 2 <= 512)
@@ -16,13 +31,13 @@ extension MotionPixels {
         var results = Difference(), control = Difference(), missing = Difference()
         var seen = Set<Int>()
         var state = VillageState(seed: 1, streets: [.east, .west])
-        let plan = state.schedule
-        for (key, tick) in [(SmithPage.forge, 0), (.exchange, plan.take),
-                            (.doorway, plan.smithAway.lowerBound), (.visit, plan.smithAway.lowerBound)] {
-            state.advance(tick - state.phase, streets: [.east, .west])
+        for (key, tick) in visits {
+            state.advance(tick - state.elapsed, streets: [.east, .west])
             autoreleasepool {
                 guard let cast = CastArt.prepared(bundle: bundle, state: state, panels: Set(StreetPanel.allCases)),
-                      let page = cast.motion?.smith(key) else { fatalError("Missing smith drawings") }
+                      let library = cast.motion, let page = pageAt(library, key) else {
+                    fatalError("Missing \(label) drawings")
+                }
                 let before = missing.large
                 for id in page.rects.keys.sorted() {
                     guard PowerPolicy.permitsMotion else { exit(EXIT_FAILURE) }
@@ -48,12 +63,13 @@ extension MotionPixels {
                         }
                     }
                 }
-                precondition(missing.large > before, "Invisible smith page")
+                precondition(missing.large > before, "Invisible \(label) page")
             }
         }
-        print("Smith repeated original", control)
-        print("Smith hidden control", missing)
-        print("Smith full and compact", results, "unique cells", seen.count)
-        guard control.changed == 0 && seen.count == 208 && results.large == 0 else { exit(EXIT_FAILURE) }
+        print(label, "repeated original", control)
+        print(label, "hidden control", missing)
+        print(label, "full and compact", results, "unique cells", seen.count)
+        guard control.changed == 0, seen == Set(0..<count),
+              results.samples == samples, results.changed == 0 else { exit(EXIT_FAILURE) }
     }
 }

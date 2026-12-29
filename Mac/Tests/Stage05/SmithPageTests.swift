@@ -19,7 +19,7 @@ enum SmithPageTests {
                     let work = Workshop.action(state)
                     let key = SmithPage.market(work, schedule: plan)
                     guard let page = library.smith(key) else { throw Issue.market }
-                    check(page, key: key, in: images, cells: &ids)
+                    GestureSheetTests.check(page, clips: key.clips, book: images.smith, in: images, cells: &ids)
                     let forge = GestureLayer("Smith", images.smith, z: 0.5)
                     forge.show(work, at: tick, cycle: state.round, moving: true, page: page)
                     let pose = images.smith.sample(work, at: tick)
@@ -40,7 +40,8 @@ enum SmithPageTests {
 
                     if tick > plan.smithAway.lowerBound {
                         guard let visiting = library.smith(.visit) else { throw Issue.street }
-                        check(visiting, key: .visit, in: images, cells: &ids)
+                        GestureSheetTests.check(visiting, clips: SmithPage.visit.clips, book: images.smith,
+                                                in: images, cells: &ids)
                         keys += checkTrip(wing, state: state, page: visiting, images: images)
                     }
                 }
@@ -51,40 +52,6 @@ enum SmithPageTests {
         print("All", ids.count, "smith cells and", keys, "visit keys matched,", predicates, "lookahead checks")
     }
     private enum Issue: Error { case art, market, street }
-
-    /// Compare bytes using the original cell ID, with an independent
-    /// conversion from the normalised lower-left origin to top-down rows.
-    private static func check(_ page: MotionAtlas.Sheet, key: SmithPage, in images: CastArt,
-                              cells: inout Set<Int>) {
-        let smith = images.smith
-        let expected = Set(key.clips.flatMap { smith.clips[$0]!.cells })
-        precondition(Set(page.rects.keys) == expected)
-        let image = page.image
-        let destination = CGContext(data: nil, width: image.width, height: image.height,
-            bitsPerComponent: 8, bytesPerRow: 0, space: smith.image.colorSpace!,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        destination.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        let packed = destination.data!
-        let w = smith.image.width / smith.sheet.columns, h = smith.image.height / smith.sheet.rows
-        for id in expected {
-            let rect = page.rects[id]!
-            let x = Int((rect.minX * CGFloat(image.width)).rounded())
-            let y = Int(((1 - rect.maxY) * CGFloat(image.height)).rounded())
-            precondition(x >= 0 && x + w <= image.width && y >= 0 && y + h <= image.height)
-            precondition(abs(rect.width * CGFloat(image.width) - CGFloat(w)) < 1e-6)
-            precondition(abs(rect.height * CGFloat(image.height) - CGFloat(h)) < 1e-6)
-            let cell = images.restingCell(smith.image, rect: smith.sheet.rect(id))!
-            let bytes = cell.dataProvider!.data!
-            let original = CFDataGetBytePtr(bytes)!
-            for row in 0..<h {
-                let start = (y + row) * destination.bytesPerRow + x * 4
-                precondition(memcmp(packed + start, original + row * cell.bytesPerRow, w * 4) == 0)
-            }
-            withExtendedLifetime(bytes) {}
-            cells.insert(id)
-        }
-        withExtendedLifetime(destination) {}
-    }
 
     private static func checkTrip(_ wing: StreetPanel, state: VillageState, page: MotionAtlas.Sheet,
                                   images: CastArt) -> Int {

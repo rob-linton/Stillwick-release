@@ -268,6 +268,8 @@ enum MotionTests {
         try await interruptedLoad(bundle)
         try await missingPrefetch(images)
         try SmithPageTests.check(bundle)
+        try await GestureSheetTests.calico(images, root: root)
+        try await CalicoPageTests.check(bundle)
         try await SmithLoadingTests.visit(bundle)
         guard try await SmithLoadingTests.priority(images, root: root) else {
             fatalError("Scheduled a future movement before a waiting resident")
