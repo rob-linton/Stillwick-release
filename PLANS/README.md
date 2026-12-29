@@ -1,6 +1,6 @@
 # Stillwick development plan
 
-[Project overview](../README.md) · [Sound preview](../Stillwick.html) · [Research](08-research.md)
+[Design guide](../DESIGN.md) · [Project overview](../README.md) · [Sound preview](../Stillwick.html) · [Research](08-research.md)
 
 The first milestone is a small, **measurably quiet** village on an 8 GB M1 MacBook Air. Time limits, device profiles and model sizes below are proposed starting points. Record measurements against the actual hardware and macOS build before describing a configuration as supported.
 

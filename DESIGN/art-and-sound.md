@@ -1,0 +1,26 @@
+# Art, motion and sound
+
+[Design guide](../DESIGN.md) · [Art and sound plan](../PLANS/06-art-and-sound.md)
+
+## Visual references
+
+| Reference | What to carry forward |
+| --- | --- |
+| [Skygarden](https://github.com/rob-linton/Stillwick/blob/d46d30336cc6e45758e66ccd6fdde83ce2e336a8/Motion/sky.jpg) | Lead reference for the Japanese rooflines, copper steam works, elevated railway, treehouse station and floating garden. Keep the market street clear below. |
+| [Ink study](../ASSETS/market-study.png) | Fine pen lines, delicate washes, balconies, roof tiles and tiny workshop fittings reward a closer look. |
+| [The Morning Post](../ASSETS/market.png) | Place customers and workers so a glance, a gesture and an exchange of goods are readable across the square. |
+| [The Last Delivery](../ASSETS/market-dusk.png) | Keep landmarks recognisable as the hills cool, lamps come on and shopkeepers go home. |
+
+Rob’s touchstones are the warmth of Studio Ghibli and the improbable machinery of *Howl’s Moving Castle*. Give Stillwick its own buildings, inventions, characters and stories. Let an extraordinary device do an ordinary job. A glass lift can bring tea to the upper balcony.
+
+## Compose from the street out
+
+Draw the route before adding buildings. Follow the paving from a foreground stall across the bridge, up steps and into narrow lanes. Reduce contrast, detail and scale in the distance. Fill the frame while leaving clear paths for workers and processions. A tree can shade a seat or support a shop. Keep the town visible through the branches.
+
+## Give the scene a rhythm
+
+Link the engine’s piston to its crank and mesh the gears. Space out chimney breaths, flights of birds and gusts that catch cloth or petals. Leave moments when only the wheel and water move. Keep these effects independently adjustable and inexpensive to play.
+
+**Working decisions.** The [animated study](https://github.com/rob-linton/Stillwick/tree/d46d30336cc6e45758e66ccd6fdde83ce2e336a8/Motion) sets quiet machinery, steam and occasional glass wind bells behind [morning birds and water](../ASSETS/Stillwick-Morning.mp3). By [dusk](../ASSETS/Stillwick-Dusk.mp3), let the water dominate. This mix uses neither voices nor music.
+
+**Review.** Watch twice at desktop size. Can you trace a route into the distance, tell what the machinery does and hear breathing room between calls? Listen across the loop boundary for clicks or an obvious restart.

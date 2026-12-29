@@ -2,6 +2,8 @@
 
 *A village that wakes when your Mac rests.*
 
+[Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
+
 ## Skygarden at work
 
 [![The workshop, mill and floating garden at sunrise](Motion/sky.jpg)](Motion/Skygarden.mp4)
