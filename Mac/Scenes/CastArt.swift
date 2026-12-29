@@ -10,13 +10,13 @@ final class CastArt {
     private var trips: [StreetPanel: StreetJourney] = [:]
 
     init?(bundle: Bundle) {
-        guard let art = DeliveryArt.load(from: bundle), art.route.fps == VillageClock.rate,
-              art.route.frames.count == 4442,
+        guard !Task.isCancelled, let art = DeliveryArt.load(from: bundle), art.route.fps == VillageClock.rate,
+              art.route.frames.count == 4442, !Task.isCancelled,
               let smith = SpriteBook("Smith", in: bundle, requiring: ["rest","work","watch","greet","receive",
-                      "walk","turn","stand","vacant","depart","arrive"]),
+                      "walk","turn","stand","vacant","depart","arrive"]), !Task.isCancelled,
               let cat = SpriteBook("Calico", in: bundle, requiring: [
                   "watch","rest","startle","groom","rise","walk","sit","turn","lie","nap","wake"
-              ]) else { return nil }
+              ]), !Task.isCancelled else { return nil }
         self.art = art
         self.smith = smith
         self.cat = cat
