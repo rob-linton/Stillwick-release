@@ -374,6 +374,21 @@ The [owner test](Stage05/OwnerTests.swift) reproduced a lost presentation by rep
 
 The same test held the first publisher's file queue while closing it, then opened a second publisher on the same temporary path. Before the shutdown fix, the delayed file replaced the second publisher's scene. With the queue drained on close, the replacement scene was readable and only its request received a ready message. This was a controlled test of two publishers in one process.
 
+### Active drawing memory
+
+On 30 December 2026 a disposable build replaced only the apprentice's torso PNG at runtime with a read-only, memory-mapped BGRA sheet. The rows were aligned to 64 bytes. Drawing both versions into the same premultiplied RGBA format gave identical results at all 66,437,712 pixels. The additional file occupied 266,010,624 bytes. These are separate, muted two-panel runs of the same instrumented host on the locked M3 Pro.
+
+| Test process | PNG control | Mapped torso |
+| --- | ---: | ---: |
+| Active interval | 70.0 s | 70.8 s |
+| Median active physical footprint | 1,139.0 MiB | 1,390.8 MiB |
+| Sampled peak active RSS | 1,296.7 MiB | 1,751.4 MiB |
+| Peak physical footprint through pause | 1,154.2 MiB | 1,644.0 MiB |
+| Physical footprint one second after pause | 88.8 MiB | 341.1 MiB |
+| Physical footprint one second after detaching | 71.9 MiB | 323.7 MiB |
+
+Both traces showed the apprentice and smith on East and a frozen clock during the four-second rest. The mapped version used more memory through detachment. The working build keeps the PNGs. These observations do not identify which subsystem retained the additional storage or measure system-wide energy.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
