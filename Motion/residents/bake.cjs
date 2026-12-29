@@ -5,8 +5,8 @@ const {build}=require('./atlas.cjs');
 const visibility=require('./occlusion.cjs');
 const bread=require('./bread.cjs');
 const stone=require('./stone.cjs');
-const {atlas,steps,heads,manifest}=build();
-for(const [name,image] of [['Apprentice',atlas],['Steps',steps],['Head',heads],['MarketMask',visibility()],
+const {atlas,steps,heads,hair,manifest}=build();
+for(const [name,image] of [['Apprentice',atlas],['Steps',steps],['Head',heads],['Hair',hair],['MarketMask',visibility()],
   ['BridgeMask',visibility(true)],['Loaves',bread()],['StepsStone',stone()]]){
   writeFileSync(join(__dirname,name+'.png'),image.toBuffer('image/png'));
   console.log(name,image.width,'×',image.height);

@@ -7,17 +7,17 @@ extension ResidentProbe {
     static func checkFrames(_ layer: ResidentLayer, _ art: DeliveryArt) {
         let stage = layer.stage, route = art.route, frames = route.frames
         let rate = Double(route.fps), count = frames.count
-        let parts = Array(stage.sublayers!.suffix(4))
+        let sheets = [route.legs, route.legs, route.body, route.hair, route.heads]
+        let textures = [art.steps, art.steps, art.atlas, art.hair, art.head]
+        let parts = Array(stage.sublayers!.suffix(sheets.count))
         let start = parts[0].animation(forKey: "walk")!.beginTime
         let tray = stage.sublayers!.first { $0.name == "Stillwick.Loaves" }!
-        let sheets = [route.legs, route.legs, route.body, route.heads]
-        let textures = [art.steps, art.steps, art.atlas, art.head]
         let markers = [route.bridge.enter, route.bridge.leave, route.tray.arrives, route.tray.clears]
         var samples = 0
 
         func poses(_ frame: Delivery.Frame) -> [Delivery.Pose] {
             let legs = frame.facing > 0 ? [frame.far, frame.near] : [frame.near, frame.far]
-            return legs + [frame.torso, frame.head]
+            return legs + [frame.torso, frame.hair, frame.head]
         }
 
         func sample(_ tick: Int, at t: CGFloat) {
@@ -25,7 +25,7 @@ extension ResidentProbe {
             let offset = elapsed.truncatingRemainder(dividingBy: route.duration)
             let now = frames[tick % count], next = frames[(tick + 1) % count]
             let current = poses(now), future = poses(next)
-            let order: [CGFloat] = [now.facing > 0 ? 0 : 0.5, 0, 1, 2]
+            let order: [CGFloat] = [now.facing > 0 ? 0 : 0.5, 0, 1, 1.5, 2]
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             stage.speed = 0

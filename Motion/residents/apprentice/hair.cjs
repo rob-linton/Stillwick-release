@@ -41,19 +41,6 @@ function crown(c,sway,tendril=1) {
   c.restore();
 }
 
-function bun(c,x,y,sway) {
-  c.save();
-  c.translate(x,y+.58*sway);
-  c.rotate(-.075*sway);
-  paint(c,'M-7 3 Q-10 1 -8 -3 Q-8 -7 -4 -8 Q-1 -11 4 -8 C10 -8 11 1 7 4 Q6 9 -1 8 Q-6 9 -7 3Z',chestnut(c,-6,-9,15),ink,.96);
-  paint(c,'M-8 0 Q-7 -10 3 -8 Q-4 -7 -3 -1 Q-1 -5 6 -5 Q1 -3 -1 2 Q-5 4 -7 2Z',auburn,null);
-  paint(c,'M-7 3 Q-8 -5 -2 -7 M-5 1 Q-3 -5 6 -5 M-1 5 Q8 3 8 -3 M4 -8 Q9 -9 10 -4',null,ink,.64);
-  paint(c,'M-7 -4 Q-4 -9 1 -8 Q-3 -7 -4 -4 L-4 -5Z M-2 -3 Q1 -5 4 -4 L-1 -2Z',shine,null);
-  paint(c,'M-8 -2 Q-7 -6 -4 -7 M-2 -8.2 Q0 -9 2 -8',null,edge,.76);
-  paint(c,'M-8 2 C-13 -7 -5 -11 -1 -9 M-3 -8 Q1 -13 6 -9 M3 -6 C7 -9 12 -4 10 1',null,ink,.44);
-  c.restore();
-}
-
 // Two loose ends, a folded silk bow and a little chased brass ear of wheat.
 function ribbon(c,x,y,sway) {
   c.save();
@@ -67,7 +54,7 @@ function ribbon(c,x,y,sway) {
   dot(c,0,0,2.35,2.4,ink);
   dot(c,0,0,1.84,1.85,'#d9972c');
   dot(c,-.4,-.55,.92,.88,'#fffbd2');
-  c.rotate(-.59);
+  c.rotate(-.5+.88*Math.tanh(x/8)*Math.max(0,x/16));
   paint(c,'M0 -1 L0 -10',null,'#4e231e',1.65);
   paint(c,'M0 -1 L0 -10',null,'#ffcb4a',.8);
   for (let j=0; j<5; j++) {
@@ -94,4 +81,4 @@ function nape(c,away) {
   c.restore();
 }
 
-module.exports={paint,dot,ink,shade,auburn,shine,edge,chestnut,crown,bun,ribbon,nape};
+module.exports={paint,dot,ink,shade,auburn,shine,edge,chestnut,crown,ribbon,nape};

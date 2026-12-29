@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 
 /// Each frame gives the ground anchor and separate tracks for the shoes,
-/// waist and head. The two legs share one sheet of drawings.
+/// waist, hair and head. The two legs share one sheet of drawings.
 struct Delivery: Decodable {
     struct Sheet: Decodable {
         let columns, rows: Int
@@ -38,7 +38,7 @@ struct Delivery: Decodable {
 
     struct Frame: Decodable {
         let x, y, size, facing: CGFloat
-        let torso, head, far, near: Pose
+        let torso, hair, head, far, near: Pose
     }
 
     struct Tray: Decodable {
@@ -53,21 +53,23 @@ struct Delivery: Decodable {
     let version, columns, rows, fps: Int
     let width, height, pivot, foot: CGFloat
     var body: Sheet { Sheet(columns: columns, rows: rows, width: width, height: height, pivot: pivot, foot: foot) }
-    let legs, heads: Sheet
+    let legs, hair, heads: Sheet
     let tray: Tray
     let bridge: Bridge
     let frames: [Frame]
     var duration: TimeInterval { Double(frames.count) / Double(fps) }
 
     var valid: Bool {
-        guard version == 3, (1...60).contains(fps), (2...7200).contains(frames.count),
-              body.valid, legs.valid, heads.valid,
+        guard version == 4, (1...60).contains(fps), (2...7200).contains(frames.count),
+              body.valid, legs.valid, hair.valid, heads.valid,
               bridge.enter > 0, bridge.enter < bridge.leave, bridge.leave < duration,
               tray.arrives > 0, tray.clears > tray.arrives, tray.clears < duration else { return false }
         return frames.allSatisfy { frame in
             abs(frame.facing) == 1 && (1...300).contains(frame.size) &&
             (0...1584).contains(frame.x) && (0...992).contains(frame.y) &&
             frame.torso.valid(in: body) && frame.torso.hasRestAnchor &&
+            frame.hair.valid(in: hair) && frame.hair.hasRestAnchor &&
+            frame.hair.facing == 1 && frame.hair.angle != nil &&
             frame.head.valid(in: heads) && frame.head.hasRestAnchor && frame.head.angle != nil &&
             frame.near.valid(in: legs) && frame.far.valid(in: legs)
         }
@@ -76,7 +78,7 @@ struct Delivery: Decodable {
 
 struct DeliveryArt {
     let route: Delivery
-    let atlas, head, steps, mask, bridgeMask, loaves, stair: CGImage
+    let atlas, hair, head, steps, mask, bridgeMask, loaves, stair: CGImage
 
     // Decode bundled resources once off the presenter thread.
     static func load(from bundle: Bundle) -> DeliveryArt? {
@@ -90,12 +92,13 @@ struct DeliveryArt {
               let bytes = try? Data(contentsOf: url), bytes.count <= 5 * 1024 * 1024,
               let route = try? JSONDecoder().decode(Delivery.self, from: bytes), route.valid,
               let atlas = image("Apprentice"), route.body.fits(atlas),
+              let hair = image("Hair"), route.hair.fits(hair),
               let head = image("Head"), route.heads.fits(head),
               let steps = image("Steps"), route.legs.fits(steps),
               let mask = image("MarketMask"), mask.width == 1584, mask.height == 992,
               let bridge = image("BridgeMask"), bridge.width == mask.width, bridge.height == mask.height,
               let loaves = image("Loaves"), let stair = image("StepsStone") else { return nil }
-        return DeliveryArt(route: route, atlas: atlas, head: head, steps: steps, mask: mask,
+        return DeliveryArt(route: route, atlas: atlas, hair: hair, head: head, steps: steps, mask: mask,
                            bridgeMask: bridge, loaves: loaves, stair: stair)
     }
 }

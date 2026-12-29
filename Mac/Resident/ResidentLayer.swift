@@ -41,6 +41,7 @@ final class ResidentLayer {
         add("FarLeg", \.far, route.legs, art.steps)
         add("NearLeg", \.near, route.legs, art.steps)
         add("Apprentice", \.torso, route.body, art.atlas)
+        add("Hair", \.hair, route.hair, art.hair)
         add("Head", \.head, route.heads, art.head)
         hold(at: clock.position(at: 0))
     }
@@ -50,6 +51,7 @@ final class ResidentLayer {
         let layer = CALayer()
         layer.name = "Stillwick." + name
         if pose == \.torso { layer.zPosition = 1 }
+        if pose == \.hair { layer.zPosition = 1.5 }
         if pose == \.head { layer.zPosition = 2 }
         layer.contents = image
         layer.anchorPoint = sheet.anchor
@@ -103,8 +105,8 @@ final class ResidentLayer {
         defer { CATransaction.commit() }
         let index = Int(offset * Double(route.fps)) % route.frames.count
         let frame = route.frames[index]
-        // Both feet settle at the ground anchor. The torso and head each
-        // return to the position authored for this standing pose.
+        // Both feet settle at the ground anchor. The standing drawings
+        // share the body facing, including the hair at rest.
         for sprite in sprites {
             let pose = frame[keyPath: sprite.pose]
             sprite.layer.bounds = sprite.sheet.bounds(size: frame.size)

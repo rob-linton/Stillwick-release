@@ -10,7 +10,7 @@ struct DeliveryTests {
         guard let bundle = Bundle(path: CommandLine.arguments[1]),
               let art = DeliveryArt.load(from: bundle) else { fatalError("Missing delivery artwork") }
         let route = art.route
-        for sheet in [route.body, route.heads, route.legs] {
+        for sheet in [route.body, route.hair, route.heads, route.legs] {
             precondition(abs(sheet.rect(0).maxY - 1) < 0.00001)
             precondition(sheet.rect(sheet.columns * sheet.rows - 1).minY == 0)
             precondition(abs(sheet.rect(sheet.columns).maxY - sheet.rect(0).minY) < 0.00001)
@@ -33,7 +33,7 @@ struct DeliveryTests {
         }
         checkSprites(overlay, art)
         checkBridge(art)
-        print("Resident artwork, shoe anchors, waist, head pitch, bridge depth and rest passed")
+        print("Resident artwork, shoe anchors, waist, hair, head pitch, bridge depth and rest passed")
     }
 
     static func checkSprites(_ overlay: ResidentLayer, _ art: DeliveryArt) {
@@ -43,11 +43,12 @@ struct DeliveryTests {
         let stair = layers.first { $0.name == "Stillwick.StoneSteps" }!
         precondition(stair.frame == CGRect(x: 450, y: 154, width: 120, height: 100))
         precondition(stair.contents as AnyObject? === art.stair)
-        let sprites = Array(layers.suffix(4))
-        precondition(sprites.map(\.name) == ["Stillwick.FarLeg", "Stillwick.NearLeg", "Stillwick.Apprentice", "Stillwick.Head"])
-        let tracks: [KeyPath<Delivery.Frame, Delivery.Pose>] = [\.far, \.near, \.torso, \.head]
-        let sheets = [route.legs, route.legs, route.body, route.heads]
-        let artwork = [art.steps, art.steps, art.atlas, art.head]
+        let tracks: [KeyPath<Delivery.Frame, Delivery.Pose>] = [\.far, \.near, \.torso, \.hair, \.head]
+        let sprites = Array(layers.suffix(tracks.count))
+        precondition(sprites.map(\.name) == ["Stillwick.FarLeg", "Stillwick.NearLeg", "Stillwick.Apprentice",
+                                            "Stillwick.Hair", "Stillwick.Head"])
+        let sheets = [route.legs, route.legs, route.body, route.hair, route.heads]
+        let artwork = [art.steps, art.steps, art.atlas, art.hair, art.head]
         precondition(overlay.stage.mask?.contents as AnyObject? === art.mask)
         overlay.start()
         overlay.start()
@@ -77,14 +78,16 @@ struct DeliveryTests {
                     points[i] == points[i - 1] && route.frames[i].x != route.frames[i - 1].x
                 }, "Shoe never stayed planted during travel")
             }
-            if track == \.head {
+            if track == \.head || track == \.hair {
                 let pitch = walk.animations!.last as! CAKeyframeAnimation
-                precondition(sprite.zPosition == 2 && pitch.keyPath == "transform.rotation.z")
+                precondition(sprite.zPosition == (track == \.hair ? 1.5 : 2))
+                precondition(pitch.keyPath == "transform.rotation.z")
                 precondition(pitch.isAdditive && pitch.calculationMode == .linear)
                 let angles = pitch.values as! [NSNumber]
                 precondition(angles.count == points.count && angles.first == angles.last)
                 for (angle, frame) in zip(angles, route.frames) {
-                    precondition(angle.doubleValue == -frame.head.facing * frame.head.angle!)
+                    let pose = frame[keyPath: track]
+                    precondition(angle.doubleValue == -pose.facing * pose.angle!)
                 }
             }
         }
@@ -99,18 +102,34 @@ struct DeliveryTests {
         precondition(layers.allSatisfy { $0.animationKeys()?.isEmpty ?? true })
         precondition(overlay.stage.mask?.animationKeys()?.isEmpty ?? true)
         precondition(sprites[0].position == sprites[1].position)
-        precondition(sprites[3].position.y > sprites[2].position.y && sprites[2].position.y > sprites[0].position.y)
-        precondition(sprites[3].transform.m12 == 0 && sprites[3].transform.m21 == 0)
+        precondition(sprites[2].position.y > sprites[0].position.y)
+        for sprite in sprites.suffix(2) {
+            precondition(sprite.position.y > sprites[2].position.y)
+            precondition(sprite.transform.m12 == 0 && sprite.transform.m21 == 0)
+            precondition(sprite.transform.m11 == sprites[2].transform.m11)
+        }
     }
 
     static func checkBridge(_ art: DeliveryArt) {
         let suite = "com.rob-linton.stillwick.BridgeTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        let clock = WalkClock(duration: art.route.duration, defaults: defaults)
+        // Restore on the way back. The moving hair stays in screen space,
+        // while the standing drawing must mirror with the left-facing coat.
+        let route = art.route
+        let index = route.frames.indices.first { i in
+            let time = (Double(i) + 0.5) / Double(route.fps)
+            return (route.bridge.enter..<route.bridge.leave).contains(time) && route.frames[i].facing < 0
+        }!
+        let clock = WalkClock(duration: route.duration, defaults: defaults)
         clock.start(at: 0)
-        clock.pause(at: (art.route.bridge.enter + art.route.bridge.leave) / 2)
+        clock.pause(at: (Double(index) + 0.5) / Double(route.fps))
         let restored = ResidentLayer(art: art, defaults: defaults)
         precondition(restored.stage.mask?.contents as AnyObject? === art.bridgeMask)
+        let layer = restored.stage.sublayers!.first { $0.name == "Stillwick.Hair" }!
+        let pose = route.frames[index].hair
+        precondition(layer.contentsRect == route.hair.rect(pose.rest))
+        precondition(layer.position == CGPoint(x: pose.restX!, y: 992 - pose.restY!))
+        precondition(CATransform3DEqualToTransform(layer.transform, CATransform3DMakeScale(-1, 1, 1)))
     }
 }

@@ -8,7 +8,7 @@ for name in Stillwick.app Stillwick.saver; do
     for media in sky.jpg Skygarden.mp4 West.jpg West.mp4 East.jpg East.mp4; do
         cmp "Motion/$media" "Build/$name/Contents/Resources/$media"
     done
-    for media in Apprentice.png Head.png Steps.png StepsStone.png Delivery.json MarketMask.png BridgeMask.png Loaves.png; do
+    for media in Apprentice.png Hair.png Head.png Steps.png StepsStone.png Delivery.json MarketMask.png BridgeMask.png Loaves.png; do
         cmp "Motion/residents/$media" "Build/$name/Contents/Resources/$media"
     done
 done

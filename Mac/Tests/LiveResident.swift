@@ -19,29 +19,30 @@ extension LivePlayback {
             resident(video)?.animation(forKey: "walk") != nil
         }
         guard let stage = walkStage(video), let figure = resident(video),
+              let hair = stage.sublayers?.first(where: { $0.name == "Stillwick.Hair" }),
               let head = stage.sublayers?.first(where: { $0.name == "Stillwick.Head" }),
               let far = stage.sublayers?.first(where: { $0.name == "Stillwick.FarLeg" }),
               let near = stage.sublayers?.first(where: { $0.name == "Stillwick.NearLeg" }),
               stage.mask?.contents != nil, stage.mask?.animation(forKey: "crossing") != nil,
-              [figure, head, far, near].allSatisfy({ $0.contents != nil && $0.animation(forKey: "walk") != nil }),
+              [figure, hair, head, far, near].allSatisfy({ $0.contents != nil && $0.animation(forKey: "walk") != nil }),
               stage.frame.width >= video.bounds.width - 0.01,
               stage.frame.height >= video.bounds.height - 0.01 else {
             throw Failure("Missing artwork, mask or aspect-fill coverage")
         }
         // This checks actual presentation progress independently of AVPlayer.
-        let sprites = [figure, head, far, near]
+        let sprites = [figure, hair, head, far, near]
         let first = try sprites.map { sprite -> (CGFloat, CGRect) in
             guard let start = sprite.presentation() else { throw Failure("Missing resident presentation") }
             return (start.position.x, start.contentsRect)
         }
-        try await wait("Resident failed to walk with both legs") {
+        try await wait("Resident failed to move with both legs and flowing hair") {
             zip(sprites, first).allSatisfy { sprite, start in
                 guard let now = sprite.presentation() else { return false }
                 // The same head drawing can be held through an entire stride.
                 return abs(now.position.x - start.0) > 10 && (sprite === head || now.contentsRect != start.1)
             }
         }
-        print("Moving head, torso and independent steps verified on market")
+        print("Moving hair, head, torso and independent steps verified on market")
     }
 
     static func checkRest(_ video: AVPlayerLayer) throws {

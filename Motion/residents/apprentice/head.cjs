@@ -1,5 +1,6 @@
 'use strict';
-const {paint,ink,shade,chestnut,crown,bun,ribbon,nape}=require('./hair.cjs');
+const {paint,ink,shade,chestnut,crown,ribbon,nape}=require('./hair.cjs');
+const {knot}=require('./tie.cjs');
 const portrait=require('./portrait.cjs');
 const {ease}=require('./profile.cjs');
 const fallback={away:-1,back:-.72,profile:0,front:.72,toward:1};
@@ -67,29 +68,37 @@ module.exports=function head(c,{view='profile',blink=0,sway=0,depth=fallback[vie
     direction=1;
     gaze=-gaze;
   }
-  const x=-15*across*direction+.44*sway;
-  const y=-31-1.8*depth;
+  const {x,y}=knot({direction,across,depth});
   c.lineCap=c.lineJoin='round';
   c.save(); c.scale(direction,1);
-  bun(c,x,y,sway);
-  ribbon(c,x,-24-6*depth,sway);
+  ribbon(c,x,y,sway);
   crown(c,sway,Math.min(1,Math.max(0,.47-.50*depth+.72*direction*across)));
   c.save(); c.globalAlpha*=Math.min(1,Math.max(0,.2-depth*1.15));
   nape(c,true); c.restore();
   c.restore();
   const temple=portrait(c,{yaw,across,blink,smile,gaze,gazeY});
   fringe(c,temple,sway,across,yaw,direction);
-  if(depth>0) {
-    // The hair hides the bow as her bun passes behind the crown.
-    const edge=-5-20*depth;
-    c.beginPath();
-    c.moveTo(-32,-50);
-    c.lineTo(edge+9,-50);
-    c.quadraticCurveTo(edge-9,-26,edge,-10);
-    c.lineTo(-32,-10); c.closePath(); c.clip();
-  }
+  // The bow slips behind the near ear. Turn the gathered section out
+  // over the nape, with a dark underfold where the long locks emerge.
   c.scale(direction,1);
-  bun(c,x,y,sway);
-  ribbon(c,x,-24-6*depth,sway);
+  const back=ease(yaw,88,142);
+  if(back>0) {
+    c.save(); c.globalAlpha*=back;
+    c.translate(x,y); c.scale(1,(-y+1.3)/12);
+    paint(c,'M-4 -1 C-10 2 -9 9 -9 12 Q-8 10 -7 10 L-5 12 Q0 10 6 12 L6 10 L8 12 Q8 4 3 -1Z',shade,null);
+    paint(c,'M-2 0 Q-7 3 -7 10 Q-5 5 -1 3 L-2 6 Q2 3 4 6 L3 1Z','#69342e',null);
+    paint(c,'M-4 0 Q-10 2 -9 12 M3 0 Q8 2 8 12',null,ink,.7);
+    c.restore();
+  }
+  // Keep the gold pin opaque as the crown passes in front of the bow.
+  if(yaw<92){
+    const seam=-23+18*ease(yaw,40,92);
+    c.beginPath();
+    c.moveTo(-30*direction,-42);
+    c.lineTo((seam+4)*direction,-42);
+    c.quadraticCurveTo((seam-4)*direction,-24,(seam+1)*direction,2);
+    c.lineTo(-30*direction,2); c.closePath(); c.clip();
+  }
+  ribbon(c,x,y,sway);
   c.restore();
 };

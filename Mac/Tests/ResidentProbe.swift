@@ -48,7 +48,7 @@ struct ResidentProbe {
         let ready = CACurrentMediaTime()
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.12))
         let active = memory()
-        let images = [art.atlas, art.steps, art.head, art.mask, art.bridgeMask, art.loaves, art.stair]
+        let images = [art.atlas, art.steps, art.hair, art.head, art.mask, art.bridgeMask, art.loaves, art.stair]
         let bytes = images.reduce(0) { $0 + $1.bytesPerRow * $1.height }
         print(String(format: "Image rows %.2f MiB. Decode %.0f ms. Total setup %.0f ms.",
                      Double(bytes) / mib, (decoded - start) * 1000, (ready - start) * 1000))

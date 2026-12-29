@@ -163,6 +163,12 @@ The local rebuild removes the oval shadows. The delivery data matched the instal
 
 One offscreen resident probe verified 17,956 sprite presentations at 4,489 times and zero animation keys on pause. Image rows occupied 752.80 MiB and process RSS increased by 831.86 MiB. This excludes movie playback and the compositor. The change to the shoes has only been reviewed locally. Full-screen viewing of this revision and energy measurement remain outstanding.
 
+### Stage 04 · Long hair
+
+29 December 2026 · same M3 Pro. The fourth sheet contains 4,758 drawings of the apprentice’s hair. The loop still takes 4,442 frames. The offscreen probe checked 22,445 sprite presentations at 4,489 times with zero animation keys after pause. Both native bundles passed the signature, resource, placement and rest checks. Three simultaneous queues, the single sound route and two simulated remote views passed with silent output.
+
+One probe measured 927.11 MiB of image rows, up from 752.80 MiB. Decode took 1,491 ms and setup took 1,771 ms overall. RSS increased by 1,081.22 MiB. Active RSS was 1,099.16 MiB and paused RSS was 1,099.30 MiB. This sample excludes the movies, host and WindowServer. It does not measure energy consumption on either Mac.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

@@ -6,9 +6,10 @@ const {journey}=require('../residents/delivery.cjs');
 const {delta}=require('../residents/path.cjs');
 const {handoff}=require('../residents/apprentice/handoff.cjs');
 
-module.exports=function checkPerformance(){
+module.exports=function checkPerformance(hair){
   const states=performance();
   require('./turns.cjs')(states);
+  require('./hair.cjs')(states,hair);
   const timings=journey.filter(s=>s.beats).map(s=>s.beats.slice(1).map((b,i)=>b-s.beats[i]));
   assert(timings.every(times=>new Set(times).size>=4),'A walk reverted to a fixed metronome');
   const contact=[false,false],push=[false,false];

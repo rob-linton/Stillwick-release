@@ -126,7 +126,7 @@ async function checkPresentation(bread) {
 }
 
 module.exports = async function checkResident() {
-  const { atlas,steps,heads,manifest }=build();
+  const { atlas,steps,heads,hair,manifest }=build();
   const bread=require('../residents/bread.cjs')();
   assert.deepEqual(data,manifest,'Delivery.json is out of date');
   await checkBake('Apprentice',atlas);
@@ -136,12 +136,14 @@ module.exports = async function checkResident() {
   await checkBake('StepsStone',require('../residents/stone.cjs')());
   await checkBake('Steps',steps);
   await checkBake('Head',heads);
+  await checkBake('Hair',hair);
   checkCells(atlas,data,frames.map(f=>f.torso));
   checkCells(heads,data.heads,frames.map(f=>f.head));
+  checkCells(hair,data.hair,frames.map(f=>f.hair));
   checkCells(steps,data.legs,frames.flatMap(f=>[f.far,f.near]));
   checkHeels(steps);
   require('./footwork.cjs')();
-  require('./performance.cjs')();
+  require('./performance.cjs')(hair);
   checkJourney();
   checkBasket(atlas);
   await checkPresentation(bread);

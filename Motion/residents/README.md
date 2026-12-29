@@ -11,7 +11,8 @@ From a fresh start, watch the short steps on the forge tread at 12 seconds, the 
 | Change | Source |
 | --- | --- |
 | Stature and build | [proportions.cjs](apprentice/proportions.cjs) sets hip and collar height, shoulder width, coat width and arm length. The shoulder, knee and handoff calculations use those dimensions. Footprints and shop heights remain fixed |
-| Head, expressions and hair | [head.cjs](apprentice/head.cjs), [portrait.cjs](apprentice/portrait.cjs) and [hair.cjs](apprentice/hair.cjs) |
+| Head, expressions, fringe and ribbon | [head.cjs](apprentice/head.cjs), [portrait.cjs](apprentice/portrait.cjs) and [hair.cjs](apprentice/hair.cjs) |
+| Long hair | [tie.cjs](apprentice/tie.cjs) locates the ribbon on the turning head. [hair-motion.cjs](hair-motion.cjs) calculates the trailing locks. [ponytail.cjs](apprentice/ponytail.cjs) paints them and [hair-layer.cjs](hair-layer.cjs) lets the scarf and shoulders pass in front |
 | Facial angles | [profile.cjs](apprentice/profile.cjs) places the eyes, nose, lips and jaw between the guide views. [drawings.cjs](drawings.cjs) samples the moving head to the nearest quarter degree |
 | Light and shadow | [lighting.cjs](apprentice/lighting.cjs) moves the sleeves and stockings through half-light as they change sides |
 | Weight and posture | [draw.cjs](apprentice/draw.cjs) locates the hip and chin. [upper.cjs](apprentice/upper.cjs) turns the shoulders |
@@ -26,7 +27,7 @@ From a fresh start, watch the short steps on the forge tread at 12 seconds, the 
 | Handoff | [handoff.cjs](apprentice/handoff.cjs) guides the free hand between the basket and the stool. The tray uses the same drawing in her hand and on the stool |
 | Bakery steps and railings | [stone.cjs](stone.cjs) draws the treads. [occlusion.cjs](occlusion.cjs) places the bridge railing in front only during the crossing |
 | Rolls on the stool | [bread.cjs](bread.cjs) draws them and [atlas.cjs](atlas.cjs) sets their placement and timing |
-| Playback drawings and standing poses | [drawings.cjs](drawings.cjs) selects poses. [atlas.cjs](atlas.cjs) packs three sheets and records each attachment point |
+| Playback drawings and standing poses | [drawings.cjs](drawings.cjs) selects poses. [atlas.cjs](atlas.cjs) packs four sheets and records each attachment point |
 
 ## Rebuild or review
 
@@ -41,13 +42,15 @@ bash Mac/test-live.sh --resident
 node Motion/residents/preview.cjs Build/First-Delivery.mp4
 ```
 
-Keep the generated `Apprentice.png`, `Head.png`, `Steps.png`, `StepsStone.png`, `MarketMask.png`, `BridgeMask.png`, `Loaves.png` and `Delivery.json` with the sources in ordinary Git. Both Mac bundles copy those files directly. The review movie combines the same drawings with the existing market sound for inspection. It is outside the playback path.
+Keep the generated `Apprentice.png`, `Head.png`, `Hair.png`, `Steps.png`, `StepsStone.png`, `MarketMask.png`, `BridgeMask.png`, `Loaves.png` and `Delivery.json` with the sources in ordinary Git. Both Mac bundles copy those files directly. The review movie combines the same drawings with the existing market sound for inspection. It is outside the playback path.
 
 ## Native playback
 
 The [presenter](../../Mac/Resident/ResidentPresenter.swift) loads artwork off the main thread when the market begins playing. The [layer](../../Mac/Resident/ResidentLayer.swift) follows the market's proportional crop. [Core Animation](../../Mac/Resident/DeliveryAnimation.swift) moves the figure and changes the drawing with a 60 fps preference. Actual display cadence depends on the host. The resident adds no timer, movie player or sound source.
 
-The head, torso and both legs share a timeline. Head pitch interpolates independently of the mirrored drawing. During a turn each leg follows the same physical foot while its drawing order changes. The [footwork test](../test/footwork.cjs) checks contact on every frame, including the loop seam. The [performance test](../test/performance.cjs) checks the heel roll, head motion, varied timing and tray placement.
+The head, hair, torso and both legs share a timeline. Head pitch interpolates independently of the mirrored drawing. During a turn each leg follows the same physical foot while its drawing order changes. The [footwork test](../test/footwork.cjs) checks contact on every frame, including the loop seam. The [performance test](../test/performance.cjs) checks the heel roll, head motion, varied timing and tray placement.
+
+The exporter simulates two laps of the trip and records the second so the hair is already moving on the first frame. It draws the hair in screen space and packs each drawing along its length. Only the standing drawings mirror with the coat. Both hosts use the same precomputed motion and do no spring calculations during playback. The [hair test](../test/hair.cjs) checks the attachment at the ribbon, movement across the seam, follow-through, the breeze and coverage on both sides of a turn.
 
 The [turn test](../test/turns.cjs) compares the two approaches to front and back views, checks head angles and gaze against the route, and measures changes in light on each limb. It also checks spacing between the shoes on the towpath and bridge at a common scale.
 
