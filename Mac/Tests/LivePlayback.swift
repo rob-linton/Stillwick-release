@@ -17,6 +17,10 @@ struct LivePlayback {
             do {
                 guard !StreetPanel.screens.isEmpty else { throw Failure("No active screen") }
                 if let reason = PowerPolicy.reason { throw Failure("Motion unavailable • \(reason)") }
+                if CommandLine.arguments.contains("--village") {
+                    try await traceVillage()
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--queues") {
                     try await testQueues()
                     exit(EXIT_SUCCESS)
@@ -41,7 +45,7 @@ struct LivePlayback {
         scene.displayIfNeeded()
         guard let layer = scene.layer, layer.contents != nil,
               let video = layer.sublayers?.compactMap({ $0 as? AVPlayerLayer }).first,
-              video.frame == scene.bounds, video.videoGravity == .resizeAspectFill else {
+              video.frame.contains(scene.bounds), video.videoGravity == .resizeAspectFill else {
             throw Failure("Missing poster or incorrectly sized video layer")
         }
         return video

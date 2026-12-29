@@ -26,6 +26,9 @@ extension LivePlayback {
         try await wait("At least one movie did not advance") {
             layers.allSatisfy { ($0.player?.currentTime().seconds ?? 0) > 0.3 }
         }
+        let session = VillageSession.shared
+        var expected = Set(StreetPanel.allCases)
+        guard Set(session.visible) == expected else { throw Failure("Missed a visible screen") }
         for (view, layer) in zip(views, layers) {
             guard let player = layer.player as? AVQueuePlayer, player.rate > 0, player.isMuted,
                   !player.preventsDisplaySleepDuringVideoPlayback,
@@ -38,13 +41,17 @@ extension LivePlayback {
             view.play(sound: true)
             guard player.isMuted == (view.panel != .market) else { throw Failure("Wrong sound owner") }
             view.pause()
+            expected.remove(view.panel)
+            guard Set(session.visible) == expected else { throw Failure("Covered street still active") }
             guard player.rate == 0 && player.isMuted else { throw Failure("Pause did not mute and stop") }
             try checkRest(layer)
             view.play(sound: false)
+            guard Set(session.visible) == expected.union([view.panel]) else { throw Failure("Missed a returning street") }
             try await checkResident(layer, panel: view.panel)
             view.stop()
             try stopped(layer, player)
         }
+        try await wait("Village continued after all three screens left") { session.resting && session.visible.isEmpty }
         print("Three simultaneous queues, one audio route, pause and stop passed")
     }
 }

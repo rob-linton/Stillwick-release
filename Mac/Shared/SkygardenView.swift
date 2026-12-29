@@ -7,10 +7,11 @@ import AVFoundation
 /// even when the system loads it inside another process.
 @MainActor
 final class SkygardenView: NSView {
-    private let assets = Bundle(for: SkygardenView.self)
-    private let video = AVPlayerLayer()
-    private let resident = ResidentPresenter()
-    var walkDefaults: UserDefaults?
+    let assets = Bundle(for: SkygardenView.self)
+    let video = AVPlayerLayer()
+    let resident = ResidentPresenter()
+    private var showing = false
+    private var duration = 0.0
     private var player: AVQueuePlayer?
     private var looper: AVPlayerLooper?
     private var loading: Task<Void, Never>?
@@ -25,7 +26,6 @@ final class SkygardenView: NSView {
         layer?.contentsGravity = .resizeAspectFill
         show(.market)
         video.videoGravity = .resizeAspectFill
-        video.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         attachVideo()
     }
 
@@ -35,6 +35,7 @@ final class SkygardenView: NSView {
         guard next != panel || layer?.contents == nil else { return }
         stop()
         panel = next
+        attachVideo()
         guard let url = assets.url(forResource: panel.poster, withExtension: "jpg"),
               let image = NSImage(contentsOf: url) else { return }
         CATransaction.begin()
@@ -58,17 +59,28 @@ final class SkygardenView: NSView {
             video.removeFromSuperlayer()
             layer.addSublayer(video)
         }
-        video.frame = bounds
-        resident.place(in: layer, above: video)
+        video.frame = StreetViewport.rect(panel, in: bounds)
+        resident.place(above: video)
         CATransaction.commit()
     }
 
     func play(sound: Bool) {
         soundRequested = sound && panel == .market
+        if showing { player?.isMuted = !soundRequested }
+        VillageSession.shared.join(self)
+    }
+
+    func showMovie(at tick: Int) {
+        if showing { return }
         if let player {
+            let offset = (Double(tick)/60).truncatingRemainder(dividingBy: duration)
+            if abs(player.currentTime().seconds - offset) > 0.15 {
+                player.seek(to: CMTime(seconds: offset, preferredTimescale: 600),
+                            toleranceBefore: .zero, toleranceAfter: .zero)
+            }
             player.isMuted = !soundRequested
-            if player.rate == 0 { player.play() }
-            presentResident()
+            player.play()
+            showing = true
             return
         }
         guard loading == nil,
@@ -81,7 +93,8 @@ final class SkygardenView: NSView {
             let duration = try? await asset.load(.duration)
             guard !Task.isCancelled, let self else { return }
             self.loading = nil
-            guard let duration, duration.isNumeric, duration.seconds > 0 else { return }
+            guard let duration, duration.isNumeric, duration.seconds > 0 else { self.pause(); return }
+            self.duration = duration.seconds
             let queue = AVQueuePlayer()
             queue.preventsDisplaySleepDuringVideoPlayback = false
             queue.volume = 0.42
@@ -90,20 +103,18 @@ final class SkygardenView: NSView {
             self.player = queue
             self.attachVideo()
             self.video.player = queue
-            queue.play()
-            self.presentResident()
+            self.showMovie(at: VillageSession.shared.runtime.state.elapsed)
         }
     }
 
-    private func presentResident() {
-        if panel == .market {
-            resident.play(assets: assets, defaults: walkDefaults, above: video)
-        }
-    }
-
-    /// Hold the last decoded frame and keep its place for the next idle period.
     func pause() {
-        resident.pause()
+        hold()
+        VillageSession.shared.leave(self, keepFrame: true)
+    }
+
+    /// Hold the last decoded frame for the next idle period.
+    func hold() {
+        showing = false
         loading?.cancel()
         loading = nil
         player?.isMuted = true
@@ -112,7 +123,8 @@ final class SkygardenView: NSView {
 
     /// A dismissed view must have no live queue or asynchronous start pending.
     func stop() {
-        pause()
+        hold()
+        VillageSession.shared.leave(self, keepFrame: false)
         resident.detach()
         looper?.disableLooping()
         looper = nil

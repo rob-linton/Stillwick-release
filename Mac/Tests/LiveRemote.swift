@@ -57,6 +57,15 @@ extension LivePlayback {
         try await wait("Remote queues did not advance. Avoid input during this test.") {
             views.allSatisfy { ($0.1.player?.currentTime().seconds ?? 0) > 0.4 }
         }
+        // Continue delivering the real host cadence during the cold atlas
+        // decode and the optional nine-second sound test.
+        let renewal = Task { @MainActor in
+            while !Task.isCancelled {
+                for (view, _) in views { view.animateOneFrame() }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+        defer { renewal.cancel() }
         var playing = Set<StreetPanel>()
         for (view, layer) in views {
             guard let player = layer.player as? AVQueuePlayer, player.rate > 0,
@@ -64,7 +73,7 @@ extension LivePlayback {
                   let panel = StreetPanel(rawValue: movie.url.deletingPathExtension().lastPathComponent),
                   player.isMuted == (!sound || panel != .market),
                   layer.superlayer === view.subviews.first?.layer, !layer.bounds.isEmpty,
-                  layer.frame.size == view.bounds.size else { throw Failure("Remote panel mismatch") }
+                  layer.frame.contains(view.bounds) else { throw Failure("Remote panel mismatch") }
             let candidates = screens.filter { $0.frame.size == view.bounds.size }
             guard candidates.contains(where: { StreetPanel.panel(for: $0) == panel }) else {
                 throw Failure("Movie did not match its remote display size")

@@ -27,7 +27,7 @@ final class DesktopEvents: NSObject {
             NSApplication.didChangeScreenParametersNotification,
             NSWindow.didChangeOcclusionStateNotification,
             ProcessInfo.thermalStateDidChangeNotification,
-            .NSProcessInfoPowerStateDidChange, Self.powerChanged
+            .NSProcessInfoPowerStateDidChange, Self.powerChanged, PowerPolicy.memoryChanged
         ] {
             NotificationCenter.default.addObserver(self, selector: action, name: name, object: nil)
         }

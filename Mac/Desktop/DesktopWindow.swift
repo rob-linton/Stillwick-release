@@ -34,9 +34,6 @@ final class DesktopWindow: NSWindow {
         window.hasShadow = false
         window.backgroundColor = .black
         window.scene.frame = NSRect(origin: .zero, size: screen.frame.size)
-        if Bundle.main.bundleIdentifier == "com.rob-linton.stillwick.desktop" {
-            window.scene.walkDefaults = .standard
-        }
         window.scene.autoresizingMask = [.width, .height]
         window.scene.show(StreetPanel.panel(for: screen))
         window.contentView = window.scene

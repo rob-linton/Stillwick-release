@@ -4,18 +4,18 @@ import QuartzCore
 /// One composited market overlay, attached above the existing movie player.
 @MainActor
 final class ResidentLayer {
-    private struct Sprite {
+    struct Sprite {
         let layer: CALayer
         let pose: KeyPath<Delivery.Frame, Delivery.Pose>
         let sheet: Delivery.Sheet
     }
 
     let stage = CALayer()
-    private let mask = CALayer()
-    private let tray = CALayer()
-    private var sprites = [Sprite]()
-    private let art: DeliveryArt
-    private var route: Delivery { art.route }
+    let mask = CALayer()
+    let tray = CALayer()
+    private(set) var sprites = [Sprite]()
+    let art: DeliveryArt
+    var route: Delivery { art.route }
     private let clock: WalkClock
     private var moving = false
 
@@ -62,7 +62,7 @@ final class ResidentLayer {
     func place(in parent: CALayer, above video: CALayer) {
         if stage.superlayer !== parent { parent.insertSublayer(stage, above: video) }
         let size = parent.bounds.size
-        let scale = max(size.width / Delivery.market.width, size.height / Delivery.market.height)
+        let scale = max(size.width / stage.bounds.width, size.height / stage.bounds.height)
         stage.position = CGPoint(x: parent.bounds.midX, y: parent.bounds.midY)
         stage.setAffineTransform(CGAffineTransform(scaleX: scale, y: scale))
     }

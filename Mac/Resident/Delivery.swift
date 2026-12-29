@@ -19,7 +19,7 @@ struct Delivery: Decodable {
         }
     }
 
-    struct Pose: Decodable {
+    struct Pose: Codable {
         let x, y, size, facing: CGFloat
         let cell, rest: Int
         let restX, restY, angle: CGFloat?
@@ -36,7 +36,7 @@ struct Delivery: Decodable {
         }
     }
 
-    struct Frame: Decodable {
+    struct Frame: Codable {
         let x, y, size, facing: CGFloat
         let torso, hair, head, far, near: Pose
     }

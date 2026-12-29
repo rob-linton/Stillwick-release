@@ -90,10 +90,11 @@ final class DesktopController: NSObject {
         let visible = windows.filter { $0.isVisible && $0.occlusionState.contains(.visible) }
         let finder = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
         let preview = now < previewUntil
-        let candidate = events.awake && !visible.isEmpty && (finder || preview)
+        let available = events.awake && !VillageSession.shared.runtime.reserved
+        let candidate = available && !visible.isEmpty && (finder || preview)
         let age = candidate && !preview ? InputAge.seconds : 0
         let decision = DesktopPolicy.decide(
-            awake: events.awake, visible: !visible.isEmpty, finderActive: finder, preview: preview,
+            awake: available, visible: !visible.isEmpty, finderActive: finder, preview: preview,
             limit: candidate ? PowerPolicy.limit : nil, observesPower: events.observesPower,
             idleSeconds: min(age, now - idleSince)
         )
