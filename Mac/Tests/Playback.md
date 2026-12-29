@@ -305,6 +305,14 @@ On 30 December 2026 the [pause trial](LivePauses.swift) repeated ten admissions 
 
 A separate 70.0-second trace with the packed poses saw 177 walking samples, both visitors on East, 63 forge cells and 101 cat cells. The pause took 4.0 ms. Lifetime peak footprint stayed at 1,192.9 MiB through the pause. Median active footprint was 1,178.1 MiB, an increase of 39.6 MiB over the earlier long trace. Footprint one second after pausing rose from 88.1 to 128.4 MiB. This trade-off needs further investigation. The tests exclude WindowServer and separate decoder services. The Mac remained locked and the new build has yet to run in the installed host.
 
+### Ten minutes at rest with packed poses
+
+In an isolated run of `bash Mac/test-live.sh --rest` at `81571df`, the two muted views ran for 69.9 seconds on the locked M3 Pro. Median active footprint was 1,178.7 MiB and peak footprint was 1,194.0 MiB. Pausing both took 4.0 ms. After a one-second drain, the test host waited without periodic sampling. No other Stillwick tests ran during the wait.
+
+Across 600.31 seconds the village stayed at tick 4,188 and both movie positions matched. The players were silent and the actor layers had no animation keys at either check. CPU time rose by 0.1284 seconds, or 0.0214% of one core. The process counters recorded 1,214 interrupt wakeups and two package idle wakeups. These totals do not identify the source of a wakeup or count audio callbacks. A comparison against the same host with the queues detached is still needed.
+
+Physical footprint went from 129.3 to 127.7 MiB during the wait. One second after detaching the views it was 111.4 MiB. The extra memory seen in the shorter test persisted. These measurements do not include WindowServer or other system processes.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
