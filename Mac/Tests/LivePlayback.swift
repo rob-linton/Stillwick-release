@@ -21,8 +21,9 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
-                if CommandLine.arguments.contains("--village") {
-                    try await traceVillage()
+                let longRest = CommandLine.arguments.contains("--rest")
+                if longRest || CommandLine.arguments.contains("--village") {
+                    try await traceVillage(restSeconds: longRest ? 600 : 4)
                     exit(EXIT_SUCCESS)
                 }
                 if CommandLine.arguments.contains("--queues") {

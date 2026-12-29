@@ -17,7 +17,7 @@ extension LivePlayback {
         return Double(report.resident_size) / 1048576
     }
 
-    static func traceVillage() async throws {
+    static func traceVillage(restSeconds: Int) async throws {
         let screens = StreetPanel.screens
         let session = VillageSession.shared
         let windows = screens.map { screen in
@@ -93,17 +93,7 @@ extension LivePlayback {
         print("Walk samples", stepSamples, travellers, "smith visits", visits, "forge cells", forge.count, "cat cells", cat.count)
         guard stepSamples > 30, cat.count >= 10, forge.count >= 10, session.runtime.state.goods.forge >= 4,
               screens.count == 1 || !visits.isEmpty else { throw Failure("Missing activity") }
-        session.settle(holding: views)
-        for view in views { try checkRest(view.video) }
-        let frozen = session.runtime.state
-        try await Task.sleep(for: .seconds(1))
-        let quiet = clock()
-        try await Task.sleep(for: .seconds(4))
-        let cost = Double(clock()-quiet)/Double(CLOCKS_PER_SEC)
-        guard session.resting && session.runtime.state == frozen && session.visible.isEmpty else {
-            throw Failure("Paused clock advanced or retained a deadline")
-        }
-        print(String(format: "Resting RSS %.1f MiB, CPU seconds over four seconds %.4f", sampleRSS(), cost))
+        try await traceRest(views, seconds: restSeconds)
         views.forEach { $0.stop() }
         try await Task.sleep(for: .seconds(1))
         print(String(format: "Detached RSS %.1f MiB", sampleRSS()))

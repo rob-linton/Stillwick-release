@@ -21,14 +21,14 @@ for media in "$PWD"/Build/Stillwick.app/Contents/Resources/*; do
     ln -s "$media" "$tmp/"
 done
 opt=()
-if [[ "$*" == "--village" || "$*" == "--cycles" ]]; then opt=(-O); else opt=(-Onone); fi
+if [[ "$*" == "--village" || "$*" == "--rest" || "$*" == "--cycles" ]]; then opt=(-O); else opt=(-Onone); fi
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library "${opt[@]}" \
     -framework AppKit -framework AVFoundation -framework ScreenSaver -framework IOKit \
     Mac/{Shared,Resident,Village,Routes,Scenes,Transport,Playback}/*.swift Mac/Desktop/*.swift Mac/Tests/Live*.swift -o "$tmp/StillwickLive"
 case "$*" in
     "") echo "Expose the desktops and avoid input during the short saver check." ;;
-    --cycles|--village|--queues|--remote) ;;
+    --cycles|--village|--rest|--queues|--remote) ;;
     "--remote --sound") echo "The market soundscape will play briefly." ;;
-    *) echo "Usage: bash Mac/test-live.sh [--resident | --cycles | --village | --queues | --remote [--sound]]" >&2; exit 2 ;;
+    *) echo "Usage: bash Mac/test-live.sh [--resident | --cycles | --village | --rest | --queues | --remote [--sound]]" >&2; exit 2 ;;
 esac
 "$tmp/StillwickLive" "$PWD/Build/Stillwick.saver" "$@"
