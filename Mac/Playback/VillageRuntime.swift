@@ -35,8 +35,10 @@ final class VillageRuntime {
                 eligible: { [weak self] district in self?.eligible(district) == true },
                 take: { [weak self] ticket, streets, now in
                     guard let self else { return nil }
-                    self.suspend?()
+                    // The outgoing desktop and the new projection meet at
+                    // the issue tick, before any window teardown work.
                     self.sample(now, pausing: true)
+                    self.suspend?()
                     return SceneEnvelope(ticket: ticket, issued: now, streets: streets, state: self.state)
                 }, advance: { [weak self] scene, now, stop in
                     guard let self else { return }
@@ -79,6 +81,20 @@ final class VillageRuntime {
     }
 
     func renew() { reader?.renew() }
+
+    /// A street that just disappeared must not earn a new departure while
+    /// AppKit finishes ordering its neighbours. A projection needs fresh
+    /// permission. A local clock can immediately use the remaining streets.
+    func withdraw(to streets: District, now: Double) {
+        if projection {
+            reader?.finish()
+            sample(now, pausing: true)
+            waiting = true
+        } else if playing {
+            sample(now)
+            agent.start(now, streets: streets)
+        }
+    }
 
     func sample(_ now: Double, pausing: Bool = false) {
         guard agent.clock.living else { return }

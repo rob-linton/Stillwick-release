@@ -10,6 +10,7 @@ final class SkygardenView: NSView {
     let assets = Bundle(for: SkygardenView.self)
     let video = AVPlayerLayer()
     let resident = ResidentPresenter()
+    var playbackFailed: (() -> Void)?
     private var progress = MovieProgress()
     private var showing = false
     private var duration = 0.0
@@ -105,7 +106,7 @@ final class SkygardenView: NSView {
             let duration = try? await asset.load(.duration)
             guard !Task.isCancelled, let self else { return }
             self.loading = nil
-            guard let duration, duration.isNumeric, duration.seconds > 0 else { self.stop(); return }
+            guard let duration, duration.isNumeric, duration.seconds > 0 else { self.failPlayback(); return }
             self.duration = duration.seconds
             let queue = AVQueuePlayer()
             queue.preventsDisplaySleepDuringVideoPlayback = false
@@ -121,8 +122,7 @@ final class SkygardenView: NSView {
     }
 
     func pause() {
-        hold()
-        VillageSession.shared.leave(self, keepFrame: true)
+        VillageSession.shared.settle(holding: [self])
     }
 
     /// Hold the last decoded frame for the next idle period.
@@ -141,9 +141,17 @@ final class SkygardenView: NSView {
 
     /// A dismissed view must have no live queue or asynchronous start pending.
     func stop() {
-        progress = MovieProgress()
+        VillageSession.shared.settle(removing: [self])
+    }
+
+    func failPlayback() {
+        stop()
+        playbackFailed?()
+    }
+
+    /// Called by VillageSession after it has withdrawn the display.
+    func detach() {
         releaseMovie()
-        VillageSession.shared.leave(self, keepFrame: false)
         resident.detach()
     }
 

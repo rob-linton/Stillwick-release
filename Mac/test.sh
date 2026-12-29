@@ -44,7 +44,8 @@ for suite in File Handoff Recovery; do
     "$tmp/$suite"
 done
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopEvents.swift \
-    Mac/Playback/PanelBatch.swift Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
+    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,VillageRuntime}.swift \
+    Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
 "$tmp/panels"
 "${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
     Mac/Tests/RouteTests.swift -o "$tmp/routes"

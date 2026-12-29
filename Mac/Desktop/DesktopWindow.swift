@@ -7,16 +7,35 @@ final class DesktopWindow: NSWindow {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
     let scene = SkygardenView(frame: .zero)
-    private enum Playback { case paused, silent, audible }
-    private var playback = Playback.paused
-    var isPlaying: Bool { playback != .paused }
+    private enum Playback { case poster, held, silent, audible, failed }
+    private var playback = Playback.poster
+    var isPlaying: Bool { playback == .silent || playback == .audible }
 
-    func setPlayback(active: Bool, sound: Bool) {
-        let audible = sound && scene.panel == .market
-        let requested: Playback = active ? (audible ? .audible : .silent) : .paused
-        guard playback != requested else { return }
-        playback = requested
-        if active { scene.play(sound: audible) } else { scene.pause() }
+    /// Keep a still pose only on a visible, resting desktop. Hidden views
+    /// could otherwise show the same traveller twice when uncovered later.
+    static func apply(_ windows: [DesktopWindow], visible: [DesktopWindow],
+                      active: Bool, sound: Bool, retry: Bool = false) {
+        var holding = [SkygardenView](), removing = [SkygardenView]()
+        var starting = [DesktopWindow]()
+        for window in windows {
+            let previous = window.playback
+            if !visible.contains(window) {
+                if previous != .poster { removing.append(window.scene) }
+                window.playback = .poster
+            } else if !active {
+                if window.isPlaying {
+                    holding.append(window.scene)
+                    window.playback = .held
+                } else if previous == .failed { window.playback = .poster }
+            } else {
+                let next: Playback = sound && window.scene.panel == .market ? .audible : .silent
+                guard previous != next, previous != .failed || retry else { continue }
+                window.playback = next
+                starting.append(window)
+            }
+        }
+        VillageSession.shared.settle(holding: holding, removing: removing)
+        for window in starting { window.scene.play(sound: window.playback == .audible) }
     }
 
     static func make(on screen: NSScreen) -> DesktopWindow? {
@@ -36,6 +55,7 @@ final class DesktopWindow: NSWindow {
         window.scene.frame = NSRect(origin: .zero, size: screen.frame.size)
         window.scene.autoresizingMask = [.width, .height]
         window.scene.show(StreetPanel.panel(for: screen))
+        window.scene.playbackFailed = { [weak window] in window?.playback = .failed }
         window.contentView = window.scene
         return window
     }

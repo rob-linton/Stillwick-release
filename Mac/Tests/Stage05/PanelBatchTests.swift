@@ -14,6 +14,24 @@ struct PanelBatchTests {
     }
 
     static func main() throws {
+        for elapsed in [0.25, 2, 60] {
+            precondition(InputAge.permitsSaver(elapsed: elapsed, idle: elapsed + 0.01))
+            precondition(!InputAge.permitsSaver(elapsed: elapsed, idle: elapsed - 0.1))
+            precondition(!InputAge.permitsSaver(elapsed: elapsed, idle: .infinity))
+        }
+        // At 60 ticks/s the 120 ms startup batch can span a departure.
+        // A panel withdrawn before it must not get the trip off camera.
+        let runtime = VillageRuntime()
+        runtime.present(.east, now: 0)
+        let departure = runtime.state.schedule.departure
+        let removed = Double(departure - 3) / 60 + 0.001
+        for second in 1...Int(removed) { runtime.sample(Double(second)) }
+        precondition(runtime.state.job.visit == .east)
+        runtime.withdraw(to: [], now: removed)
+        runtime.sample(removed + 0.12)
+        precondition(runtime.state.phase > departure && runtime.state.job.visit == .market)
+        runtime.rest(removed + 0.12)
+
         let support = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: support) }
         let file = SceneFile(support: support)
@@ -23,12 +41,14 @@ struct PanelBatchTests {
         let batch = PanelBatch()
         var requests = [District](), replies = [SceneEnvelope]()
         var releases = 0, renewals = 0
+        var pulseTime = 0.0, stopTime = 0.0
         let owner = ScenePublisher(file: file, channel: channel, eligible: { _ in true },
             take: { ticket, streets, time in
                 requests.append(streets)
                 return SceneEnvelope(ticket: ticket, issued: time, streets: streets, state: state)
-            }, advance: { _, _, stopping in
-                if stopping { releases += 1 } else { renewals += 1 }
+            }, advance: { _, time, stopping in
+                if stopping { releases += 1; stopTime = time }
+                else { renewals += 1; pulseTime = time }
             })
         let client = SceneReader(file: file, channel: channel) { scene in
             guard let scene else { preconditionFailure("Unexpected revocation") }
@@ -80,8 +100,11 @@ struct PanelBatchTests {
         changed()
         wait { renewals == 3 }
         precondition(requests == [.east, .east, []])
-        panels = []
-        changed()
+        // Simulate a delayed finish racing an expired timer, without
+        // delaying the real machine or leaving the reader subscribed.
+        client.finish()
+        owner.revoke(at: pulseTime + SceneEnvelope.lifetime + 0.1)
+        precondition(stopTime == pulseTime)
         wait { releases == 3 && !owner.busy }
         print("Staggered starts, cancelled generations, single handoff and desktop release passed")
     }

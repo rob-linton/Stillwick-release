@@ -93,7 +93,8 @@ extension LivePlayback {
         print("Walk samples", stepSamples, travellers, "smith visits", visits, "forge cells", forge.count, "cat cells", cat.count)
         guard stepSamples > 30, cat.count >= 10, forge.count >= 10, session.runtime.state.goods.forge >= 4,
               screens.count == 1 || !visits.isEmpty else { throw Failure("Missing activity") }
-        for view in views { view.pause(); try checkRest(view.video) }
+        session.settle(holding: views)
+        for view in views { try checkRest(view.video) }
         let frozen = session.runtime.state
         try await Task.sleep(for: .seconds(1))
         let quiet = clock()

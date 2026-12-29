@@ -24,9 +24,8 @@ final class ResidentPresenter {
         }
     }
 
-    func pause(_ state: VillageState, keepFrame: Bool) {
+    func pause(_ state: VillageState) {
         guard let stage else { return }
-        if !keepFrame { detach(); return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         _ = stage.update(state, moving: false)

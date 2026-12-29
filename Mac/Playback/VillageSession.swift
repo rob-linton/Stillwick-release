@@ -19,7 +19,8 @@ final class VillageSession {
     private init() {
         runtime.changed = { [weak self] in self?.render() }
         runtime.suspend = { [weak self] in
-            for view in self?.views.allObjects ?? [] { view.pause() }
+            guard let self else { return }
+            self.settle(removing: self.views.allObjects)
         }
     }
 
@@ -29,22 +30,45 @@ final class VillageSession {
         reconcile()
     }
 
-    func leave(_ view: SkygardenView, keepFrame: Bool) {
-        guard views.contains(view) else { return }
-        views.remove(view)
-        if runtime.playing { runtime.sample(now) }
-        view.resident.pause(runtime.state, keepFrame: keepFrame)
-        if views.allObjects.isEmpty {
-            endPresentation()
-        } else { reconcile() }
+    /// One policy decision has one stop instant. Silence every departing
+    /// player before copying cells, and never charge that work to the clock.
+    func settle(holding: [SkygardenView] = [], removing: [SkygardenView] = []) {
+        let departing = holding + removing
+        guard !departing.isEmpty else { return }
+        let instant = now
+        var changed = false
+        for view in departing {
+            if views.contains(view) {
+                views.remove(view)
+                changed = true
+            }
+            view.hold()
+        }
+        let last = views.allObjects.isEmpty
+        if changed && runtime.playing { runtime.sample(instant, pausing: last) }
+        let snapshot = runtime.state
+        if changed {
+            if last { endPresentation(at: instant) }
+            else {
+                let remaining = District(visible)
+                if remaining != district, district != nil {
+                    runtime.withdraw(to: remaining, now: instant)
+                    district = runtime.waiting ? nil : remaining
+                    if runtime.waiting { holdClients() }
+                }
+                reconcile()
+            }
+        }
+        for view in removing { view.detach() }
+        for view in holding { view.resident.pause(snapshot) }
     }
 
-    private func endPresentation() {
+    private func endPresentation(at instant: TimeInterval? = nil) {
         batch.cancel()
         alarm?.invalidate()
         alarm = nil
         district = nil
-        runtime.rest(now)
+        runtime.rest(instant ?? now)
         decoding?.cancel()
         images = nil
     }
@@ -61,14 +85,15 @@ final class VillageSession {
                 self.district = streets
                 self.runtime.present(streets, now: self.now)
             }
-            if self.runtime.waiting {
-                for view in self.views.allObjects {
-                    view.hold()
-                    view.resident.pause(self.runtime.state, keepFrame: true)
-                }
-            }
+            if self.runtime.waiting { self.holdClients() }
             self.render()
         }
+    }
+
+    private func holdClients() {
+        let clients = views.allObjects
+        for view in clients { view.hold() }
+        for view in clients { view.resident.pause(runtime.state) }
     }
 
     private func render() {
@@ -83,7 +108,7 @@ final class VillageSession {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for view in clients {
-            guard view.showMovie(at: state.elapsed) else { view.stop(); continue }
+            guard view.showMovie(at: state.elapsed) else { view.failPlayback(); continue }
             if let images {
                 let delay = view.resident.show(state, panel: view.panel, images: images, above: view.video)
                 ticks = min(ticks, delay)
@@ -113,7 +138,7 @@ final class VillageSession {
             // it may start its own load only once this one has finished.
             if work.isCancelled { render(); return }
             guard let result else {
-                for view in views.allObjects { view.pause() }
+                for view in views.allObjects { view.failPlayback() }
                 return
             }
             images = result

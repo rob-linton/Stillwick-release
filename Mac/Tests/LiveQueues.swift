@@ -54,6 +54,7 @@ extension LivePlayback {
         try await wait("Village continued after all three screens left") { session.resting && session.visible.isEmpty }
         print("Three simultaneous queues, one audio route, pause and stop passed")
         try await testStalledQueue(views[0], alongside: views[1])
+        try await testDesktopRest()
     }
 
     private static func testStalledQueue(_ wing: SkygardenView, alongside market: SkygardenView) async throws {

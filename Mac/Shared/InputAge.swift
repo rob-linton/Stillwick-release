@@ -4,6 +4,12 @@ import Foundation
 /// Ask Quartz for a duration only. No event tap, key data or pointer locations.
 @MainActor
 enum InputAge {
+    /// Sampled after elapsed was read. A click that launched the saver is
+    /// already older than the session. Even input during startup dismisses it.
+    static func permitsSaver(elapsed: TimeInterval, idle: TimeInterval) -> Bool {
+        elapsed.isFinite && elapsed >= 0 && idle.isFinite && idle >= elapsed
+    }
+
     private static let individualEvents: [CGEventType] = [
         .keyDown, .keyUp, .flagsChanged, .scrollWheel, .mouseMoved,
         .leftMouseDown, .leftMouseUp, .leftMouseDragged,

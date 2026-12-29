@@ -27,6 +27,7 @@ final class DesktopController: NSObject {
     private var playing: Bool { windows.contains { $0.isPlaying } }
     private var previewUntil: TimeInterval = 0
     private var idleSince = ProcessInfo.processInfo.systemUptime
+    private var recovery = DesktopPolicy.Recovery()
 
     override init() {
         super.init()
@@ -47,8 +48,9 @@ final class DesktopController: NSObject {
 
     func preview() {
         enabled = true
+        guard !windows.isEmpty else { return }
         previewUntil = ProcessInfo.processInfo.systemUptime + DesktopPolicy.previewLength
-        evaluate()
+        evaluate(retry: true)
     }
 
     /// Terminal shutdown. Toggle enabled for an ordinary on/off cycle.
@@ -74,14 +76,12 @@ final class DesktopController: NSObject {
         timer?.invalidate()
         timer = nil
         previewUntil = 0
-        for window in windows {
-            window.scene.stop()
-            window.close()
-        }
+        VillageSession.shared.settle(removing: windows.map(\.scene))
+        for window in windows { window.close() }
         windows.removeAll()
     }
 
-    private func evaluate() {
+    private func evaluate(retry: Bool = false) {
         timer?.invalidate()
         timer = nil
         guard enabled, !windows.isEmpty else { return }
@@ -91,31 +91,38 @@ final class DesktopController: NSObject {
         let finder = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
         let preview = now < previewUntil
         let available = events.awake && !VillageSession.shared.runtime.reserved
-        let candidate = available && !visible.isEmpty && (finder || preview)
-        let age = candidate && !preview ? InputAge.seconds : 0
+        // An existing event can report pressure even while Finder is in
+        // the background. Covered and working desktops still get no timer.
+        let limit = available ? PowerPolicy.limit : nil
+        let remaining = available ? recovery.observe(limit, at: now) : 0
+        let automatic = available && !visible.isEmpty && finder && (!preview || remaining > 0)
+        let age = automatic ? InputAge.seconds : 0
         let decision = DesktopPolicy.decide(
             awake: available, visible: !visible.isEmpty, finderActive: finder, preview: preview,
-            limit: candidate ? PowerPolicy.limit : nil, observesPower: events.observesPower,
-            idleSeconds: min(age, now - idleSince)
+            limit: limit, observesPower: events.observesPower,
+            idleSeconds: min(age, now - idleSince), recoveryRemaining: remaining
         )
 
         switch decision {
         case .suspended: summary = "Resting · session inactive"
         case .covered: summary = "Resting · desktop covered"
         case .working: summary = "Resting · switch to Finder"
-        case .powerLimited:
-            previewUntil = 0
-            summary = "Resting · power or motion settings"
+        case .powerLimited: summary = "Resting · power or motion settings"
         case .waiting: summary = "Resting · waiting for idle"
         case .playing: summary = "Village awake"
         case .previewing: summary = "Previewing for 30 seconds"
         }
 
-        // A covered panel can rejoin a visible trial. Covering all ends it.
-        if !decision.runsMovie && (playing || decision == .suspended) { previewUntil = 0 }
-        for window in windows {
-            window.setPlayback(active: decision.runsMovie && visible.contains(window),
-                               sound: soundEnabled)
+        // A refused trial must never start later when a restriction clears.
+        if decision != .previewing { previewUntil = 0 }
+        let participating = VillageSession.shared.runtime.reserved ? [] : visible
+        DesktopWindow.apply(windows, visible: participating, active: decision.runsMovie,
+                            sound: soundEnabled, retry: retry)
+        // No more 500 ms checks when the last decoder has fallen back.
+        if decision.runsMovie && !playing {
+            previewUntil = 0
+            summary = "Resting · media unavailable"
+            return
         }
         if let delay = decision.nextCheck { schedule(after: delay) }
     }

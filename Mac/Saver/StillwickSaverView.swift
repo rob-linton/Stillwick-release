@@ -68,7 +68,7 @@ final class StillwickSaverView: ScreenSaverView {
         let elapsed = ProcessInfo.processInfo.systemUptime - start
         // A manually invoked saver can begin immediately after a click.
         // Later activity also ends playback if the host misses its stop.
-        guard InputAge.seconds + 0.15 >= elapsed else {
+        guard InputAge.permitsSaver(elapsed: elapsed, idle: InputAge.seconds) else {
             Self.log.notice("Stopped for input")
             stopAnimation()
             return
