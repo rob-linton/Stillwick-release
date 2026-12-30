@@ -6,6 +6,8 @@ Start with 8–12 people, a baker, a smith and a market stall in the square. Gro
 
 The [Stage 05 trial](../Mac/Village/README.md) is smaller. It exercises the apprentice, smith and calico, the twelve-minute date clock, task choices, occluded crossings, real bread stock and interruption recovery. The films still show daylight. The bakery automatically replaces an exhausted batch. Money, household demand, inheritance and generations remain on this plan.
 
+The [Stage 06 prototype](../Mac/Village/README.md#the-market-day) now reaches ten people in eight households. Visits start on the hour and goods change hands at half past. The merchant supplies flour and iron, the smith’s tools affect the catch, the fruit seller handles produce and fish, and a few meetings influence the next invitation. The baker produces batches for the standing order. An outside batch covers a shortfall and is counted. Windows, lamps and sound follow the same calendar. Inheritance, generations and autonomous local decisions remain open.
+
 ## One calendar
 
 The Village Agent owns the only world clock and database writer. Advance by **admitted time in Living**. Use a monotonic delta, reset its origin at every transition and discard long scheduler gaps. Presenters interpolate published motion segments. They cannot advance the world, even when several displays show it.

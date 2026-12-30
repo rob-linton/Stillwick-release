@@ -4,17 +4,17 @@ import Foundation
 /// Masks use the same top-left grid as the route. The bow and hand may
 /// disappear behind different portions of a timber, step or flower edge.
 enum StreetDepth: Hashable {
-    case bakery, casks, eastWall, peaches, staircase, clockmaker
+    case bakery, casks, eastWall, peaches, staircase, clockmaker, hydrangeaStall, teaGarden, bridgeEnd
 
     var panel: StreetPanel {
         switch self {
-        case .bakery, .casks: return .market
-        case .eastWall: return .east
+        case .bakery, .casks, .hydrangeaStall, .bridgeEnd: return .market
+        case .eastWall, .teaGarden: return .east
         case .peaches, .staircase, .clockmaker: return .west
         }
     }
 
-    func mask() -> CGImage? {
+    func mask(including base: CGImage? = nil) -> CGImage? {
         let size = StreetJourney.size(for: panel)
         // Only alpha matters on a CALayer mask. A side street takes just
         // under 5 MB here. The presenter can share one mask across all steps.
@@ -24,7 +24,9 @@ enum StreetDepth: Hashable {
                 bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
                 bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue)
         else { return nil }
-        c.fill(CGRect(origin: .zero, size: size))
+        let bounds = CGRect(origin: .zero, size: size)
+        if let base { c.draw(base, in: bounds) }
+        else { c.fill(bounds) }
         c.translateBy(x: 0, y: size.height)
         c.scaleBy(x: 1, y: -1)
         c.setBlendMode(.clear)
@@ -42,6 +44,22 @@ enum StreetDepth: Hashable {
     private typealias Polygon = [(CGFloat, CGFloat)]
     private var outlines: [Polygon] {
         switch self {
+        case .bridgeEnd:
+            return [[(1230, 430), (1584, 430), (1584, 713), (1150, 713),
+                     (1150, 653), (1182, 618), (1215, 613), (1241, 589), (1222, 555)]]
+        case .hydrangeaStall:
+            // The hydrangeas and their wall obscure the path into the square.
+            return [[(0, 420), (472, 420), (489, 496), (530, 502), (552, 517),
+                     (570, 536), (582, 542), (611, 584), (604, 601), (592, 623),
+                     (598, 648), (619, 660), (628, 691), (650, 714), (635, 741),
+                     (621, 757), (616, 787), (503, 825), (0, 835)]]
+        case .teaGarden:
+            // Leave the tea table behind a caller. The wisteria and
+            // foreground leaves obscure the right-hand end of the lane.
+            return [[(3440, 880), (3406, 880), (3402, 1038), (3356, 1066),
+                     (3338, 1106), (3294, 1112), (3258, 1167), (3214, 1170),
+                     (3170, 1214), (3150, 1250), (3100, 1282), (3090, 1328),
+                     (3040, 1362), (3039, 1440), (3440, 1440)]]
         case .bakery:
             return [
                 [

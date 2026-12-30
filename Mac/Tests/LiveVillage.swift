@@ -36,6 +36,7 @@ extension LivePlayback {
         var stepSamples = 0
         var cpu: clock_t = 0
         var ready = 0.0
+        var neighbourhood = LiveNeighbourTrace()
         var observed = [StreetPanel: CGFloat]()
         for i in 0..<268 {
             try await Task.sleep(for: .milliseconds(250))
@@ -49,6 +50,7 @@ extension LivePlayback {
             guard Set(session.visible) == Set(views.map(\.panel)), session.runtime.playing else {
                 throw Failure("Lost an active presentation")
             }
+            try neighbourhood.observe(views, session.runtime.state)
             var count = 0
             for view in views {
                 guard let video = view.video.player, video.isMuted, video.rate > 0 else {
@@ -92,6 +94,7 @@ extension LivePlayback {
         print("Walk samples", stepSamples, travellers, "smith visits", visits, "forge cells", forge.count, "cat cells", cat.count)
         guard stepSamples > 30, cat.count >= 10, forge.count >= 10, session.runtime.state.goods.forge >= 4,
               views.count == 1 || !visits.isEmpty else { throw Failure("Missing activity") }
+        try neighbourhood.verify(views, session.runtime.state)
         try await traceRest(views, seconds: restSeconds)
         views.forEach { $0.stop() }
         try await Task.sleep(for: .seconds(1))

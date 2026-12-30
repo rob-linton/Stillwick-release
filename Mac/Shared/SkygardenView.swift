@@ -83,6 +83,10 @@ final class SkygardenView: NSView {
     /// at the current village phase, then fall back to the silent poster.
     @discardableResult
     func showMovie(at tick: Int) -> Bool {
+        if soundRequested, let player, player.volume > 0 {
+            let level = MarketAmbience.level(at: tick)
+            if abs(player.volume - level) > 0.0001 { player.volume = level }
+        }
         if showing || loading != nil {
             guard progress.due(at: tick) else { return true }
             let failed = looper?.status == .failed || player?.status == .failed ||
@@ -118,7 +122,7 @@ final class SkygardenView: NSView {
             self.duration = duration.seconds
             let queue = AVQueuePlayer()
             queue.preventsDisplaySleepDuringVideoPlayback = false
-            queue.volume = 0.42
+            queue.volume = MarketAmbience.level(at: self.session.runtime.state.elapsed)
             queue.isMuted = !self.soundRequested
             self.looper = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(asset: asset))
             self.player = queue

@@ -42,9 +42,12 @@ extension LivePlayback {
             saver.animateOneFrame()
         }
 
+        // A resumed seek can report the saved position and requested
+        // rate while AVFoundation is still buffering the first frame.
         @MainActor func ready() -> Bool {
             guard let queue = video.player, let asset = queue.currentItem?.asset as? AVURLAsset,
-                  queue.rate > 0, queue.isMuted, !queue.preventsDisplaySleepDuringVideoPlayback,
+                  queue.rate > 0, queue.timeControlStatus == .playing, queue.isMuted,
+                  !queue.preventsDisplaySleepDuringVideoPlayback,
                   asset.url.lastPathComponent == panel.rawValue + ".mp4",
                   video.isReadyForDisplay, video.frame.contains(saver.bounds),
                   queue.currentTime().seconds > 0.1 else { return false }
@@ -54,7 +57,7 @@ extension LivePlayback {
         }
     }
 
-    private static func waitForCycle(_ views: [CycleView]) async throws {
+    private static func waitForCycle(_ views: [CycleView], since start: Double) async throws -> Bool {
         for i in 0..<120 {
             if i % 9 == 0 {
                 for view in views { view.saver.animateOneFrame() }
@@ -62,7 +65,8 @@ extension LivePlayback {
                     throw Failure("Stopped at the power or memory guard")
                 }
             }
-            if views.allSatisfy({ $0.ready() }) { return }
+            if InputAge.seconds < ProcessInfo.processInfo.systemUptime - start { return false }
+            if views.allSatisfy({ $0.ready() }) { return true }
             try await Task.sleep(for: .milliseconds(50))
         }
         throw Failure("Cycle startup failed. Check input, panel roles and queue progress.")
@@ -93,15 +97,21 @@ extension LivePlayback {
 
         var first = 0.0, peak = 0.0, peakRest = 0.0
         let start = CACurrentMediaTime()
-        for cycle in 1...100 {
+        // The real saver must still dismiss on input. Count complete
+        // launches only. An interruption must also pass normal teardown.
+        var completed = 0, interrupted = 0
+        while completed < 100 {
+            guard interrupted < 40 else { throw Failure("Too much input for a continuous playback check") }
+            let cycle = completed + 1
+            let attempt = ProcessInfo.processInfo.systemUptime
             preview.start()
             let order = cycle.isMultiple(of: 2) ? views : Array(views.reversed())
             order.first!.start()
             try await Task.sleep(for: .milliseconds(36))
             for view in order.dropFirst() { view.start() }
-            try await waitForCycle(views)
+            var active = try await waitForCycle(views, since: attempt)
             // Mimic a primary switch while both windows remain attached.
-            if cycle.isMultiple(of: 20) && views.count > 1 && Set(screens.map(\.frame.size)).count == views.count {
+            if active && cycle.isMultiple(of: 20) && views.count > 1 && Set(screens.map(\.frame.size)).count == views.count {
                 let sizes = Array(views.map { $0.saver.bounds.size }.reversed())
                 let panels = Array(views.map(\.panel).reversed())
                 NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -112,20 +122,36 @@ extension LivePlayback {
                     view.saver.layoutSubtreeIfNeeded()
                     view.saver.animateOneFrame()
                 }
-                try await waitForCycle(views)
+                active = try await waitForCycle(views, since: attempt)
             }
-            let before = views.map { $0.video.player!.currentTime().seconds }
-            try await Task.sleep(for: .milliseconds(150))
-            guard zip(views,before).allSatisfy({ view,t in
-                guard let after = view.video.player?.currentTime().seconds else { return false }
-                return after > t || after < 0.25 && t > 44
-            }), preview.video.player == nil else { throw Failure("Movie stalled or preview played") }
+            let before = views.map { $0.video.player?.currentTime().seconds ?? .nan }
+            if active { try await Task.sleep(for: .milliseconds(150)) }
+            guard preview.video.player == nil else { throw Failure("Thumbnail played in cycle \(cycle)") }
+            if !active || InputAge.seconds < ProcessInfo.processInfo.systemUptime - attempt {
+                interrupted += 1
+                try preview.stop()
+                for view in views { try view.stop() }
+                print("Input interrupted launch", cycle, "at attempt", completed + interrupted)
+                try await Task.sleep(for: .milliseconds(500))
+                continue
+            }
+            for (view, t) in zip(views, before) {
+                guard let player = view.video.player else {
+                    throw Failure("Lost \(view.panel) player in cycle \(cycle)")
+                }
+                let after = player.currentTime().seconds
+                guard after > t || (after < 0.25 && t > 44) else {
+                    throw Failure("\(view.panel) stalled in cycle \(cycle) at \(t) → \(after), " +
+                                  "control \(player.timeControlStatus.rawValue), rate \(player.rate)")
+                }
+            }
             peak = max(peak, LiveResources().rss)
             try preview.stop()
             try order.first!.stop()
             try await Task.sleep(for: .milliseconds(30))
             for view in order.dropFirst() { try view.stop() }
             try await Task.sleep(for: .milliseconds(380))
+            completed = cycle
             let rest = LiveResources().rss
             if cycle == 1 { first = rest }
             peakRest = max(peakRest,rest)

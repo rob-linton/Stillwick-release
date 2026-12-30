@@ -29,7 +29,15 @@ Link the engine’s piston to its crank and mesh the gears. Space out chimney br
 
 Let the river carry light and fallen petals downstream. Make the current easy to follow past the boat and beneath the bridge. A fish occasionally breaks the surface, then disappears under the reflections. Time a small splash to its return and let the rings drift away.
 
+At the bank, follow the red float from the backswing to the water. A small wake marks where it settles. Keep the line attached to the tip as the fisherman lifts his catch, leaving the rings behind. His [river drawings](../Motion/neighbours/README.md#at-the-river) keep both hands on the same grip. Fold the rod for the walk home.
+
+Set the [workplace](../Motion/neighbours/README.md#at-work) on open paving before the resident turns towards it. Keep the feet and the furniture steady while the hands work. Let the tool respond to the grip, then give the result a beat to read at street scale. Keep the fresh loaf on the tray and the dispatch flag raised as their owners leave.
+
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
+
+**Stage 06 light and gestures.** Share the [daylight](../Mac/Scenes/Daylight.md) across the three paintings and everyone in them. Let river mist drift in the early morning. At dusk light the windows one household at a time. Keep the reflections broken and let fireflies wander after dark. Leave the original daylight colours clear at noon.
+
+Each [new resident](../Motion/neighbours/README.md) has a travel book and a shop book. Check the ground against the supporting foot. Bring both palms to one parcel and let it change owner at contact. A familiar face can earn an extra greeting. Fade down the single market mix as trade dies away, preserving the timing of the fish. Separate night recordings and individual calls remain a sound trial.
 
 **Stage 05 gestures.** The smith sets down the hammer, lifts the paper tray and can disappear behind the forge. Leave the anvil on screen. Match each boot to the paving and let posts, flowers and railings cover the right part of a passing figure. Keep the calico in front on the wall. Borrow the existing splash cue so another screen adds no audio stream.
 

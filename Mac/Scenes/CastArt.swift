@@ -9,6 +9,7 @@ final class CastArt {
     let smith, cat: SpriteBook
     private var drawings = Data()
     private var holds: [ObjectIdentifier: PoseBook] = [:]
+    private var neighbours: [String: PoseBook] = [:]
     private var masks: [StreetDepth: CGImage] = [:]
     private var trips: [StreetPanel: StreetJourney] = [:]
 
@@ -38,7 +39,7 @@ final class CastArt {
         if let pages, let state {
             let forge = GesturePages<SmithPage>(book: smith, root: pages.appendingPathComponent("Smith"))
             let wall = catRoot.map { GesturePages<CalicoPage>(book: cat, root: $0) }
-            motion = MotionLibrary(root: pages, art: art, state: state, panels: panels, smith: forge, calico: wall)
+            motion = MotionLibrary(root: pages, art: art, state: state, panels: panels, smith: forge, calico: wall, bundle: bundle)
         } else { motion = nil }
         guard !Task.isCancelled else { return nil }
         self.smith = smith
@@ -51,6 +52,7 @@ final class CastArt {
            let books = try? PropertyListDecoder().decode([String: PoseBook].self, from: index),
            let mapped = try? Data(contentsOf: cells, options: .mappedIfSafe) {
             drawings = mapped
+            neighbours = books.filter { $0.key.hasPrefix("Neighbour-") }
             let route = art.route
             for (name, image, sheet) in [("Apprentice", art.atlas, route.body), ("Steps", art.steps, route.legs),
                                          ("Hair", art.hair, route.hair), ("Head", art.head, route.heads),
@@ -67,13 +69,21 @@ final class CastArt {
         return book.drawing(rect, from: drawings, space: space)
     }
 
+    // Neighbour textures are short-lived. Index holds by stable resource
+    // name so allocator reuse cannot associate one actor with another.
+    func restingCell(_ page: NeighbourPage, book: SpriteBook, rect: CGRect) -> CGImage? {
+        guard let poses = neighbours[page.name], poses.fits(book.image, sheet: book.sheet),
+              let space = book.image.colorSpace else { return nil }
+        return poses.drawing(rect, from: drawings, space: space)
+    }
+
     func mask(_ depth: WalkingPath.Depth) -> CGImage {
         switch depth {
         case .street: return art.mask
         case .bridge: return art.bridgeMask
         case .route(let edge):
             if let mask = masks[edge] { return mask }
-            let mask = edge.mask() ?? art.mask
+            let mask = edge.mask(including: edge == .bridgeEnd ? art.bridgeMask : nil) ?? art.mask
             masks[edge] = mask
             return mask
         }

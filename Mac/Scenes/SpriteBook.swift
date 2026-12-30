@@ -17,12 +17,14 @@ struct SpriteBook {
     private struct Index: Decodable {
         let clips: [String: Clip]
         let x, y: CGFloat
+        let grips: [FishingGrip]?
     }
 
     let sheet: Delivery.Sheet
     let image: CGImage
     let origin: CGPoint
     let clips: [String: Clip]
+    let grips: [FishingGrip]?
 
     init?(_ name: String, in bundle: Bundle, requiring clips: Set<String>, lazy: Bool = false) {
         let options = lazy ? [kCGImageSourceShouldCache: false] : [kCGImageSourceShouldCacheImmediately: true]
@@ -35,6 +37,7 @@ struct SpriteBook {
                   (1...60).contains(clip.fps) && !clip.cells.isEmpty &&
                   clip.cells.allSatisfy { (0..<(sheet.rows * sheet.columns)).contains($0) }
               }),
+              name != NeighbourPage.river.name || FishingGrip.valid(index.grips, clips: index.clips),
               let png = bundle.url(forResource: name, withExtension: "png"),
               let source = CGImageSourceCreateWithURL(png as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, options as CFDictionary),
@@ -42,6 +45,7 @@ struct SpriteBook {
         self.image = image
         self.sheet = sheet
         self.clips = index.clips
+        grips = index.grips
         origin = CGPoint(x: index.x, y: index.y)
     }
 

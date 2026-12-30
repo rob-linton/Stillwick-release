@@ -8,7 +8,7 @@ final class SceneSignals: NSObject {
     private let receive: (SceneSignal) -> Void
 
     init(channel: String, listen: [SceneSignal.Kind], receive: @escaping (SceneSignal) -> Void) {
-        prefix = channel + ".v2."
+        prefix = channel + ".v3."
         self.receive = receive
         super.init()
         for kind in listen {

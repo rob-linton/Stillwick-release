@@ -10,6 +10,8 @@ Keep the sunlit plaster warm and the deep shade under the eaves cool. Paint clou
 
 ## The layout
 
+Stage 06 layers [eight independently drawn neighbours](../Motion/neighbours/README.md) and [street lighting](../Mac/Scenes/Daylight.md) over the same films. Test a pair at the moment of contact and when reversing course. Watch the result at half speed on both sides of the market. Generate the native review with `bash Mac/review-neighbourhood.sh`. The prototype varies the gain of one stereo mix through the day. The separate beds, player nodes and output-switch trials below remain proposed.
+
 Stage 05 reuses the [apprentice drawings](../Motion/residents/README.md) and adds independently baked [smith](../Motion/villagers/smith/README.md) and [calico](../Motion/villagers/calico/README.md) sheets. Check the stool handoff against inventory, keep the empty anvil visible during visits, and verify each traveller against [street masks](../Mac/Routes/StreetDepth.swift). The market's existing stereo track remains the sole sound source.
 
 The current [master paintings](../Backgrounds/Market/Masters.md) use separate transparent layers for architectural features. Align each resident to the original route coordinates. Select occluding silhouettes by the path the resident takes through the scene. At a stair landing the near post can cover a basket while a more distant rail stays behind the walker. Check the result both ways before enabling a route.
@@ -21,6 +23,8 @@ Keep the market painting at approximately 16∶10. Paint extra scenery at the si
 | Bakery and fruit stall at left | Bread changes hands. Old friends share a pot of tea. The cat stretches, turns and sleeps again. |
 | Central street and stone bridge | Stagger crossings so the shopfronts stay readable. Leave enough space for a wedding or funeral procession. |
 | River | Follow the bend with ripples and drifting petals. Keep the koi behind the banks and pilings. Let their jumps be as occasional as the swallows. |
+| Riverbank | Reserve an open stretch on a visible street. Pin the cane to the fisherman's hands and the drifting float to the painted current. Check the empty hook at dawn, the catch at half past and the interrupted lift. Review all three banks with `bash Mac/review-neighbourhood.sh --fishing`. |
+| Work and play | Use the [booked activity](../Mac/Scenes/WorkRoutine.swift) to place the oven, pear tree, postbox, scales and tea stand. Follow the elder's sparrows and the child's carp kite. Check hand contact, tool movement, stable furniture, the return to walking and a pause mid-action. Review the seven sequences with `bash Mac/review-jobs.sh` after building. |
 | Forge at right | The smith strikes a single spark, inspects a pin and lowers the hammer when work pauses. The child watches from outside the working area. |
 | Copper workshop | The waterwheel turns under a round boiler. A basket hoist hangs below the projecting glasshouse. Steam catches the light above the roof. |
 | High walkway and treehouse | Tea arrives on the upper balcony. Keep the gap above the walkway clear for incoming post. |

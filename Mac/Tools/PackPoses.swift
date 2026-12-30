@@ -24,7 +24,10 @@ enum PackPoses {
         try add("Steps", route.legs, Set(route.frames.flatMap { [$0.near.rest, $0.far.rest] }))
         try add("Head", route.heads, Set(route.frames.map { $0.head.rest }))
         try add("Hair", route.hair, Set(route.frames.map { $0.hair.rest }))
-        for actor in ["Smith", "Calico"] {
+        let neighbours = try FileManager.default.contentsOfDirectory(atPath: root.path)
+            .filter { $0.hasPrefix("Neighbour-") && $0.hasSuffix(".json") }
+            .map { String($0.dropLast(5)) }.sorted()
+        for actor in ["Smith", "Calico"] + neighbours {
             let json = try Data(contentsOf: root.appendingPathComponent(actor + ".json"))
             let sheet = try JSONDecoder().decode(Delivery.Sheet.self, from: json)
             guard sheet.valid else { throw Failure.invalid(actor) }

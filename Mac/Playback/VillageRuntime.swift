@@ -4,7 +4,7 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage5.scene"
+    static let channel = "com.rob-linton.stillwick.stage6.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
@@ -138,9 +138,10 @@ final class VillageRuntime {
 
     func sample(_ now: Double, pausing: Bool = false) {
         guard agent.clock.living else { return }
+        let revision = state.neighbourhood.revision
         let events = agent.update(now, pausing: pausing)
         guard let store, state.elapsed > lastSave,
-              pausing || !events.isEmpty || state.elapsed - lastSave >= 600 else { return }
+              pausing || !events.isEmpty || revision != state.neighbourhood.revision || state.elapsed - lastSave >= 600 else { return }
         lastSave = state.elapsed
         store.save(state, events) { [weak self] in self?.fail("Village paused • Can’t save progress") }
     }

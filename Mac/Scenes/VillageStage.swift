@@ -7,6 +7,8 @@ import QuartzCore
 final class VillageStage {
     private let panel: StreetPanel
     let images: CastArt
+    private let day: DayStage
+    private let neighbours: NeighbourStage
     private let walker: ResidentLayer
     private let smith, cat: GestureLayer?
     private let visitor: SmithStage?
@@ -18,6 +20,8 @@ final class VillageStage {
     init(panel: StreetPanel, images: CastArt) {
         self.panel = panel
         self.images = images
+        day = DayStage(panel: panel)
+        neighbours = NeighbourStage(panel: panel, images: images)
         walker = ResidentLayer(art: images.art, defaults: nil)
         walker.configure(for: panel)
         smith = panel == .market ? GestureLayer("Smith", images.smith, z: 0.5) : nil
@@ -27,6 +31,7 @@ final class VillageStage {
 
     var layers: [CALayer] {
         [smith?.stage, walker.stage, cat?.stage, visitor?.stage].compactMap { $0 }
+            + neighbours.layers + [day.stage]
     }
 
     func place(above video: CALayer) {
@@ -55,7 +60,8 @@ final class VillageStage {
         }
         let run = path?.run(at: local)
         let next = run?.end ?? path?.runs.first(where: { $0.first > local })?.first ?? span.length
-        var delay = next - local
+        day.update(state, moving: moving)
+        var delay = min(next - local, neighbours.update(state, moving: moving))
         if !moving || first != (run?.first ?? -1) {
             first = moving ? (run?.first ?? -1) : nil
             if moving, let run {

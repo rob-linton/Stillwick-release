@@ -63,7 +63,9 @@ enum SmithLoadingTests {
         precondition(callbacks == 1 && motion.timeOffset == 216.0 / 60)
         precondition(drawing.contents as AnyObject? === library.smith(.visit)?.image)
         library.suspend()
-        precondition(library.idle)
+        // The shared loader may already have begun the next resident.
+        for _ in 0..<400 where !library.idle { try await Task.sleep(for: .milliseconds(10)) }
+        precondition(library.idle && callbacks == 1 && !library.needsOriginals)
         print("Single-cell hold, cancellation and mid-stride smith rejoin passed")
     }
 }

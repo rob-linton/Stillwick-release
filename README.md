@@ -51,6 +51,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 06** brings the [neighbourhood](Mac/Village/README.md) to ten people and the calico. Watch the merchant bring flour, a letter reach the fruit seller and the tea shop light up at dusk. The saved clock runs through a village day in twelve minutes of active viewing. Build both native components together and [review the animation](Mac/review-neighbourhood.sh) offline. See the [local test results](Mac/Tests/Neighbourhood.md) for the scope of the measurements.
+
 **Stage 05** adds a shared village clock, visible street assignments, persistent bread deliveries, a working smith and a calico. The menu app keeps the save. The full saver also has an independent, unsaved mode. The [playback record](Mac/Tests/Playback.md) includes a two-screen resume through Apple’s installed saver host on an M3 Pro. Baseline energy trials and local AI remain separate milestones.
 
 | Planned experience | How it works |

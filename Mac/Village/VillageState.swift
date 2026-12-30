@@ -11,19 +11,45 @@ struct VillageState: Codable, Equatable {
     private(set) var phase = 0
     private(set) var job: Errand
     private(set) var goods = Inventory()
+    private(set) var neighbourhood: Neighbourhood
     var date: VillageDate { VillageDate(ticks: elapsed) }
     var schedule: Schedule { Schedule(job) }
 
     init(seed: UInt64, streets: District, id: UUID = UUID()) {
-        schema = 1
+        schema = 2
         village = id
         self.seed = seed
         job = Errand(number: 0, previous: .market, available: streets, seed: seed)
+        neighbourhood = Neighbourhood(seed: seed, streets: streets)
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let version = try values.decode(Int.self, forKey: .schema)
+        schema = 2
+        village = try values.decode(UUID.self, forKey: .village)
+        seed = try values.decode(UInt64.self, forKey: .seed)
+        elapsed = try values.decode(Int.self, forKey: .elapsed)
+        round = try values.decode(Int.self, forKey: .round)
+        phase = try values.decode(Int.self, forKey: .phase)
+        job = try values.decode(Errand.self, forKey: .job)
+        goods = try values.decode(Inventory.self, forKey: .goods)
+        switch version {
+        case 1 where !values.contains(.neighbourhood):
+            let streets = District([.market, job.visit.panel, job.smith.panel])
+            neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods)
+        case 2:
+            neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
+        default:
+            throw DecodingError.dataCorruptedError(forKey: .schema, in: values, debugDescription: "Invalid village version")
+        }
     }
 
     var valid: Bool {
-        guard schema == 1, job.valid, goods.balanced, (0...100_000_000).contains(round),
-              (0...1_000_000_000_000).contains(elapsed), elapsed >= phase else { return false }
+        guard schema == 2, job.valid, goods.balanced, (0...100_000_000).contains(round),
+              (0...1_000_000_000_000).contains(elapsed), elapsed >= phase,
+              neighbourhood.revision == elapsed / NeighbourShift.midpoint,
+              neighbourhood.valid(seed: seed, inventory: goods) else { return false }
         let plan = schedule
         return (0..<plan.end).contains(phase)
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
@@ -33,6 +59,7 @@ struct VillageState: Codable, Equatable {
 
     mutating func redirect(_ streets: District) {
         job.redirect(streets, phase: phase)
+        if elapsed == 0 { neighbourhood.initialDistrict(streets) }
     }
 
     /// Work is proportional to decisions crossed, independent of frame rate.
@@ -47,8 +74,10 @@ struct VillageState: Codable, Equatable {
             func passed(_ time: Int) -> Bool { phase < time && time <= next }
             for (time, event) in [(plan.offer, BreadEvent.offered), (plan.take, .received), (plan.refill, .packed)] {
                 if passed(time) {
-                    goods.transfer(event)
-                    events.append(Receipt(round: round, event: event, tick: elapsed - phase + time))
+                    let tick = elapsed - phase + time
+                    neighbourhood.advance(through: tick, seed: seed, streets: streets)
+                    neighbourhood.workshop(event, inventory: &goods)
+                    events.append(Receipt(round: round, event: event, tick: tick))
                 }
             }
             left -= next - phase
@@ -60,6 +89,7 @@ struct VillageState: Codable, Equatable {
                 job = Errand(number: round, previous: job.visit, available: streets, seed: job.seed)
             }
         }
+        neighbourhood.advance(through: elapsed, seed: seed, streets: streets)
         return events
     }
 }

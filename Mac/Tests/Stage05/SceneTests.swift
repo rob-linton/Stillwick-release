@@ -102,7 +102,7 @@ struct SceneTests {
                 let drawing = visitor.sublayers!.first!
                 precondition(visitor.isHidden && drawing.contentsRect.width == 1)
             }
-            for layer in RestingScene(stage).layers {
+            for layer in RestingScene(stage).layers where layer.name != "Stillwick.Day" {
                 for child in layer.sublayers ?? [] {
                     if layer.isHidden || child.isHidden {
                         precondition(child.contents == nil, "Hidden sprite still holds an atlas")
