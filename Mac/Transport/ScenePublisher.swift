@@ -19,6 +19,8 @@ final class ScenePublisher {
     private var published = false
     private var confirmed: UInt64 = 0
     var invitation: (() -> Int?)?
+    var reading: (() -> AIReading?)?
+    private var lastReading: AIReading?
     private var label: Int?
     private var repeated = false
     private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
@@ -102,6 +104,12 @@ final class ScenePublisher {
         if lease?.ticket == ticket {
             label = invitation?()
             signals.send(.ack, ticket, number: confirmed, invitation: label)
+            // An optional hint, independent of the acknowledgement. Older
+            // savers ignore it. Never wake the host just to obtain a value.
+            if let current = reading?(), current != lastReading {
+                lastReading = current
+                signals.send(.performance, ticket, number: confirmed, reading: current)
+            }
         }
     }
 
@@ -127,6 +135,7 @@ final class ScenePublisher {
         let active = confirmed > 0
         confirmed = 0
         label = nil
+        lastReading = nil
         if active { advance(scene, end, true) }
         NotificationCenter.default.post(name: Self.reservationChanged, object: self)
     }

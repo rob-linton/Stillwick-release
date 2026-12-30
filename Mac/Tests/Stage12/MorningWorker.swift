@@ -27,6 +27,8 @@ extension MorningTests {
             precondition(!worker.working)
             permission.allowed = trial != 2
             precondition(worker.sample(&agent, now: trial == 3 ? 2 : 0.3) == (trial == 4))
+            precondition(worker.performance.count == (trial == 4 ? 1 : 0))
+            precondition((worker.performance.lastText != nil) == (trial == 4))
             permission.allowed = true
             precondition(!worker.sample(&agent, now: 2.5) && !worker.working)
             var actual = agent.state

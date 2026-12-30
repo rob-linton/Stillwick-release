@@ -69,7 +69,8 @@ final class TeaWorker {
     private var task: Task<Void, Never>?
     private var lastAttempt: Int?
     private var submitted: TimeInterval?
-    private var result: (Intent, Int, Int?, TimeInterval)?
+    private var result: (Intent, Int, Int?, TimeInterval, TimeInterval)?
+    private(set) var performance = AIPerformance()
     var working: Bool { task != nil }
 
     init(permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
@@ -103,10 +104,12 @@ final class TeaWorker {
             if submitted != nil || result != nil { stop() }
             return false
         }
-        if let (intent, label, visit, start) = result {
+        if let (intent, label, visit, start, seconds) = result {
             result = nil
-            guard (0...1.25).contains(now-start), permitted() else { return false }
-            return intent.apply(to: &agent, label: label, visit: visit)
+            guard (0...1.25).contains(now-start), permitted(),
+                  intent.apply(to: &agent, label: label, visit: visit) else { return false }
+            performance.record(seconds: seconds)
+            return true
         }
         if let start = submitted, now - start > 1 || !permitted() { stop() }
         let slot = agent.state.neighbourhood.revision
@@ -128,7 +131,7 @@ final class TeaWorker {
         let active = task?.isCancelled == false
         task = nil
         submitted = nil
-        guard let start, active, seconds <= 0.1, let label, permitted() else { return }
-        result = (intent, label, visit, start)
+        guard let start, active, (0...AIPerformance.limit).contains(seconds), let label, permitted() else { return }
+        result = (intent, label, visit, start, seconds)
     }
 }

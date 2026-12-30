@@ -11,7 +11,11 @@ final class VillageRuntime {
     private var store: VillageStore?
     private var tea: TeaWorker?
     var localInvitations = true {
-        didSet { if !localInvitations { tea?.stop() } }
+        didSet {
+            guard localInvitations != oldValue else { return }
+            if !localInvitations { tea?.stop() }
+            performanceChanged?(performance)
+        }
     }
     private var publisher: ScenePublisher?
     private var activity = SaverActivity()
@@ -26,6 +30,12 @@ final class VillageRuntime {
     // Only the open Live page listens. Do not take a second simulation
     // sample, reload the archive or publish the whole state to a view.
     var liveJournal: (([Bulletin], Int) -> Void)?
+    var performanceChanged: ((AIPerformance?) -> Void)?
+    var performance: AIPerformance? {
+        guard let tea else { return nil }
+        return localInvitations ? tea.performance : AIPerformance(enabled: false)
+    }
+    var reading: AIReading? { projection ? reader?.reading : performance?.reading }
     var state: VillageState { agent.state }
     var archive: VillageStore.Archive? { store?.archive }
     var reserved: Bool { publisher?.busy == true || failure != nil }
@@ -96,6 +106,7 @@ final class VillageRuntime {
                 if !self.agent.clock.living { self.agent.start(scene.issued, streets: scene.streets) }
                 self.sample(now, pausing: stop)
             })
+        publisher?.reading = { [weak self] in self?.performance?.reading }
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
             let date = self.state.date, society = self.state.neighbourhood.society
@@ -195,6 +206,7 @@ final class VillageRuntime {
         }
         if pausing { tea?.stop() }
         let chosen = localInvitations && !pausing && state.elapsed > lastSave && tea?.sample(&agent, now: now) == true
+        if chosen { performanceChanged?(performance) }
         guard let store, state.elapsed > lastSave,
               chosen || pausing || !events.isEmpty || revision != state.neighbourhood.revision || state.elapsed - lastSave >= 600 else { return }
         lastSave = state.elapsed
