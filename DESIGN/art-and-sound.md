@@ -31,6 +31,10 @@ Let the river carry light and fallen petals downstream. Make the current easy to
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
 
+**Stage 06 light and gestures.** Share the [daylight](../Mac/Scenes/Daylight.md) across the three paintings and everyone in them. Let river mist drift in the early morning. At dusk light the windows one household at a time. Keep the reflections broken and let fireflies wander after dark. Leave the original daylight colours clear at noon.
+
+Each [new resident](../Motion/neighbours/README.md) has a travel book and a shop book. Check the ground against the supporting foot. Bring both palms to one parcel and let it change owner at contact. A familiar face can earn an extra greeting. Fade down the single market mix as trade dies away, preserving the timing of the fish. Separate night recordings and individual calls remain a sound trial.
+
 **Stage 05 gestures.** The smith sets down the hammer, lifts the paper tray and can disappear behind the forge. Leave the anvil on screen. Match each boot to the paving and let posts, flowers and railings cover the right part of a passing figure. Keep the calico in front on the wall. Borrow the existing splash cue so another screen adds no audio stream.
 
 **Working decisions.** The [animated study](https://github.com/rob-linton/Stillwick/tree/d46d30336cc6e45758e66ccd6fdde83ce2e336a8/Motion) sets quiet machinery, steam and occasional glass wind bells behind [morning birds and water](../ASSETS/Stillwick-Morning.mp3). By [dusk](../ASSETS/Stillwick-Dusk.mp3), let the water dominate. This mix uses neither voices nor music.

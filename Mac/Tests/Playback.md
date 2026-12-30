@@ -1,5 +1,7 @@
 # Local playback checks
 
+See [Stage 06 neighbourhood checks](Neighbourhood.md) for the ten-person cast, trading, lighting, migration and updated resource measurements. The installed tests below describe earlier builds.
+
 29 December 2026 · working tree based on `e72ad5d` · macOS 15.6.1 (24G90) · Xcode 26.0.1 · Swift 6.2.
 
 M3 Pro with 36 GiB, AC power, Low Power Mode and Reduce Motion off. AppKit reported a built-in primary display at 1728 × 1117 points and a 3440 × 1440 external display to its right. The two screens were extended. These observations describe this setup only.

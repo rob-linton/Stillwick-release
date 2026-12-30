@@ -1,6 +1,6 @@
 # Run Stillwick on your Mac
 
-The desktop app and screen saver share three local movies and the [Stage 05 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
+The desktop app and screen saver share three local movies and the [Stage 06 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
 
 ## First build
 
@@ -14,7 +14,7 @@ bash Build-Stillwick.command
 
 This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Quit any running copy before rebuilding.
 
-The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB.
+The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB in Stage 05. Stage 06 adds separate travel and work drawings for eight neighbours, plus compressed resting poses. See the [current measurements](Mac/Tests/Neighbourhood.md).
 
 ## See the animation
 
@@ -22,11 +22,13 @@ The local build packs full-resolution drawings for each visible movement and ver
 2. To see automatic motion, leave Finder frontmost and the desktop visible for 60 seconds without input. Returning to work pauses playback. **Show Desktop Background** toggles the whole overlay. Quitting restores the normal desktop immediately.
 3. Choose **Install Screen Saver…** or double-click **Build/Stillwick.saver**. Follow the macOS installation prompt and select Stillwick in **System Settings → Screen Saver**. To hear the full saver, choose **Options… → Play screen saver sounds → OK**. The small settings thumbnail stays still and silent. The macOS inactivity delay is separate from the desktop app's timer.
 
+The village clock advances one hour in 30 seconds of living time. The full twelve-minute day starts at 06:00. Look for a flour delivery after 15 seconds and the letter at 45 seconds. The lights come on street by street towards the end of the afternoon. For an edited review without opening either host, run `bash Mac/review-neighbourhood.sh` after building. FFmpeg is needed only for the review.
+
 A new village opens with the apprentice on her way to the forge. The rolls arrive about ten seconds in. The smith picks them up, and the cat watches from the bakery wall. A single 30-second preview shows only part of a round. Watch a little longer to see trips along the outer streets.
 
 Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), both the earlier and updated Stage 05 pairs resumed the same errand on both displays. Other systems still need verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
 
-**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. The saved village uses the same database format. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
+**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 06 can read Stage 05 saves. The app writes version 2 snapshots at the next save, so retain a copy of the Stillwick support folder with the app quit if you plan to go back to Stage 05. Older apps cannot read the new snapshots. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
 
 ## Arrange the street
 
@@ -52,7 +54,7 @@ git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. For the village engine, use `git switch stage-05/living-village` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
+If that folder already contains this repository, check `git status` for local work first. For this neighbourhood build, use `git switch stage-06/living-neighbourhood` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
 
 In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
 
@@ -68,6 +70,8 @@ For focused checks without opening visible windows, choose one mode.
 | --- | --- |
 | `bash Mac/test-live.sh --motion-pixels` | Compare original and compact drawings on an offscreen Metal target. Check three apprentice poses per movement at three scales and all 208 smith and 299 calico drawings at two scales. Each group includes a hidden-actor control. Requires mains power. |
 | `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, process RSS, physical footprint, CPU time, synchronous pause duration and a frozen calendar. |
+| `bash Mac/test-live.sh --trade` | Freeze both views during the first sack of flour. Hold the exact pose for a minute and verify one completed order after the original queues resume. |
+| `bash Mac/review-neighbourhood.sh` | Record a 45-second edit of all three streets with sound and export five full-size stills to `Build/Stage06`. Requires FFmpeg. |
 | `bash Mac/test-live.sh --pauses` | Pause and resume ten times with the same offscreen windows and muted players. Check fresh actors, stopped clocks, release of the drawing sheets and synchronous pause times. |
 | `bash Mac/test-live.sh --rest` | Extend the village trace with ten minutes at rest. Sample process CPU time, wakeup counters, movie positions, animation keys, memory and village state on each side of a single wait. |
 | `bash Mac/test-live.sh --wakeups` | Compare resting process activity in two offscreen windows with both films, each film alone and neither film attached. Requires two displays. Allow about eight minutes on mains power. |
@@ -79,7 +83,7 @@ For focused checks without opening visible windows, choose one mode.
 | `bash Mac/test-live.sh --streets` | Run three muted offscreen views with a temporary companion save. Check the return of the market, a relaunch in mid-walk and both people swapping streets on their next round. Allow about three minutes. |
 | `bash Mac/test-live.sh --queues` | Check three queues and the market sound route at zero player volume. Pause and resume across loop changes, inject two decoder stalls on one street, cover and uncover a resting desktop, and test a manual retry after failure. |
 | `bash Mac/test-live.sh --audio-flow` | Measure decoded market audio before a pause, after resuming and after a natural loop. The test uses zero player volume, reads no microphone or system audio and keeps no samples. Allow about a minute after compilation. |
-| `bash Mac/test-live.sh --cycles` | Run 100 launches in an isolated AppKit host, with preview, interrupted starts, mock display changes and memory checks. Allow several minutes without input on external power. Real input can interrupt this test. |
+| `bash Mac/test-live.sh --cycles` | Run 100 launches in an isolated AppKit host, with preview, interrupted starts, mock display changes and memory checks. Allow several minutes without input on external power. Input still dismisses the saver. The test restarts an interrupted launch and stops after 40 interruptions. |
 | `bash Mac/test-live.sh --remote` | Give the built saver each connected screen's dimensions in reverse order. Simulate windows that all report the primary display. Detach the video layers during startup and check reattachment, size, movie selection and shutdown. |
 | `bash Mac/test-live.sh --remote --sound` | Repeat with audible ambience through the first koi splash using a temporary preference in the test process. |
 

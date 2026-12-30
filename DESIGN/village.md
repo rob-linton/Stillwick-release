@@ -8,6 +8,10 @@ The butcher wraps a parcel, a market trader weighs fruit, a baker opens the shut
 
 The [first walking resident](../Motion/residents/README.md) wears an indigo coat and red scarf. Follow the bakery apprentice's basket to the forge. The smith finishes the current stroke, greets her and takes the rolls from the stool. She can watch the water, cross the bridge or take the short walk home.
 
+**Stage 06 neighbours.** Arrange the working day around small changes a viewer can follow. The merchant brings flour before baking. The post carrier finds the fruit seller. The elder and child meet on the quay. A later invitation to tea can depend on earlier visits. Let a missed delivery matter. Keep pauses and unfinished purchases in the same save as the apprentice’s basket.
+
+Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. The [current rules](../Mac/Village/README.md#the-market-day) are deterministic. Local inference and life stages remain planned.
+
 **Stage 05 streets.** Give both walkers reasons to use every visible street. On three displays, alternate their assignments to the clockmaker, post office and quay. On two, keep them out of each other's way along the narrow path. Plan from the views actually showing the scene. Let a crossing finish naturally if the screen disappears. Keep the calico on the bakery wall where it can watch, wash, sleep or prick up its ears at a splash.
 
 Let her personality show even at street scale. Gather her long jet-black hair loosely at the nape with the red ribbon and wheat pin. Let the ends follow a turn a little late, lift with her stride and stir in the river breeze. Keep the bow visible from behind and the scarf clear when she faces us. Use the embroidered cuffs, pleated apron and little enamel clasp for closer views. Let a glance or smile carry the moment when she notices something in the water.

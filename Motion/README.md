@@ -18,6 +18,8 @@ The [bakery apprentice](residents/README.md) is a separate animated layer in the
 
 The preview plays a 3168 × 1984 H.264 movie with a stereo AAC track. At 24 frames per second it contains 1,080 frames. The [twelve original sections](../Backgrounds/Market/Skygarden/README.md) locate the artwork. The 1584 × 992 route occupies exactly twice as many pixels in each direction in the movie.
 
+The [Stage 06 neighbours](neighbours/README.md) are drawn independently. The native hosts composite the eight new actors, lamps, mist and reflections on the saved village clock. The browser preview remains the original 45-second study.
+
 The [West](West.mp4) and [East](East.mp4) movies extend the street on neighbouring displays in the [native hosts](../MAC.md). Both export at 3440 × 1440. West shares the market's 1,080 frames at 24 fps. East has 2,250 frames at 25 fps so each frame can last two refreshes on the 50 Hz ultrawide. Its river and birds repeat every 45 seconds. Only the market carries audio.
 
 The [four full-resolution masters](../Backgrounds/Market/Masters.md) come from overlapping original drawings with separate object layers. At export, [painting.cjs](build/painting.cjs) downsamples each assembled master by exactly two in RGB. It draws the hillside roofs, then the moving layers at output resolution. No native player loads the master files or stitches artwork at runtime.

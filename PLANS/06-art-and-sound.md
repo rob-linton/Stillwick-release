@@ -10,6 +10,8 @@ Keep the sunlit plaster warm and the deep shade under the eaves cool. Paint clou
 
 ## The layout
 
+Stage 06 layers [eight independently drawn neighbours](../Motion/neighbours/README.md) and [street lighting](../Mac/Scenes/Daylight.md) over the same films. Test a pair at the moment of contact and when reversing course. Watch the result at half speed on both sides of the market. Generate the native review with `bash Mac/review-neighbourhood.sh`. The prototype varies the gain of one stereo mix through the day. The separate beds, player nodes and output-switch trials below remain proposed.
+
 Stage 05 reuses the [apprentice drawings](../Motion/residents/README.md) and adds independently baked [smith](../Motion/villagers/smith/README.md) and [calico](../Motion/villagers/calico/README.md) sheets. Check the stool handoff against inventory, keep the empty anvil visible during visits, and verify each traveller against [street masks](../Mac/Routes/StreetDepth.swift). The market's existing stereo track remains the sole sound source.
 
 The current [master paintings](../Backgrounds/Market/Masters.md) use separate transparent layers for architectural features. Align each resident to the original route coordinates. Select occluding silhouettes by the path the resident takes through the scene. At a stair landing the near post can cover a basket while a more distant rail stays behind the walker. Check the result both ways before enabling a route.
