@@ -8,7 +8,8 @@ for name in Stillwick.app Stillwick.saver; do
     for media in sky.jpg Skygarden.mp4 West.jpg West.mp4 East.jpg East.mp4; do
         cmp "Motion/$media" "Build/$name/Contents/Resources/$media"
     done
-    for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png}; do
+    for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
+        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-{road,shop}.{json,png}; do
         cmp "$source" "Build/$name/Contents/Resources/${source##*/}"
     done
     for media in Apprentice.png Hair.png Head.png Steps.png StepsStone.png Delivery.json MarketMask.png BridgeMask.png Loaves.png; do
@@ -65,3 +66,11 @@ done
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
     Mac/Tests/Stage05/{Motion,MotionPlan,SmithPage,SmithLoading,Margin,GestureSheet,CalicoPage}Tests.swift -o "$tmp/motion"
 "$tmp/motion" "$PWD/Build/Stillwick.app" "$PWD/Build/Stillwick.app/Contents/Resources/MotionPages"
+
+"${swift[@]}" "${engine[@]}" Mac/Tests/Stage06/Economy*.swift -o "$tmp/economy"
+"$tmp/economy"
+for suite in Day Neighbour; do
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+        Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/"$suite"*.swift -o "$tmp/$suite"
+    if [[ "$suite" == Day ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
+done

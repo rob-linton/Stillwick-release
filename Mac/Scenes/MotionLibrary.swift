@@ -7,11 +7,13 @@ final class MotionLibrary {
         case apprentice(MotionKey)
         case smith(SmithPage)
         case calico(CalicoPage)
+        case neighbour(NeighbourPage)
     }
 
     private enum Page {
         case apprentice(MotionAtlas)
         case gesture(MotionAtlas.Sheet)
+        case neighbour(SpriteBook?)
     }
 
     private struct Source {
@@ -20,6 +22,7 @@ final class MotionLibrary {
         let smith: GesturePages<SmithPage>?
         let calico: GesturePages<CalicoPage>?
         let plan: MotionPlan
+        let bundle: Bundle?
 
         func required(_ state: VillageState, panels: Set<StreetPanel>) -> [Request] {
             var result = plan.required(state, visible: panels).map(Request.apprentice)
@@ -29,11 +32,17 @@ final class MotionLibrary {
             if calico != nil {
                 result += CalicoPage.required(state, visible: panels).map(Request.calico)
             }
+            if bundle != nil {
+                result += NeighbourPlan.pages(state, visible: panels).map(Request.neighbour)
+            }
             return result
         }
 
         func load(_ request: Request) -> Page? {
             switch request {
+            case .neighbour(let key):
+                // A damaged guest drawing should only cost that pose.
+                return .neighbour(bundle.flatMap { SpriteBook(key.name, in: $0, requiring: key.clips) })
             case .apprentice(let key):
                 return MotionAtlas(root: root, key: key, art: art).map(Page.apprentice)
             case .smith(let page):
@@ -54,8 +63,9 @@ final class MotionLibrary {
     private var loading: Request?
 
     init(root: URL, art: DeliveryArt, state: VillageState, panels: Set<StreetPanel>,
-         smith: GesturePages<SmithPage>? = nil, calico: GesturePages<CalicoPage>? = nil) {
-        source = Source(root: root, art: art, smith: smith, calico: calico, plan: MotionPlan(route: art.route))
+         smith: GesturePages<SmithPage>? = nil, calico: GesturePages<CalicoPage>? = nil,
+         bundle: Bundle? = nil) {
+        source = Source(root: root, art: art, smith: smith, calico: calico, plan: MotionPlan(route: art.route), bundle: bundle)
         needed = source.required(state, panels: panels)
         for key in needed where !Task.isCancelled && !needsOriginals {
             store(source.load(key), for: key)
@@ -76,6 +86,7 @@ final class MotionLibrary {
         sheets.removeAll()
     }
 
+    @MainActor var prepared: Bool { work == nil && !needsOriginals && needed.allSatisfy { sheets[$0] != nil } }
     @MainActor var idle: Bool { work == nil && needed.isEmpty && sheets.isEmpty && waiting.isEmpty }
 
     @MainActor func update(_ state: VillageState, panels: Set<StreetPanel>,
@@ -135,6 +146,12 @@ final class MotionLibrary {
     @MainActor func calico(_ key: CalicoPage) -> MotionAtlas.Sheet? {
         guard case let .gesture(page) = select(.calico(key)) else { return nil }
         return page
+    }
+
+    @MainActor func drawing(_ page: NeighbourPage) -> SpriteBook? {
+        let key = Request.neighbour(page)
+        guard needed.contains(key), case let .neighbour(book) = select(key) else { return nil }
+        return book
     }
 
     @MainActor private func select(_ key: Request) -> Page? {

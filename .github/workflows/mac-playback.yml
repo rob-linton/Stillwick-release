@@ -1,8 +1,8 @@
 name: Stillwick Mac playback
 on:
   push:
-    branches: [stage-03/mac-playback, stage-04/first-resident, stage-05/living-village]
-    paths: ['Mac/**', 'Motion/residents/**', 'Motion/villagers/**', 'Build-Stillwick.command', '.github/workflows/mac-playback.yml']
+    branches: [stage-03/mac-playback, stage-04/first-resident, stage-05/living-village, stage-06/living-neighbourhood]
+    paths: ['Mac/**', 'Motion/residents/**', 'Motion/villagers/**', 'Motion/neighbours/**', 'Build-Stillwick.command', '.github/workflows/mac-playback.yml']
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   local-build:
     runs-on: macos-15
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
         with:
