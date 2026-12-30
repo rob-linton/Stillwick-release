@@ -5,16 +5,23 @@ enum BreadEvent: String, Codable {
 }
 
 /// A paper tray holds four rolls. A reservation stays with the basket
-/// across pauses. Baking a fresh batch is the boundary of this first trade.
+/// across pauses. The bakery opens its next reserved batch at refill.
 struct Inventory: Codable, Equatable {
-    private(set) var baked = 24
-    private(set) var bakery = 20
+    static let batch = 24
+    private(set) var baked = batch
+    private(set) var bakery = batch - 4
     private(set) var basket = 4
     private(set) var stool = 0
     private(set) var forge = 0
     var balanced: Bool {
         [baked,bakery,basket,stool,forge].allSatisfy { (0...1_000_000_000).contains($0) && $0 % 4 == 0 }
             && baked == bakery + basket + stool + forge
+    }
+
+    mutating func openBatch() {
+        precondition(bakery == 0)
+        baked += Self.batch
+        bakery += Self.batch
     }
 
     mutating func transfer(_ event: BreadEvent) {
@@ -29,7 +36,7 @@ struct Inventory: Codable, Equatable {
             forge += 4
         case .packed:
             precondition(basket == 0 && stool == 0)
-            if bakery == 0 { baked += 24; bakery += 24 }
+            precondition(bakery >= 4)
             bakery -= 4
             basket = 4
         }
