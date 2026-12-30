@@ -29,6 +29,9 @@ struct PostScore {
             }
         }
         if token & 64 != 0 { add(0,30,0,token & 128 == 0 ? 0.86 : 1.08,air:true) }
+        if let work = Craft(rawValue: Int((token >> 12) & 15)) {
+            work.perform { source, tick, level in add(source, 1, tick * 1000 / 60, level) }
+        }
         switch Action(rawValue: Int(token & 15)) {
         case .write: add(36,2,12600); add(30,1,15200); add(42,1,17000)
         case .post: add(31,1,15400)

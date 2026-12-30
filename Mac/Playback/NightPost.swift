@@ -8,7 +8,7 @@ final class PostSamples: @unchecked Sendable {
     private let file: NSData
     let data: UnsafePointer<Int16>
     init?(_ folder: URL) {
-        let size = 44 * NightLoops.rate * 2
+        let size = 49 * NightLoops.rate * 2
         guard let bank = try? NSData(contentsOf: folder.appendingPathComponent("PostOffice.wav"),
                                      options: .uncached),
               bank.length == size + 44, !Task.isCancelled else { return nil }

@@ -20,7 +20,7 @@ xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -whole-module-optim
         -movflags +faststart -y "$tmp/MorningPost.mp4"
 xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -whole-module-optimization -O \
     Mac/Shared/{StreetPanel,PostAmbience}.swift Mac/Routes/StreetTimes.swift Mac/Village/{,Generations/}*.swift \
-    Mac/Playback/Night*.swift Mac/Tests/Stage12/{PostShots,Foley*}.swift -o "$tmp/foley"
+    Mac/Playback/Night*.swift Mac/Tests/OfflineTap.swift Mac/Tests/Stage12/{PostShots,Foley*}.swift -o "$tmp/foley"
 "$tmp/foley" "$bundle/Contents/Resources" "$tmp"
 ffmpeg -v error -i "$tmp/MorningPost.mp4" -f f32le -ar 48000 -ac 2 -i "$tmp/actions.f32" \
     -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart -y "$out/MorningPost.mp4"
