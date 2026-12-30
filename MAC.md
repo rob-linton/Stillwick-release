@@ -1,6 +1,6 @@
 # Run Stillwick on your Mac
 
-The desktop app and screen saver share three local movies and the [Stage 08 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
+The desktop app and screen saver share three local movies and the [Stage 09 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
 
 ## First build
 
@@ -28,13 +28,17 @@ Look for a shared walk at noon, a possible oven lesson at 14:00, tea at 19:00 an
 
 Open the leaf menu’s date and resident count to choose a calendar. **Village Life** is the default. It advances one day in twelve minutes of active viewing. **Generations** advances to the next season at midnight, stopping sooner for a milestone. Four seasons take about 48 minutes plus any extra watched days. A change takes effect at the next midnight. Under **Residents and Families**, look for Pip, his lessons and the change of baker. The menu also shows the last eight events.
 
+Choose **Village Journal…** in the leaf menu. [Chronicle](Mac/App/Journal.md) covers earlier events and the four most recent seasons of recorded trade. Follow a name into **Families** or look up an invitation in **Field Notes**. Use **Refresh** to take another snapshot.
+
+At dusk the morning birds give way to quiet water and cicadas. Crickets continue into the night. Winter keeps the water and fish without the insect sounds. Both sound switches still work independently. The last baker heads home at 21:00. New schedules keep the streets quiet between 22:00 and 05:00.
+
 For an accelerated look without changing your own calendar, run `bash Mac/review-families.sh` after building. It uses a fresh village and FFmpeg to make a silent, 30 fps review in `Build/Stage08/Review/Families.mp4`.
 
 A new village opens with the apprentice on her way to the forge. The rolls arrive about ten seconds in. The smith picks them up, and the cat watches from the bakery wall. A single 30-second preview shows only part of a round. Watch a little longer to see trips along the outer streets.
 
-Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), both the earlier and updated Stage 05 pairs resumed the same errand on both displays. Other systems still need verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
+Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), both the earlier and updated Stage 05 pairs resumed the same errand on both displays. Other systems still need verification. The desktop pauses its movies and sound when the saver takes over. Dismissing the saver returns the same village to visible desktops when power and motion settings permit. Keep the app running for hot corners. macOS can start a saver without a separate `ScreenSaverEngine` process, in which case the companion confirms the start. Without confirmation the streets stay still and silent. A separate full-screen engine can run an unsaved demonstration with the app closed. Stage 04 walking bookmarks stay untouched.
 
-**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 08 reads Stage 05, 06 and 07 saves. The next save writes version 4 and its family register. The biographical calendar starts at the upgrade, keeping existing market progress and personal memories. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Older apps cannot read the new snapshots. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
+**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 09 uses a new scene channel, reads Stage 08 family registers and keeps version 4 with optional seasonal fields. The new totals begin with observed transactions. Existing reservations and invitations retain their original terms. For Stage 05 through 07 saves, the family calendar begins at upgrade and preserves earlier market progress and personal memories. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Restore the matching backup before reverting to an older app. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
 
 ## The village scroll
 
@@ -74,7 +78,7 @@ git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. For the generations build, use `git switch stage-08/families-and-generations` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
+If that folder already contains this repository, check `git status` for local work first. For the seasons build, use `git switch stage-09/seasons-and-journal` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
 
 In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
 
@@ -91,6 +95,8 @@ For focused checks without opening visible windows, choose one mode.
 | `bash Mac/test-live.sh --motion-pixels` | Compare original and compact drawings on an offscreen Metal target. Check three apprentice poses per movement at three scales and all 208 smith and 299 calico drawings at two scales. Each group includes a hidden-actor control. Requires mains power. |
 | `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, process RSS, physical footprint, CPU time, synchronous pause duration and a frozen calendar. |
 | `bash Mac/test-live.sh --trade` | Freeze both views during the first sack of flour. Hold the exact pose for a minute and verify one completed order after the original queues resume. |
+| `bash Mac/review-seasons.sh --panel all` | Make [four-season reviews](Mac/Tests/Seasons.md) for all three streets, including a summer night, plus a continuous 45-second listening copy in `Build/Stage09/Review`. Requires FFmpeg. |
+| `bash Mac/test-live.sh --seasons` | Follow the change from leaves to snow in an offscreen two-season test, then check pause and resume. |
 | `bash Mac/review-neighbourhood.sh` | Record a 45-second edit of all three streets with sound and export five full-size stills to `Build/Stage06`. Requires FFmpeg. |
 | `bash Mac/review-neighbourhood.sh --fishing` | Follow a cast at the river and review the three banks. |
 | `bash Mac/review-jobs.sh` | Render seven close-ups of the work and play routines with the street ambience. |
@@ -117,7 +123,7 @@ Test a second full-screen launch in the same session. Watch the mill, swallows a
 
 These development bundles use ad hoc signatures. They are not notarised for public distribution. [Local playback checks](Mac/Tests/Playback.md)
 
-The [village engine](Mac/Village/README.md) handles the clock, errands and roll counts. Persistent households and on-device decisions remain [planned](PLANS/README.md).
+The [village engine](Mac/Village/README.md) handles the calendar, households, work and goods. The local model ranks possible social visits. The [plans](PLANS/README.md) describe further trials.
 
 ## Where to edit
 

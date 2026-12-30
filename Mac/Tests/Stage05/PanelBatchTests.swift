@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// Reproduce the independently ordered windows in the installed Mac host.
 /// A launch may change the display set twice before the first scene arrives.
@@ -50,8 +50,44 @@ struct PanelBatchTests {
         print("Returning market froze both wings after pickup at tick", held.elapsed)
     }
 
+    static func cornerHandoff() {
+        var corner = SaverActivity()
+        precondition(!corner.permits(at: 88, idle: 30))
+        corner.start(at: 90)
+        precondition(corner.permits(at: 90.7, idle: 0.45))
+        for second in 91...710 { precondition(corner.permits(at: Double(second), idle: Double(second - 90))) }
+        precondition(!corner.permits(at: 711, idle: 0.4))
+        corner.end()
+        precondition(!corner.permits(at: 712, idle: 625))
+        corner.start(at: 713)
+        precondition(corner.permits(at: 714, idle: 1))
+        precondition(!corner.permits(at: 718, idle: 5))
+        corner.start(at: 719)
+        precondition(!corner.permits(at: 732, idle: 13))
+
+        let events = DesktopEvents()
+        defer { events.stop() }
+        var active = false
+        events.fullSaverChanged = { active = $0 }
+        events.update(.init("com.apple.screensaver.didstart"))
+        events.update(.init("com.apple.screenIsLocked"))
+        precondition(active && !events.awake)
+        events.update(.init("com.apple.screenIsUnlocked"))
+        precondition(!active && events.awake)
+        events.update(.init("com.apple.screensaver.didstart"))
+        precondition(active && !events.awake)
+        events.update(NSWorkspace.screensDidSleepNotification)
+        events.update(.init("com.apple.screensaver.didstop"))
+        events.update(.init("com.apple.screenIsUnlocked"))
+        precondition(!active && !events.awake)
+        events.update(NSWorkspace.screensDidWakeNotification)
+        precondition(events.awake)
+        print("Hot corner, input veto, inactive lock screen and fresh saver interval passed")
+    }
+
     static func main() throws {
         returningMarket()
+        cornerHandoff()
         // Simulate a late lock-screen start, then two successive full
         // savers. Old callbacks cannot borrow the second host's lifetime.
         var orphan = SaverHost()

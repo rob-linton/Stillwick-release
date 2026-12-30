@@ -10,9 +10,14 @@ struct Invitation: Codable, Equatable {
     let provider: String
     let evidence: [Int]
     var visitSlot: Int? = nil
+    // A Stage 08 confirmation indexes a list that could include a pupil.
+    // Preserve that list for an outstanding confirmation only.
+    enum VisitList: String, Codable { case adults }
+    var visitList: VisitList? = nil
 
     var valid: Bool {
         (visitSlot.map { (0..<5).contains($0) && provider == TeaRanker.version } ?? true)
+            && (visitList == nil || visitSlot != nil)
             && Self.guests.contains(guest) && (1...24_000_000).contains(day) && (provider == Self.rules || provider == TeaRanker.version)
             && evidence.count <= Recollections.capacity && Set(evidence).count == evidence.count
             && evidence.allSatisfy {
@@ -47,7 +52,8 @@ struct TeaRequest: Equatable {
     func invitation(label: Int, visit: Int? = nil) -> Invitation? {
         guard visit.map({ visits.indices.contains($0) }) ?? true, Invitation.guests.indices.contains(label) else { return nil }
         let guest = Invitation.guests[label]
-        return Invitation(day: day, guest: guest, provider: TeaRanker.version, evidence: facts.map(\.mark), visitSlot: visit)
+        return Invitation(day: day, guest: guest, provider: TeaRanker.version, evidence: facts.map(\.mark),
+                          visitSlot: visit, visitList: visit == nil ? nil : .adults)
     }
 }
 

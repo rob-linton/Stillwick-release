@@ -179,6 +179,7 @@ enum HistoryTests {
             state.advance(7*hour + offset, streets: streets)
             var old = try object(state), town = old["neighbourhood"] as! Object
             town.removeValue(forKey: "history")
+            town.removeValue(forKey: "seasons")
             old["neighbourhood"] = town
             old["schema"] = 2
             old.removeValue(forKey: "life")
@@ -186,6 +187,7 @@ enum HistoryTests {
             precondition(migrated.valid && migrated.schema == 4 && migrated.village == state.village)
             precondition(migrated.elapsed == state.elapsed && migrated.job == state.job && migrated.goods == state.goods)
             let local = migrated.neighbourhood
+            precondition(local.seasonalRecords.isEmpty)
             precondition(local.market == state.neighbourhood.market && local.friends == state.neighbourhood.friends)
             precondition(local.bookings == state.neighbourhood.bookings && local.society.memories.events.isEmpty)
             precondition(local.society.firstHour == 8 && local.society.invitation == nil)

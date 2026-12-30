@@ -12,6 +12,7 @@ final class DayStage {
     private var ink: [DayInk: CGImage] = [:]
     private var colors: [CGColor] = []
     private var liveTick: Int?
+    private var lastSeason: VillageSeason?
 
     private struct Fixture {
         let layer: CALayer
@@ -67,13 +68,16 @@ final class DayStage {
     }
 
     func update(_ state: VillageState, moving: Bool) {
-        update(ticks: state.elapsed, moving: moving)
+        update(ticks: state.elapsed, moving: moving, season: state.season)
     }
 
-    func update(ticks: Int, moving: Bool) {
+    func update(ticks: Int, moving: Bool, season: VillageSeason? = nil) {
         let date = VillageDate(ticks: ticks)
-        let minute = date.hour * 60 + date.minute
-        let continuing = moving && liveTick.map { ticks >= $0 && ticks - $0 <= VillageClock.rate * 2 } == true
+        let local = date.hour * 60 + date.minute
+        let minute = season?.sun(at: local) ?? local
+        let continuing = moving && season == lastSeason &&
+            liveTick.map { ticks >= $0 && ticks - $0 <= VillageClock.rate * 2 } == true
+        lastSeason = season
         if continuing, liveTick.map({ VillageDate(ticks: $0) }) == date { return }
         let transition = continuing ? min(1, Double(ticks - (liveTick ?? ticks)) / Double(VillageClock.rate)) : 0
         liveTick = moving ? ticks : nil
@@ -87,7 +91,7 @@ final class DayStage {
         grade(highSun ? [] : DayPalette.colors(at: minute), transition: transition)
         for i in fixtures.indices {
             let fixture = fixtures[i]
-            let light = Float(fixture.hours.light(at: minute) * fixture.strength)
+            let light = Float(fixture.hours.light(local: local, sun: minute, season: season) * fixture.strength)
             if continuing && fixture.power == light { continue }
             fixtures[i].power = light
             let layer = fixture.layer

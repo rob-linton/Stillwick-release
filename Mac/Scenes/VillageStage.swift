@@ -8,6 +8,7 @@ final class VillageStage {
     private let panel: StreetPanel
     let images: CastArt
     private let day: DayStage
+    private let seasons: SeasonStage
     private let neighbours: NeighbourStage
     private let family: FamilyStage
     private let courierPin = FamilyPin(), smithPin = FamilyPin()
@@ -24,6 +25,7 @@ final class VillageStage {
         self.panel = panel
         self.images = images
         day = DayStage(panel: panel)
+        seasons = SeasonStage(panel: panel, bundle: images.bundle, prepared: images.takePlate(for: panel))
         neighbours = NeighbourStage(panel: panel, images: images)
         family = FamilyStage(panel: panel, images: images)
         walker = ResidentLayer(art: images.art, defaults: nil)
@@ -34,8 +36,8 @@ final class VillageStage {
     }
 
     var layers: [CALayer] {
-        [smith?.stage, walker.stage, cat?.stage, visitor?.stage].compactMap { $0 }
-            + neighbours.layers + family.layers + [day.stage]
+        let players = [smith?.stage, walker.stage, cat?.stage, visitor?.stage].compactMap { $0 }
+        return [seasons.painting] + players + neighbours.layers + family.layers + [seasons.air, day.stage]
     }
 
     func place(above video: CALayer) {
@@ -65,6 +67,7 @@ final class VillageStage {
         let apprentice = state.onDuty(.apprentice)
         let run = apprentice == nil ? nil : path?.run(at: local)
         let next = run?.end ?? path?.runs.first(where: { $0.first > local })?.first ?? span.length
+        seasons.update(state, moving: moving)
         day.update(state, moving: moving)
         var delay = min(next - local, neighbours.update(state, moving: moving))
         let sites = Set(neighbours.bookings.map(\.site))

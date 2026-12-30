@@ -66,10 +66,14 @@ Listen for the distance between calls. Leave room for the viewer's own surroundi
 | Dawn | Morning birds above the bakery and water below the bridge. Leave a gap after each phrase. |
 | Koi | Share landing times between the animation and the single market soundtrack. Keep a visible cause for each splash on a one-screen Mac. |
 | Trading hours | Lower the birds. Trial a soft wheel or shutter once when its visible cause occurs. Skip repetitive hammer blows. |
-| Dusk and night | Fade towards the quieter water recording. At night leave stretches of almost complete silence. |
+| Dusk and night | Fade towards the quieter water recording. Let a soft cicada chorus at dusk give way to crickets overnight. Leave winter nights free of insects. |
 | Wedding or funeral | Let changes in the ordinary ambience carry the moment. No fanfare or musical cue. |
 
 The preview offers two fixed 45-second mixes. For native playback, test separate continuous beds and a small set of individual bird calls. [Soundscape](https://github.com/ddanilov/soundscape) offers a precedent for crossfading continuous sound and spacing intermittent events. Start with 18–55 seconds between bird groups, avoid the last three variants and cancel pending sounds when their context expires. Never stack extra birds on the existing Morning mix.
+
+## Stage 09 implementation
+
+The [seasonal layers](../Motion/seasons/README.md) share the three original films and the saved clock. The market movie carries the one stereo output. On its audio processing tap, crossfade morning birds and workshop sounds to dusk water with the same three splash times. Use two separately adjustable insect tracks. Memory-map the 48 kHz stereo PCM16 files on demand. Test unsupported inputs, rollover, mute, paused callbacks and the return to dawn. The separate player-node approach below remains a proposed comparison if more independent cues are needed.
 
 ## Native playback contract
 

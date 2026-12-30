@@ -23,7 +23,7 @@ extension LivePlayback {
                 throw Failure("Paused world advanced or retained a deadline")
             }
             return try views.map { view in
-                try checkRest(view.video)
+                try checkRest(view.video, offDuty: frozen.onDuty(.apprentice) == nil)
                 guard let player = view.video.player, player.rate == 0, player.isMuted,
                       player.currentTime().isNumeric else { throw Failure("Resting film still active") }
                 for root in view.layer?.sublayers ?? [] where root.name?.hasPrefix("Stillwick.") == true {

@@ -12,6 +12,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let continuous = NSMenuItem()
     private let sound = NSMenuItem()
     private let calendar = VillageCalendarMenu()
+    private let journal = JournalWindow()
     private let invitations = NSMenuItem()
     private let trial = NSMenuItem()
 
@@ -62,6 +63,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(trial, "Try Motion for 30 Seconds", #selector(preview))
         add(sound, "Desktop Sounds", #selector(toggleSound))
         menu.addItem(calendar.item)
+        add(NSMenuItem(), "Village Journal…", #selector(showJournal))
         add(invitations, "On-Device AI for Social Visits", #selector(toggleInvitations))
         invitations.toolTip = "Use social memories to choose tea guests and evening visits when the Mac is idle. Turn off to use village rules."
         menu.addItem(.separator())
@@ -93,6 +95,14 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let runtime = VillageSession.shared.runtime
         runtime.localInvitations.toggle()
         settings.set(runtime.localInvitations, forKey: "localInvitations")
+    }
+
+    @objc private func showJournal() {
+        journal.show {
+            let runtime = VillageSession.shared.runtime
+            guard runtime.failure == nil else { return nil }
+            return .init(state: runtime.state, archive: runtime.archive, aiEnabled: runtime.localInvitations)
+        }
     }
 
     @objc private func toggleDesktop() {

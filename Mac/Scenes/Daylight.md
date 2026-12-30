@@ -2,6 +2,8 @@
 
 `VillageStage` adds `DayStage.stage` above the residents using the movie's crop and the same transform as the walking routes. `VillageDate` reads the saved village ticks. A fresh day begins at 06:00 and each village minute takes 30 ticks. The clock travels through a full day in twelve minutes of active playback. Changing screens or reopening a paused village restores the same light.
 
+[SeasonLight](SeasonLight.swift) maps village minutes onto that colour ramp using the season’s sunrise and sunset. Windows and ovens still follow household time. The noonday sky stays clear. A separate [seasonal layer](../../Motion/seasons/README.md) handles the trees, roofs and moving air below the lighting.
+
 ## Editing a street
 
 Use [DayMarket.swift](DayMarket.swift), [DayWest.swift](DayWest.swift) or [DayEast.swift](DayEast.swift). Measure from the **upper left of the uncropped poster**. Divide each pixel coordinate and size in the current `Motion/*.jpg` by two.
@@ -14,7 +16,7 @@ Use [DayMarket.swift](DayMarket.swift), [DayWest.swift](DayWest.swift) or [DayEa
 - Place a `lamp`, `jewel` or `pool` at its centre. Allow only the soft falloff to spill beyond the painted frame. Keep stationary lights off the moving tram.
 - For a `window`, measure the upper left and outer size of the glass bounding box. The fifth argument is the vertical drop from left to right across the top edge. A rising roof takes a negative value. Then give the pane count across and down. Keep the painted lintels and balcony rails visible.
 - Pick a schedule in [DayPalette.swift](DayPalette.swift). Panes in the same room share a group from 0 through 5. Later groups keep their lights on longer. A matching `water` reflection uses the same schedule. Place its whole footprint inside the river, allowing about three points for motion.
-- Check the mist at dawn and the insect paths after dusk. Keep star stamps inside gaps in the canopy. The bright midday frame should match the poster.
+- Check the mist at dawn and the insect paths after dusk. Keep star stamps inside gaps in the canopy. At noon the daylight overlay should be clear, leaving the seasonal painting visible.
 
 ## Cost and lifecycle
 
@@ -31,7 +33,7 @@ From the repository root, run the following in Bash or zsh. The final argument r
 ```sh
 mkdir -p Build/Stage06/light
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 \
-    -parse-as-library Mac/Shared/StreetPanel.swift Mac/{Resident,Village,Scenes,Routes}/*.swift \
+    -parse-as-library Mac/Shared/StreetPanel.swift Mac/{Resident,Village,Village/Generations,Scenes,Routes}/*.swift \
     Mac/Tests/Stage06/DayTests.swift -o Build/Stage06/light/DayTests
 Build/Stage06/light/DayTests Build/Stage06/light
 ```

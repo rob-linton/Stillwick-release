@@ -19,6 +19,8 @@ if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; t
     exit 1
 fi
 media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
+       Motion/seasons/plates/Season-{Skygarden,West,East}-{spring,summer,autumn,winter}.png
+       Motion/seasons/Night{Crickets,Cicadas,Water}.wav
        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-{road,shop}.{png,json}
        Motion/families/Neck.json
        Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png}

@@ -8,7 +8,7 @@ struct EveningVisit: Equatable {
 }
 
 extension Lineage {
-    func eveningVisits(on watchedDay: Int) -> [EveningVisit] {
+    func eveningVisits(on watchedDay: Int, legacySlot: Bool = false) -> [EveningVisit] {
         let shifts: [LifeTrade] = [.doctor, .teacher, .musician, .carpenter, .florist, .clockmaker]
         guard let host = holder(shifts[(watchedDay - 1) % shifts.count]) else { return [] }
         // Exclude everyone who could be summoned to the market at 20:00.
@@ -16,7 +16,8 @@ extension Lineage {
         let busy: Set<LifeTrade> = [.apprentice, .smith, .baker, .fruit, .tea, .elder]
         let candidates = people.filter {
             $0.id != host.id && $0.trade.map(busy.contains) != true &&
-                (canVisit(host.id, $0.id) || ($0.studying == host.trade && $0.stage(on: day) == .adolescent))
+                (canVisit(host.id, $0.id) ||
+                 (legacySlot && $0.studying == host.trade && $0.stage(on: day) == .adolescent))
         }
         guard !candidates.isEmpty else { return [] }
         let order = candidates.indices.map { candidates[($0 + watchedDay) % candidates.count] }
@@ -34,7 +35,6 @@ extension Lineage {
             let activity: FamilyOccasion
             if grief || (host.trade == .doctor && guest.age(on: day) >= 65) { activity = .help }
             else if teaching { activity = .lesson }
-            else if host.trade == .musician || affinity >= 0.35 { activity = .stroll }
             else { activity = .visit }
             let input = TeaFeatures(affection: affinity, trust: affinity, familiarity: Double(known)/100,
                 gratitude: helped ? 1 : 0, hardship: grief ? 1 : 0, mentorship: teaching ? 1 : 0,

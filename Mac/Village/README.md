@@ -1,4 +1,8 @@
-# Stage 08 · Families and generations
+# Stage 09 · Seasons and the village journal
+
+[Seasons](Seasons.md) describes the seasonal market, the saved workshop wait and winter gifts. [Village Journal](../App/Journal.md) opens the companion's record of the same year. The [Stage 09 checks](../Tests/Seasons.md) include an interrupted year, an isolated upgrade and a comparison that changes a single personal memory.
+
+## Stage 08 · Families and generations
 
 The [living population](Generations/README.md) starts at 18 and can change over the years. [VillageLife](VillageLife.swift) joins the market to the calendar. [FamilySchedule](FamilySchedule.swift) reserves street time, [EveningVisits](EveningVisits.swift) supplies social options and [FamilyRegister](FamilyRegister.swift) records identities and life events. The [native check](../Tests/Generations.md) exercises both the saver and the companion sources.
 
@@ -63,13 +67,13 @@ The oven uses a sack of flour for each bake. It sets aside rolls for the forge, 
 
 On a fresh two-screen morning with seed 71, look for the post and fruit harvest around 06:30, baking around 07:30, tea and the kite around 08:30, the scales around 15:30 and sparrows around 17:30. Supplies and available streets can change the appointments. After building, `bash Mac/review-jobs.sh` finds each first booking in a private village and cuts twelve seconds per resident into `Build/Stage06/Jobs/VillageJobs.mp4`.
 
-The [fishing trip](../Scenes/FishingTrip.swift) follows the booked order. At dawn he can test the water and reel in an empty hook. The 07:00 and noon orders reserve tackle for real catches. At half past a fish comes out of the water as the market adds it to his catch box. At 09:30 and 14:30 he can deliver one to the fruit seller. A failed reservation leaves the rod folded. The saved booking and clock determine the pose on both sides of a pause.
+The [fishing trip](../Scenes/FishingTrip.swift) follows the booked order. At dawn he can test the water and reel in an empty hook. In spring and autumn the 07:00 and noon orders reserve tackle for real catches. The morning cast moves to 05:00 in summer and drops out in winter. At half past a fish comes out of the water as the market adds it to his catch box. At 09:30 and 14:30 he can deliver one to the fruit seller. A failed reservation leaves the rod folded. The saved booking and clock determine the pose on both sides of a pause.
 
 Run `bash Mac/review-neighbourhood.sh --fishing` after building to see the morning trip in `Build/Stage06/Fishing.mp4`. This 14-second crop uses the moving East film and market ambience. The three accompanying stills show the banks on Skygarden, West and East.
 
 Each of eight households has a purse and room for two days of food. The apprentice eats with the baker and the child with the elder. At 19:30 the households share any spare portions before counting missed meals. At dawn the village distributes coins from shops holding more than eight to neighbours with fewer than five. The 64 coins include money currently set aside. These quantities are prototype tuning choices.
 
-Each pair records at most one meeting per village day. Receiving a delivery builds affection faster on the recipient's side. After two days of meetings, neighbours can give a longer greeting. The usual evening invitation weighs affection, recent meetings and a seeded draw. A validated local choice can select a different guest. Overnight the new residents stay indoors from midnight through 03:59, with an occasional late post round or early fisher outside those hours.
+Each pair records at most one meeting per village day. Receiving a delivery builds affection faster on the recipient's side. After two days of meetings, neighbours can give a longer greeting. The usual evening invitation weighs affection, recent meetings and a seeded draw. A validated local choice can select a different guest. New appointments keep the streets quiet from 22:00 through 04:59. The baker opens at 05:00 and the workshop at 06:00. The [last departure](WorkshopHours.swift) varies with the season.
 
 ## Choosing a street
 
@@ -91,7 +95,7 @@ Version 2 added household balances, bounded pair histories, the current appointm
 
 The writer checks the previous state inside its transaction. The [checkpoint checks](DeliveryCheckpoint.swift) verify stock and retained receipts on restore. An outing can change while it is still pending. It cannot change an already recorded transfer time. Even after an earlier schedule has been discarded, its offer and pickup must allow the smith time to reach the tray. A failed restore or save pauses the app and leaves the previous checkpoint intact. A successful explicit restore is required before the writer can continue.
 
-While the app is open, the system saver requests a projection for its active display set. The request and replies carry a generation identifier. The agent checks the system engine, input age, screen layout and power separately. The [reader](../Transport/SceneReader.swift) validates a single private scene file of at most 64 KiB and signals that the read succeeded. The app checks eligibility again. Only after its acknowledgement can the saver start the films and sound and derive the same deterministic poses without a database connection.
+While the app is open, the system saver requests a projection for its active display set. The request and replies carry a generation identifier. The agent checks the full-screen session, input age, screen layout and power separately. The [reader](../Transport/SceneReader.swift) validates a single private scene file of at most 64 KiB and signals that the read succeeded. The app checks eligibility again. Only after its acknowledgement can the saver start the films and sound and derive the same deterministic poses without a database connection.
 
 Host callbacks renew the request for the entire display set. The reader sends one numbered [pulse](../Transport/SceneSignal.swift) at a time. Each ticket starts at one. The app accepts only the next number and echoes it in its acknowledgement. Repeated and skipped numbers earn no time. The reader accepts only the reply to the outstanding pulse. The [versioned notification names](../Transport/SceneSignals.swift) keep older peers from reserving a scene. Install a matching pair to resume playback.
 
@@ -105,9 +109,9 @@ The [publisher](../Transport/ScenePublisher.swift) remembers the last 32 distinc
 
 At shutdown the app waits for pending scene writes before giving up the writer lock. The retiring publisher cannot then replace the next owner's scene file. The file queue may send results asynchronously to the main thread and must never wait for it. Normal pauses, street changes and saver dismissal do not wait for the file queue.
 
-The system can ask for a remote background again after the full saver has exited. Each remote view checks for the [original full-screen engine](../Playback/SaverHost.swift) at startup and checks its lifetime during regular callbacks. An unconfirmed launch stays on the still painting. The shared owner independently checks current eligibility. A failed handoff ends the affected presentations and their timers.
+The system can ask for a remote background again after the full saver has exited. Each remote view tracks the [original engine or companion](../Playback/SaverHost.swift) during its regular callbacks. On this Mac the hot corner launches the remote views without a separate engine. The companion observes the system saver start even when desktop playback is disabled. A screen lock alone cannot start the [interval](../Playback/SaverActivity.swift). An initial request can arrive within twelve seconds. Subsequent checks have to follow within three seconds. The shorter 1.8-second scene deadline still applies to each ticket. Dismissal, unlock, sleep and session departure end the interval and release the reservation. No extra polling runs at rest.
 
-When the menu app is closed at startup, the full saver can still play a self-contained, unsaved village with the regular host stop and audio rules. Standalone time never changes the saved village. No login item is registered. The [installed trial](../Tests/Playback.md) confirmed shared progress on one setup before the additional process check. Check the new guard inside the Apple host on a future run. The full [installed-host gate](../../PLANS/02-macos.md) remains open.
+With the menu app closed, a separate full-screen engine can still play a self-contained, unsaved village with the regular host stop and audio rules. A remote view without either an engine or a confirmed handoff stays still and silent. Standalone time never changes the saved village. No login item is registered. The [first installed trial](../Tests/Playback.md) confirmed shared progress on one setup. The [Stage 09 retest](../Tests/Seasons.md#installed-hot-corner-restart) covered restarting from the hot corner on the same Mac. The full [installed-host gate](../../PLANS/02-macos.md) remains open.
 
 ## Resource bounds
 

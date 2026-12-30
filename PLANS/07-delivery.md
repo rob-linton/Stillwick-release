@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 09 engineering checkpoint
+
+The [seasonal checks](../Mac/Tests/Seasons.md) cover annual market changes, the baker’s remembered pupil, prior saves, journal history, midnight street changes and the night soundscape. Check the two hosts together when upgrading. Keep installed-host soak, recognition by observers and the baseline energy trials open.
+
 ## Stage 08 engineering checkpoint
 
 The [population trials](../Mac/Village/Generations/README.md) and [integrated checks](../Mac/Tests/Generations.md) cover the second generation, actual market reservations, durable family records and paired display playback. Keep observer recognition, broader production chains, installed upgrade checks and baseline power qualification open. The tested handover belongs to the bakery.

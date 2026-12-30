@@ -14,6 +14,8 @@ struct Gesture: Equatable {
 enum Workshop {
     static func action(_ state: VillageState) -> Gesture {
         let now = state.phase, plan = state.schedule
+        let opening = state.job.overnight ?? 0
+        if now < opening { return Gesture(clip: "vacant", start: 0, length: opening) }
         let greeting = plan.offer - 90
         let receive = plan.take - Schedule.reach
         if now >= receive && now < receive + 150 {
@@ -38,7 +40,7 @@ enum Workshop {
         // the trip survives. Never resume in the middle of a hammer stroke.
         let pending = now < plan.smithDeparture
         let work = pending ? receive + 150 : plan.smithDeparture
-        let origin = now < greeting ? 0 : returning ? away.upperBound + 90 : work
+        let origin = now < greeting ? opening : returning ? away.upperBound + 90 : work
         let limit = now < greeting ? greeting : pending ? plan.smithDeparture : plan.end
         let step = (now - origin) / 90
         let start = origin + step * 90

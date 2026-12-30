@@ -14,6 +14,11 @@ final class CastArt {
     private var neighbours: [String: PoseBook] = [:]
     private var masks: [StreetDepth: CGImage] = [:]
     private var trips: [StreetPanel: StreetJourney] = [:]
+    private var preparedPlates: [StreetPanel: SeasonPlate] = [:]
+
+    func takePlate(for panel: StreetPanel) -> SeasonPlate? {
+        preparedPlates.removeValue(forKey: panel)
+    }
 
     /// If the first page is unreadable, release it and decode the full
     /// sheets on the same utility task before showing any of the cast.
@@ -48,6 +53,11 @@ final class CastArt {
             let forge = GesturePages<SmithPage>(book: smith, root: pages.appendingPathComponent("Smith"))
             let wall = catRoot.map { GesturePages<CalicoPage>(book: cat, root: $0) }
             motion = MotionLibrary(root: pages, art: art, state: state, panels: panels, smith: forge, calico: wall, bundle: bundle)
+            // Decode on the existing preparation task and transfer ownership
+            // to the street. Never cache a full year's artwork in the cast.
+            for panel in panels where !Task.isCancelled {
+                preparedPlates[panel] = SeasonPlate(panel, state.season, bundle)
+            }
         } else { motion = nil }
         guard !Task.isCancelled else { return nil }
         self.smith = smith

@@ -25,6 +25,10 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--seasons") {
+                    try await withPanels(testSeasons)
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--families") {
                     try await withPanels(testFamilies)
                     exit(EXIT_SUCCESS)

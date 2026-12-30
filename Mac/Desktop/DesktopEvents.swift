@@ -19,6 +19,7 @@ final class DesktopEvents: NSObject {
     private static let unlocked = Notification.Name("com.apple.screenIsUnlocked")
 
     var changed: ((_ rebuild: Bool, _ resetIdle: Bool) -> Void)?
+    var fullSaverChanged: ((Bool) -> Void)?
 
     override init() {
         super.init()
@@ -56,6 +57,7 @@ final class DesktopEvents: NSObject {
     }
 
     func stop() {
+        fullSaverChanged = nil
         changed = nil
         if let powerSource { CFRunLoopSourceInvalidate(powerSource) }
         powerSource = nil
@@ -71,7 +73,7 @@ final class DesktopEvents: NSObject {
         DispatchQueue.main.async { [weak self] in self?.update(name) }
     }
 
-    private func update(_ name: Notification.Name) {
+    func update(_ name: Notification.Name) {
         let wasAwake = awake
         switch name {
         case NSWorkspace.willSleepNotification: blocks.insert(.computer)
@@ -80,11 +82,21 @@ final class DesktopEvents: NSObject {
         case NSWorkspace.screensDidWakeNotification: blocks.remove(.display)
         case NSWorkspace.sessionDidResignActiveNotification: blocks.insert(.session)
         case NSWorkspace.sessionDidBecomeActiveNotification: blocks.remove(.session)
-        case Self.saverOn: blocks.insert(.saver)
-        case Self.saverOff: blocks.remove(.saver)
+        case Self.saverOn:
+            blocks.insert(.saver)
+            fullSaverChanged?(true)
+        case Self.saverOff:
+            blocks.remove(.saver)
+            fullSaverChanged?(false)
         case Self.locked: blocks.insert(.lock)
-        case Self.unlocked: blocks.remove(.lock)
+        case Self.unlocked:
+            // Unlock can be the only dismissal delivered after a hot corner.
+            blocks.subtract([.lock, .saver])
         default: break
+        }
+        if name == Self.unlocked || name == NSWorkspace.willSleepNotification ||
+            name == NSWorkspace.screensDidSleepNotification || name == NSWorkspace.sessionDidResignActiveNotification {
+            fullSaverChanged?(false)
         }
         let rebuild = name == NSApplication.didChangeScreenParametersNotification
         changed?(rebuild, rebuild || wasAwake != awake || name == ScenePublisher.reservationChanged)

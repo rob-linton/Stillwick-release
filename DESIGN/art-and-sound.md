@@ -39,13 +39,15 @@ Set the [workplace](../Motion/neighbours/README.md#at-work) on open paving befor
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
 
+**Stage 09 seasons.** Change the year on all three streets together. Keep the river, bird and tram paths clear of the [seasonal washes](../Motion/seasons/README.md). Let petals tumble, leaves turn and snowflakes drift at different depths. In summer the last butterflies give way to fireflies. Crossfade from the morning birds and forge to the quieter water at dusk. Cicadas recede before the crickets. Leave winter nights to water, bells and the fish.
+
 **Stage 08 families.** Follow the same ribbon across outfits. Show pupils watching a demonstration, two witnesses stepping aside for the couple and the retiring baker passing a key to a familiar young adult. Give the new baker his own clothes and face even while he is working. Leave a quiet space around a memorial. The street soundtrack continues through these scenes.
 
 **Stage 07 company.** Let the elder and child share a pace by the river. Show who is listening through a pause, a head turn and an answering gesture. At tea keep the hands, seat and cup aligned as each person sits down and stands. Use [separate social drawings](../Motion/neighbours/README.md) at the same scale and cadence as the work. Let conversation stay silent.
 
 **Stage 06 light and gestures.** Share the [daylight](../Mac/Scenes/Daylight.md) across the three paintings and everyone in them. Let river mist drift in the early morning. At dusk light the windows one household at a time. Keep the reflections broken and let fireflies wander after dark. Leave the original daylight colours clear at noon.
 
-Each [new resident](../Motion/neighbours/README.md) has a travel book and a shop book. Check the ground against the supporting foot. Bring both palms to one parcel and let it change owner at contact. A familiar face can earn an extra greeting. Fade down the single market mix as trade dies away, preserving the timing of the fish. Separate night recordings and individual calls remain a sound trial.
+Each [new resident](../Motion/neighbours/README.md) has a travel book and a shop book. Check the ground against the supporting foot. Bring both palms to one parcel and let it change owner at contact. A familiar face can earn an extra greeting. Fade down the single market mix as trade dies away, preserving the timing of the fish. Stage 09 adds separate night recordings. Individual bird calls remain a sound trial.
 
 **Stage 05 gestures.** The smith sets down the hammer, lifts the paper tray and can disappear behind the forge. Leave the anvil on screen. Match each boot to the paving and let posts, flowers and railings cover the right part of a passing figure. Keep the calico in front on the wall. Borrow the existing splash cue so another screen adds no audio stream.
 

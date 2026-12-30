@@ -9,6 +9,8 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/$media" "Build/$name/Contents/Resources/$media"
     done
     for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
+        Motion/seasons/plates/Season-{Skygarden,West,East}-{spring,summer,autumn,winter}.png \
+        Motion/seasons/Night{Crickets,Cicadas,Water}.wav \
         Motion/families/Neck.json \
         Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png} \
         Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png} \
@@ -58,11 +60,11 @@ for suite in File Handoff Owner Recovery Renewal Repeat; do
     "$tmp/$suite"
 done
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopEvents.swift \
-    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,SaverHost,TeaWorker,VillageRuntime}.swift \
+    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift \
     Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
 "$tmp/panels"
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
-    Mac/Playback/{SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
 "$tmp/replies"
 "${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
     Mac/Tests/RouteTests.swift -o "$tmp/routes"
@@ -91,7 +93,7 @@ done
 "$tmp/history"
 for suite in Decision InvitationRelay; do
     "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
-        Mac/Playback/{SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage07/GuestComparison.swift \
+        Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage07/GuestComparison.swift \
         Mac/Tests/Stage08/VisitTests.swift "Mac/Tests/Stage07/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done
@@ -105,3 +107,15 @@ done
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/ReviewTarget.swift Mac/Tests/Stage08/FamilyVisual*.swift -o "$tmp/families"
 "$tmp/families" "$PWD/Build/Stillwick.app"
+
+"${swift[@]}" "${engine[@]}" Mac/Tests/Stage09/SeasonLife*.swift -o "$tmp/seasons"
+"$tmp/seasons"
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+    Mac/Playback/MarketAmbience.swift Mac/Tests/Stage09/SeasonScene*.swift -o "$tmp/weather"
+"$tmp/weather" "$PWD/Build/Stillwick.app"
+"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift \
+    Mac/Transport/VillageStore.swift Mac/App/Journal*.swift Mac/Tests/Stage09/Journal*.swift -o "$tmp/journal"
+"$tmp/journal"
+"${swift[@]}" -D NIGHT_TEST Mac/Playback/Night*.swift Mac/Tests/Stage09/Night*.swift -o "$tmp/night"
+"$tmp/night" "$PWD/Motion"

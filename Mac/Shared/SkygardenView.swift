@@ -19,6 +19,7 @@ final class SkygardenView: NSView {
     private var looper: AVPlayerLooper?
     private var loading: Task<Void, Never>?
     private let heldAudio = HeldMovieAudio()
+    private var nightMix: NightMix?
     private var soundRequested = false
     private(set) var panel: StreetPanel = .market
 
@@ -75,18 +76,30 @@ final class SkygardenView: NSView {
 
     func play(sound: Bool) {
         soundRequested = sound && panel == .market
-        if showing { player?.isMuted = !soundRequested }
+        if showing {
+            updateSound(at: session.runtime.state.elapsed)
+            player?.isMuted = !soundRequested
+        }
         session.join(self)
+    }
+
+    private func updateSound(at tick: Int) {
+        guard soundRequested, let player else { nightMix?.silence(); return }
+        if player.volume > 0 {
+            let level = MarketAmbience.level(at: tick)
+            if abs(player.volume - level) > 0.0001 { player.volume = level }
+        }
+        if let nightMix {
+            let gains = MarketAmbience.night(at: tick, season: session.runtime.state.season)
+            nightMix.set(gains, folder: assets.resourceURL)
+        }
     }
 
     /// A local decoder can stall without a host stop. Try one fresh queue
     /// at the current village phase, then fall back to the silent poster.
     @discardableResult
     func showMovie(at tick: Int) -> Bool {
-        if soundRequested, let player, player.volume > 0 {
-            let level = MarketAmbience.level(at: tick)
-            if abs(player.volume - level) > 0.0001 { player.volume = level }
-        }
+        updateSound(at: tick)
         if showing || loading != nil {
             guard progress.due(at: tick) else { return true }
             let failed = looper?.status == .failed || player?.status == .failed ||
@@ -112,10 +125,12 @@ final class SkygardenView: NSView {
         }
         guard let url = assets.url(forResource: panel.rawValue, withExtension: "mp4") else { return false }
 
+        let market = panel == .market
         loading = Task { [weak self] in
             let asset = AVURLAsset(url: url)
             // Loading duration before creating a looper avoids blocking the saver host.
             let duration = try? await asset.load(.duration)
+            let audio = market ? try? await asset.loadTracks(withMediaType: .audio).first : nil
             guard !Task.isCancelled, let self else { return }
             self.loading = nil
             guard let duration, duration.isNumeric, duration.seconds > 0 else { self.failPlayback(); return }
@@ -124,7 +139,9 @@ final class SkygardenView: NSView {
             queue.preventsDisplaySleepDuringVideoPlayback = false
             queue.volume = MarketAmbience.level(at: self.session.runtime.state.elapsed)
             queue.isMuted = !self.soundRequested
-            self.looper = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(asset: asset))
+            let item = AVPlayerItem(asset: asset)
+            if let audio { self.nightMix = NightMix.attach(to: item, track: audio) }
+            self.looper = AVPlayerLooper(player: queue, templateItem: item)
             self.player = queue
             self.attachVideo()
             self.video.player = queue
@@ -156,6 +173,7 @@ final class SkygardenView: NSView {
         loading = nil
         player?.isMuted = true
         player?.pause()
+        nightMix?.silence()
     }
 
     /// A dismissed view must have no live queue or asynchronous start pending.
@@ -176,6 +194,8 @@ final class SkygardenView: NSView {
 
     private func releaseMovie() {
         suspendMovie()
+        nightMix?.stop()
+        nightMix = nil
         heldAudio.discard()
         looper?.disableLooping()
         looper = nil
