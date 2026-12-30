@@ -6,12 +6,13 @@ import Foundation
 final class PanelBatch {
     private let schedule: (Timer) -> Void
     private var timer: Timer?
+    var pending: Bool { timer != nil }
 
+    // Keep timer creation and cancellation here. Tests can control delivery
+    // without running the display host or racing its real-time deadline.
     init(schedule: @escaping (Timer) -> Void = { RunLoop.main.add($0, forMode: .common) }) {
         self.schedule = schedule
     }
-
-    var pending: Bool { timer != nil }
 
     func collect(_ apply: @escaping @MainActor () -> Void) {
         guard !pending else { return }
