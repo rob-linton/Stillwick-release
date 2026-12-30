@@ -1,6 +1,6 @@
 # Run Stillwick on your Mac
 
-The desktop app and screen saver share three local movies and the [Stage 09 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
+The desktop app and screen saver share three local movies and the [Stage 10 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
 
 ## First build
 
@@ -20,7 +20,7 @@ The local build packs full-resolution drawings for each visible movement and ver
 
 The build uses ad hoc signatures. Review the source before opening the app or installing the saver. The [idle check](Mac/Shared/InputAge.swift) asks Quartz how long ago input occurred. It reads neither key contents nor pointer locations.
 
-Use a separate macOS account for a disposable village. If you already play Stillwick, quit the menu app and back up `~/Library/Application Support/Stillwick` before launching a newer build. Stage 09 reads Stage 08 family registers. Keep the backup for the matching older build if you plan to revert. Remove saves, local paths and unrelated desktop content from public bug reports.
+Use a separate macOS account for a disposable village. If you already play Stillwick, quit the menu app and back up `~/Library/Application Support/Stillwick` before launching a newer build. Stage 10 reads Stage 08 and Stage 09 family registers. Keep the backup for the matching older build if you plan to revert. Remove saves, local paths and unrelated desktop content from public bug reports.
 
 ## See the animation
 
@@ -30,11 +30,11 @@ Use a separate macOS account for a disposable village. If you already play Still
 
 The village clock advances one hour in 30 seconds of living time. The full twelve-minute day starts at 06:00. Look for a flour delivery after 15 seconds and the letter at 45 seconds. The lights come on street by street towards the end of the afternoon. For an edited review without opening either host, run `bash Mac/review-neighbourhood.sh` after building. FFmpeg is needed only for the review.
 
-Look for a shared walk at noon, a possible oven lesson at 14:00, tea at 19:00 and an occasional gift at 20:00. The leaf menu’s **On-Device AI for Social Visits** starts enabled. Turning it off leaves future guest choices and evening calls to the village rules. The [64-second review](Mac/Tests/Memory.md) uses a private village and FFmpeg. Run `bash Mac/review-social.sh` after building.
+Look for a shared walk at noon, a possible oven lesson at 14:00, tea at 19:00 and an occasional gift at 20:00. The leaf menu’s **On-Device AI for Visits and Mutual Aid** starts enabled. Turning it off leaves future offers of bread, guest choices and evening calls to the village rules. The [64-second review](Mac/Tests/Memory.md) uses a private village and FFmpeg. Run `bash Mac/review-social.sh` after building.
 
 Open the leaf menu’s date and resident count to choose a calendar. **Village Life** is the default. It advances one day in twelve minutes of active viewing. **Generations** advances to the next season at midnight, stopping sooner for a milestone. Four seasons take about 48 minutes plus any extra watched days. A change takes effect at the next midnight. Under **Residents and Families**, look for Pip, his lessons and the change of baker. The menu also shows the last eight events.
 
-Choose **Village Journal…** in the leaf menu. [Chronicle](Mac/App/Journal.md) covers earlier events and the four most recent seasons of recorded trade. Follow a name into **Families** or look up an invitation in **Field Notes**. Use **Refresh** to take another snapshot.
+Choose **Village Journal…** in the leaf menu. [Chronicle](Mac/App/Journal.md) covers earlier events and the four most recent seasons of recorded trade. Follow a name into **Families**. In **Market**, choose a cart repair to follow the delays, the new pin and the next delivery. Look up the baker’s most recent offer or the tea keeper’s invitation in **Field Notes**. Use **Refresh** to take another snapshot.
 
 At dusk the morning birds give way to quiet water and cicadas. Crickets continue into the night. Winter keeps the water and fish without the insect sounds. Both sound switches still work independently. The last baker heads home at 21:00. New schedules keep the streets quiet between 22:00 and 05:00.
 
@@ -44,7 +44,7 @@ A new village opens with the apprentice on her way to the forge. The rolls arriv
 
 Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), both the earlier and updated Stage 05 pairs resumed the same errand on both displays. Other systems still need verification. The desktop pauses its movies and sound when the saver takes over. Dismissing the saver returns the same village to visible desktops when power and motion settings permit. Keep the app running for hot corners. macOS can start a saver without a separate `ScreenSaverEngine` process, in which case the companion confirms the start. Without confirmation the streets stay still and silent. A separate full-screen engine can run an unsaved demonstration with the app closed. Stage 04 walking bookmarks stay untouched.
 
-**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 09 uses a new scene channel, reads Stage 08 family registers and keeps version 4 with optional seasonal fields. The new totals begin with observed transactions. Existing reservations and invitations retain their original terms. For Stage 05 through 07 saves, the family calendar begins at upgrade and preserves earlier market progress and personal memories. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Restore the matching backup before reverting to an older app. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
+**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 10 uses its own scene channel and save format 5. When it opens a Stage 08 or 09 village, existing family records stay in place. The old market finishes its current hour before the [new trading book](Mac/Village/Trade.md) opens. Earlier apps cannot read the upgraded save. Existing reservations and invitations retain their original terms. For Stage 05 through 07 saves, the family calendar begins at upgrade and preserves earlier market progress and personal memories. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Restore the matching backup before reverting to an older app. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
 
 ## The village scroll
 
@@ -84,13 +84,13 @@ GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rob-linton/Stillwick.git "$HO
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. The `main` branch includes Stage 09. The [asset guide](CREDITS.md) covers the original painting and insect sound masters for anyone rebuilding the artwork or night recordings.
+If that folder already contains this repository, check `git status` for local work first. The `main` branch includes Stage 09. For the living economy build, use `git switch stage-10/living-economy` in a clean checkout that has the branch. The [asset guide](CREDITS.md) covers the original painting and insect sound masters for anyone rebuilding the artwork or night recordings.
 
 In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
 
 ## What has been checked
 
-The [Mac workflow](.github/workflows/mac-playback.yml) runs `bash Mac/build.sh` followed by `bash Mac/test.sh` on Apple silicon for pushes to `main` and stage branches and for pull requests into `main`. It checks signatures, bundled resources, playback, village replays, [guest ranking and invitations](Mac/Tests/Memory.md), [family succession and the calendar](Mac/Tests/Generations.md), and the [seasonal simulation, scene layers, journal and night samples](Mac/Tests/Seasons.md#reproduce). It loads the saver in a test host. Installed playback, power measurements, live display and audio checks and the optional FFmpeg reviews remain separate tests.
+The [Mac workflow](.github/workflows/mac-playback.yml) runs `bash Mac/build.sh` followed by `bash Mac/test.sh` on Apple silicon for pushes to `main` and stage branches and for pull requests into `main`. It checks signatures, bundled resources, playback, village replays, [guest ranking and invitations](Mac/Tests/Memory.md), [family succession and the calendar](Mac/Tests/Generations.md), and the [seasonal simulation, scene layers, journal and night samples](Mac/Tests/Seasons.md#reproduce). The Stage 10 checks also cover [trading, repairs and the lunch decision](Mac/Tests/Economy.md). The workflow loads the saver in a test host. Installed playback, power measurements, live display and audio checks and the optional FFmpeg reviews remain separate tests.
 
 An earlier [Apple silicon build](https://github.com/rob-linton/Stillwick/actions/runs/52415446570) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
 
@@ -103,6 +103,8 @@ For focused checks without opening visible windows, choose one mode.
 | `bash Mac/test-live.sh --motion-pixels` | Compare original and compact drawings on an offscreen Metal target. Check three apprentice poses per movement at three scales and all 208 smith and 299 calico drawings at two scales. Each group includes a hidden-actor control. Requires mains power. |
 | `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, process RSS, physical footprint, CPU time, synchronous pause duration and a frozen calendar. |
 | `bash Mac/test-live.sh --trade` | Freeze both views during the first sack of flour. Hold the exact pose for a minute and verify one completed order after the original queues resume. |
+| `bash Mac/review-economy.sh` | Render [one interrupted delivery and seven working shifts](Mac/Tests/Economy.md) as close-ups with market ambience in `Build/Stage10/Review`. Requires FFmpeg. |
+| `bash Mac/test-live.sh --economy` | Hold the carpenter mid-repair. Check for a single fitting on the same muted players and reopen the temporary ledger. |
 | `bash Mac/review-seasons.sh --panel all` | Make [four-season reviews](Mac/Tests/Seasons.md) for all three streets, including a summer night, plus a continuous 45-second listening copy in `Build/Stage09/Review`. Requires FFmpeg. |
 | `bash Mac/test-live.sh --seasons` | Follow the change from leaves to snow in an offscreen two-season test, then check pause and resume. |
 | `bash Mac/review-neighbourhood.sh` | Record a 45-second edit of all three streets with sound and export five full-size stills to `Build/Stage06`. Requires FFmpeg. |
@@ -122,7 +124,7 @@ For focused checks without opening visible windows, choose one mode.
 | `bash Mac/test-live.sh --queues` | Check three queues and the market sound route at zero player volume. Pause and resume across loop changes, inject two decoder stalls on one street, cover and uncover a resting desktop, and test a manual retry after failure. |
 | `bash Mac/test-live.sh --audio-flow` | Measure decoded market audio before a pause, after resuming and after a natural loop. The test uses zero player volume, reads no microphone or system audio and keeps no samples. Allow about a minute after compilation. |
 | `bash Mac/test-live.sh --cycles` | Run 100 launches in an isolated AppKit host, with preview, interrupted starts, mock display changes and memory checks. Allow several minutes without input on external power. Input still dismisses the saver. The test restarts an interrupted launch and stops after 40 interruptions. |
-| `bash Mac/test-live.sh --remote` | Give the built saver each connected screen's dimensions in reverse order. Simulate windows that all report the primary display. Detach the video layers during startup and check reattachment, size, movie selection and shutdown. |
+| `bash Mac/test-live.sh --remote` | Give the built saver each connected screen's dimensions in reverse order. This and the cycles check use a signed copy with separate sound preferences. Simulate windows that all report the primary display. Detach the video layers during startup and check reattachment, size, movie selection and shutdown. |
 | `bash Mac/test-live.sh --remote --sound` | Repeat with audible ambience through the first koi splash using a temporary preference in the test process. |
 
 When replacing a development build, macOS can keep the earlier saver loaded even when the Settings preview has updated. Check a full run. The new saver records a start and stop per active panel in Console under `com.rob-linton.stillwick.saver`. If the old build persists, a fresh login starts a new user session. Save work before logging out.

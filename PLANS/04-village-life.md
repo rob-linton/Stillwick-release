@@ -10,7 +10,7 @@ The [Stage 06 prototype](../Mac/Village/README.md#the-market-day) now reaches te
 
 [Stage 07](../Mac/Village/Memory.md) adds fixed dispositions and a bounded account of each person's own encounters. The child can learn at the oven, the baker can give a loaf and the tea keeper can choose a guest locally. Keep the calendar, trade and social effects together at settlement. Derive the next gestures from that state across all views.
 
-The [Stage 08 implementation](../Mac/Village/Generations/README.md) starts with 18 people. The first succession follows Pip at Otto’s oven. Six new occupations have their own work gestures. The original eight household accounts still handle the market, while family households track care, relationships and personal property. An inheritance transfers keepsakes. A new shopkeeper assumes the existing counter and stock. Additional production chains below remain proposals.
+The [Stage 08 implementation](../Mac/Village/Generations/README.md) starts with 18 people. The first succession follows Pip at Otto’s oven. Six new occupations have their own work gestures. The original eight household accounts still handle the market, while family households track care, relationships and personal property. An inheritance transfers keepsakes. A new shopkeeper assumes the existing counter and stock. The [Stage 10 market](../Mac/Village/Trade.md) now connects grain, flour and bread, cloth and sack linings, aprons and wedding embroidery, iron and repairs, timber and stall boards. Existing adults take spare shifts. Household meals draw on shared reserves. Outside supplies are recorded. The claims below about other trades, a wider price system and private ownership remain proposals.
 
 ## One calendar
 

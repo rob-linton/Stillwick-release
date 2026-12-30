@@ -39,6 +39,8 @@ Set the [workplace](../Motion/neighbours/README.md#at-work) on open paving befor
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
 
+**Stage 10 trades.** Keep wheel rotation tied to the distance travelled. Let the load settle on its springs and the red flag mark a stalled cart. Watch the [carpenter](../Motion/cart/README.md) kneel and bring the hammer to the pin. Hold the sack, sickle, cloth and plank in the [worker’s hands](../Motion/production/README.md). Move the shutters only at opening and closing. Preserve the seasonal soundtrack and the quiet nights.
+
 **Stage 09 seasons.** Change the year on all three streets together. Keep the river, bird and tram paths clear of the [seasonal washes](../Motion/seasons/README.md). Let petals tumble, leaves turn and snowflakes drift at different depths. In summer the last butterflies give way to fireflies. Crossfade from the morning birds and forge to the quieter water at dusk. Cicadas recede before the crickets. Leave winter nights to water, bells and the fish.
 
 **Stage 08 families.** Follow the same ribbon across outfits. Show pupils watching a demonstration, two witnesses stepping aside for the couple and the retiring baker passing a key to a familiar young adult. Give the new baker his own clothes and face even while he is working. Leave a quiet space around a memorial. The street soundtrack continues through these scenes.
