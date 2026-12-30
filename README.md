@@ -1,8 +1,22 @@
 # Stillwick
 
+**Stillwick is an AI research project about real-time village life.** The tea keeper has one spare stool and five neighbours are free. Can you tell, just by watching who comes to tea, which encounters the tea keeper remembers?
+
+The village runs on Apple silicon Macs. A day takes twelve minutes of active viewing. Ten people and a calico share the streets. You can follow a sack of flour to the bakery, watch the apprentice carry rolls to the forge and come back later to see who sits together. The research question is whether a small on-device model can make a resident’s choices reflect their own experiences in ways a viewer can recognise.
+
 *A village that wakes when your Mac rests.*
 
 [Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
+
+## Who comes to tea?
+
+The [Stage 06 village](Mac/Village/README.md) provides the rules-based baseline. The simulation decides who is free, where people can meet and what goods can change hands. The [on-device AI research plan](PLANS/05-local-ai.md) asks where a learned choice adds something a viewer can see.
+
+A separate Stage 07 experiment tested one decision. Given five available guests, a small neural network scored each guest using the tea keeper’s memories, relationships and personality. The usual rules settled ties and handled missed decisions. The model ran locally on the CPU.
+
+In a [comparison of 32 villages over 14 evenings](#research-notes), the model and the usual rules chose different guests in **238 of 448 decisions**. They saw the same history at each decision. The model tied 62 times and the rules chose the guest. The experiment assumed the model could run every evening. Only the village using the model with its fallback continued to the next day.
+
+A different guest is easy to count. Whether viewers can tell why the tea keeper chose that person, or prefer the result to a richer set of rules, remains an open question.
 
 ## Run on macOS
 
@@ -76,3 +90,7 @@ Start with the [plan and research guide](PLANS/README.md). The first experiment 
 6. [Illustration, movement and sound](PLANS/06-art-and-sound.md)
 7. [Implementation and release tests](PLANS/07-delivery.md)
 8. [Research and design decisions](PLANS/08-research.md)
+
+## Research notes
+
+The invitation results come from the local Stage 07 *Memory and playback checks*, recorded on 30 December 2026 on an Apple M3 Pro. The experiment used the `GuestComparison` test at revision `8be791c`. The [Stage 06 measurements](Mac/Tests/Neighbourhood.md) cover the earlier village. The [research guide](PLANS/08-research.md) records the design sources and open questions.
