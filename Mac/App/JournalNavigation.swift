@@ -3,7 +3,7 @@ import SwiftUI
 enum JournalTab: String, CaseIterable {
     case live = "Live", chronicle = "Chronicle", families = "Families", trade = "Market", places = "Places"
     case stories = "Stories", ambitions = "Ambitions", post = "Post Office"
-    case research = "Field Notes"
+    case mind = "Mind", research = "Field Notes"
 
     var icon: String {
         switch self {
@@ -15,6 +15,7 @@ enum JournalTab: String, CaseIterable {
         case .stories: return "text.book.closed"
         case .ambitions: return "flag"
         case .post: return "envelope"
+        case .mind: return "brain.head.profile"
         case .research: return "magnifyingglass"
         }
     }
@@ -29,8 +30,10 @@ struct JournalNavigation: View {
     var body: some View {
         HStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                tabs(icons: true).fixedSize()
-                tabs(icons: false).fixedSize()
+                tabs(icons: true, spacing: 13).fixedSize()
+                tabs(icons: true, spacing: 7).fixedSize()
+                tabs(icons: false, spacing: 13).fixedSize()
+                tabs(icons: false, spacing: 7).fixedSize()
             }
             Spacer(minLength: 0)
             Button(action: refresh) {
@@ -41,12 +44,15 @@ struct JournalNavigation: View {
         }.padding(.horizontal, 24).background(JournalInk.paper)
     }
 
-    private func tabs(icons: Bool) -> some View {
-        HStack(spacing: icons ? 13 : 16) {
+    private func tabs(icons: Bool, spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) {
             ForEach(JournalTab.allCases, id: \.self) { item in
                 Button { tab = item } label: {
-                    HStack(spacing: 6) {
-                        if icons { Image(systemName: item.icon).accessibilityHidden(true) }
+                    HStack(spacing: spacing < 10 ? 4 : 6) {
+                        if icons {
+                            Image(systemName: item.icon).font(.system(size: spacing < 10 ? 12 : 14))
+                                .accessibilityHidden(true)
+                        }
                         Text(item.rawValue)
                     }.font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(tab == item ? JournalInk.lacquer : JournalInk.indigo)

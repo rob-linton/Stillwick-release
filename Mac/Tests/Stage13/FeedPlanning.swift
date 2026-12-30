@@ -1,9 +1,14 @@
 import Foundation
 
 extension FeedChecks {
+    struct MeterFrame {
+        let reading: AIReading
+        let trace: FeedGPUTrace
+    }
+
     /// Exercise the real asynchronous planner on a disposable village.
     /// Only the admission predicate and the passage of village time are simulated.
-    static func checkPlanning() -> ([FeedChange], AIPerformance) {
+    static func checkPlanning(preview: Bool) -> ([FeedChange], AIPerformance, [MeterFrame]) {
         func permitted(_ idle: Double, allowed: Bool = true, nominal: Bool = true, load: Double = 0.4,
                        saver: Bool = true) -> Bool {
             TeaWorker.Conditions(allowed: allowed, nominal: nominal, idle: idle, load: load)
@@ -24,9 +29,21 @@ extension FeedChecks {
         }
         var agent = VillageAgent(state, streets: streets)
         agent.start(0, streets: streets)
-        func wait(_ worker: TeaWorker) {
-            let end = Date(timeIntervalSinceNow: 4)
+        var frames = [MeterFrame]()
+        var history = FeedGPUTrace()
+        func capture(_ worker: TeaWorker) {
+            let reading = worker.saverReading(agent.state)
+            history.receive(reading.gpu)
+            frames.append(MeterFrame(reading: reading, trace: history))
+        }
+        func wait(_ worker: TeaWorker, recording: Bool = false) {
+            let end = Date(timeIntervalSinceNow: 10)
+            var next = Date()
             while worker.working && Date() < end {
+                if recording && Date() >= next {
+                    capture(worker)
+                    next = Date(timeIntervalSinceNow: 0.5)
+                }
                 RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.002))
             }
             precondition(!worker.working && worker.performance.count == 0)
@@ -37,13 +54,19 @@ extension FeedChecks {
         wait(cancelled)
         precondition(!cancelled.sample(&agent, now: 0.8) && agent.state == state)
 
-        let worker = TeaWorker(planning: true, permitted: { true })
+        let worker = TeaWorker(planning: true, meter: preview ? IntentionMeter() : nil, permitted: { true })
         precondition(!worker.sample(&agent, now: 0) && worker.working)
-        wait(worker)
+        wait(worker, recording: preview)
         precondition(agent.state == state && worker.sample(&agent, now: 0.8))
         let measured = worker.performance
         let reading = measured.reading
         precondition(measured.count == 1 && reading.futures > 0 && reading.futures <= VillageForecast.maximum)
+        if preview {
+            capture(worker)
+            worker.stop()
+            print("Meter samples", frames.map { $0.reading.liveFutures }, "futures so far,",
+                  history.times, "µs of GPU time per batch")
+        }
         let packet = UUID().uuidString + ".1." + reading.performanceToken!
         precondition(SceneSignal(.performance, object: packet)?.reading == reading)
         precondition(agent.state.elapsed == state.elapsed && agent.state.valid)
@@ -56,6 +79,6 @@ extension FeedChecks {
         let cards = trace.read(agent.state)
         precondition(cards.count == 2 && cards.first?.source == .choice && cards.last?.source == .effect)
         print("Planner", reading.futureCountText!, measured.lastText!, cards.map(\.text))
-        return (cards, measured)
+        return (cards, measured, frames)
     }
 }

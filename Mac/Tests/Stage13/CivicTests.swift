@@ -83,7 +83,7 @@ import Foundation
         precondition(sites.count == 8 && sites.allSatisfy { $0.built && $0.repairs > 0 && $0.visits > 0 })
         precondition(Set(sites.map(\.street)) == Set(lanes.visible) && sites.contains { $0.transfers > 0 })
         precondition(actions.count == PlaceAction.allCases.count && comments.count == BulletinKind.allCases.count)
-        precondition(letters > 0 && shared > 0 && changes > 0 && peak < 65_536)
+        precondition(letters > 0 && shared > 0 && changes > 0 && peak < VillageState.byteLimit)
         print(lanes.visible.count, "streets, 8 landmarks, bench pairs", shared, "parcels", letters,
               "ranked", votes, "paired", pairs, "changes", changes, "peak", peak)
     }

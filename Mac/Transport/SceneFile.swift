@@ -5,7 +5,7 @@ import Foundation
 /// are decoded from the file so a missing field fails closed on upgrade.
 struct SceneEnvelope: Codable, Equatable {
     static let lifetime: TimeInterval = 1.8
-    private static let currentSchema = 1, currentArtwork = 13
+    private static let currentSchema = 1, currentArtwork = 15
     private let schema, artwork: Int
     let ticket: UUID
     let issued: TimeInterval
@@ -36,7 +36,7 @@ struct SceneFile {
     enum Failure: Error { case unsafe, invalid, expired }
     private let root: URL
     private let directory = "Presentation", name = "Scene.json"
-    private let limit = 65_536
+    private let limit = VillageState.byteLimit + 4096
 
     // A saver host's Foundation home can point into the host's container.
     // Use the account record, with caller-owned storage for concurrent hosts.

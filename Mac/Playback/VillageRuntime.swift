@@ -4,7 +4,7 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage13.scene"
+    static let channel = "com.rob-linton.stillwick.stage15.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
@@ -90,7 +90,7 @@ final class VillageRuntime {
         let store = try VillageStore(support: support)
         let saved = try store.restore(streets: streets)
         self.store = store
-        tea = decisionWorker ?? TeaWorker(planning: true, permitted: { [weak self] in
+        tea = decisionWorker ?? TeaWorker(planning: true, meter: IntentionMeter(), permitted: { [weak self] in
             guard let self else { return false }
             // Only a confirmed full saver lease qualifies for the shorter
             // idle threshold. Ordinary motion while working keeps its wait.
@@ -115,11 +115,13 @@ final class VillageRuntime {
             })
         publisher?.reading = { [weak self] in
             guard let self, self.saverOverlays?.meter != false else { return nil }
-            return self.performance?.reading
+            guard self.localInvitations, self.agent.clock.living else { return self.performance?.reading }
+            return self.tea?.saverReading(self.state)
         }
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
             let date = self.state.date, society = self.state.neighbourhood.society
+            if date.hour == 0, let signal = self.state.outlook.signal { return signal }
             if let place = self.state.places.pending { return place.signal }
             if let goal = self.state.post.pending { return goal.signal }
             if let social = self.state.stories.pending { return social.signal }

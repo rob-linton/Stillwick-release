@@ -91,7 +91,7 @@ extension SupplyTests {
         check(boards > 0 && aprons > 0 && helped > 0)
         print(boards, "stall boards replaced,", aprons, "aprons mended,", helped, "loaves shared by rule")
         check(streetsSeen == [.west, .east, .market] && loads == [.flour, .iron, .fruit, .grain])
-        check(wear.count >= 4 && largest < 65_536)
+        check(wear.count >= 4 && largest < VillageState.byteLimit)
         print(days, "watched dates on seven layouts, both calendars,", repairs, "fittings,",
               suppliers, "flour sacks,", meals, "suppers, largest sampled save", largest)
     }

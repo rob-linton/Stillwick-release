@@ -212,3 +212,25 @@ done
 "${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
     Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage14/PlanningRelay.swift -o "$tmp/planning-relay"
 "$tmp/planning-relay"
+
+# Stage 15. Private minds, four-season planning, and the overnight forecast.
+for suite in MindCore Strategy; do
+    "${swift[@]}" -O "${engine[@]}" "Mac/Tests/Stage15/${suite}Tests.swift" -o "$tmp/$suite"
+    "$tmp/$suite"
+done
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Tests/Stage15/OutlookTests.swift -o "$tmp/outlook"
+"$tmp/outlook"
+if [[ -n "${STILLWICK_STAGE14_SNAPSHOT:-}" ]]; then
+    "$tmp/outlook" "$STILLWICK_STAGE14_SNAPSHOT/Village.sqlite"
+fi
+
+# Live meter, with an optional physical Metal trial on AC.
+"${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage15/ProgressTests.swift -o "$tmp/progress"
+"$tmp/progress"
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage15/MeterTests.swift -o "$tmp/meter"
+"$tmp/meter"
+if [[ "${STILLWICK_TEST_GPU:-}" == 1 ]]; then
+    "${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage15/GPUIntentTests.swift -o "$tmp/gpu-intent"
+    "$tmp/gpu-intent"
+fi

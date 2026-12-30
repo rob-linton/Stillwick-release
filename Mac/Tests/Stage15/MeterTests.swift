@@ -1,0 +1,92 @@
+import Foundation
+
+/// Clock and transport tests use an injected estimator. GPUIntentTests
+/// separately compares the actual Metal kernel against the CPU policy.
+@main @MainActor enum MeterTests {
+    static var now: Double { ProcessInfo.processInfo.systemUptime }
+    static func step(_ seconds: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds)) }
+    static func drain(_ meter: IntentionMeter) {
+        let end = now + 3
+        while meter.working && now < end { step(0.005) }
+        precondition(!meter.working)
+    }
+    static func main() {
+        packetChecks()
+        let streets = District([.market, .east])
+        var town = VillageState(seed: 71, streets: streets)
+        let meter = IntentionMeter {
+            return { _, index in
+                GPUIntentEstimate(microseconds: 32 + index, samples: 100, successes: index == 0 ? 25 : 75)
+            }
+        }
+        var allowed = false
+        let worker = TeaWorker(planning: true, meter: meter, permitted: { allowed })
+        precondition(worker.saverReading(town).gpu == nil && !meter.working)
+        allowed = true
+        precondition(worker.performance.reading.gpu == nil && !meter.working)
+        precondition(worker.saverReading(town).gpu == nil && meter.working)
+        drain(meter)
+        let first = worker.saverReading(town)
+        precondition(first.gpu == AIGPUReading(microseconds: 32, goalPercent: 25, batch: 1, revision: 0))
+        precondition(!meter.working && first.microseconds == nil && !first.searching)
+        step(0.42)
+        precondition(worker.saverReading(town).gpu == first.gpu && meter.working)
+        drain(meter)
+        let second = worker.saverReading(town)
+        precondition(second.gpu == AIGPUReading(microseconds: 33, goalPercent: 50, batch: 2, revision: 0))
+        town.advance(NeighbourShift.midpoint, streets: streets)
+        step(0.42)
+        _ = worker.saverReading(town)
+        drain(meter)
+        precondition(worker.saverReading(town).gpu == AIGPUReading(microseconds: 32, goalPercent: 25,
+                                                                  batch: 1, revision: 1))
+        allowed = false
+        precondition(worker.saverReading(town).gpu == nil && worker.performance.count == 0)
+        let slow = IntentionMeter {
+            { _, _ in
+                Thread.sleep(forTimeInterval: 0.05)
+                return GPUIntentEstimate(microseconds: 123, samples: 100, successes: 50)
+            }
+        }
+        _ = slow.sample(town)
+        slow.stop()
+        drain(slow)
+        precondition(slow.sample(town) == nil)
+        let veto = IntentionMeter { nil }
+        _ = veto.sample(town)
+        drain(veto)
+        step(0.42)
+        precondition(veto.sample(town) == nil && !veto.working)
+        let budget = IntentionMeter {
+            { _, _ in GPUIntentEstimate(microseconds: 500_000, samples: 100, successes: 12) }
+        }
+        _ = budget.sample(town)
+        drain(budget)
+        step(0.42)
+        precondition(budget.sample(town)?.goalPercent == 12 && !budget.working)
+        step(0.9)
+        precondition(budget.sample(town) == nil && !budget.working)
+        print("Live meter packet, aggregate, revision, throttle, stop, unavailable device and power veto passed")
+    }
+
+    static func packetChecks() {
+        let prefix = UUID().uuidString + ".\(UInt64.max)."
+        let gpu = AIGPUReading(microseconds: 1_000_000, goalPercent: 100, batch: 30,
+                               revision: 1_000_000_000_000 / NeighbourShift.midpoint)
+        let max = AIReading(enabled: true, microseconds: 6_500_000, busyMicroseconds: 60_000_000,
+                            futures: 8192, gpu: gpu, searching: true, liveFutures: 8192)
+        precondition((prefix + max.performanceToken!).utf8.count == SceneSignal.byteCount.upperBound)
+        for reading in [max, AIReading(enabled: true, microseconds: nil, gpu: gpu),
+                        AIReading(enabled: true, microseconds: nil, searching: true),
+                        AIReading(enabled: true, microseconds: nil, searching: true, liveFutures: 17)] {
+            let text = prefix + reading.performanceToken!
+            precondition(SceneSignal(.performance, object: text)?.reading == reading)
+            precondition(SceneSignal(.ack, object: text) == nil)
+        }
+        for invalid in ["0.s0", "0.g1_1_1_0", "1.g1_1_1", "1.g0_0_1_0", "1.g1_101_1_0",
+                        "1.g1_0_31_0", "1.g1_0_0_0", "1.g1_0_1_-1", "1.g1_0_1_000",
+                        "1.g1_0_1_1.s0", "1.s1.s2", "1.s8193", "1.s-1", "1.s01", "1.f0.s0"] {
+            precondition(SceneSignal(.performance, object: prefix + invalid) == nil)
+        }
+    }
+}

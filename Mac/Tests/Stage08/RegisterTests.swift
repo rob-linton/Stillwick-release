@@ -112,6 +112,13 @@ enum RegisterTests {
         life["lineage"] = try json(town)
         life["recent"] = try json(town.events)
         snapshot["life"] = life
+        // This fixture bypasses midnight admission. Give only the added
+        // residents fresh minds, preserving all first-hand history.
+        var minds = state.minds
+        for person in town.people where minds.mind(person.id) == nil {
+            minds.residents.append(ResidentMind(person, day: town.day, seed: state.seed))
+        }
+        snapshot["minds"] = try json(minds)
         var homes = state.homes
         homes.move(town, tick: state.elapsed)
         snapshot["homes"] = try json(homes)

@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 15 engineering checkpoint
+
+Check the [migration, replays, Mind pages and overnight forecast](../Mac/Tests/Minds.md). Exercise both sides of a confirmed renewal, interrupted predictions and the first real meeting after a forecast. Verify that projections cannot modify the saved village. Review [CPU and Metal evidence](../Mac/Tests/RankBenchmark.md) before choosing a scoring backend. Keep the installed two-display, thermal and battery checks separate from engine throughput.
+
 ## Stage 14 engineering checkpoint
 
 Run the [forecast checks](../Mac/Tests/Foresight.md). Check cancellation, partial rounds, desktop and saver admission, saved outcomes and measured work across the owner and reader. Compare the direct and planning policies on disposable data. Verify power transitions, live animation and thermals on target hardware separately.

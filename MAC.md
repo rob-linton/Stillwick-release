@@ -1,6 +1,6 @@
 # Run Stillwick on your Mac
 
-The desktop app and screen saver share three local movies and the [Stage 14 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
+The desktop app and screen saver share three local movies and the [Stage 15 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
 
 ## First build
 
@@ -20,7 +20,7 @@ The local build packs full-resolution drawings for each visible movement and ver
 
 The build uses ad hoc signatures. Review the source before opening the app or installing the saver. The [idle check](Mac/Shared/InputAge.swift) asks Quartz how long ago input occurred. It reads neither key contents nor pointer locations.
 
-Use a separate macOS account for a disposable village. If you already play Stillwick, quit the menu app and back up `~/Library/Application Support/Stillwick` before launching a newer build. Stage 14 retains Stage 13’s format 8 and the existing upgrade path from Stage 08 through Stage 12. Keep the backup for the matching older build if you plan to revert. Remove saves, local paths and unrelated desktop content from public bug reports.
+Use a separate macOS account for a disposable village. If you already play Stillwick, quit the menu app and back up `~/Library/Application Support/Stillwick` before launching a newer build. Stage 15 writes format 9 on the first save and can read formats 1 through 8. Keep the backup for the matching older build if you plan to revert. Remove saves, local paths and unrelated desktop content from public bug reports.
 
 ## See the animation
 
@@ -36,9 +36,11 @@ Open the leaf menu’s date and resident count to choose a calendar. **Village L
 
 Choose **Village Journal…** in the leaf menu. [Chronicle](Mac/App/Journal.md) covers earlier events and the four most recent seasons of recorded trade. Follow a name into **Families**. In **Market**, choose a cart repair to follow the delays, the new pin and the next delivery. Look up the baker’s most recent offer or the tea keeper’s invitation in **Field Notes**. Use **Refresh** to take another snapshot.
 
+Choose **Mind** and select a resident. **Outlook** shows their intention and any overnight prediction. **Beliefs** shows what that person has inferred about other people. **Memories** includes lessons from visits and projects. **Character** follows feelings and values. The [personal history](Mac/Village/Cognition.md) grows from actual events even when the planner is switched off. For a new profile, let the village run through a full night on external power.
+
 Choose **Live** to follow the last twelve entries. Scroll back or choose **Hold page** to read, then **Follow latest** to catch up. The count beside **Local AI** shows how many possible futures the [planner](Mac/Village/Foresight.md) compared for the latest accepted search. Hover over [**Local AI**](Mac/App/Journal.md#local-ai) to see how many decisions the village accepted this session and how long they took on average.
 
-In the leaf menu, open **Screen Saver Overlays**. Switch **Welcome Scroll**, **Live Journal Banners** and **Local AI Meter** on or off separately, or use **Hide All Overlays** for an uninterrupted view. One meter sits beneath the welcome scroll. The two latest journal entries stay underneath it, newest first. To repeat just the entries on other streets, choose **Banners on Every Display**. Choices take effect when the saver next starts. The [dial](Mac/Saver/Feed.md) shows how much time Stillwick spent ranking and planning local choices in the past minute. Hiding it leaves the AI and sound settings alone.
+In the leaf menu, open **Screen Saver Overlays**. Switch **Welcome Scroll**, **Live Journal Banners** and **Local AI Meter** on or off separately, or use **Hide All Overlays** for an uninterrupted view. One meter sits beneath the welcome scroll. The two latest journal entries stay underneath it, newest first. To repeat just the entries on other streets, choose **Banners on Every Display**. Choices take effect when the saver next starts. The [dial and short graph](Mac/Saver/Feed.md) show GPU execution time per batch. **Goals in 4 seasons** estimates the share of unfinished intentions that could succeed. The CPU row counts completed futures during a search, then holds the last accepted result. Hiding the meter stops this separate [Metal forecast](Mac/Village/GPU.md) and leaves village decisions and sound settings alone.
 
 **Places** opens the village map index. **Projects** shows who contributed and **Legacy** follows changes of care and shared memories. Open [Stage 13 checks](Mac/Tests/Places.md) for the replay and preview commands.
 
@@ -54,7 +56,7 @@ A new village opens with the apprentice on her way to the forge. The rolls arriv
 
 Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), both the earlier and updated Stage 05 pairs resumed the same errand on both displays. Other systems still need verification. The desktop pauses its movies and sound when the saver takes over. Dismissing the saver returns the same village to visible desktops when power and motion settings permit. Keep the app running for hot corners. macOS can start a saver without a separate `ScreenSaverEngine` process, in which case the companion confirms the start. Without confirmation the streets stay still and silent. A separate full-screen engine can run an unsaved demonstration with the app closed. Stage 04 walking bookmarks stay untouched.
 
-**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 14 retains the Stage 13 scene channel and save format 8. Update both components to see the forecast count. Existing families, funds, stories, correspondence and bookings carry over. For saves from before Stage 13, projects and the live feed start empty. For saves from before Stage 12 the [post office](Mac/Village/MorningPost.md) opens with an empty ledger. Saves from before Stage 11 gain [family accounts](Mac/Village/Households.md) at the saved tick. Stage 10 reservations, roles and trade history survive the upgrade. When it opens a Stage 08 or 09 village, existing family records stay in place. The old market finishes its current hour before the [new trading book](Mac/Village/Trade.md) opens. Earlier apps cannot read the upgraded save. Existing reservations and invitations retain their original terms. For Stage 05 through 07 saves, the family calendar begins at upgrade and preserves earlier market progress and personal memories. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Restore the matching backup before reverting to an older app. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
+**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 15 uses a new scene channel and save format 9. Each living resident begins a new private history at upgrade. Earlier meetings stay in their original records. Existing families, funds, stories, correspondence and bookings carry over. For saves from before Stage 13, projects and the live feed start empty. For saves from before Stage 12 the [post office](Mac/Village/MorningPost.md) opens with an empty ledger. Saves from before Stage 11 gain [family accounts](Mac/Village/Households.md) at the saved tick. Stage 10 reservations, roles and trade history survive the upgrade. When it opens a Stage 08 or 09 village, existing family records stay in place. The old market finishes its current hour before the [new trading book](Mac/Village/Trade.md) opens. Earlier apps cannot read the upgraded save. Existing reservations and invitations retain their original terms. For Stage 05 through 07 saves, the family calendar begins at upgrade and preserves earlier market progress and personal memories. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Restore the matching backup before reverting to an older app. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
 
 ## The village scroll
 
@@ -96,7 +98,7 @@ GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rob-linton/Stillwick-release.
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. Use `stage-14/local-foresight` for the local planning trial. The earlier Morning Post checkpoint is tagged `stage-12-checkpoint`. The [asset guide](CREDITS.md) covers the original painting and insect sound masters for anyone rebuilding the artwork or night recordings.
+If that folder already contains this repository, check `git status` for local work first. Use `stage-15/individual-minds` for the individual planning trial. The earlier Morning Post checkpoint is tagged `stage-12-checkpoint`. The [asset guide](CREDITS.md) covers the original painting and insect sound masters for anyone rebuilding the artwork or night recordings.
 
 Read the [repository instructions](AGENTS.md) and [design guide](DESIGN.md) before making changes.
 
@@ -113,6 +115,7 @@ For focused checks without opening visible windows, choose one mode.
 | Command | Check |
 | --- | --- |
 | `bash Mac/test-live.sh --places` | Check an actual construction appointment, pause, resume and one saved completion using offscreen muted players on the connected displays. |
+| `bash Mac/review-stage15.sh 30 71 paired` | Compare [individual and collective planning](Mac/Tests/Minds.md) on two isolated villages. Use external power. |
 | `bash Mac/review-stage14.sh 3` | Compare [three days of direct ranking and local planning](Mac/Tests/Foresight.md) on a disposable village. |
 | `bash Mac/review-stage13.sh` | Make the [Stage 13 gallery](Mac/Tests/Places.md) with both films, village journal and saver layouts. Requires FFmpeg. |
 | `bash Mac/review-places.sh` | Render close-ups of the work and visits with synchronised effects using FFmpeg. |

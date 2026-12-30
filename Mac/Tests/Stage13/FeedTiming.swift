@@ -70,7 +70,7 @@ enum FeedTiming {
         off.record(seconds: 0.001)
         precondition(off.lastText == nil && off.meanText == nil && off.count == 0)
         var stats = AIPerformance()
-        for invalid: Double in [-1, .nan, .infinity, 0.750001] { stats.record(seconds: invalid) }
+        for invalid: Double in [-1, .nan, .infinity, 6.500001] { stats.record(seconds: invalid) }
         precondition(stats.lastText == nil && stats.meanText == nil && stats.count == 0)
         stats.record(seconds: 0.0000007)
         precondition(stats.lastText == "<1 µs")
@@ -81,7 +81,7 @@ enum FeedTiming {
         var plans = AIPerformance()
         plans.record(seconds: 0.75, futures: 4096)
         precondition(plans.reading.futureCountText == "4096 futures" && plans.lastText == "750.00 ms")
-        for invalid in [-1, 4097, Int.max] { plans.record(seconds: 0.1, futures: invalid) }
+        for invalid in [-1, 8193, Int.max] { plans.record(seconds: 0.1, futures: invalid) }
         precondition(plans.count == 1 && plans.reading.futures == 4096)
         plans.record(seconds: 0.25, futures: 1)
         precondition(plans.reading.futureCountText == "1 future" && plans.meanText == "500.00 ms")
@@ -97,8 +97,8 @@ enum FeedTiming {
         let full = SceneSignal(.performance, object: token + "\(UInt64.max).100002.60000000")
         precondition(full?.reading?.busyMicroseconds == 60_000_000 && full?.reading?.futures == 0)
         for busy in [0, 60_000_000] {
-            for futures in [0, 1, 4096] {
-                let reading = AIReading(enabled: true, microseconds: 750_000, busyMicroseconds: busy, futures: futures)
+            for futures in [0, 1, 4096, 8192] {
+                let reading = AIReading(enabled: true, microseconds: 6_500_000, busyMicroseconds: busy, futures: futures)
                 let wire = token + "\(UInt64.max)." + reading.performanceToken!
                 precondition(SceneSignal(.performance, object: wire)?.reading == reading)
                 if futures > 0 { precondition(SceneSignal(.ack, object: wire) == nil) }
@@ -106,9 +106,9 @@ enum FeedTiming {
         }
         precondition(AIReading(enabled: true, microseconds: Int.max).performanceToken == nil)
         precondition(AIReading(enabled: true, microseconds: nil, futures: 1).performanceToken == nil)
-        for value in ["0.1", "1", "01.2", "1.-1", "1.03", "1.750003", "1.2.0", "1.0.1",
+        for value in ["0.1", "1", "01.2", "1.-1", "1.03", "1.6500003", "1.2.0", "1.0.1",
                       "1.1.60000001", "1.1.01", "1.2.3.4", "1.2.-1", "1.0.f1", "1.1.3.f1",
-                      "1.2.f0", "1.2.f01", "1.2.f-1", "1.2.f4097", "1.2.f", "1.2.f2.f2", "1.2.f2.3"] {
+                      "1.2.f0", "1.2.f01", "1.2.f-1", "1.2.f8193", "1.2.f", "1.2.f2.f2", "1.2.f2.3"] {
             precondition(SceneSignal(.performance, object: token + value) == nil)
         }
     }
