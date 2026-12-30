@@ -1,8 +1,8 @@
 import Foundation
 import Darwin
 
-/// Share one CPU worker across all decision windows. No
-/// timer, polling loop, model file, GPU work, network or per-view worker.
+/// One village owner schedules bounded CPU work across all displays.
+/// No timer, polling loop, model file, GPU work, network or per-view worker.
 @MainActor
 final class TeaWorker {
     struct Conditions {
@@ -10,7 +10,12 @@ final class TeaWorker {
         let nominal: Bool
         let idle: TimeInterval
         let load: Double
-        var admitted: Bool { allowed && nominal && idle.isFinite && idle >= 120 && load >= 0 && load < 0.85 }
+        var admitted: Bool { admits(activeSaver: false) }
+
+        func admits(activeSaver: Bool) -> Bool {
+            let wait: TimeInterval = activeSaver ? 2 : 120
+            return allowed && nominal && idle.isFinite && idle >= wait && load >= 0 && load < 0.85
+        }
 
         @MainActor static var current: Self {
             let system = ProcessInfo.processInfo
@@ -22,69 +27,29 @@ final class TeaWorker {
     }
 
     typealias Judge = @Sendable ([TeaFeatures]) -> Int?
-    private enum Intent {
-        case place(PlaceRequest)
-        case morning(GoalRequest)
-        case neighbours(StoryRequest)
-        case lunch(HelpRequest)
-        case tea(TeaRequest)
-
-        init?(_ state: VillageState) {
-            if let place = PlaceRequest(state) { self = .place(place) }
-            else if let goal = GoalRequest(state) { self = .morning(goal) }
-            else if let lunch = HelpRequest(state) { self = .lunch(lunch) }
-            else if let story = StoryRequest(state) { self = .neighbours(story) }
-            else if let tea = TeaRequest(state) { self = .tea(tea) }
-            else { return nil }
-        }
-
-        func decide(_ judge: Judge) -> (Int?, Int?) {
-            guard !Task.isCancelled else { return (nil, nil) }
-            switch self {
-            case let .place(request): return (PlaceFeatures.rank(request.options), nil)
-            case let .morning(request): return (GoalFeatures.rank(request.options), nil)
-            case let .neighbours(request): return (PersonalGoals.rank(request.goals), nil)
-            case let .lunch(request):
-                return (HelpFeatures.rank(request.plan.options.map(\.features)), nil)
-            case let .tea(request):
-                let label = judge(request.options)
-                let visit = label == nil ? nil : TeaWorker.rank(request.visits.map(\.input))
-                return (label, visit)
-            }
-        }
-
-        func apply(to agent: inout VillageAgent, label: Int, visit: Int?) -> Bool {
-            switch self {
-            case let .place(request): return agent.accept(request, label: label)
-            case let .morning(request): return agent.accept(request, label: label)
-            case let .neighbours(request): return agent.accept(request, label: label)
-            case let .lunch(request): return agent.accept(request, label: label)
-            case let .tea(request): return agent.accept(request, label: label, visit: visit)
-            }
-        }
-    }
-
     private let permitted: @MainActor () -> Bool
     private let judge: Judge
+    private let planning: Bool
     private var task: Task<Void, Never>?
     private var lastAttempt: Int?
     private var submitted: TimeInterval?
-    private var result: (Intent, Int, Int?, TimeInterval, TimeInterval)?
-    private(set) var performance = AIPerformance()
+    private var result: (VillageDecision, VillageForecast.Result, TimeInterval, TimeInterval)?
+    private var accepted = AIPerformance()
+    private var workload = AIWorkload()
+    var performance: AIPerformance {
+        accepted.snapshot(busyMicroseconds: workload.microseconds(at: ProcessInfo.processInfo.systemUptime))
+    }
     var working: Bool { task != nil }
 
-    init(permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
+    init(planning: Bool = false, permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
          judge: @escaping Judge = { TeaWorker.rank($0) }) {
+        self.planning = planning
         self.permitted = permitted
         self.judge = judge
     }
 
     nonisolated static func rank(_ inputs: [TeaFeatures]) -> Int? {
-        guard inputs.count == Invitation.guests.count else { return nil }
-        let scores = inputs.map(TeaRanker.score)
-        guard !Task.isCancelled, let best = scores.max(), scores.allSatisfy(\.isFinite),
-              scores.filter({ $0 == best }).count == 1 else { return nil }
-        return scores.firstIndex(of: best)
+        VillageDecision.teaRank(inputs)
     }
 
     func stop() {
@@ -104,34 +69,54 @@ final class TeaWorker {
             if submitted != nil || result != nil { stop() }
             return false
         }
-        if let (intent, label, visit, start, seconds) = result {
+        if let (intent, decision, start, seconds) = result {
             result = nil
             guard (0...1.25).contains(now-start), permitted(),
-                  intent.apply(to: &agent, label: label, visit: visit) else { return false }
-            performance.record(seconds: seconds)
+                  intent.apply(to: &agent, label: decision.label, visit: decision.visit) else { return false }
+            accepted.record(seconds: seconds, futures: decision.futures)
             return true
         }
         if let start = submitted, now - start > 1 || !permitted() { stop() }
         let slot = agent.state.neighbourhood.revision
         guard date.minute < 45, lastAttempt != slot, task == nil else { return false }
         lastAttempt = slot
-        guard permitted(), let intent = Intent(agent.state) else { return false }
+        guard permitted(), let intent = VillageDecision(agent.state) else { return false }
+        // Only this owner can search. All displays get the same accepted
+        // label. A new decision may spend only the remaining rolling budget.
+        let remaining = 2.0 - Double(workload.microseconds(at: ProcessInfo.processInfo.systemUptime)) / 1_000_000
+        guard remaining > 0 else { return false }
+        let snapshot = planning ? agent.state : nil
+        let streets = agent.streets
         submitted = now
         task = Task.detached(priority: .utility) { [weak self, judge] in
             let start = ProcessInfo.processInfo.systemUptime
             let (label, visit) = intent.decide(judge)
+            var decision: VillageForecast.Result?
+            if let label {
+                let original = VillageForecast.Result(label: label, visit: visit, futures: 0)
+                if let snapshot {
+                    let deadline = start + min(remaining, VillageForecast.budget)
+                    decision = await VillageForecast.search(intent, in: snapshot, streets: streets,
+                                                            original: original, deadline: deadline)
+                } else {
+                    decision = original
+                }
+            }
             let end = ProcessInfo.processInfo.systemUptime
-            await self?.receive(intent, label: label, visit: visit, seconds: end-start)
+            await self?.receive(intent, decision, seconds: end-start, finished: end)
         }
         return false
     }
 
-    private func receive(_ intent: Intent, label: Int?, visit: Int?, seconds: TimeInterval) {
+    private func receive(_ intent: VillageDecision, _ decision: VillageForecast.Result?,
+                         seconds: TimeInterval, finished: TimeInterval) {
+        workload.record(seconds: seconds, finished: finished)
         let start = submitted
         let active = task?.isCancelled == false
         task = nil
         submitted = nil
-        guard let start, active, (0...AIPerformance.limit).contains(seconds), let label, permitted() else { return }
-        result = (intent, label, visit, start, seconds)
+        let limit = planning ? AIPerformance.limit : 0.1
+        guard let start, active, (0...limit).contains(seconds), let decision, permitted() else { return }
+        result = (intent, decision, start, seconds)
     }
 }

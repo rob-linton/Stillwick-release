@@ -25,11 +25,11 @@ A day takes twelve minutes of active viewing. A stop holds the town clock, inclu
 
 ## One local choice
 
-The leaf menu's **On-Device AI for Tea Invitations** is on by default. Switch it off for the usual seeded rules. A recorded invitation stands. The standalone saver and a read-only projection have no worker.
+The leaf menu's **On-Device AI for Plans, Visits and Mutual Aid** is on by default. Switch it off for the usual seeded rules. A recorded invitation stands. The standalone saver and a read-only projection have no worker.
 
-1. The owner checks the existing moving clock between 18:30 and 18:44. The [worker](../Playback/TeaWorker.swift) considers one attempt per day in that runtime. It needs normal motion permission, nominal thermal state, at least 120 seconds idle and one-minute load below 0.85 per active processor. Unknown load prevents a start.
+1. The owner checks the existing moving clock between 18:30 and 18:44. The [worker](../Playback/TeaWorker.swift) considers one attempt per day in that runtime. It needs normal motion permission, nominal thermal state, [the current idle interval](Foresight.md#how-much-work-runs) and one-minute load below 0.85 per active processor. Unknown load prevents a start.
 2. The [request](Invitation.swift) describes five adults free for tea, using the host's own observations, relationships and traits. Only the resulting numbers reach the CPU scorer. The [trained network](TeaRanker.swift) has 192 values. It needs no download, new framework, network service or model per person. See [training and limitations](../Tools/TeaTraining/README.md).
-3. One utility task returns a unique label. The [agent](VillageAgent.swift) checks the village, day, revision, evidence and options again. The next ordinary sample can accept it before 18:50. The worker rejects scoring over 100 ms or a result older than 1.25 seconds. A pause cancels the attempt. Ties, stale results and missed opportunities leave the ordinary invitation in place at 19:00. There is no retry timer.
+3. The owner can compare the [possible consequences](Foresight.md) of each invitation before returning a label. The [agent](VillageAgent.swift) checks the village, day, revision, evidence and options again. The next ordinary sample can accept it before 18:50. The worker rejects planning over 750 ms or a result older than 1.25 seconds. A pause cancels the attempt. Ties, stale results and missed opportunities leave the ordinary invitation in place at 19:00. There is no retry timer.
 4. The accepted guest, date, provider and supporting event identifiers enter the same snapshot as the market. A [compact signal](TeaSelection.swift) travels on existing numbered confirmations to an active projection. The saver accepts only a matching day and open request. A new projection starts with the owner's saved decision. No display casts a second vote.
 
 ## Saving and drawing

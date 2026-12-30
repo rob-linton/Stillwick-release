@@ -113,6 +113,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 14** lets [local AI compare possible futures](Mac/Village/Foresight.md) on external power. A resident can change a plan after the model simulates several days of village life. The meter shows the number of futures compared and how long it took. See the [paired replays](Mac/Tests/Foresight.md).
+
 **Stage 13** adds [eight permanent projects](Mac/Scenes/Places.md), [construction and visits](Motion/places/README.md), an on-device comparison of morning destinations and the [live journal](Mac/App/Journal.md). See the [replay and review instructions](Mac/Tests/Places.md).
 
 **Stage 12** adds [eight kinds of plans](Mac/Village/MorningPost.md), a [mail and cargo service](Mac/Scenes/Postal.md) and [fourteen street activities](Motion/post/README.md). A local model can compare available plans. The [checks](Mac/Tests/MorningPost.md) distinguish simulated, offscreen and installed behaviour.

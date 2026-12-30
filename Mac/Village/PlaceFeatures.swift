@@ -21,14 +21,16 @@ struct PlaceFeatures: Equatable, Sendable {
         roots = family.contains(site.founder.id) || family.contains(site.dedication?.id ?? -1) ? 1 : 0
     }
 
+    func score(remembering: Bool = true) -> Double {
+        let attachment = remembering ? [familiar, childhood, company, roots] : [0,0,0,0]
+        let values = [interest, upkeep, quiet, recent] + attachment
+        guard values.allSatisfy({ (0...1).contains($0) }) else { return .nan }
+        return zip(values, PlaceWeights.coefficients).reduce(0) { $0 + $1.0 * $1.1 }
+    }
+
     static func rank(_ options: [Self], remembering: Bool = true) -> Int? {
         guard (2...8).contains(options.count), !Task.isCancelled else { return nil }
-        let scores = options.map { f -> Double in
-            let attachment = remembering ? [f.familiar, f.childhood, f.company, f.roots] : [0,0,0,0]
-            let values = [f.interest, f.upkeep, f.quiet, f.recent] + attachment
-            guard values.allSatisfy({ (0...1).contains($0) }) else { return .nan }
-            return zip(values, PlaceWeights.coefficients).reduce(0) { $0 + $1.0 * $1.1 }
-        }
+        let scores = options.map { $0.score(remembering: remembering) }
         guard scores.allSatisfy(\.isFinite), let best = scores.max(), scores.filter({ $0 == best }).count == 1
         else { return nil }
         return scores.firstIndex(of: best)

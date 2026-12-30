@@ -3,8 +3,24 @@ import Foundation
 /// One display value for both processes. Zero denotes a measured interval
 /// shorter than one microsecond. No sample yet is a distinct state.
 struct AIReading: Equatable, Sendable {
+    static let maxFutures = 4096
     let enabled: Bool
     let microseconds: Int?
+    var busyMicroseconds = 0
+    var futures = 0
+
+    var futureCountText: String? {
+        guard enabled, microseconds != nil, futures > 0 else { return nil }
+        return futures == 1 ? "1 future" : "\(futures) futures"
+    }
+
+    var busyText: String {
+        switch busyMicroseconds {
+        case 0..<1_000: return "\(busyMicroseconds) µs"
+        case 1_000..<1_000_000: return String(format: "%.2f ms", Double(busyMicroseconds) / 1_000)
+        default: return String(format: "%.2f s", Double(busyMicroseconds) / 1_000_000)
+        }
+    }
 
     var lastText: String? {
         guard enabled, let microseconds else { return nil }
@@ -16,10 +32,10 @@ struct AIReading: Equatable, Sendable {
     }
 }
 
-/// Session-only measurements of the worker's ranking pass. Keep constant
+/// Session-only measurements of the worker's ranking and planning. Keep constant
 /// space and retain no decisions, candidate data or wall-clock timestamps.
 struct AIPerformance: Equatable, Sendable {
-    static let limit: TimeInterval = 0.1
+    static let limit: TimeInterval = 0.75
     private(set) var reading: AIReading
     private(set) var count = 0
     private var total: TimeInterval = 0
@@ -32,9 +48,16 @@ struct AIPerformance: Equatable, Sendable {
     var lastText: String? { reading.lastText }
     var meanText: String? { count == 0 ? nil : Self.measurement(total / Double(count)).lastText }
 
-    mutating func record(seconds: TimeInterval) {
-        guard enabled, (0...Self.limit).contains(seconds) else { return }
+    func snapshot(busyMicroseconds: Int) -> Self {
+        var copy = self
+        copy.reading.busyMicroseconds = busyMicroseconds
+        return copy
+    }
+
+    mutating func record(seconds: TimeInterval, futures: Int = 0) {
+        guard enabled, (0...Self.limit).contains(seconds), (0...AIReading.maxFutures).contains(futures) else { return }
         reading = Self.measurement(seconds)
+        reading.futures = futures
         total += seconds
         count += 1
     }

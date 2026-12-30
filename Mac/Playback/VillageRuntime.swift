@@ -23,6 +23,7 @@ final class VillageRuntime {
     private var lastSave = 0
     private var agent = VillageAgent(VillageState(seed: UInt64.random(in: 1...UInt64.max), streets: []), streets: [])
     private(set) var projection = false
+    var saverOverlays: SaverOverlays?
     private(set) var failure: String?
     private(set) var waiting = false
     var changed: (() -> Void)?
@@ -89,7 +90,12 @@ final class VillageRuntime {
         let store = try VillageStore(support: support)
         let saved = try store.restore(streets: streets)
         self.store = store
-        tea = decisionWorker ?? TeaWorker()
+        tea = decisionWorker ?? TeaWorker(planning: true, permitted: { [weak self] in
+            guard let self else { return false }
+            // Only a confirmed full saver lease qualifies for the shorter
+            // idle threshold. Ordinary motion while working keeps its wait.
+            return TeaWorker.Conditions.current.admits(activeSaver: self.publisher?.busy == true)
+        })
         lastSave = saved.elapsed
         agent = VillageAgent(saved, streets: streets)
         publisher = ScenePublisher(file: SceneFile(support: support), channel: channel,
@@ -100,13 +106,17 @@ final class VillageRuntime {
                 // the issue tick, before any window teardown work.
                 self.sample(now, pausing: true)
                 self.suspend?()
-                return SceneEnvelope(ticket: ticket, issued: now, streets: streets, state: self.state)
+                return SceneEnvelope(ticket: ticket, issued: now, streets: streets,
+                                     state: self.state, overlays: self.saverOverlays)
             }, advance: { [weak self] scene, now, stop in
                 guard let self else { return }
                 if !self.agent.clock.living { self.agent.start(scene.issued, streets: scene.streets) }
                 self.sample(now, pausing: stop)
             })
-        publisher?.reading = { [weak self] in self?.performance?.reading }
+        publisher?.reading = { [weak self] in
+            guard let self, self.saverOverlays?.meter != false else { return nil }
+            return self.performance?.reading
+        }
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
             let date = self.state.date, society = self.state.neighbourhood.society
@@ -174,6 +184,7 @@ final class VillageRuntime {
     private func receive(_ scene: SceneEnvelope?) {
         waiting = false
         guard let scene else { suspend?(); return }
+        saverOverlays = scene.overlays
         agent = VillageAgent(scene.state, streets: scene.streets)
         agent.start(scene.issued, streets: scene.streets)
         changed?()
@@ -219,6 +230,7 @@ final class VillageRuntime {
         reader = nil
         waiting = false
         if projection {
+            saverOverlays = nil
             agent = VillageAgent(VillageState(seed: state.seed, streets: []), streets: [])
             projection = false
         }

@@ -1,4 +1,8 @@
-# Stage 13 · A village that remembers
+# Stage 14 · A village that plans ahead
+
+[Local planning](Foresight.md) compares several days of possible consequences on this Mac. Only the validated choice reaches the village. The [checks](../Tests/Foresight.md) compare the result with direct model rankings and follow an accepted decision into the saver.
+
+## Stage 13 · A village that remembers
 
 [Places](Places.md) explains community projects, care, memories and the morning walk. The [Live journal](../App/Journal.md) receives the twelve most recent entries. Format 8 reads the existing register and post, and records new projects from the first daylight shift after upgrade. See the [checks](../Tests/Places.md).
 

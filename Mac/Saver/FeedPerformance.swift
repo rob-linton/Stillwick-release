@@ -1,48 +1,48 @@
 import AppKit
-import CoreText
 
-/// A short tab behind the scroll. Keep the most recent accepted decision
-/// legible between entries without animating it or starting another clock.
+/// A stationary instrument beneath the scroll or at the top of the
+/// leftmost street. Repaint only when a measurement or layout changes.
 @MainActor
 final class FeedPerformance {
-    private static let size = CGSize(width: 288, height: 55)
+    private static let size = CGSize(width: 300, height: 88)
+    private static let separate = CGSize(width: 300, height: 73)
     private var layer: CALayer?
     private var previous: AIReading?
     private var layout: CGRect?
+    private var attached = true
+    var visible: Bool { layer?.superlayer != nil }
 
-    static func frame(in bounds: CGRect) -> CGRect? {
+    static func frame(in bounds: CGRect, besideScroll: Bool = true) -> CGRect? {
         let scroll = VillageScroll.frame(in: bounds)
-        let width = (scroll.width * 0.72).rounded()
-        guard width >= 242 else { return nil }
+        let width = (scroll.width * 0.75).rounded()
+        guard width >= 252 else { return nil }
         // The parchment ends 13.5% above its transparent lower edge.
         // Tuck the upper part of the tab underneath it.
         let seam = scroll.minY + scroll.height * 0.135
         let scale = width / size.width
-        let frame = CGRect(x: scroll.midX - width / 2, y: seam - 34 * scale,
-                           width: width, height: size.height * scale).integral
-        guard bounds.contains(frame), FeedLayer.frame(in: bounds)?.intersects(frame) != true else { return nil }
+        let height = (besideScroll ? size.height : separate.height) * scale
+        let frame = CGRect(x: besideScroll ? scroll.midX - width / 2 : scroll.minX,
+                           y: besideScroll ? seam - 67 * scale : scroll.maxY - height,
+                           width: width, height: height).integral
+        guard bounds.contains(frame) else { return nil }
         return frame
     }
 
-    static func image(_ duration: String) -> CGImage? {
-        guard let pen = FeedDrawing.paper(size) else { return nil }
-        let text = NSMutableAttributedString(attributedString: FeedDrawing.ink(
-            "LOCAL AI   ·   ", "AvenirNext-DemiBold", 12, FeedDrawing.gold, tracking: 1))
-        text.append(FeedDrawing.ink("Last decision  " + duration, "Georgia", 15, FeedDrawing.cream))
-        let line = CTLineCreateWithAttributedString(text)
-        let width = CTLineGetTypographicBounds(line, nil, nil, nil)
-        pen.textPosition = CGPoint(x: (size.width - width) / 2, y: 13)
-        CTLineDraw(line, pen)
+    static func image(_ reading: AIReading, besideScroll: Bool = true) -> CGImage? {
+        guard reading.enabled, let pen = FeedDrawing.paper(besideScroll ? size : separate) else { return nil }
+        FeedGauge.draw(reading, in: pen)
         return pen.makeImage()
     }
 
-    func update(_ reading: AIReading?, on parent: CALayer) {
+    func update(_ reading: AIReading?, besideScroll: Bool, on parent: CALayer) {
         guard let reading, reading.enabled else { remove(); return }
-        if reading == previous, layout == parent.bounds, layer == nil || layer?.superlayer === parent { return }
+        if reading == previous, layout == parent.bounds, attached == besideScroll,
+           layer == nil || layer?.superlayer === parent { return }
         previous = reading
+        attached = besideScroll
         layout = parent.bounds
-        guard let duration = reading.lastText, let frame = Self.frame(in: parent.bounds),
-              let image = Self.image(duration) else {
+        guard let frame = Self.frame(in: parent.bounds, besideScroll: besideScroll),
+              let image = Self.image(reading, besideScroll: besideScroll) else {
             layer?.removeFromSuperlayer()
             layer = nil
             return

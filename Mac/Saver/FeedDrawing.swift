@@ -4,7 +4,8 @@ import CoreText
 /// A single small, typeset strip at 2x. Everything, including the inked
 /// border and flower, is baked into the same image once per appearance.
 enum FeedDrawing {
-    static let size = CGSize(width: 458, height: 96)
+    static let size = CGSize(width: 300, height: 102)
+    static let lineWidth = 258.0
     static let gold = CGColor(red: 1, green: 0.83, blue: 0.51, alpha: 1)
     static let cream = CGColor(red: 1, green: 0.962, blue: 0.86, alpha: 1)
 
@@ -18,22 +19,26 @@ enum FeedDrawing {
         return pen
     }
 
-    static func image(_ entry: Bulletin) -> CGImage? {
+    static func image(_ entry: FeedChange) -> CGImage? {
         guard let pen = paper(size) else { return nil }
         blossom(pen)
         let time = VillageDate(ticks: entry.tick)
         let stamp = String(format: "%02d:%02d", time.hour, time.minute)
-        let location = entry.street?.rawValue.uppercased() ?? "STILLWICK"
-        let caption = stamp + "    ·    " + location + "    ·    " + entry.kind.title.uppercased()
-        let header = CTLineCreateWithAttributedString(ink(caption, "AvenirNext-DemiBold", 12, gold, tracking: 1.3))
-        pen.textPosition = CGPoint(x: 77, y: 63)
+        let caption = "DAY \(time.day)   ·   " + stamp + "   ·   " + entry.source.rawValue.uppercased()
+        let header = CTLineCreateWithAttributedString(ink(caption, "AvenirNext-DemiBold", 11.5, gold, tracking: 0.85))
+        pen.saveGState()
+        pen.translateBy(x: 51, y: 72)
+        let scale = min(1, 224 / CTLineGetTypographicBounds(header, nil, nil, nil))
+        pen.scaleBy(x: scale, y: scale)
+        pen.textPosition = .zero
         CTLineDraw(header, pen)
+        pen.restoreGState()
         let copy = lines(entry.text)
-        var y: CGFloat = copy.count == 1 ? 29 : 38
+        var y = CGFloat(34 + 9 * (copy.count - 1))
         for line in copy {
-            pen.textPosition = CGPoint(x: 76, y: y)
+            pen.textPosition = CGPoint(x: 21, y: y)
             CTLineDraw(line, pen)
-            y -= 20
+            y -= 18
         }
         return pen.makeImage()
     }
@@ -47,22 +52,28 @@ enum FeedDrawing {
         ])
     }
 
-    /// Wrap at a word and keep both lines inside the gold rule. Allow
-    /// longer names to use slightly smaller type before resorting to an ellipsis.
+    /// Three stable baselines allow long names without changing panel height.
     static func lines(_ text: String) -> [CTLine] {
-        let width = 355.0
-        for size in stride(from: 17, through: 13, by: -1) {
-            let copy = ink(text, "Georgia", CGFloat(size), cream)
+        for pointSize in stride(from: 15, through: 12, by: -1) {
+            let copy = ink(text, "Georgia", CGFloat(pointSize), cream)
             let layout = CTTypesetterCreateWithAttributedString(copy)
-            let count = CTTypesetterSuggestLineBreak(layout, 0, width)
-            let first = CTTypesetterCreateLine(layout, CFRange(location: 0, length: count))
-            if count == copy.length { return [first] }
-            let second = CTTypesetterCreateLine(layout, CFRange(location: count, length: copy.length - count))
-            if CTLineGetTypographicBounds(second, nil, nil, nil) <= width { return [first, second] }
-            if size == 13 {
-                let ellipsis = CTLineCreateWithAttributedString(ink("…", "Georgia", 13, cream))
-                return [first, CTLineCreateTruncatedLine(second, width, .end, ellipsis) ?? ellipsis]
+            var start = 0, output = [CTLine]()
+            while start < copy.length && output.count < 3 {
+                let count = CTTypesetterSuggestLineBreak(layout, start, lineWidth)
+                guard count > 0 else { break }
+                if pointSize == 12, output.count == 2, start + count < copy.length {
+                    let rest = CTTypesetterCreateLine(layout, CFRange(location: start, length: copy.length - start))
+                    let mark = CTLineCreateWithAttributedString(ink("…", "Georgia", 12, cream))
+                    output.append(CTLineCreateTruncatedLine(rest, lineWidth, .end, mark) ?? mark)
+                    return output
+                }
+                let part = copy.attributedSubstring(from: NSRange(location: start, length: count))
+                let length = part.string.trimmingCharacters(in: .whitespacesAndNewlines).utf16.count
+                let range = CFRange(location: start, length: max(1, length))
+                output.append(CTTypesetterCreateLine(layout, range))
+                start += count
             }
+            if start == copy.length { return output }
         }
         return []
     }
@@ -93,7 +104,8 @@ enum FeedDrawing {
     private static func blossom(_ pen: CGContext) {
         pen.saveGState()
         defer { pen.restoreGState() }
-        pen.translateBy(x: 42, y: 48)
+        pen.translateBy(x: 32, y: 76)
+        pen.scaleBy(x: 0.53, y: 0.53)
         pen.setLineWidth(0.65)
         pen.setStrokeColor(gold)
         pen.strokeEllipse(in: CGRect(x: -22, y: -22, width: 44, height: 44))

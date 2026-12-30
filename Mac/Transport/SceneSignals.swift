@@ -22,14 +22,20 @@ final class SceneSignals: NSObject {
     func send(_ kind: SceneSignal.Kind, _ ticket: UUID, _ streets: District = [], number: UInt64 = 0,
               invitation: Int? = nil, reading: AIReading? = nil) {
         let value = kind == .request ? String(streets.rawValue) : String(number)
-        let token = (reading?.signal ?? invitation).map { "." + String($0) } ?? ""
+        var token = ""
+        if kind == .performance {
+            guard let value = reading?.performanceToken else { return }
+            token = ".\(value)"
+        } else if kind == .ack, let invitation {
+            token = ".\(invitation)"
+        }
         DistributedNotificationCenter.default().postNotificationName(
             Notification.Name(prefix + kind.rawValue), object: "\(ticket.uuidString).\(value)\(token)",
             userInfo: nil, deliverImmediately: true)
     }
 
     @objc private nonisolated func message(_ note: Notification) {
-        guard let object = note.object as? String, (38...69).contains(object.utf8.count) else { return }
+        guard let object = note.object as? String, SceneSignal.byteCount.contains(object.utf8.count) else { return }
         let name = note.name.rawValue
         DispatchQueue.main.async { [weak self] in
             guard let self, let kind = SceneSignal.Kind(rawValue: String(name.dropFirst(self.prefix.count))),

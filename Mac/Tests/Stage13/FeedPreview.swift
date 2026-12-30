@@ -4,9 +4,8 @@ import ImageIO
 /// Draw the real views in memory, with replayed local events and poster
 /// art from the supplied saver bundle. No desktop, owner, or saver host.
 extension FeedChecks {
-    static func render(_ empty: JournalBook, _ snapshot: JournalBook) throws {
+    static func render(_ empty: JournalBook, _ snapshot: JournalBook, changes: [FeedChange], measured: AIPerformance) throws {
         let bundle = Bundle(path: CommandLine.arguments[1])!
-        let measured = FeedTiming.replay(days: 30)
         let output = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         NSApplication.shared.setActivationPolicy(.prohibited)
@@ -59,7 +58,8 @@ extension FeedChecks {
             }
         }
 
-        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int) {
+        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true,
+                   waiting: Bool = false) {
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
             let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
@@ -71,13 +71,25 @@ extension FeedChecks {
             let w = CGFloat(image.width) * scale, h = CGFloat(image.height) * scale
             canvas.interpolationQuality = .high
             canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
-            if let duration = measured.reading.lastText {
-                canvas.draw(FeedPerformance.image(duration)!, in: FeedPerformance.frame(in: bounds)!)
+            let reading = waiting ? AIReading(enabled: true, microseconds: nil) : measured.reading
+            let overlays = SaverOverlays().onStreet(first: first)
+            if overlays.meter {
+                canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome)!,
+                            in: FeedPerformance.frame(in: bounds, besideScroll: overlays.welcome)!)
             }
-            canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
-            let entry = snapshot.state.bulletins.last!
-            canvas.draw(FeedDrawing.image(entry)!, in: FeedLayer.frame(in: bounds)!)
-            save(canvas.makeImage()!, panel.rawValue + String(width))
+            if overlays.welcome {
+                canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
+            }
+            if overlays.journal {
+                let entry = changes.last!
+                let rect = FeedLayer.frame(in: bounds, besideScroll: overlays.welcome, hasMeter: overlays.meter)!
+                canvas.draw(FeedDrawing.image(entry)!, in: rect)
+                if let previous = changes.dropLast().last,
+                   let lower = FeedLayer.lowerFrame(below: rect, in: bounds) {
+                    canvas.draw(FeedDrawing.image(previous)!, in: lower)
+                }
+            }
+            save(canvas.makeImage()!, panel.rawValue + String(width) + (waiting ? "Waiting" : ""))
         }
         journal(empty, "Before", small: true)
         journal(snapshot, "Live")
@@ -86,7 +98,10 @@ extension FeedChecks {
         journal(places, "Places", tab: .places)
         journal(places, "PlacesCompact", tab: .places, small: true)
         saver(.market, 1470, 956)
+        saver(.market, 1470, 956, waiting: true)
+        saver(.market, 1728, 1117)
         saver(.west, 3440, 1440)
+        saver(.east, 3440, 1440, first: false)
     }
 
     private static func builtPlaces(_ opening: VillageState) throws -> JournalBook {
