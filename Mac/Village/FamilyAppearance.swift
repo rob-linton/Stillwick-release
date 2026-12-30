@@ -15,7 +15,12 @@ struct FamilyAppearance: Equatable {
 extension VillageState {
     var lineage: Lineage { life.lineage }
 
-    func onDuty(_ trade: LifeTrade) -> Villager? {
+    func onDuty(_ trade: LifeTrade, at tick: Int? = nil) -> Villager? {
+        if trade == .smith || trade == .apprentice {
+            let instant = tick ?? elapsed
+            guard instant >= elapsed - phase + (job.overnight ?? 0),
+                  (6...21).contains(VillageDate(ticks: instant).hour) else { return nil }
+        }
         guard let owner = lineage.holder(trade), life.appointment?.cast.contains(owner.id) != true else { return nil }
         return owner
     }

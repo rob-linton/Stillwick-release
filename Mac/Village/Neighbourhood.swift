@@ -14,6 +14,11 @@ struct Neighbourhood: Codable, Equatable {
         history?.vacate(Set(roles.compactMap { LifeTrade.allCases.firstIndex(of: $0).flatMap(Person.init(rawValue:)) }))
     }
     private(set) var market = Market()
+    // An older snapshot can open in the middle of a reservation. Honour it
+    // under its original terms. Begin recording at the next complete hour.
+    private var seasons: SeasonBook? = SeasonBook(day: 0)
+    var seasonalRecords: [SeasonRecord] { seasons?.records ?? [] }
+    private var bookedSeason: VillageSeason? { seasonalRecords.last?.season }
     private(set) var friends = Friendships()
     // Absent only when reading a version 2 settlement. Keep the existing
     // bookings intact until the next hour, even in the middle of a gift.
@@ -78,7 +83,7 @@ struct Neighbourhood: Codable, Equatable {
         bookings.removeAll(keepingCapacity: true)
         let active = revision / 2 >= society.firstHour
         for call in DailyRounds.calls(date, seed: seed, market: market, friends: friends,
-                                      society: active ? history : nil) {
+                                      society: active ? history : nil, season: bookedSeason) {
             if date.hour < 12, let closed,
                closed.contains(call.traveller) || call.host.map(closed.contains) == true { continue }
             if let leave, leave.contains(call.traveller) || call.host.map(leave.contains) == true { continue }
@@ -97,8 +102,11 @@ struct Neighbourhood: Codable, Equatable {
     private mutating func complete(smithPresent: Bool) {
         let date = VillageDate(ticks: start)
         let settlement = start + NeighbourShift.midpoint
+        let picking = bookedSeason?.yield(at: date.hour) ?? 1
         for (i, booking) in bookings.enumerated() {
-            market.settle(booking)
+            let before = SeasonRecord.Stock(market)
+            market.settle(booking, picking: picking)
+            seasons?.count(booking, before: before, after: market)
             if smithPresent || booking.call != .repair {
                 history?.settle(booking, at: settlement, slot: i)
             }
@@ -115,13 +123,15 @@ struct Neighbourhood: Codable, Equatable {
     }
 
     mutating func advance(through tick: Int, seed: UInt64, streets: District,
-                          leave: [Neighbour]? = nil, smithPresent: Bool = true) {
+                          leave: [Neighbour]? = nil, smithPresent: Bool = true, familyDay: Int) {
         let target = tick / NeighbourShift.midpoint
         while revision < target {
             revision += 1
             if pending {
                 district = streets
                 self.leave = leave
+                if seasons == nil { seasons = SeasonBook(day: familyDay) }
+                else { seasons?.open(day: familyDay) }
                 book(seed)
             } else {
                 complete(smithPresent: smithPresent)
@@ -141,7 +151,8 @@ struct Neighbourhood: Codable, Equatable {
         inventory.transfer(event)
     }
 
-    func valid(seed: UInt64, inventory: Inventory, tick: Int) -> Bool {
+    func valid(seed: UInt64, inventory: Inventory, tick: Int, familyDay: Int) -> Bool {
+        guard seasons?.valid(day: familyDay) != false else { return false }
         let date = VillageDate(ticks: start)
         guard let history, (0...revision / 2 + 1).contains(history.firstHour),
               history.memories.valid(at: tick) else { return false }

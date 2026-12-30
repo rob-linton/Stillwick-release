@@ -64,9 +64,10 @@ struct VillageState: Codable, Equatable {
     var valid: Bool {
         guard schema == 4, job.valid, goods.balanced, (0...100_000_000).contains(round),
               (0...1_000_000_000_000).contains(elapsed), elapsed >= phase,
+              phase >= 0, WorkshopHours.valid(job.overnight, from: elapsed - phase),
               neighbourhood.revision == elapsed / NeighbourShift.midpoint,
               life.valid(neighbourhood, at: date),
-              neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed) else { return false }
+              neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day) else { return false }
         let plan = schedule
         return (0..<plan.end).contains(phase)
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
@@ -94,9 +95,9 @@ struct VillageState: Codable, Equatable {
             if revision.isMultiple(of: 2), date.hour == 0 {
                 life.midnight(in: &neighbourhood)
             }
-            let smithPresent = onDuty(.smith) != nil
+            let smithPresent = onDuty(.smith, at: time) != nil
             neighbourhood.advance(through: time, seed: seed, streets: streets,
-                                  leave: life.leave(at: date.hour), smithPresent: smithPresent)
+                                  leave: life.leave(at: date.hour), smithPresent: smithPresent, familyDay: lineage.day)
             if revision.isMultiple(of: 2) {
                 life.plan(neighbourhood, at: date)
             } else {
@@ -121,7 +122,7 @@ struct VillageState: Codable, Equatable {
                     advanceTown(through: tick, streets: streets)
                     // A standing order can be left at the counter. Only two
                     // present workers can remember a personal handover.
-                    let met = event == .received && onDuty(.apprentice) != nil && onDuty(.smith) != nil
+                    let met = event == .received && onDuty(.apprentice, at: tick) != nil && onDuty(.smith, at: tick) != nil
                     if met { life.meet(.apprentice, .smith, help: true) }
                     neighbourhood.workshop(event, at: tick, inventory: &goods, witnessed: met)
                     events.append(Receipt(round: round, event: event, tick: tick))
@@ -131,11 +132,14 @@ struct VillageState: Codable, Equatable {
             elapsed += next - phase
             phase = next
             if phase == plan.end {
+                // Settle appointments against the departing shift's opening
+                // tick, even if a single replay step crossed the entire round.
+                advanceTown(through: elapsed, streets: streets)
                 round += 1
                 phase = 0
-                advanceTown(through: elapsed, streets: streets)
                 let habits = WorkshopHabits(neighbourhood.society.memories, date: date, seed: job.seed)
-                job = Errand(number: round, previous: job.visit, available: streets, seed: job.seed, habits: habits)
+                job = Errand(number: round, previous: job.visit, available: streets, seed: job.seed,
+                             habits: habits, overnight: WorkshopHours.atHome(from: elapsed, season: season))
             }
         }
         advanceTown(through: elapsed, streets: streets)

@@ -41,7 +41,7 @@ extension VillageLife {
         if date.hour == 20 {
             let offer = town.society.invitation
             let slot = offer?.day == date.day ? offer?.visitSlot : nil
-            let visits = lineage.eveningVisits(on: date.day)
+            let visits = lineage.eveningVisits(on: date.day, legacySlot: slot != nil && offer?.visitList == nil)
             let visit = slot.flatMap { visits.indices.contains($0) ? visits[$0] : nil } ?? visits.first
             if let visit {
                 let pair = visit.activity == .lesson ? [visit.guest, visit.host] : [visit.host, visit.guest]
@@ -66,7 +66,7 @@ extension VillageLife {
                 }
             }
         }
-        if [12, 16, 18, 21].contains(date.hour) {
+        if [12, 16, 18].contains(date.hour) {
             let couples = free.filter { person in
                 guard let id = person.partner ?? person.guardian else { return false }
                 return free.contains(where: { $0.id == id })
@@ -79,7 +79,7 @@ extension VillageLife {
                 }
             }
         }
-        guard date.hour < 21 else { return }
+        guard date.hour < 19 else { return }
         let shifts: [LifeTrade] = [.florist, .carpenter, .doctor, .teacher, .clockmaker, .musician]
         let trade = shifts[(date.hour + date.day - 1) % shifts.count]
         if let person = free.first(where: { $0.trade == trade }),

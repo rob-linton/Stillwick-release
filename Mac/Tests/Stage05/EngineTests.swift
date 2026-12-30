@@ -78,10 +78,11 @@ struct EngineTests {
         for layout: District in [[],.west,.east,both] {
             var live = VillageState(seed: 12, streets: layout, id: id)
             var direct = live
-            let twentyMinutes = 20 * 60 * 60
-            direct.advance(twentyMinutes, streets: layout)
+            // Include three full days now that the workshop closes overnight.
+            let threeDays = 3 * 24 * NeighbourShift.duration
+            direct.advance(threeDays, streets: layout)
             var actions = Set<Activity>()
-            while live.elapsed < twentyMinutes {
+            while live.elapsed < threeDays {
                 let plan = live.schedule
                 let task = plan.activity(at: live.phase)
                 actions.insert(task.action)
@@ -90,7 +91,7 @@ struct EngineTests {
                 precondition(smith.start <= live.phase && smith.end > live.phase)
                 precondition(live.valid)
                 if live.phase == plan.take { precondition(smith.clip == "receive" && smith.start + 60 == live.phase) }
-                let step = min(17, twentyMinutes-live.elapsed)
+                let step = min(17, threeDays-live.elapsed)
                 live.advance(step, streets: layout)
             }
             precondition(live == direct && live.goods.forge >= 32)
@@ -98,7 +99,7 @@ struct EngineTests {
             for (street,action) in [(District.east,Activity.east),(.west,.west)] {
                 precondition(layout.contains(street) == actions.contains(action))
             }
-            print("20 minutes, wings",layout.rawValue,"deliveries",live.round,"activities",actions.count)
+            print("Three village days, wings",layout.rawValue,"deliveries",live.round,"activities",actions.count)
         }
         precondition(paths.count == 3)
         for lap in 0..<100 {

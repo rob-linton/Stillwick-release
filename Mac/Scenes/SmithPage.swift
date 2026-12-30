@@ -32,7 +32,7 @@ enum SmithPage: String, GesturePage {
         let district = District(Array(visible))
         while cursor.elapsed <= end {
             let plan = cursor.schedule, work = Workshop.action(cursor)
-            if visible.contains(.market) {
+            if visible.contains(.market), cursor.phase >= (cursor.job.overnight ?? 0) {
                 let page = market(work, schedule: plan)
                 if !result.contains(page) { result.append(page) }
             }

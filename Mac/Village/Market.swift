@@ -66,7 +66,7 @@ struct Market: Codable, Equatable {
         }
     }
 
-    mutating func settle(_ booking: Booking) {
+    mutating func settle(_ booking: Booking, picking: Int = 1) {
         guard !booking.waiting else {
             shortages += 1
             return
@@ -84,7 +84,7 @@ struct Market: Codable, Equatable {
             }
             loaves = min(12, loaves + 3)
             homes.serve(.bakery, 1)
-        case .harvest: fruit = min(8, fruit + 1)
+        case .harvest: fruit = min(8, fruit + picking)
         case .fruitCart:
             fruit = min(8, fruit + 2)
             imports += 1

@@ -7,9 +7,12 @@ struct Errand: Codable, Equatable {
     private(set) var visit, smith: Visit
     let bridge: Bool
     let waiting, water, lookout, counter, pickup: Int
+    let overnight: Int?
     let seed: UInt64
 
-    init(number: Int, previous: Visit, available: District, seed: UInt64, habits: WorkshopHabits? = nil) {
+    init(number: Int, previous: Visit, available: District, seed: UInt64,
+         habits: WorkshopHabits? = nil, overnight: Int? = nil) {
+        self.overnight = overnight
         var draw = VillageRandom(seed: seed)
         let wings = available.visible.filter { $0 != .market }
         let next = wings.filter { $0 != previous }
@@ -72,7 +75,7 @@ struct Schedule {
     let departure, counterTurn, smithDeparture: Int
     let smithAway: Range<Int>
     init(_ job: Errand) {
-        var time = 0
+        var time = job.overnight ?? 0
         var plan = [ActivitySpan]()
         func play(_ action: Activity, _ frames: Range<Int>, for length: Int? = nil) {
             let duration = length ?? frames.count
