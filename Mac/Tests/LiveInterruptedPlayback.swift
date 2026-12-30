@@ -47,20 +47,23 @@ extension LivePlayback {
         guard player.volume == 0, player.isMuted, player.rate == 1 else { throw Failure("Unsafe test player") }
         // The renewal we intend to lose must follow a playing pair and a
         // fresh signal. Do not count audio prepared before the playhead.
-        try await wait("Missing second confirmation") {
-            trial.runtime.renew()
-            return trial.acknowledgements == [first, first]
-        }
         let position = player.currentTime()
         guard position.isNumeric else { throw Failure("Missing playhead") }
         let start = Int(position.seconds * 1000), hits = meter.hits
         player.isMuted = false
         var heard: Int?
-        try await wait("No fresh market audio") {
+        // A new tap can buffer over a second ahead of the playhead.
+        // Renew during that preroll, so the deliberate loss still leaves
+        // time for a normal 500 ms repeat callback before expiry.
+        let secondDue = relay.confirmedAt + 0.95
+        try await wait("Missing fresh audio or second confirmation") {
+            if trial.acknowledgements == [first], ProcessInfo.processInfo.systemUptime >= secondDue {
+                trial.runtime.renew()
+            }
             if heard == nil, meter.hits >= hits + 4, meter.milliseconds >= start + 200 {
                 heard = meter.milliseconds
             }
-            guard let heard else { return false }
+            guard let heard, trial.acknowledgements == [first, first] else { return false }
             return player.currentTime().seconds * 1000 >= Double(heard)
         }
         guard player.currentItem === item, player.volume == 0, !player.isMuted,
@@ -82,12 +85,17 @@ extension LivePlayback {
         try await trial.ended(2)
         try await wait("Missing immediate abandon") { !owner.reserved && !relay.endings.isEmpty }
         let age = ProcessInfo.processInfo.systemUptime - relay.confirmedAt
-        guard let atExpiry, atExpiry.village == seed.village, relay.acknowledgements == 3,
-              relay.repeatRequests.count == 1, relay.repeatRequests[0].ticket == first,
-              relay.repeatRequests[0].number == 3, relay.repeats == 1,
-              relay.endings == [.abandon], age < SceneEnvelope.lifetime - 0.05,
-              owner.state == checkpoint, owner.failure == nil, player.isMuted, player.items().isEmpty
-        else { throw Failure("Lost reply earned time or failed to release the queue") }
+        guard let atExpiry, atExpiry.village == seed.village, owner.state == checkpoint, owner.failure == nil
+        else { throw Failure("Lost reply moved owner from \(checkpoint.elapsed) to \(owner.state.elapsed) or lost the snapshot") }
+        guard player.isMuted, player.items().isEmpty else { throw Failure("Lost reply retained a live queue") }
+        guard relay.acknowledgements == 3, relay.repeatRequests.count == 1,
+              relay.repeatRequests[0].ticket == first, relay.repeatRequests[0].number == 3, relay.repeats == 1
+        else {
+            throw Failure("Lost reply saw \(relay.acknowledgements) confirmations, " +
+                          "\(relay.repeatRequests.count) requests and \(relay.repeats) repeats by \(Int(age*1000)) ms")
+        }
+        guard relay.endings == [.abandon], age < SceneEnvelope.lifetime - 0.05
+        else { throw Failure("Lost reply ended with \(relay.endings) after \(Int(age*1000)) ms") }
         owner.close()
         try await Task.sleep(for: .milliseconds(250))
         let count = meter.count

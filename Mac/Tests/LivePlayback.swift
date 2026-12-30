@@ -25,6 +25,10 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--trade") {
+                    try await withPanels(testTrade)
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--audio-flow") {
                     try await withPanels(testAudioFlow)
                     exit(EXIT_SUCCESS)
