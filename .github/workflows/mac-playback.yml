@@ -23,5 +23,5 @@ jobs:
           lfs: false
       - name: Build Apple silicon app and screen saver
         run: bash Mac/build.sh
-      - name: Test playback, village replays, guest decisions, generations, seasons, journal and night mix
+      - name: Test playback, guest decisions, generations, seasons, trade and household help
         run: bash Mac/test.sh

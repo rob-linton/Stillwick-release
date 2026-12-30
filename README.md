@@ -136,3 +136,5 @@ Start with the [plan and research guide](PLANS/README.md). The original brief be
 The [winter comparison](Mac/Tests/Seasons.md#reproduce) used seed 1 on the tenth watched date in Generations. It tests the effect of one remembered lesson on the baker’s decision. It does not measure how often neighbours help each other.
 
 The invitation results come from the local Stage 07 *Memory and playback checks*, recorded on 30 December 2026 on an Apple M3 Pro. The experiment used the `GuestComparison` test at revision `ea62410`. The [Stage 06 measurements](Mac/Tests/Neighbourhood.md) cover the earlier village. The [research guide](PLANS/08-research.md) records the design sources and open questions.
+
+See the [security policy](SECURITY.md) for safe use and private reporting.

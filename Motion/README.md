@@ -73,7 +73,7 @@ Three short cuts from a [fish splash](audio/splash.mp3) generated with Sound pla
 Viewing the supplied movies needs no tools. For a new export install Node.js 20 or newer and FFmpeg with libx264 and AAC. Fetch the PNG masters and their sources with Git LFS before testing or rendering them. Run these commands from this folder with the rest of the repository present.
 
 ```sh
-npm install
+npm ci --ignore-scripts
 npm test
 node build/render.cjs --still 18 /tmp/sky-test.png
 node build/render.cjs --still 0 /tmp/sky-review.jpg

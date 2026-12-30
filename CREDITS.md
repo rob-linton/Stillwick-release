@@ -1,6 +1,6 @@
 # Stillwick asset credits
 
-Rob’s [design brief](DESIGN.md#robs-brief) sets out the visual, sound and simulation goals. The [source code licence](LICENSE) covers first-party code. This page records the origins of the project’s media. It grants no separate rights to reuse the illustrations, animation, sound, artwork masters, model weights or research documents.
+Rob’s [design brief](DESIGN.md#robs-brief) sets out the visual, sound and simulation goals. The [source code licence](LICENSE) covers first-party code. Rob Linton distributes the project artwork, audio, master files and model material with Stillwick. This page records the origins of the project’s media. It grants no separate rights to reuse the illustrations, animation, sound, artwork masters, model weights or research documents.
 
 ## From paintings to streets
 
@@ -8,6 +8,10 @@ Rob’s [design brief](DESIGN.md#robs-brief) sets out the visual, sound and simu
 - The [street briefs](Backgrounds/Market/Street/Prompts.md) and [master assembly notes](Backgrounds/Market/Masters.md) describe the East and West streets, Skygarden and Morning. ImageGen redrew overlapping sections from the project’s own images. The notes explain how the sections were aligned.
 - The [motion renderer](Motion/README.md) turns the street layers into loops. The Mac app draws residents separately. The drawing and movement notes cover the [apprentice](Motion/residents/README.md), [smith](Motion/villagers/smith/README.md), [calico](Motion/villagers/calico/README.md), [neighbours](Motion/neighbours/README.md) and [families](Motion/families/README.md).
 - **Stage 09** adds twelve [seasonal paintings](Motion/seasons/README.md) to the three existing films. The [registration pass](Motion/seasons/register.cjs) compares each film with its poster. [Landmarks](Motion/seasons/landmarks.cjs) and [pigments](Motion/seasons/pigments.cjs) shape the translucent washes. Stillwick draws the [ornaments](Mac/Scenes/SeasonOrnaments.swift), [petals, butterflies, leaves and snow](Mac/Scenes/SeasonInk.swift) separately in the native app and saver.
+
+## Stage 10 · Village trades
+
+The [cart assembly](Motion/cart/README.md) and [work gestures](Motion/production/README.md) describe the new drawings and their registration. The [test record](Mac/Tests/Economy.md) explains how the packaged PNG and JSON files were checked against regenerated output. The model used for [the baker’s choice](Mac/Village/Help.md) is documented separately from these illustrations.
 
 ## Sound
 
