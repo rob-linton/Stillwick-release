@@ -11,6 +11,7 @@ struct JournalFamilies: View {
     @State private var query = ""
     @Binding var chapter: JournalChapter
     let inspect: (Int) -> Void
+    let follow: (JournalDestination) -> Void
 
     private var resident: Villager? {
         selection.flatMap { book.people[$0] } ?? book.state.lineage.person(7) ?? book.state.lineage.people.first
@@ -105,6 +106,9 @@ struct JournalFamilies: View {
                 }) {
                     JournalNote("Became the village \(transfer.trade?.journalName ?? "shopkeeper") on \(JournalBook.date(transfer.day)).")
                 }
+                if !book.intentions(of: person.id).isEmpty {
+                    JournalJump("Stories with \(person.name)", .involving(person.id), follow)
+                }
                 let ties = book.encounters(of: person.id)
                 if !ties.isEmpty {
                     Menu("Remembered encounters") {
@@ -121,7 +125,7 @@ struct JournalFamilies: View {
     }
 }
 
-private struct JournalPortrait: View {
+struct JournalPortrait: View {
     let person: Villager
     let day: Int?
     let bundle: Bundle

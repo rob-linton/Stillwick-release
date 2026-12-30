@@ -1,18 +1,5 @@
 import SwiftUI
 
-enum JournalTab: String, CaseIterable {
-    case chronicle = "Chronicle", families = "Families", trade = "Market", research = "Field Notes"
-
-    var icon: String {
-        switch self {
-        case .chronicle: return "book"
-        case .families: return "person.2"
-        case .trade: return "basket"
-        case .research: return "magnifyingglass"
-        }
-    }
-}
-
 struct JournalView: View {
     let book: JournalBook
     let panorama: CGImage?
@@ -23,6 +10,7 @@ struct JournalView: View {
     @State var selection: Int?
     @State var filter = JournalFilter.all
     @State var chapter = JournalChapter.home
+    @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
     private var day: Int { book.state.lineage.day }
@@ -30,7 +18,7 @@ struct JournalView: View {
     var body: some View {
         VStack(spacing: 0) {
             masthead
-            navigation
+            JournalNavigation(tab: $tab, refresh: refresh)
             JournalRule()
             if !book.complete {
                 Text("The archive is unavailable. Showing current residents and recent events only.")
@@ -44,11 +32,15 @@ struct JournalView: View {
                     tab = .families
                 }
             case .families:
-                JournalFamilies(book: book, selection: $selection, bundle: bundle, chapter: $chapter, inspect: inspect)
+                JournalFamilies(book: book, selection: $selection, bundle: bundle, chapter: $chapter,
+                                inspect: inspect, follow: follow)
+            case .stories, .ambitions, .post:
+                JournalMorningPost(book: book, tab: tab, panorama: panorama, bundle: bundle,
+                                   bookmark: $bookmark, follow: follow)
             case .trade:
                 JournalMarket(book: book)
             case .research:
-                JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter)
+                JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -56,6 +48,14 @@ struct JournalView: View {
         .background(JournalInk.paper)
         .tint(JournalInk.pine)
         .environment(\.colorScheme, .light)
+    }
+
+    private func follow(_ destination: JournalDestination) {
+        if case .resident(let id) = destination {
+            selection = id
+            chapter = .home
+        }
+        tab = bookmark.follow(destination)
     }
 
     private func inspect(_ id: Int) {
@@ -96,23 +96,4 @@ struct JournalView: View {
         }
     }
 
-    private var navigation: some View {
-        HStack(spacing: 28) {
-            ForEach(JournalTab.allCases, id: \.self) { item in
-                Button { tab = item } label: {
-                    Label(item.rawValue, systemImage: item.icon).font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(tab == item ? JournalInk.lacquer : JournalInk.indigo)
-                        .frame(height: 50).contentShape(Rectangle())
-                        .overlay(alignment: .bottom) {
-                            if tab == item { Rectangle().fill(JournalInk.lacquer).frame(height: 3) }
-                        }
-                }.buttonStyle(.plain).accessibilityAddTraits(tab == item ? .isSelected : [])
-            }
-            Spacer()
-            Button(action: refresh) {
-                Label("Refresh", systemImage: "arrow.clockwise").font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(JournalInk.pine).padding(.vertical, 6)
-            }.buttonStyle(.plain).keyboardShortcut("r").help("Read the village again. This page stays still until refreshed.")
-        }.padding(.horizontal, 30).background(JournalInk.paper)
-    }
 }
