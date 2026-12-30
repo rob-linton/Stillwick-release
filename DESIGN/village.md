@@ -10,6 +10,10 @@ The [first walking resident](../Motion/residents/README.md) wears an indigo coat
 
 **Stage 06 neighbours.** Arrange the working day around small changes a viewer can follow. The merchant brings flour before baking. The post carrier finds the fruit seller. The elder and child meet on the quay. A later invitation to tea can depend on earlier visits. Let a missed delivery matter. Keep pauses and unfinished purchases in the same save as the apprentice’s basket.
 
+Watch the fisherman choose a bank, plant his boots and cast into open water. Let the float drift long enough to follow it. When it dips, the cane bends and a fish flashes above the river. Follow that catch to the fruit seller later in the morning. Some early casts come back empty. If the tackle breaks, look for the smith to put it right.
+
+Give the other neighbours equally legible moments. Watch the baker draw a hot loaf out on a peel and the fruit seller twist a pear free. The branch springs back. The post carrier stamps a letter and the red box raises its flag. The merchant waits for the scales to settle before writing down the weight. The tea keeper tips the pot and steam rises from the cup. Let shortages interrupt work. Leave time for the elder to feed the sparrows and the child to fly a carp kite.
+
 Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. The [current rules](../Mac/Village/README.md#the-market-day) are deterministic. Local inference and life stages remain planned.
 
 **Stage 05 streets.** Give both walkers reasons to use every visible street. On three displays, alternate their assignments to the clockmaker, post office and quay. On two, keep them out of each other's way along the narrow path. Plan from the views actually showing the scene. Let a crossing finish naturally if the screen disappears. Keep the calico on the bakery wall where it can watch, wash, sleep or prick up its ears at a splash.

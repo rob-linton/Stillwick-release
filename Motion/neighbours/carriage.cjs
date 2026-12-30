@@ -1,6 +1,7 @@
 'use strict';
 const {local}=require('./paint.cjs');
 const {elbow}=require('./arms.cjs');
+const {fishingArms,packedRod}=require('./tackle.cjs');
 const bakery=require('./bakery.cjs'), tea=require('./tea.cjs'), street=require('./street.cjs');
 const point=(x,y,angle)=>({x,y,angle});
 const place=(o,fn,p)=>c=>local(c,o.x,o.y,0,()=>fn(c,p));
@@ -59,7 +60,10 @@ function walking(p) {
       break;
     case 'fisher':
       held=reach(28-3*carry,-1-19*work-11*greet+1.3*p.sway);
-      item=street.fishing;
+      // At the counter, lift the folded rod and check the reel.
+      free.x+=(held.x+8-free.x)*work;
+      free.y+=(held.y-6-free.y)*work;
+      item=packedRod;
       break;
     case 'elder':
       free.x=side*25-front*5; free.y=-9;
@@ -80,6 +84,7 @@ function walking(p) {
   return {near:elbow(p,1,held),far:elbow(p,-1,free),basket,implement:place(grip,item,p)};
 }
 module.exports=function carriage(p) {
+  if(p.rod) return fishingArms(p);
   const arms=['baker','fruit','tea'].includes(p.r.key)?tray(p):walking(p);
   if(p.pass>0) {
     // A common receiving palm lets a single parcel cross between any pair.

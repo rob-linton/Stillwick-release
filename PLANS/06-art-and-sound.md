@@ -23,6 +23,8 @@ Keep the market painting at approximately 16∶10. Paint extra scenery at the si
 | Bakery and fruit stall at left | Bread changes hands. Old friends share a pot of tea. The cat stretches, turns and sleeps again. |
 | Central street and stone bridge | Stagger crossings so the shopfronts stay readable. Leave enough space for a wedding or funeral procession. |
 | River | Follow the bend with ripples and drifting petals. Keep the koi behind the banks and pilings. Let their jumps be as occasional as the swallows. |
+| Riverbank | Reserve an open stretch on a visible street. Pin the cane to the fisherman's hands and the drifting float to the painted current. Check the empty hook at dawn, the catch at half past and the interrupted lift. Review all three banks with `bash Mac/review-neighbourhood.sh --fishing`. |
+| Work and play | Use the [booked activity](../Mac/Scenes/WorkRoutine.swift) to place the oven, pear tree, postbox, scales and tea stand. Follow the elder's sparrows and the child's carp kite. Check hand contact, tool movement, stable furniture, the return to walking and a pause mid-action. Review the seven sequences with `bash Mac/review-jobs.sh` after building. |
 | Forge at right | The smith strikes a single spark, inspects a pin and lowers the hammer when work pauses. The child watches from outside the working area. |
 | Copper workshop | The waterwheel turns under a round boiler. A basket hoist hangs below the projecting glasshouse. Steam catches the light above the roof. |
 | High walkway and treehouse | Tea arrives on the upper balcony. Keep the gap above the walkway clear for incoming post. |

@@ -17,10 +17,13 @@ final class NeighbourStage {
         self.images = images
         let size = StreetJourney.size(for: panel)
         actors = Neighbour.allCases.map { ($0, NeighbourActor($0, size: size)) }
-        counters = NeighbourSite.allCases.filter { $0.lane.panel == panel }.map { TradeCounter(site: $0) }
+        counters = NeighbourSite.counters.filter { $0.lane.panel == panel }.map { TradeCounter(site: $0) }
     }
 
-    var layers: [CALayer] { actors.map { $0.1.stage } + counters.map(\.stage) }
+    var layers: [CALayer] {
+        actors.map { $0.1.stage } + actors.compactMap { $0.1.fishing?.stage ?? $0.1.station?.stage }
+            + counters.map(\.stage)
+    }
 
     func update(_ state: VillageState, moving: Bool) -> Int {
         let tick = state.elapsed

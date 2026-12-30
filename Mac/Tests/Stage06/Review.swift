@@ -6,11 +6,15 @@ import AppKit
 struct NeighbourReview {
     static func main() async throws {
         let args = CommandLine.arguments
+        if args[1] == "--shots" { shots(District(rawValue: Int(args[2])!)); return }
         let bundle = Bundle(path: args[1])!
         let panel = StreetPanel(rawValue: args[2])!
         let first = Int(args[3])!, count = Int(args[4])!
         let still = count == 1
-        let district: District = [.east, .west]
+        let bank = args.contains("--bank")
+        let job = args.firstIndex(of: "--job")
+        let district = job.map { District(rawValue: Int(args[$0+1])!) }
+            ?? (bank ? District([.market, panel]) : [.east, .west])
         var state = VillageState(seed: 71, streets: district)
         state.advance(first, streets: district)
         let images = CastArt.prepared(bundle: bundle, state: state, panels: [panel])!
@@ -18,10 +22,13 @@ struct NeighbourReview {
         let library = images.motion!
         let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
         let poster = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(url as CFURL, nil)!, 0, nil)!
-        let w = still ? poster.width : 1920, h = still ? poster.height : 1080
-        let target = ReviewTarget(panel: panel, width: w, height: h)
-        let sourceW = panel == .market ? 1920 : 2580
-        let sourceH = panel == .market ? 1202 : 1080
+        let w = still || bank ? poster.width : 1920, h = still || bank ? poster.height : 1080
+        let target = ReviewTarget(panel: panel, width: job == nil ? w : 960, height: job == nil ? h : 540)
+        if let job {
+            target.crop(left: Int(args[job+2])!, top: Int(args[job+3])!, in: poster)
+        }
+        let sourceW = job != nil ? 960 : bank ? w : (panel == .market ? 1920 : 2580)
+        let sourceH = job != nil ? 540 : bank ? h : (panel == .market ? 1202 : 1080)
         let input = FileHandle.standardInput, output = FileHandle.standardOutput
         let flags = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         for _ in 0..<count {
@@ -33,7 +40,7 @@ struct NeighbourReview {
             precondition(library.prepared)
             try autoreleasepool {
                 let frame: CGImage
-                if still { frame = poster }
+                if still { frame = target.still ?? poster }
                 else {
                     let size = sourceW*sourceH*4
                     var data = Data()

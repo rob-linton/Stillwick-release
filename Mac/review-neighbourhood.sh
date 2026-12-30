@@ -2,14 +2,31 @@
 # Offline review of the native compositor. Never joins the user's village.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ "${1:-}" == --fishing ]]; then fishing=1; shift; else fishing=0; fi
 bundle="${1:-$PWD/Build/Stillwick.app}"
 out="$PWD/Build/Stage06"
 mkdir -p "$out"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library Mac/Shared/StreetPanel.swift \
-    Mac/{Resident,Village,Routes,Scenes}/*.swift Mac/Tests/Stage06/Review*.swift -o "$tmp/render"
+    Mac/{Resident,Village,Routes,Scenes}/*.swift Mac/Playback/MarketAmbience.swift \
+    Mac/Tests/Stage06/Review*.swift -o "$tmp/render"
 render="$tmp/render"
+if (( fishing )); then
+    # Actual street pixels. Only the preview camera crops in on the bank.
+    "$render" "$bundle" Skygarden 2600 1 "$out/MarketFishing.jpg" --bank
+    "$render" "$bundle" West 11732 1 "$out/QuayFishing.jpg" --bank
+    "$render" "$bundle" East 2732 1 "$out/MorningCatch.jpg" --bank
+    ffmpeg -v error -ss 36 -i Motion/East.mp4 -an -vf fps=30 -frames:v 420 -pix_fmt bgra -f rawvideo - |
+        "$render" "$bundle" East 2160 420 --bank |
+        ffmpeg -v error -f rawvideo -pixel_format bgra -video_size 3440x1440 -framerate 30 -i - \
+            -stream_loop -1 -ss 36 -t 14 -i Motion/Skygarden.mp4 -map 0:v -map 1:a \
+            -vf 'crop=1280:720:1080:680' -af 'volume=0.42,afade=t=in:d=0.15,afade=t=out:st=13.8:d=0.2' \
+            -c:v libx264 -threads 4 -pix_fmt yuv420p -preset veryfast -crf 15 -c:a aac -b:a 192k \
+            -movflags +faststart -y "$out/Fishing.mp4"
+    echo "Preview at $out/Fishing.mp4"
+    exit
+fi
 "$render" "$bundle" Skygarden 900 1 "$out/Flour.jpg"
 "$render" "$bundle" Skygarden 2700 1 "$out/Post.jpg"
 "$render" "$bundle" West 11700 1 "$out/Visit.jpg"

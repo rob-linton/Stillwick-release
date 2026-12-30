@@ -3,9 +3,10 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const cast=require('./cast.cjs');
-const {books,path,plan,frame,density,w,h,layout}=require('./bake.cjs');
+const {books,booksFor,path,plan,frame,density,w,h,layout}=require('./bake.cjs');
 const {pose,clips,stride,fps}=require('./pose.cjs');
 const {step}=require('./legs.cjs');
+const river=require('./fishing.cjs');
 const carriage=require('./carriage.cjs');
 
 // Measure the physical contact point on both shoes in a moving reference
@@ -43,11 +44,48 @@ function support(r) {
   }
 }
 
+// The rod and trout are drawn in a separate native layer. Ensure an
+// arbitrary resumed cel places both the cane and the hands on the same grip.
+function checkFishing({grips,clips}) {
+  const stand=pose(cast.fisher,'stand',0), packed=carriage(stand);
+  assert.equal(grips.length,117);
+  assert.deepEqual(grips[clips.cast.cells[0]],{
+    x:packed.near.hand.x,y:-stand.hip-packed.near.hand.y,angle:river.packed
+  });
+  assert.equal(clips.haul.cells.at(-1),clips.cast.cells[0]);
+  assert.equal(clips.cast.cells.at(-1),clips.watch.cells[0]);
+  assert.equal(clips.watch.cells[0],clips.haul.cells[0]);
+  assert(grips[clips.cast.cells[20]].angle>Math.PI/2,'no backswing');
+  for(const [action,{cells}] of Object.entries(clips)) {
+    let previous;
+    for(const [i,id] of cells.entries()) {
+      const p=river.fishing(action,i),{near,far}=carriage(p);
+      const {x,y,angle}=grips[id];
+      assert.equal(near.hand.x,x);
+      assert.equal(-p.hip-near.hand.y,y);
+      if(p.rod.brace===1) {
+        assert(Math.abs(far.hand.x-x-12.5*Math.cos(angle))<1e-6);
+        assert(Math.abs(-p.hip-far.hand.y-y-12.5*Math.sin(angle))<1e-6);
+      }
+      for(const {shoulder,hand,side} of [near,far]) {
+        assert(Math.hypot(hand.x-shoulder.x,hand.y-shoulder.y)<59.4,'overreaching');
+        assert.deepEqual(step(p,side),step(stand,side));
+      }
+      if(previous) {
+        assert(Math.hypot(x-previous.x,y-previous.y)<6,'grip jump');
+        assert(Math.abs(angle-previous.angle)<.25,'rod jump');
+      }
+      previous=grips[id];
+    }
+  }
+}
+
 async function checkSheet(r,book) {
   const name=path(r,book), image=await loadImage(name+'.png');
   const data=JSON.parse(readFileSync(name+'.json','utf8'));
   const expected=plan(book);
   assert.deepEqual(data,expected.data,'Stale layout in '+name);
+  if(book==='river') checkFishing(data);
   assert.deepEqual([image.width,image.height],[data.columns*w,data.rows*h]);
   assert(image.width*image.height*4<=25*1024**2,'review per-page decoded footprint');
   const sheet=createCanvas(image.width,image.height),cell=createCanvas(w,h);
@@ -57,7 +95,7 @@ async function checkSheet(r,book) {
   for(const action of books[book]) {
     const clip=data.clips[action];
     assert.equal(clip.fps,fps);
-    assert.equal(clip.cells.length,clips[action]);
+    assert.equal(clip.cells.length,clips[action]||river.clips[action]);
     let previous=null,previousInk=0;
     for(const [i,id] of clip.cells.entries()) {
       const at=[r.key,book,action,i].join(' ');
@@ -101,8 +139,9 @@ async function check() {
   let count=0;
   for(const r of Object.values(cast)) {
     support(r);
-    for(const book of Object.keys(books)) count+=await checkSheet(r,book);
+    for(const book of booksFor(r)) count+=await checkSheet(r,book);
   }
+  count+=await require('./jobs/check.cjs')();
   console.log(roles.length,'neighbours and',count,'frames verified, including poses, supporting feet, continuity, margins and saved pixels');
 }
 if(require.main===module) check().catch(error=>{console.error(error);process.exitCode=1;});

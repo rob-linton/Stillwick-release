@@ -9,6 +9,8 @@ import QuartzCore
     private let queue: MTLCommandQueue
     private let renderer: CARenderer
     let root = CALayer(), movie = CALayer()
+    private var street: CALayer?
+    private(set) var still: CGImage?
     let width, height: Int
     let color = CGColorSpace(name: CGColorSpace.sRGB)!
     private let bitmap = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
@@ -38,12 +40,23 @@ import QuartzCore
         root.addSublayer(movie)
     }
 
+    /// FFmpeg supplies only the requested crop. Keep the native coordinate
+    /// system of the whole street for all overlaid actors, masks and light.
+    func crop(left: Int, top: Int, in poster: CGImage) {
+        let guide = CALayer()
+        guide.frame = CGRect(x: -left, y: height+top-poster.height, width: poster.width, height: poster.height)
+        root.addSublayer(guide)
+        street = guide
+        movie.frame = root.bounds
+        still = poster.cropping(to: CGRect(x: left, y: top, width: width, height: height))
+    }
+
     func draw(tick: Int, background: CGImage, stage: VillageStage, state: VillageState) -> Data {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         root.timeOffset = 50 + Double(tick) / Double(VillageClock.rate)
         movie.contents = background
-        stage.place(above: movie)
+        stage.place(above: street ?? movie)
         _ = stage.update(state, moving: true)
         CATransaction.commit()
         CATransaction.flush()

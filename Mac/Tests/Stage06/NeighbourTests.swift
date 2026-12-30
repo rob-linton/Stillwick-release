@@ -8,23 +8,44 @@ enum NeighbourTests {
 
     static func main() async throws {
         appointments()
+        try fishing()
+        var samples = try jobs()
         ambience()
         let bundle = Bundle(path: CommandLine.arguments[1])!
         let resting = CastArt.prepared(bundle: bundle, state: VillageState(seed: 71, streets: []), panels: [])!
         var bytes = [NeighbourPage: Int]()
-        for person in Neighbour.allCases {
-            for shop in [false, true] {
-                let page = NeighbourPage(person: person, shop: shop)
-                autoreleasepool {
-                    let book = SpriteBook(page.name, in: bundle, requiring: page.clips)!
-                    precondition(book.sheet.foot == 208 && book.sheet.width == 112)
-                    for (clip, data) in book.clips {
-                        let count = ["turn": 12, "walk": 24, "pass": 24, "work": 48, "idle": 48, "greet": 24]
-                        precondition(data.cells.count == (count[clip] ?? 1) && data.fps == 24)
-                    }
-                    verifyHolds(page, book, resting)
-                    bytes[page] = book.image.bytesPerRow * book.image.height
+        let books: [NeighbourPage] = Neighbour.allCases.flatMap { [.road($0), .shop($0)] } + [.river] + jobPages
+        let count = ["stand": 1, "turn": 12, "walk": 24, "pass": 24, "work": 48, "idle": 48,
+                     "greet": 24, "cast": 48, "watch": 48, "haul": 48,
+                     "prepare": 48, "action": 48, "finish": 48, "station": 2]
+        for page in books {
+            autoreleasepool {
+                let book = SpriteBook(page.name, in: bundle, requiring: page.clips)!
+                let sheet = book.sheet
+                precondition(sheet.foot == 208 && sheet.height == 216 && sheet.pivot == 56)
+                if case let .job(_, part) = page {
+                    precondition(sheet.width == 176 && sheet.columns == (part == .station ? 2 : 8))
+                    precondition(sheet.rows == (part == .station ? 1 : 6))
+                    precondition(book.image.width == sheet.columns * 264 && book.image.height == sheet.rows * 324)
+                    precondition(book.clips[part.rawValue]!.cells == Array(0..<(sheet.columns * sheet.rows)))
+                } else {
+                    precondition(sheet.width == 112)
                 }
+                for (clip, data) in book.clips {
+                    precondition(data.cells.count == count[clip] && data.fps == 24)
+                }
+                if page == .river {
+                    tackle(book)
+                    let grips = book.grips!
+                    for cell in Set(book.clips.values.flatMap(\.cells)) {
+                        precondition(grips.indices.contains(cell))
+                        let grip = grips[cell]
+                        precondition(abs(grip.x) <= book.sheet.width / 2 && (0...book.sheet.foot).contains(grip.y))
+                        precondition(grip.angle.isFinite)
+                    }
+                }
+                verifyHolds(page, book, resting)
+                bytes[page] = book.image.bytesPerRow * book.image.height
             }
         }
         var maxBytes = 0
@@ -36,7 +57,9 @@ enum NeighbourTests {
         }
         print("New cast pages at half-second samples, peak", maxBytes, "decoded bytes")
         precondition(maxBytes < 180 * 1024 * 1024)
-        for tick in [330, half, hour + half, 2*hour+half, 3*hour+half, 6*hour+half, 13*hour+half, 18*hour] {
+        samples.formUnion([330, half, hour + 610, hour + 790, hour + half, hour + half + 37,
+                           2*hour+half, 3*hour+half, 6*hour+half, 13*hour+half, 18*hour])
+        for tick in samples.sorted() {
             try await projection(bundle, tick)
         }
         print("Visible cast, interruption, unloaded artwork, night and prop checks passed")
@@ -99,13 +122,9 @@ enum NeighbourTests {
                 let original = state
                 state.advance(half, streets: district)
                 precondition(NeighbourPlan(state).bookings == visits)
-                let pages = Set(NeighbourPlan.pages(state, visible: panels))
-                precondition(pages == Set(visits.map { $0.cue(at: state.elapsed) }.filter { $0.clip != "outside" }.map(\.page)))
+                checkPrefetch(state, visible: panels)
                 let partial = panels.subtracting([.market])
-                let off = NeighbourPlan.pages(state, visible: partial)
-                precondition(off.allSatisfy { page in
-                    visits.contains { $0.person == page.person && partial.contains($0.site.lane.panel) }
-                })
+                checkPrefetch(state, visible: partial)
                 precondition(original.neighbourhood.revision + 1 == state.neighbourhood.revision)
                 state.advance(half, streets: district)
             }

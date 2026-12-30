@@ -44,7 +44,7 @@ final class TradeCounter {
             }
         }
         let shop = state.neighbourhood
-        guard let keeper, keeper.cue(at: tick).page.shop else {
+        guard let keeper, case .shop = keeper.cue(at: tick).page else {
             restock(nil)
             clear()
             return hour

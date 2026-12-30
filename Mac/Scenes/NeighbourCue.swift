@@ -12,8 +12,20 @@ struct NeighbourCue: Equatable {
     private var lane: NeighbourSite.Lane { booking.site.lane }
     private var target: Pavement { booking.target }
     var facing: CGFloat { lane.approach * (reversed ? -1 : 1) }
+    var station: NeighbourPage? {
+        guard let job = booking.job, WorkRoutine.hasStation(job.person), clip != "outside",
+              WorkRoutine.Part(rawValue: clip) == nil else { return nil }
+        return .job(job.person, .station)
+    }
     var page: NeighbourPage {
-        NeighbourPage(person: booking.person, shop: booking.keeper && clip != "walk" && clip != "turn")
+        if let job = booking.job {
+            if let part = WorkRoutine.Part(rawValue: clip) { return .job(job.person, part) }
+            return .road(job.person)
+        }
+        if booking.fishing != nil {
+            return clip == "cast" || clip == "watch" || clip == "haul" ? .river : .road(.fisher)
+        }
+        return booking.keeper && clip != "walk" && clip != "turn" ? .shop(booking.person) : .road(booking.person)
     }
     struct Frame {
         let foot: Pavement
@@ -36,14 +48,18 @@ struct NeighbourCue: Equatable {
             let slope = log(target.height / lane.gate.height)
             let distance = abs(slope) < 0.0001 ? p : expm1(p*slope) / expm1(slope)
             mark = lane.gate.between(target, distance)
-            if booking.site == .bridge {
+            if let job = booking.job {
+                mark = job.passing(mark, on: booking)
+            } else if booking.site == .bridge {
                 mark = Pavement(mark.x, mark.y - 4*25*distance*(1-distance), mark.height)
             }
             index = Int(phase * CGFloat(strides * 24)) % 24
-        } else if clip == "work" || clip == "idle" || clip == "greet" {
+        } else if clip == "work" || clip == "idle" || clip == "greet" || clip == "watch" {
             let cells = clip == "greet" ? 24 : 48
             let cycles = max(1, Int((Double(end-start)*24 / Double(cells * VillageClock.rate)).rounded()))
             index = min(cycles*cells - 1, offset * cycles*cells / (end-start))
+        } else if clip == "haul" {
+            index = Int(FishingTrip.haulPhase(offset))
         } else {
             index = min(max(0, end-start-1), offset) * 24 / VillageClock.rate
         }
@@ -87,6 +103,8 @@ extension NeighbourPlan.Booking {
         let lane = site.lane
         let stride = (lane.gate.height + target.height) * 0.2 * scale
         let steps = max(1, Int((abs(target.x - lane.gate.x) / stride).rounded()))
+        if let fishing { return fishing.cue(self, strides: steps, at: tick) }
+        if let job { return job.cue(self, strides: steps, pace: pace, at: tick) }
         let visit = shift.partner != nil && !shift.host
         // Keep the keeper a few paces ahead of a caller on the way in.
         let delay = visit ? min(560, max(160, 768 - steps * pace)) : 0

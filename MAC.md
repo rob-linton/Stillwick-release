@@ -72,6 +72,9 @@ For focused checks without opening visible windows, choose one mode.
 | `bash Mac/test-live.sh --village` | Trace a minute of motion on offscreen windows matching the current displays. Check the visitors, process RSS, physical footprint, CPU time, synchronous pause duration and a frozen calendar. |
 | `bash Mac/test-live.sh --trade` | Freeze both views during the first sack of flour. Hold the exact pose for a minute and verify one completed order after the original queues resume. |
 | `bash Mac/review-neighbourhood.sh` | Record a 45-second edit of all three streets with sound and export five full-size stills to `Build/Stage06`. Requires FFmpeg. |
+| `bash Mac/review-neighbourhood.sh --fishing` | Follow a cast at the river and review the three banks. |
+| `bash Mac/review-jobs.sh` | Render seven close-ups of the work and play routines with the street ambience. |
+| `bash Mac/test-live.sh --work` | Interrupt a harvest, check the resting pose and confirm a single stock change on resumption. |
 | `bash Mac/test-live.sh --pauses` | Pause and resume ten times with the same offscreen windows and muted players. Check fresh actors, stopped clocks, release of the drawing sheets and synchronous pause times. |
 | `bash Mac/test-live.sh --rest` | Extend the village trace with ten minutes at rest. Sample process CPU time, wakeup counters, movie positions, animation keys, memory and village state on each side of a single wait. |
 | `bash Mac/test-live.sh --wakeups` | Compare resting process activity in two offscreen windows with both films, each film alone and neither film attached. Requires two displays. Allow about eight minutes on mains power. |

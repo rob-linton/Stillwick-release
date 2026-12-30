@@ -1,6 +1,6 @@
 'use strict';
 // Offline drawing review. This uses the same vector layers as bake.cjs.
-// The native host only ever reads the two finished books.
+// The native host reads the finished books and adds the river tackle.
 const {spawn}=require('node:child_process');
 const {once}=require('node:events');
 const {mkdirSync,writeFileSync}=require('node:fs');

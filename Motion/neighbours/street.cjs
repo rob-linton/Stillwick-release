@@ -1,6 +1,5 @@
 'use strict';
-const {shape,pen,fill,rod,rivet,oval,line,local,ink,lit,wash,dye}=require('./paint.cjs');
-const {beat}=require('./pose.cjs');
+const {shape,pen,fill,rod,rivet,oval,local,ink,lit,wash}=require('./paint.cjs');
 
 // Each implement is registered at its grip, in upright local space.
 function letter(c,p) {
@@ -56,24 +55,4 @@ function map(c,p) {
     pen(c,'M-10 -9V-1M-3 0V7',lit,.89);
   });
 }
-function fishing(c,p) {
-  const pull=beat(p.job,.13,.47,.57,.95);
-  const tip=13*p.side+3*p.sway;
-  // A supple, short river rod and a small catch that turns in the light.
-  const curve='M0 14Q-1 -45 '+tip+' -57';
-  pen(c,curve,ink,3.82); pen(c,curve,'#cc8151',2.21);
-  line(c,.48*tip,-46,.59*tip,-49,1.24,lit);
-  rod(c,0,10,0,15,3.21,dye.russet[2]);
-  rivet(c,3,4,3.61);
-  const drop=25+3*p.sway-6*pull;
-  line(c,tip,-57,tip-2,drop,1.6,'#39212a');
-  line(c,tip,-57,tip-2,drop,.74,'#fff3b6');
-  local(c,tip-2,drop,.14*p.sway+.23*pull*Math.sin(18*Math.PI*p.job),()=>{
-    shape(c,'M0 0Q-8 9 -1 16L-5 21Q0 19 4 22L1 16Q9 7 0 0Z',wash(c,'jade',6,0),ink,.92);
-    fill(c,'M0 2Q-7 10 0 15Q-1 8 2 4Z','#d4ecde');
-    pen(c,'M0 8L4 11L1 12','#cd713c',1.19);
-    oval(c,0,5,1.28,1.42,ink);
-    oval(c,-.27,4.6,.55,.56,lit);
-  });
-}
-module.exports={letter,pinwheel,crumbs,feed,map,fishing};
+module.exports={letter,pinwheel,crumbs,feed,map};

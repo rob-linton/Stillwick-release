@@ -16,7 +16,8 @@ struct Pavement {
 }
 
 enum NeighbourSite: CaseIterable {
-    case oven, fruitCart, bridge, teaRoom, fishing, clock, postOffice, quay
+    case oven, fruitCart, bridge, teaRoom, fishing, clock, postOffice, quay, bank, square
+    static let counters = allCases.filter { $0 != .bank && $0 != .square }
 
     struct Lane {
         let panel: StreetPanel
@@ -44,6 +45,13 @@ enum NeighbourSite: CaseIterable {
         case .fruitCart:
             return Lane(.market, .route(.hydrangeaStall), .init(510, 727, 103),
                         .init(686, 746, 124), .init(775, 759, 127), 0.4)
+        case .bank:
+            // The near path goes below the fruit seller and the post carrier.
+            return Lane(.market, .route(.hydrangeaStall), .init(501, 767, 126),
+                        .init(766, 821, 142), .init(861, 840, 148), 0.82)
+        case .square:
+            return Lane(.market, .route(.casks), .init(1640, 970, 176),
+                        .init(1192, 934, 169), .init(1050, 936, 166), 1.25)
         case .bridge:
             return Lane(.market, .route(.bridgeEnd), .init(1302, 639, 88),
                         .init(927, 577, 86), .init(870, 591, 90), 0.25)

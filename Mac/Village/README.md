@@ -2,7 +2,7 @@
 
 Follow a tray of four rolls from the bakery to the forge. The apprentice waits for a response. The smith lowers the hammer, greets her, picks up the tray and eventually goes out. The calico has its own business on the bakery wall. Watch its ears after a splash.
 
-Eight neighbours join them. On the first morning the merchant brings flour, the baker starts work and the post carrier visits the fruit stall. Look for the elder shopping there, then the fisher bringing in a catch. Come back after a few days to see familiar customers greet each other.
+Eight neighbours join them. On the first morning the merchant brings flour, the baker starts work and the post carrier visits the fruit stall. Watch the fisherman cast at the river and bring his catch to the fruit seller later in the morning. Come back after a few days to see familiar customers greet each other.
 
 ## How to run it
 
@@ -45,7 +45,15 @@ The [scheduler](Scheduler.swift) uses a saved seed and picks a round at a time. 
 
 The other eight people make appointments on the hour. Each lasts 30 seconds of Living time. At the start the buyer sets aside coins and the seller reserves stock. Halfway through, the goods change hands, the seller receives the payment and the two record their meeting. Stock on display includes reserved goods right up to that exchange. A pause preserves the reservation. The clock jumps directly to each deadline with no timer per person.
 
-The oven uses a sack of flour for each bake. It sets aside rolls for the forge, puts up to three loaves on the counter and feeds the baker's household. The fruit seller grows produce and buys fish. The fisher wears out the tackle after two casts. The smith needs iron to repair it. The merchant supplies flour, fruit and iron, with a delay to flour and iron every fifth day. An unfilled order becomes a wait. A poor catch can send the child to the fruit stall before supper.
+The oven uses a sack of flour for each bake. It sets aside rolls for the forge, puts up to three loaves on the counter and feeds the baker's household. The fruit seller grows produce and buys fish. The fisher wears out the tackle after two catches. The smith needs iron to repair it. The merchant supplies flour, fruit and iron, with a delay to flour and iron every fifth day. An unfilled order becomes a wait. A poor catch can send the child to the fruit stall before supper.
+
+[WorkRoutine](../Scenes/WorkRoutine.swift) reads the current booking. The baker draws a loaf from the oven and the fruit seller picks a pear around the half-hour settlement. A wait skips the routine. The post, tea, kite, scales and sparrows have their own offsets on solo rounds. Deliveries, visits and shared counters retain their existing gestures. Replaying a pose never changes the stock or the save.
+
+On a fresh two-screen morning with seed 71, look for the post and fruit harvest around 06:30, baking around 07:30, tea and the kite around 08:30, the scales around 15:30 and sparrows around 17:30. Supplies and available streets can change the appointments. After building, `bash Mac/review-jobs.sh` finds each first booking in a private village and cuts twelve seconds per resident into `Build/Stage06/Jobs/VillageJobs.mp4`.
+
+The [fishing trip](../Scenes/FishingTrip.swift) follows the booked order. At dawn he can test the water and reel in an empty hook. The 07:00 and noon orders reserve tackle for real catches. At half past a fish comes out of the water as the market adds it to his catch box. At 09:30 and 14:30 he can deliver one to the fruit seller. A failed reservation leaves the rod folded. The saved booking and clock determine the pose on both sides of a pause.
+
+Run `bash Mac/review-neighbourhood.sh --fishing` after building to see the morning trip in `Build/Stage06/Fishing.mp4`. This 14-second crop uses the moving East film and market ambience. The three accompanying stills show the banks on Skygarden, West and East.
 
 Each of eight households has a purse and room for two days of food. The apprentice eats with the baker and the child with the elder. At 19:30 the households share any spare portions before counting missed meals. At dawn the village distributes coins from shops holding more than eight to neighbours with fewer than five. The 64 coins include money currently set aside. These quantities are prototype tuning choices.
 
@@ -58,7 +66,7 @@ Each pair records at most one meeting per village day. Receiving a delivery buil
 3. [VillageSession](../Playback/VillageSession.swift) passes the union of views currently admitted to play to the scheduler. The market may be covered. Without an active view the clock stops. On a single visible market the apprentice and smith stay there. With a wing, the smith visits it and the apprentice makes regular outings. The two use the narrow east quay at different times. With both wings present they take opposite sides and swap assignments on subsequent rounds.
 4. Change bookings while the next departure is still possible. If a wing returns before that decision, the smith can still follow the apprentice down the east quay and the apprentice can take a west-only trip from the bakery. A walker already on a hidden street finishes that crossing off camera. A returning view samples the same phase. A brief interval behind a door is intentional. The code never duplicates a traveller to populate an empty panel. The cat stays at the bakery.
 
-5. At each village hour, assign the other households to the visible district. Keep a caller and a host on the same street. Allocate paired visits first, using a different street for each appointment while space permits. Overflow work can stay indoors. Leave the current destinations pinned until the next hour, even through a disconnect. A hidden street requests no new drawing.
+5. At each village hour, assign the other households to the visible district. Reserve the fishing bank first. With both wings open, the fisherman uses East in the morning and West at noon. With only the market visible he takes the near path below the fruit stall. Keep a caller and a host on the same street. Allocate paired visits before other solo errands, using a different street for each appointment while space permits. Overflow work can stay indoors. Leave the current destinations pinned until the next hour, even through a disconnect. A hidden street requests no new drawing.
 6. Walk from behind the flowers, post or doorway to the counter. Use whole strides at the local perspective. At a sale, the two people reach for one shared prop. Their hands overlap for a few frames at half past. An invitation uses a greeting, and an unavailable order leaves the stock where it was. A visitor turns before walking back.
 
 ## Ownership and recovery
@@ -97,7 +105,9 @@ The [smith](../Scenes/SmithPage.swift) uses four groups of drawings. Work and wa
 
 The [calico](../Scenes/CalicoPage.swift) has three sets of drawings. Watchful pauses, movement and sleep each have their own sheet. The startle after a splash shares the movement sheet with the following turn. The cat follows its own 90-second cycle. A two-second lookahead crosses the end of that cycle and never needs more than two sheets. When the market is absent the cat requests none.
 
-Each [new neighbour](../Scenes/NeighbourStage.swift) requests a road or shop page. The loader looks ahead 90 ticks along the current errand and can prepare the next hour during the final second. It discards pages that fall outside visible demand. If one neighbour page is missing, hide that pose and skip the visible handover when both participants cannot be drawn. The underlying booking still completes.
+Each [new neighbour](../Scenes/NeighbourStage.swift) requests a road or shop page. The fisherman switches to his river page at the bank. [FishingLine](../Scenes/FishingLine.swift) uses the grip stored with each drawing and the water coordinates for the current street. [FishingStage](../Scenes/FishingStage.swift) plays finite Core Animation sequences and holds one pose at rest. The loader looks ahead 90 ticks along the current errand and can prepare the next hour during the final second. It discards pages that fall outside visible demand. If one neighbour page is missing, hide that pose and skip the visible handover when both participants cannot be drawn. The underlying booking still completes.
+
+[Workstation](../Scenes/Workstation.swift) holds a small drawing behind a walking resident on approach and departure. Each two-second [work page](../../Motion/neighbours/README.md#at-work) includes both the hands and their equipment. One layer transaction swaps between the two arrangements. The extra cells use the same 90-tick lookahead and packed resting poses as the road drawings.
 
 All actors share one loader and alarm. When a new display needs several actors, the next load goes to a drawing already requested by a visible layer before any further lookahead. A waiting layer shows a single full-quality pose. Once its drawing arrives, it joins the current stride.
 

@@ -9,6 +9,9 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/$media" "Build/$name/Contents/Resources/$media"
     done
     for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
+        Motion/neighbours/Neighbour-fisher-river.{json,png} \
+        Motion/neighbours/Neighbour-{baker,fruit,post,elder,child,merchant,tea}-{prepare,action,finish}.{json,png} \
+        Motion/neighbours/Neighbour-{baker,fruit,post,merchant,tea}-station.{json,png} \
         Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-{road,shop}.{json,png}; do
         cmp "$source" "Build/$name/Contents/Resources/${source##*/}"
     done

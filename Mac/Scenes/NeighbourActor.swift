@@ -6,12 +6,17 @@ import QuartzCore
 @MainActor
 final class NeighbourActor {
     let stage = CALayer()
+    let fishing: FishingStage?
+    let station: Workstation?
     private let sprite = CALayer()
     private var current: NeighbourCue?
     private var last: SpriteBook?
     private var depth: WalkingPath.Depth?
 
     init(_ person: Neighbour, size: CGSize) {
+        station = WorkRoutine.hasStation(person) ? Workstation(person, size: size) : nil
+        fishing = person == .fisher ? FishingStage() : nil
+        fishing?.stage.bounds = CGRect(origin: .zero, size: size)
         stage.name = "Stillwick.Neighbour." + person.rawValue
         stage.isHidden = true
         stage.bounds = CGRect(origin: .zero, size: size)
@@ -24,6 +29,8 @@ final class NeighbourActor {
 
     func hide() {
         guard !stage.isHidden else { return }
+        fishing?.hide()
+        station?.hide()
         stage.isHidden = true
         sprite.removeAllAnimations()
         sprite.contents = nil
@@ -49,7 +56,12 @@ final class NeighbourActor {
 
     func show(_ cue: NeighbourCue, at tick: Int, moving: Bool, images: CastArt) {
         if cue.clip == "outside" { hide(); return }
-        if moving && current == cue { return }
+        if moving && current == cue {
+            if cue.station != nil && station?.stage.isHidden == true {
+                station?.show(cue, at: tick, moving: true, images: images)
+            }
+            return
+        }
         let book = images.motion?.drawing(cue.page) ?? (current?.page == cue.page ? last : nil)
         guard let book, let clip = book.clips[cue.clip] else {
             // If a decode is late keep the previous finished drawing. A
@@ -83,6 +95,8 @@ final class NeighbourActor {
         sprite.setAffineTransform(CGAffineTransform(scaleX: cue.facing, y: 1))
         sprite.position = foot(sample)
         sprite.bounds = box(sample)
+        fishing?.show(cue, at: tick, moving: moving, book: book)
+        station?.show(cue, at: tick, moving: moving, images: images)
         guard moving else {
             // Keep the silhouette that crosses this drawing, not a whole
             // street mask. The live atlas and full mask can now be released.
