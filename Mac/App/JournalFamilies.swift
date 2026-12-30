@@ -1,13 +1,19 @@
 import SwiftUI
 
+enum JournalChapter: String, CaseIterable {
+    case home = "Household", company = "Company", life = "Life & work"
+}
+
 struct JournalFamilies: View {
     let book: JournalBook
     @Binding var selection: Int?
     let bundle: Bundle
     @State private var query = ""
+    @Binding var chapter: JournalChapter
+    let inspect: (Int) -> Void
 
     private var resident: Villager? {
-        selection.flatMap { book.people[$0] } ?? book.people[7] ?? book.state.lineage.people.first
+        selection.flatMap { book.people[$0] } ?? book.state.lineage.person(7) ?? book.state.lineage.people.first
     }
 
     var body: some View {
@@ -35,29 +41,16 @@ struct JournalFamilies: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         profile(person)
-                        let links = book.links(person)
-                        if !links.isEmpty {
-                            JournalRule()
-                            JournalLabel("Family & teachers")
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 152), alignment: .leading)],
-                                      alignment: .leading, spacing: 10) {
-                                ForEach(links.indices, id: \.self) { index in
-                                    let entry = links[index]
-                                    Button { focus(entry.id) } label: {
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            Text(entry.label).font(.system(size: 12)).foregroundStyle(JournalInk.faint)
-                                            HStack {
-                                                Text(book.name(entry.id)).font(JournalInk.title(19))
-                                                Image(systemName: "arrow.up.right").font(.system(size: 11))
-                                            }.foregroundStyle(JournalInk.pine)
-                                        }.contentShape(Rectangle())
-                                    }.buttonStyle(.plain)
-                                }
+                        Picker("Profile", selection: $chapter) {
+                            ForEach(JournalChapter.allCases, id: \.self) { section in
+                                Text(section.rawValue).tag(section)
                             }
+                        }.pickerStyle(.segmented).labelsHidden()
+                        switch chapter {
+                        case .home: JournalHousehold(book: book, person: person, follow: focus)
+                        case .company: JournalCompany(book: book, person: person, follow: focus, inspect: inspect)
+                        case .life: JournalBiography(book: book, person: person, follow: focus)
                         }
-                        JournalRule()
-                        JournalLabel("Life & gatherings")
-                        JournalEvents(book: book, events: book.history(of: person.id), follow: focus)
                     }.padding(.horizontal, 30).padding(.vertical, 22)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }.id(person.id)
@@ -97,15 +90,20 @@ struct JournalFamilies: View {
             VStack(alignment: .leading, spacing: 5) {
                 JournalLabel("Resident \(person.id + 1)")
                 Text(person.name).font(JournalInk.title(37))
-                Text(book.role(of: person)).font(JournalInk.prose(16))
+                HStack(spacing: 9) {
+                    Text(book.role(of: person)).font(JournalInk.prose(16))
+                    if let pin = FamilyPin.paint(person.accent) {
+                        Image(decorative: pin, scale: 3).help("Family ribbon")
+                    }
+                }
+                Text(person.disposition).font(JournalInk.prose(15)).foregroundStyle(JournalInk.pine)
+                    .fixedSize(horizontal: false, vertical: true)
                 if present, let study = person.studying {
                     JournalNote("Training as a \(study.journalName)  ·  \(person.lessons) of \(Lineage.training) lessons")
                 } else if let transfer = book.history(of: person.id).first(where: {
                     $0.kind == .succession && $0.subject == person.id
                 }) {
                     JournalNote("Became the village \(transfer.trade?.journalName ?? "shopkeeper") on \(JournalBook.date(transfer.day)).")
-                } else if present {
-                    JournalNote("Household \(person.home + 1)")
                 }
                 let ties = book.encounters(of: person.id)
                 if !ties.isEmpty {

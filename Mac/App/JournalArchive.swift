@@ -6,6 +6,7 @@ struct JournalBook {
     let state: VillageState
     let people: [Int: Villager]
     let entries: [LifeEvent]   // Newest first, including the owner's unflushed tail.
+    let timeline: [JournalEntry]
     let complete: Bool
     let repairs: [TradeFact]
 
@@ -50,6 +51,7 @@ struct JournalBook {
         }
         people = index
         entries = events
+        timeline = JournalEntry.merge(events, state.stories.history)
     }
 }
 

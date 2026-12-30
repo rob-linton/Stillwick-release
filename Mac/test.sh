@@ -13,6 +13,7 @@ for name in Stillwick.app Stillwick.saver; do
         Motion/seasons/Night{Crickets,Cicadas,Water}.wav \
         Motion/families/Neck.json \
         Motion/cart/{Family-mender,Cart}.{json,png} \
+        Motion/stories/Hall.png Motion/stories/Family-story-*.{json,png} \
         Motion/production/Family-{sower,reaper,miller,tailor,embroiderer,apron,joiner}.{json,png} \
         Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png} \
         Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png} \
@@ -131,4 +132,26 @@ for suite in Cart Production; do
     "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
         Mac/Tests/Stage06/ReviewTarget.swift Mac/Tests/Stage10/ProvisionVisual.swift Mac/Tests/Stage10/"$suite"*.swift -o "$tmp/$suite"
     "$tmp/$suite" "$PWD/Build/Stillwick.app"
+done
+
+# Stage 11 shares the existing transport and clock. Run the on-device
+# choice through two processes, with an isolated ledger and no UI.
+"${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage11/House*.swift -o "$tmp/house"
+"$tmp/house"
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage11/Social*.swift -o "$tmp/stories"
+"$tmp/stories"
+"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift \
+    Mac/Transport/VillageStore.swift Mac/App/Journal*.swift Mac/Tests/Stage11/Journal*.swift -o "$tmp/profiles"
+"$tmp/profiles"
+
+for suite in Domestic StoryVisual Passenger; do
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+        Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage11/"$suite"*.swift -o "$tmp/$suite"
+    if [[ "$suite" == Passenger ]]; then
+        "$tmp/$suite"
+    else
+        "$tmp/$suite" "$PWD/Build/Stillwick.app"
+    fi
 done
