@@ -9,6 +9,9 @@ struct Market: Codable, Equatable {
     private(set) var repairs = 0, imports = 0, sales = 0, shortages = 0
     private(set) var letters = 0, letterDelivered = false
 
+    /// The paid rod is fitted only after existing reservations settle.
+    mutating func fitRod() { tackle = 2 }
+
     mutating func dawn() {
         homes.dawn()
         letterDelivered = false

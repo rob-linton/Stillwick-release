@@ -48,7 +48,18 @@ extension VillageAgent {
         return true
     }
 
+    mutating func accept(_ request: GoalRequest, label: Int) -> Bool {
+        guard clock.living, request == GoalRequest(state), request.options.indices.contains(label) else { return false }
+        state.record(GoalChoice(revision: request.revision, label: label))
+        return true
+    }
+
     mutating func project(_ token: Int) {
+        if let reply = GoalChoice.read(token) {
+            guard reply.revision == state.neighbourhood.revision, let request = GoalRequest(state) else { return }
+            _ = accept(request, label: reply.label)
+            return
+        }
         if let reply = StoryChoice.read(token) {
             guard reply.revision == state.neighbourhood.revision, let request = StoryRequest(state) else { return }
             _ = accept(request, label: reply.label)

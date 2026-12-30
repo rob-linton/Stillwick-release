@@ -4,7 +4,7 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage11.scene"
+    static let channel = "com.rob-linton.stillwick.stage12.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
@@ -96,6 +96,7 @@ final class VillageRuntime {
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
             let date = self.state.date, society = self.state.neighbourhood.society
+            if let goal = self.state.post.pending { return goal.signal }
             if let social = self.state.stories.pending { return social.signal }
             if date.hour == HelpRequest.hour, let plan = society.help, plan.day == date.day {
                 return plan.signal
