@@ -12,9 +12,9 @@ The macOS saver options still control sound. When the companion is closed the de
 
 ## Reading the dial
 
-The needle measures time spent ranking choices completed in the last 60 seconds of uptime. The [rolling measurement](../Village/AIWorkload.swift) includes attempts that used the worker even when no choice was accepted. Major marks after zero run from 1 µs through 10 and 100 µs, then 1, 10 and 100 ms. Each step represents ten times as much work. The needle stops at 100 ms. The numerical readout continues above that. This scale shows very small changes and does not represent a percentage of total Mac CPU usage.
+The needle measures elapsed time spent ranking and planning choices completed in the last 60 seconds of uptime. The [rolling measurement](../Village/AIWorkload.swift) includes attempts that used the worker even when no choice was accepted. Major marks after zero run from 1 µs through 10 and 100 µs, then 1, 10 and 100 ms and finally 1 s. Each step represents ten times as much elapsed time. The needle stops at 1 s. The numerical readout continues above that. This scale shows very small changes and does not represent a percentage of total Mac CPU usage.
 
-An idle worker begins with the needle at zero. The second line shows the most recent accepted decision once one is available. It remains there after earlier work leaves the rolling window. The existing renewal carries changed readings. The [meter](FeedPerformance.swift) reuses its image between changes and runs no timer of its own.
+An idle worker begins with the needle at zero. The second line shows the most recent accepted decision once one is available. For a [planned choice](../Village/Foresight.md) it includes the number of simulated paths in complete comparisons. Parallel tasks share the same elapsed interval. It remains there after earlier work leaves the rolling window. The existing renewal carries changed readings. The [meter](FeedPerformance.swift) reuses its image between changes and runs no timer of its own.
 
 ## Journal layout
 

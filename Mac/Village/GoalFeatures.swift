@@ -24,13 +24,15 @@ struct GoalFeatures: Equatable, Sendable {
                   kind == .reunion || kind == .care ? 0 : 1]
     }
 
+    func score(memory: Bool = true) -> Double {
+        GoalWeights.coefficients.indices.reduce(0.0) { value, i in
+            value + (!memory && [3,5,6].contains(i) ? 0 : inputs[i] * GoalWeights.coefficients[i])
+        }
+    }
+
     static func rank(_ options: [Self], memory: Bool = true) -> Int? {
         guard (2...4).contains(options.count), !Task.isCancelled else { return nil }
-        let scores = options.map { candidate in
-            GoalWeights.coefficients.indices.reduce(0.0) { value, i in
-                value + (!memory && [3,5,6].contains(i) ? 0 : candidate.inputs[i] * GoalWeights.coefficients[i])
-            }
-        }
+        let scores = options.map { $0.score(memory: memory) }
         guard let best = scores.max(), best.isFinite, scores.filter({ $0 == best }).count == 1 else { return nil }
         return scores.firstIndex(of: best)
     }

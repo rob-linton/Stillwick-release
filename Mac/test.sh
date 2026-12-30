@@ -192,7 +192,7 @@ fi
 "${swift[@]}" -O "${engine[@]}" Mac/Shared/PostAmbience.swift Mac/Playback/Night*.swift \
     Mac/Tests/OfflineTap.swift Mac/Tests/Stage13/{CraftShots,Sound*}.swift -o "$tmp/place-sounds"
 "$tmp/place-sounds" "$PWD/Motion/foley"
-"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+"${swift[@]}" -O Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
     Mac/{Resident,Routes,Village,Village/Generations,Scenes,Transport}/*.swift \
     Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/App/Journal*.swift \
     Mac/Saver/{VillageScroll,Feed*}.swift Mac/Tests/Stage13/Feed*.swift -o "$tmp/feed"
@@ -205,3 +205,10 @@ done
 "${swift[@]}" Mac/Transport/SaverOverlays.swift Mac/App/VillageOverlayMenu.swift \
     Mac/Tests/Stage13/OverlayMenuTests.swift -o "$tmp/overlay-menu"
 "$tmp/overlay-menu"
+
+# Stage 14. Assess complete forecast rounds on disposable village values.
+"${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage14/ForecastTests.swift -o "$tmp/forecasts"
+"$tmp/forecasts"
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage14/PlanningRelay.swift -o "$tmp/planning-relay"
+"$tmp/planning-relay"

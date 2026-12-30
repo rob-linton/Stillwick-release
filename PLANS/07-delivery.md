@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 14 engineering checkpoint
+
+Run the [forecast checks](../Mac/Tests/Foresight.md). Check cancellation, partial rounds, desktop and saver admission, saved outcomes and measured work across the owner and reader. Compare the direct and planning policies on disposable data. Verify power transitions, live animation and thermals on target hardware separately.
+
 ## Stage 13 engineering checkpoint
 
 Use [the migration and replay checks](../Mac/Tests/Places.md) on a copy of the prior register. Verify the handoff, project settlement, subscriptions, project sounds, recovery and resting layers. Record the difference between offscreen checks and an installed session on physical displays.

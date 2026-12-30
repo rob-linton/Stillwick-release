@@ -12,9 +12,9 @@ The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/Vi
 
 ### Local AI
 
-The [reading](JournalPerformance.swift) beside **Around the village** shows how long the [local worker](../Playback/TeaWorker.swift) spent ranking options for the latest decision the village accepted. **µs** means microseconds, or millionths of a second. Hover over it for the number of decisions and their mean duration since the companion started. Holding the page keeps your place while this reading continues to update.
+The [reading](JournalPerformance.swift) beside **Around the village** shows how long the [local worker](../Playback/TeaWorker.swift) spent ranking options and planning the latest decision the village accepted. A [forecast](../Village/Foresight.md) also shows how many futures the worker compared in complete rounds. **µs** means microseconds, or millionths of a second. Hover over it for the number of decisions and their mean duration since the companion started. Holding the page keeps your place while this reading continues to update.
 
-**Awaiting first decision** is normal. The worker needs a scheduled choice, two minutes without input, external power and enough spare capacity. Turning off local decisions shows **Off**. Ordinary schedules, ties without a winner, cancellations and discarded results add no samples. The last measurement stays in place between choices. [Session totals](../Village/AIPerformance.swift) live in memory and clear when you quit the companion.
+**Awaiting first decision** is normal. The worker needs a scheduled choice, external power and enough spare capacity. It waits two seconds without input in the full saver and two minutes on the desktop. Turning off local decisions shows **Off**. Ordinary schedules, ties without a winner, cancellations and discarded results add no samples. The last measurement stays in place between choices. [Session totals](../Village/AIPerformance.swift) live in memory and clear when you quit the companion.
 
 ## Follow a place
 

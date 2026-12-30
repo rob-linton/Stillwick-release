@@ -17,6 +17,10 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
 
+## Stage 14 · A village that plans ahead
+
+Make local AI the centre of the experiment. When the Mac has external power and spare capacity, let residents [compare several days of consequences](Mac/Village/Foresight.md) before choosing what to do. Keep their own preferences in the decision. Show how many futures they compared, then use the journal for the choice and the changes that actually followed. [Compare the result](Mac/Tests/Foresight.md) with the same village using direct rankings.
+
 ## Stage 13 · A village that remembers
 
 A carpenter marks a plank, saws it to length and fits it to a bench. Two neighbours sit together. Years later, who looks after it and who still comes back? Let [each project](Mac/Village/Places.md) grow out of family contributions and visible work. Give its [tools](Motion/places/README.md), [surroundings](Mac/Scenes/Places.md) and history independent sources. Let someone watch without reading. For the curious, offer a [live journal](Mac/App/Journal.md#watch-the-village) and the [two saver banners that explain AI decisions and their effects](Mac/Saver/Feed.md). Compare [the same destinations with and without attachment](Mac/Tests/Places.md).

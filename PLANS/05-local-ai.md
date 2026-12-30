@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 14 trial
+
+Use the [local models and the village simulation](../Mac/Village/Foresight.md) together. On external power compare choices across multiple watched days. Spend spare CPU on complete comparisons. Compare one owner with one, two and three streets. Measure how often another option wins, meeting variety, relief and the evening food gap. Check the [handoff and replays](../Mac/Tests/Foresight.md) separately from rendering, energy and the future language model trial below.
+
 ## Stage 13 trial
 
 Compare [eligible destinations](../Mac/Village/PlaceChoice.swift) at dawn. For each menu use a second score with familiarity, childhood, shared company and family connections removed. Report unique winners separately from ties and fallback appointments. [These tests](../Mac/Tests/Places.md) cannot show whether someone watching recognises the reason for a visit.

@@ -90,7 +90,12 @@ final class VillageRuntime {
         let store = try VillageStore(support: support)
         let saved = try store.restore(streets: streets)
         self.store = store
-        tea = decisionWorker ?? TeaWorker()
+        tea = decisionWorker ?? TeaWorker(planning: true, permitted: { [weak self] in
+            guard let self else { return false }
+            // Only a confirmed full saver lease qualifies for the shorter
+            // idle threshold. Ordinary motion while working keeps its wait.
+            return TeaWorker.Conditions.current.admits(activeSaver: self.publisher?.busy == true)
+        })
         lastSave = saved.elapsed
         agent = VillageAgent(saved, streets: streets)
         publisher = ScenePublisher(file: SceneFile(support: support), channel: channel,

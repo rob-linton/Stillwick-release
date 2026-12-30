@@ -23,9 +23,9 @@ final class SceneSignals: NSObject {
               invitation: Int? = nil, reading: AIReading? = nil) {
         let value = kind == .request ? String(streets.rawValue) : String(number)
         var token = ""
-        if kind == .performance, let reading {
-            token = ".\(reading.signal)"
-            if reading.busyMicroseconds > 0 { token += ".\(reading.busyMicroseconds)" }
+        if kind == .performance {
+            guard let value = reading?.performanceToken else { return }
+            token = ".\(value)"
         } else if kind == .ack, let invitation {
             token = ".\(invitation)"
         }

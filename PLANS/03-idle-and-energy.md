@@ -55,6 +55,10 @@ Pause display links, sprite ticks, water, smoke, particles, cloth, shader time a
 
 ## Bound every worker
 
+**Stage 14 on external power.** Use one owner with up to four concurrent CPU tasks for [local simulation](../Mac/Village/Foresight.md). Admit a scheduled decision after 120 idle seconds on the desktop or two on a confirmed full saver renewal. Keep the load, thermal, accessibility, memory and power vetoes. The prototype targets 550 ms per search and two seconds of elapsed worker time per rolling minute, shared by all residents. Record CPU time separately in tests because multiple cores can run together.
+
+### Future language model trial
+
 Admit one serial model worker only in eligible Living time after **120 seconds without input**, on external power at nominal temperature. Measure cold load separately and allow one bounded attempt per eligible session. Require fresh sustained eligibility before reloading after cancellation. Charge each prefill or decode slice from submission through completion against **1–2 seconds per rolling 60 seconds** shared across all residents. Reserve the predicted upper bound before submission, record actual time, and stop on overrun. Retain at most one still-valid partial request while eligible.
 
 Check before loading, each prefill chunk and every decode step. Keep one bounded unit outstanding. On revocation invalidate its request ID, [cancel generation](https://github.com/ml-explore/mlx-swift-lm/blob/main/skills/mlx-swift-lm/references/concurrency.md), drain off the UI thread and discard late results. On 8 GB start unloading weights and request caches immediately after safe drain. If the worker misses its qualified deadline, disable further admissions and retire only our worker. Measure submitted GPU work through completion.

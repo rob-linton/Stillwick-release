@@ -3,9 +3,16 @@ import Foundation
 /// One display value for both processes. Zero denotes a measured interval
 /// shorter than one microsecond. No sample yet is a distinct state.
 struct AIReading: Equatable, Sendable {
+    static let maxFutures = 4096
     let enabled: Bool
     let microseconds: Int?
     var busyMicroseconds = 0
+    var futures = 0
+
+    var futureCountText: String? {
+        guard enabled, microseconds != nil, futures > 0 else { return nil }
+        return futures == 1 ? "1 future" : "\(futures) futures"
+    }
 
     var busyText: String {
         switch busyMicroseconds {
@@ -25,10 +32,10 @@ struct AIReading: Equatable, Sendable {
     }
 }
 
-/// Session-only measurements of the worker's ranking pass. Keep constant
+/// Session-only measurements of the worker's ranking and planning. Keep constant
 /// space and retain no decisions, candidate data or wall-clock timestamps.
 struct AIPerformance: Equatable, Sendable {
-    static let limit: TimeInterval = 0.1
+    static let limit: TimeInterval = 0.75
     private(set) var reading: AIReading
     private(set) var count = 0
     private var total: TimeInterval = 0
@@ -47,9 +54,10 @@ struct AIPerformance: Equatable, Sendable {
         return copy
     }
 
-    mutating func record(seconds: TimeInterval) {
-        guard enabled, (0...Self.limit).contains(seconds) else { return }
+    mutating func record(seconds: TimeInterval, futures: Int = 0) {
+        guard enabled, (0...Self.limit).contains(seconds), (0...AIReading.maxFutures).contains(futures) else { return }
         reading = Self.measurement(seconds)
+        reading.futures = futures
         total += seconds
         count += 1
     }

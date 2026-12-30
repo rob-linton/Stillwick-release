@@ -1,6 +1,6 @@
 import Foundation
 
-/// Actual time inside the serial ranking calls that finished in the last
+/// Elapsed time of ranking and planning attempts that finished in the last
 /// minute, including rejected work. Retain only monotonic times and durations.
 /// A decision window can open at most once per 15 seconds of playback.
 struct AIWorkload {

@@ -38,14 +38,15 @@ enum FeedChecks {
             }
         }
         guard let snapshot else { fatalError("Missing events in replay") }
-        let (changes, measured) = checkChanges()
+        let (changes, _) = checkChanges()
         checkStrip(changes)
+        let (planned, measured) = checkPlanning()
         FeedTiming.checks()
         checkPerformance(changes.last!)
         try checkOwner()
         print("Live journal replay, hold, catch-up, persistent panel, AI timing and dismissal passed")
         if CommandLine.arguments.count == 3 {
-            try render(opening, snapshot, changes: changes, measured: measured)
+            try render(opening, snapshot, changes: planned, measured: measured)
         }
     }
 
@@ -54,10 +55,10 @@ enum FeedChecks {
         let parent = CALayer()
         let waiting = AIReading(enabled: true, microseconds: nil)
         let timing = AIReading(enabled: true, microseconds: 25, busyMicroseconds: 42)
-        for (index, work) in [0, 1, 10, 100, 1_000, 10_000, 100_000].enumerated() {
-            precondition(abs(FeedGauge.fraction(work) - CGFloat(index) / 6) < 0.0001)
+        for (index, work) in [0, 1, 10, 100, 1_000, 10_000, 100_000, 1_000_000].enumerated() {
+            precondition(abs(FeedGauge.fraction(work) - CGFloat(index) / 7) < 0.0001)
         }
-        precondition(FeedGauge.fraction(200_000) == 1)
+        precondition(FeedGauge.fraction(2_000_000) == 1)
         for (w, h) in [(1728, 1117), (3440, 1440), (1024, 768), (1080, 1920), (640, 1280)] {
             let bounds = CGRect(x: 19, y: 30, width: w, height: h)
             parent.bounds = bounds
