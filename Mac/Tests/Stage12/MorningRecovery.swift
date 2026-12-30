@@ -51,7 +51,15 @@ extension MorningTests {
                 port.letters.append(waiting)
                 port.fly(air.start + 1800, line: state.lineage, town: state.neighbourhood, allowDeparture: false)
                 precondition(port.flight == nil && port.letters.last?.phase == .sorted && port.log.last?.step == .delivered)
-                port.fly(air.start + 3600, line: state.lineage, town: state.neighbourhood, allowDeparture: true)
+                // A project may now push the first departure to the last
+                // daylight slot. A released bag still waits for flying hours.
+                var next = air.start + 3600
+                while !(7...18).contains(VillageDate(ticks: next).hour) {
+                    port.fly(next, line: state.lineage, town: state.neighbourhood, allowDeparture: true)
+                    precondition(port.flight == nil && port.letters.last?.phase == .sorted)
+                    next += NeighbourShift.duration
+                }
+                port.fly(next, line: state.lineage, town: state.neighbourhood, allowDeparture: true)
                 precondition(port.flight?.letter == waiting.id)
 
                 // Reject false flight records, a redirected parcel, and a

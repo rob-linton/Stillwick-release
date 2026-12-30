@@ -11,6 +11,7 @@ struct FamilyAppearance: Equatable {
     let occasion: FamilyOccasion
     let people: [Villager]
     var story: StoryKind? = nil
+    var place: PlaceCall? = nil
     var post: PostAction? = nil
     var ambition: AmbitionKind? = nil
 }
@@ -33,7 +34,7 @@ extension VillageState {
         let start = elapsed / NeighbourShift.duration * NeighbourShift.duration
         return [FamilyAppearance(panel: call.street.panel, start: start, end: start + NeighbourShift.duration,
                                  occasion: call.occasion, people: call.cast.compactMap(lineage.person),
-                                 story: stories.current?.kind, post: post.call?.action,
+                                 story: stories.current?.kind, place: places.call, post: post.call?.action,
                                  ambition: post.call?.goal.flatMap { target in post.goals.first { $0.id == target }?.kind })]
     }
 }

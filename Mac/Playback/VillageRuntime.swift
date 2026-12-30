@@ -4,7 +4,7 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage12.scene"
+    static let channel = "com.rob-linton.stillwick.stage13.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
@@ -23,6 +23,9 @@ final class VillageRuntime {
     private(set) var waiting = false
     var changed: (() -> Void)?
     var suspend: (() -> Void)?
+    // Only the open Live page listens. Do not take a second simulation
+    // sample, reload the archive or publish the whole state to a view.
+    var liveJournal: (([Bulletin], Int) -> Void)?
     var state: VillageState { agent.state }
     var archive: VillageStore.Archive? { store?.archive }
     var reserved: Bool { publisher?.busy == true || failure != nil }
@@ -96,6 +99,7 @@ final class VillageRuntime {
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
             let date = self.state.date, society = self.state.neighbourhood.society
+            if let place = self.state.places.pending { return place.signal }
             if let goal = self.state.post.pending { return goal.signal }
             if let social = self.state.stories.pending { return social.signal }
             if date.hour == HelpRequest.hour, let plan = society.help, plan.day == date.day {
@@ -183,7 +187,12 @@ final class VillageRuntime {
     func sample(_ now: Double, pausing: Bool = false) {
         guard agent.clock.living else { return }
         let revision = state.neighbourhood.revision
+        let stamp = liveJournal == nil ? nil : state.bulletins.last?.tick
+        let day = state.lineage.day
         let events = agent.update(now, pausing: pausing)
+        if let liveJournal, stamp != state.bulletins.last?.tick || day != state.lineage.day {
+            liveJournal(state.bulletins, state.lineage.day)
+        }
         if pausing { tea?.stop() }
         let chosen = localInvitations && !pausing && state.elapsed > lastSave && tea?.sample(&agent, now: now) == true
         guard let store, state.elapsed > lastSave,
