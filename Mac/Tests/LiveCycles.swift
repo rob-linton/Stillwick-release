@@ -84,7 +84,14 @@ extension LivePlayback {
             if advancing == 2 { return true }
             try await Task.sleep(for: .milliseconds(50))
         }
-        throw Failure("Cycle startup failed. Check input, panel roles and queue progress.")
+        let summary = views.map { view in
+            let layer = view.video, player = layer.player
+            let name = (player?.currentItem?.asset as? AVURLAsset)?.url.lastPathComponent ?? "no asset"
+            return "\(view.panel.rawValue) \(name), time \(player?.currentTime().seconds ?? -1), " +
+                "rate \(player?.rate ?? -1), display \(layer.isReadyForDisplay), " +
+                "covers \(layer.frame.contains(view.saver.bounds)), ready \(view.ready())"
+        }
+        throw Failure("Cycle startup failed. " + summary.joined(separator: " / "))
     }
 
     static func testCycles() async throws {

@@ -50,7 +50,7 @@ Keep the menu app open for saved progress, even if **Show Desktop Background** i
 
 The full saver shows one introduction in the upper left. It follows the leftmost street if the displays change sides. The desktop and System Settings thumbnails stay clear. [ScrollText](Mac/Tools/ScrollText.swift) holds the words, [PackScroll](Mac/Tools/PackScroll.swift) typesets them on the [paper](Mac/Resources/ScrollPaper.png) during the build and [VillageScroll](Mac/Saver/VillageScroll.swift) places the image above the changing light. The scroll adds no timer, network request or model call.
 
-Review the wording as the village logic evolves. Explain what the current experiment explores in everyday language. The local model can compare possible guests and evening visits. Families, ageing and succession follow village rules. Keep the distinction clear as the experiment evolves.
+Review the wording as the village logic evolves. Explain what the current experiment explores in everyday language. The local models can compare possible offers of bread, guests and evening visits. Families, ageing, succession and the movement of goods follow village rules.
 
 After building, preview the scroll over the two possible leftmost streets without starting a screen saver. The dimensions are display points rendered at one pixel per point.
 

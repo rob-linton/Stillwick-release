@@ -93,6 +93,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 10** connects [the village trades](Mac/Village/Trade.md). The companion adds a repair history and records [the baker’s midday choice](Mac/Village/Help.md). The two hosts share one clock and the same decisions. Run `bash Mac/review-economy.sh` after building to follow [the first repair](Mac/Tests/Economy.md).
+
 **Stage 09** brings [four seasons](Mac/Village/Seasons.md) to all three streets. The [Village Journal](Mac/App/Journal.md) records family milestones, four seasons of trade and the memories still available to the tea keeper. The [art and sound notes](Motion/seasons/README.md) explain how the leaves turn and the night mix changes. The [local verification record](Mac/Tests/Seasons.md) covers replays, the journal and a two-display hot-corner restart. Long installed sessions and energy use on the baseline Air remain open.
 
 **Stage 08** adds a [family register and calendar](Mac/Village/Generations/README.md). A resident can change households, learn a trade and succeed a retiring baker. At this stage, seasons advanced the calendar while the painted streets kept the same light. The [test record](Mac/Tests/Generations.md#scope) lists the remaining hardware and energy checks.
