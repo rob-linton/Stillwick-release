@@ -10,9 +10,10 @@ for name in Stillwick.app Stillwick.saver; do
     done
     for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
         Motion/seasons/plates/Season-{Skygarden,West,East}-{spring,summer,autumn,winter}.png \
-        Motion/seasons/Night{Crickets,Cicadas,Water}.wav \
+        Motion/seasons/Night{Crickets,Cicadas,Water}.wav Motion/foley/PostOffice.wav \
         Motion/families/Neck.json \
         Motion/cart/{Family-mender,Cart}.{json,png} \
+        Motion/post/Family-post-*.{json,png} \
         Motion/stories/Hall.png Motion/stories/Family-story-*.{json,png} \
         Motion/production/Family-{sower,reaper,miller,tailor,embroiderer,apron,joiner}.{json,png} \
         Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png} \
@@ -157,4 +158,25 @@ for suite in Domestic StoryVisual Passenger; do
     else
         "$tmp/$suite" "$PWD/Build/Stillwick.app"
     fi
+done
+
+# Stage 12. Use only a standalone Stage 11 SQLite backup for the optional
+# year-long upgrade replay. The writer runs against a new temporary copy.
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage12/Morning*.swift -o "$tmp/morning"
+"$tmp/morning"
+if [[ -n "${STILLWICK_STAGE11_SNAPSHOT:-}" ]]; then
+    "$tmp/morning" "$STILLWICK_STAGE11_SNAPSHOT"
+fi
+"${swift[@]}" -O "${engine[@]}" Mac/Shared/PostAmbience.swift Mac/Playback/Night*.swift \
+    Mac/Tests/Stage12/{PostShots,Foley*}.swift -o "$tmp/foley"
+"$tmp/foley" "$PWD/Motion/foley"
+"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift \
+    Mac/Transport/VillageStore.swift Mac/App/Journal*.swift Mac/Tests/Stage12/Journal*.swift -o "$tmp/post-office"
+"$tmp/post-office"
+for suite in PostVisual Sky; do
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+        Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage12/PostShots.swift Mac/Tests/Stage12/"$suite"*.swift -o "$tmp/$suite"
+    if [[ "$suite" == Sky ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
 done
