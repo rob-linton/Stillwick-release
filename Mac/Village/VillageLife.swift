@@ -39,7 +39,7 @@ struct VillageLife: Codable, Equatable {
         if one == .child && two == .baker { lineage.lesson(a.id, from: b.id) }
     }
 
-    mutating func meet(_ bookings: [Booking], smithPresent: Bool) {
+    mutating func meet(_ bookings: [Booking], smithPresent: Bool, story: StoryKind? = nil) {
         for booking in bookings where !booking.waiting {
             let call = booking.call
             if let host = call.host {
@@ -51,16 +51,30 @@ struct VillageLife: Codable, Equatable {
             }
         }
         guard let appointment, let first = appointment.cast.first else { return }
+        // A missed greeting is no new friendly encounter. At a harvest
+        // table only the first guest actually received the host's food.
+        if story == .rivalry { return }
         for other in appointment.cast.dropFirst() {
-            lineage.meet(first, other, helped: appointment.occasion == .help ? other : nil)
+            let care = appointment.occasion == .help || story == .comfort ||
+                (story == .feast && other == appointment.cast[1])
+            lineage.meet(first, other, helped: care ? other : nil)
             if appointment.occasion == .lesson { lineage.lesson(first, from: other) }
         }
     }
 
-    func valid(_ town: Neighbourhood, at date: VillageDate) -> Bool {
+    mutating func followThrough(_ goal: Ambition) {
+        switch goal.kind {
+        case .learn: lineage.lesson(goal.owner, from: goal.partner)
+        case .teach: lineage.meet(goal.owner, goal.partner, helped: goal.partner)
+        case .care: lineage.meet(goal.owner, goal.partner, helped: goal.partner)
+        default: lineage.meet(goal.owner, goal.partner, helped: goal.owner)
+        }
+    }
+
+    func valid(_ town: Neighbourhood, at date: VillageDate, priorShift: Bool = false) -> Bool {
         guard (1...date.day).contains(starting), lineage.valid,
               (date.day - starting...(date.day - starting) * 90).contains(lineage.day),
-              town.closed == closures, town.leave == leave(at: date.hour),
+              town.closed == closures, town.leave == (priorShift && date.hour == 18 ? nil : leave(at: date.hour, continuing: true)),
               recent.count == min(lineage.lastEvent, 32),
               shown.count <= 16, Set(shown).count == shown.count,
               shown.allSatisfy({ id in lineage.events.contains { $0.id == id } }) else { return false }
@@ -80,7 +94,8 @@ struct VillageLife: Codable, Equatable {
         }
         switch call.occasion {
         case .work: guard call.cast.count == 1 else { return false }
-        case .visit, .lesson, .help, .stroll: guard call.cast.count == 2 else { return false }
+        case .visit: guard (2...4).contains(call.cast.count) else { return false }
+        case .lesson, .help, .stroll: guard call.cast.count == 2 else { return false }
         case .wedding:
             guard call.milestone != nil, call.cast.count == 4,
                   lineage.person(call.cast[0])?.partner == call.cast[1] else { return false }

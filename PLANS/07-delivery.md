@@ -2,6 +2,18 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 13 engineering checkpoint
+
+Use [the migration and replay checks](../Mac/Tests/Places.md) on a copy of the prior register. Verify the handoff, project settlement, subscriptions, project sounds, recovery and resting layers. Record the difference between offscreen checks and an installed session on physical displays.
+
+## Stage 12 engineering checkpoint
+
+[The Morning Post checks](../Mac/Tests/MorningPost.md) cover daily decisions, old saves, interruptions, display changes, people and cargo, journal links and event sounds. Test the installed pair separately, including hot-corner starts with the desktop running. A test host cannot certify loginwindow behaviour or the 8 GB Air power target.
+
+## Stage 11 engineering checkpoint
+
+Trace one return and one onward gift [from the register to the street](../Mac/Tests/Stories.md). Check each household balance, inheritance and meal across both calendars and older saves. Verify gestures, a rejoined parcel, an airship and a household at the window. Compare the same decision with its prior gift feature masked. Keep recognition by viewers, long installed trials and physical power measurements open.
+
 ## Stage 10 engineering checkpoint
 
 Trace [one failed delivery](../Mac/Tests/Economy.md) through a stock reservation, a missed purchase, the forge, the fitting and a later delivery. Compare the same midday choice with one memory changed. Check the journal before and after a commit, an upgrade with outstanding orders, a pause during the repair and repeated display handoffs. Keep installed-host, baseline power and viewer recognition trials open.

@@ -1,4 +1,16 @@
-# Stage 10 · A living economy
+# Stage 13 · A village that remembers
+
+[Places](Places.md) explains community projects, care, memories and the morning walk. The [Live journal](../App/Journal.md) receives the twelve most recent entries. Format 8 reads the existing register and post, and records new projects from the first daylight shift after upgrade. See the [checks](../Tests/Places.md).
+
+## Stage 12 · The Morning Post
+
+Follow [morning plans and deliveries](MorningPost.md) across watched days. [The postal service](../Scenes/Postal.md) uses the existing village clock and reports its journey to the [journal](../App/Journal.md). Format 7 starts with empty mail and retains old balances and bookings. See the [upgrade and replay checks](../Tests/MorningPost.md).
+
+## Stage 11 · A village of stories
+
+Follow a [gift through three streets](Stories.md). [Household credits and provisions](Households.md) follow real families through changes of home and trade. Check the [journal](../App/Journal.md) against the [saved meetings](../Tests/Stories.md). Format 6 adds these records at the upgrade tick and keeps the existing market and family register.
+
+## Stage 10 · A living economy
 
 Follow [one delayed order](Trade.md) and [one offer of bread](Help.md). The [market ledger](../App/Journal.md) connects events by repair number. The [checks](../Tests/Economy.md) cover supply, memory, playback, recovery and the upgrade to schema 5.
 

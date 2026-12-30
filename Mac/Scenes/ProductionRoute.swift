@@ -14,6 +14,9 @@ extension ProductionShift {
     }
 
     static func clips(_ name: String) -> Set<String> {
+        if name.hasPrefix("Family-place-") { return PlaceWorkerPage.clips(name) }
+        if name.hasPrefix("Family-post-") { return PostPage.clips(name) }
+        if name.hasPrefix("Family-story-") { return FamilyPage.storyClips }
         switch name {
         case "Family-sower", "Family-reaper", "Family-miller", "Family-tailor", "Family-embroiderer",
              "Family-apron", "Family-joiner":

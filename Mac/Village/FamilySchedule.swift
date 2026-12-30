@@ -14,9 +14,12 @@ extension VillageLife {
 
     /// Reserve a common hour before anyone sets out for work. A market
     /// sale that cannot happen must never take coins or hold stock.
-    func leave(at hour: Int) -> [Neighbour]? {
+    func leave(at hour: Int, continuing: Bool = false) -> [Neighbour]? {
         guard !lineage.events.isEmpty,
-              let event = lineage.events.first(where: { Self.gatherings[$0.kind] == hour }) else { return nil }
+              let event = lineage.events.first(where: {
+                  Self.gatherings[$0.kind] == hour || (hour == 18 && $0.kind == .lesson &&
+                      (!shown.contains($0.id) || (continuing && appointment?.milestone == $0.id)))
+              }) else { return nil }
         let invited = [event.subject] + [event.other].compactMap { $0 } + event.witnesses
         let away = invited.compactMap { id in
             lineage.person(id)?.trade.flatMap { Neighbour(rawValue: $0.rawValue) }
@@ -101,7 +104,9 @@ extension VillageLife {
         let priority: [LifeKind] = [.funeral, .wedding, .birth, .adoption, .succession,
                                    .retirement, .courtship, .inheritance, .arrival, .lesson]
         guard !lineage.events.isEmpty else { return nil }
-        let reserved = priority.filter { Self.gatherings[$0] == hour }
+        // If the baker and pupil have had no earlier opening, protect
+        // the last daylight hour without cancelling morning deliveries.
+        let reserved = hour == 18 ? [.lesson] : priority.filter { Self.gatherings[$0] == hour }
         for kind in reserved + priority {
             if let reserved = Self.gatherings[kind], reserved > hour { continue }
             for event in lineage.events where event.kind == kind && !shown.contains(event.id) {

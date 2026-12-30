@@ -1,50 +1,54 @@
 import SwiftUI
 
-enum JournalTab: String, CaseIterable {
-    case chronicle = "Chronicle", families = "Families", trade = "Market", research = "Field Notes"
-
-    var icon: String {
-        switch self {
-        case .chronicle: return "book"
-        case .families: return "person.2"
-        case .trade: return "basket"
-        case .research: return "magnifyingglass"
-        }
-    }
-}
-
 struct JournalView: View {
     let book: JournalBook
     let panorama: CGImage?
     let aiEnabled: Bool
     let refresh: () -> Void
+    var connect: JournalConnection = { _ in }
     var bundle: Bundle = .main
     @State var tab: JournalTab = .chronicle
-    @State private var selection: Int?
+    @State var selection: Int?
+    @State var filter = JournalFilter.all
+    @State var chapter = JournalChapter.home
+    @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
-    private var day: Int { book.state.lineage.day }
+    @State private var encounter: Int?
+    @State private var liveDay: Int?
+    @State private var livePicture: CGImage?
+    private var day: Int { (tab == .live ? liveDay : nil) ?? book.state.lineage.day }
+    private var season: VillageSeason { VillageSeason(day: day) }
 
     var body: some View {
         VStack(spacing: 0) {
             masthead
-            navigation
+            JournalNavigation(tab: $tab, refresh: refresh)
             JournalRule()
             if !book.complete {
-                Text("The archive is unavailable. Showing current residents and recent milestones only.")
+                Text("The archive is unavailable. Showing current residents and recent events only.")
                     .font(.callout).padding(8).foregroundStyle(JournalInk.lacquer)
             }
             switch tab {
+            case .live:
+                JournalLivePage(book: book, connect: connect, day: $liveDay)
+            case .places:
+                JournalPlacesPage(book: book)
             case .chronicle:
-                JournalChronicle(book: book, quarter: $quarter) { id in
+                JournalChronicle(book: book, quarter: $quarter, filter: $filter, inspect: inspect) { id in
                     selection = id
+                    chapter = .home
                     tab = .families
                 }
             case .families:
-                JournalFamilies(book: book, selection: $selection, bundle: bundle)
+                JournalFamilies(book: book, selection: $selection, bundle: bundle, chapter: $chapter,
+                                inspect: inspect, follow: follow)
+            case .stories, .ambitions, .post:
+                JournalMorningPost(book: book, tab: tab, panorama: panorama, bundle: bundle,
+                                   bookmark: $bookmark, follow: follow)
             case .trade:
                 JournalMarket(book: book)
             case .research:
-                JournalResearch(book: book, aiEnabled: aiEnabled)
+                JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -54,10 +58,23 @@ struct JournalView: View {
         .environment(\.colorScheme, .light)
     }
 
+    private func follow(_ destination: JournalDestination) {
+        if case .resident(let id) = destination {
+            selection = id
+            chapter = .home
+        }
+        tab = bookmark.follow(destination)
+    }
+
+    private func inspect(_ id: Int) {
+        encounter = id
+        tab = .research
+    }
+
     private var masthead: some View {
         ZStack(alignment: .leading) {
             JournalInk.indigo
-            if let panorama {
+            if let panorama = (season == book.state.season ? nil : livePicture) ?? panorama {
                 GeometryReader { box in
                     Image(decorative: panorama, scale: 1)
                         .resizable().scaledToFill()
@@ -75,7 +92,7 @@ struct JournalView: View {
                 HStack(spacing: 10) {
                     JournalLabel("Stillwick", JournalInk.silk)
                     Rectangle().fill(JournalInk.gold).frame(width: 42, height: 1)
-                    Image(systemName: book.state.season.emblem)
+                    Image(systemName: season.emblem)
                         .font(.system(size: 14, weight: .medium)).foregroundStyle(JournalInk.silk)
                 }
                 Text("Village Journal").font(.custom("Baskerville-SemiBoldItalic", size: 47))
@@ -84,26 +101,13 @@ struct JournalView: View {
             }.padding(.leading, 32)
         }.frame(height: 158).clipped().overlay(alignment: .bottom) {
             Rectangle().fill(JournalInk.gold).frame(height: 2)
+        }.task(id: season) {
+            guard season != book.state.season else { livePicture = nil; return }
+            let art = await Task.detached(priority: .utility) { [season, bundle] in
+                JournalArt.panorama(season, bundle: bundle)
+            }.value
+            if !Task.isCancelled { livePicture = art }
         }
     }
 
-    private var navigation: some View {
-        HStack(spacing: 28) {
-            ForEach(JournalTab.allCases, id: \.self) { item in
-                Button { tab = item } label: {
-                    Label(item.rawValue, systemImage: item.icon).font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(tab == item ? JournalInk.lacquer : JournalInk.indigo)
-                        .frame(height: 50).contentShape(Rectangle())
-                        .overlay(alignment: .bottom) {
-                            if tab == item { Rectangle().fill(JournalInk.lacquer).frame(height: 3) }
-                        }
-                }.buttonStyle(.plain).accessibilityAddTraits(tab == item ? .isSelected : [])
-            }
-            Spacer()
-            Button(action: refresh) {
-                Label("Refresh", systemImage: "arrow.clockwise").font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(JournalInk.pine).padding(.vertical, 6)
-            }.buttonStyle(.plain).keyboardShortcut("r").help("Read the village again. This page stays still until refreshed.")
-        }.padding(.horizontal, 30).background(JournalInk.paper)
-    }
 }

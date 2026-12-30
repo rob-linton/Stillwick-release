@@ -640,3 +640,13 @@ The next launch at 11:06 AEDT restored that exact tick, job and stock. The two s
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.
+
+## Panel batching regression · 30 December 2026
+
+macOS can start or withdraw saver windows in separate callbacks. The first change starts a 120 ms [batch](../Playback/PanelBatch.swift). Additional changes share that deadline. Losing the final display invalidates the pending timer.
+
+Two hosted runs failed at different assertions in [the panel test](Stage05/PanelBatchTests.swift). Stage 05 (original workflow run 52643060821, private) expected the first batch to remain pending. Stage 06 (original workflow run 52676139192, private) observed an unexpected sequence of requested streets. The original test asked the run loop for 36 ms and 24 ms windows inside the batch. On a busy host, the run loop can return after the deadline. That provides a plausible explanation for both failures. The original test passed locally.
+
+The ordering test now captures real Foundation timers and fires them after the simulated window callbacks. It checks 100 cancelled starts, both orders of arrival, a shared first deadline, a withdrawn panel and the exact sequence of two market-plus-east requests followed by market alone. The reader, publisher, file handoff, acknowledgement and desktop notifications still run normally. A separate test exercises normal delivery through the main run loop. The production delay and run-loop mode are unchanged.
+
+Run `bash Mac/test.sh` after `bash Mac/build.sh` to include both checks. The focused panel executable also runs independently of any installed app. These checks cover callback order and local transport. Test actual display changes and saver dismissal separately in the installed host. They establish no battery or device support claims.

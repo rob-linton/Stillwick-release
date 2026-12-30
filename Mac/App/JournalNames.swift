@@ -51,13 +51,22 @@ extension JournalBook {
 
     func links(_ person: Villager) -> [(label: String, id: Int)] {
         var result: [(String,Int)] = []
-        if let partner = person.partner, state.lineage.person(person.id) != nil { result.append(("Partner",partner)) }
-        if let guardian = person.guardian, state.lineage.person(person.id) != nil { result.append(("Guardian",guardian)) }
+        let current = state.lineage.person(person.id)
+        if let partner = current?.partner { result.append(("Partner", partner)) }
+        for wedding in entries where wedding.kind == .wedding && (wedding.subject == person.id || wedding.other == person.id) {
+            let spouse = wedding.subject == person.id ? wedding.other : wedding.subject
+            if let spouse, spouse != current?.partner { result.append(("Former partner", spouse)) }
+        }
+        if let guardian = current?.guardian, !person.parents.contains(guardian) {
+            result.append(("Guardian", guardian))
+        }
         result += person.parents.map { ("Parent",$0) }
         result += person.grandparents.map { ("Grandparent",$0) }
         result += person.greatGrandparents.map { ("Great-grandparent",$0) }
         result += children(of: person.id).map { ("Child",$0.id) }
-        let mentor = state.lineage.person(person.id)?.mentor
+        let younger = people.values.filter { $0.grandparents.contains(person.id) }.sorted { $0.id < $1.id }
+        result += younger.map { ("Grandchild", $0.id) }
+        let mentor = current?.mentor
         if let mentor { result.append(("Mentor",mentor)) }
         var teachers = Set<Int>()
         for event in entries where event.kind == .lesson && event.subject == person.id {

@@ -124,6 +124,12 @@ extension LivePlayback {
         var completed = 0, interrupted = 0
         while completed < 100 {
             guard interrupted < 40 else { throw Failure("Too much input for a continuous playback check") }
+            // Wait with the players detached while someone is typing.
+            // Repeated cold starts here would measure discarded work.
+            while InputAge.seconds < 2 {
+                guard CACurrentMediaTime() - start < 600 else { throw Failure("No quiet window for the next launch") }
+                try await Task.sleep(for: .seconds(1))
+            }
             let cycle = completed + 1
             let attempt = ProcessInfo.processInfo.systemUptime
             preview.start()

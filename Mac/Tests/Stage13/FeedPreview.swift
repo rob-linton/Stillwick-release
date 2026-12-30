@@ -1,0 +1,100 @@
+import SwiftUI
+import ImageIO
+
+/// Draw the real views in memory, with replayed local events and poster
+/// art from the supplied saver bundle. No desktop, owner, or saver host.
+extension FeedChecks {
+    static func render(_ empty: JournalBook, _ snapshot: JournalBook) throws {
+        let bundle = Bundle(path: CommandLine.arguments[1])!
+        let output = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        NSApplication.shared.setActivationPolicy(.prohibited)
+
+        func save(_ image: CGImage, _ file: String) {
+            let url = output.appendingPathComponent(file + ".png")
+            let writer = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil)!
+            CGImageDestinationAddImage(writer, image, nil)
+            precondition(CGImageDestinationFinalize(writer))
+        }
+
+        func journal(_ book: JournalBook, _ title: String, tab: JournalTab = .live, small: Bool = false) {
+            autoreleasepool {
+                let picture = JournalArt.panorama(book.state.season, bundle: bundle)!
+                var receiver: JournalReaderUpdate?
+                let page = JournalView(book: book, panorama: picture, aiEnabled: true, refresh: {},
+                                       connect: { receiver = $0 },
+                                       bundle: bundle, tab: tab)
+                let host = NSHostingView(rootView: page)
+                host.sizingOptions = []
+                let rect = NSRect(x: 0, y: 0, width: small ? 820 : 976, height: small ? 560 : 708)
+                let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.contentView = host
+                window.displayIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+                @MainActor func capture(_ title: String) {
+                    host.layoutSubtreeIfNeeded()
+                    let pixels = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+                    host.cacheDisplay(in: host.bounds, to: pixels)
+                    save(pixels.cgImage!, title)
+                }
+                capture(title)
+                if tab == .places { precondition(receiver == nil) }
+                if tab == .live && book.state.bulletins.isEmpty {
+                    precondition(receiver != nil, "Live page missing subscription")
+                    receiver?(snapshot.state.bulletins, snapshot.state.lineage.day)
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.7))
+                    capture("CatchUp")
+                }
+                receiver = nil
+                window.close()
+            }
+        }
+
+        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int) {
+            let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
+            let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
+            let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
+            let canvas = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                   space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                   bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+            let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+            let scale = max(bounds.width / CGFloat(image.width), bounds.height / CGFloat(image.height))
+            let w = CGFloat(image.width) * scale, h = CGFloat(image.height) * scale
+            canvas.interpolationQuality = .high
+            canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
+            canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
+            let entry = snapshot.state.bulletins.last!
+            canvas.draw(FeedDrawing.image(entry)!, in: FeedLayer.frame(in: bounds)!)
+            save(canvas.makeImage()!, panel.rawValue + String(width))
+        }
+        journal(empty, "Before", small: true)
+        journal(snapshot, "Live")
+        journal(snapshot, "Compact", small: true)
+        let places = try builtPlaces(empty.state)
+        journal(places, "Places", tab: .places)
+        journal(places, "PlacesCompact", tab: .places, small: true)
+        saver(.market, 1470, 956)
+        saver(.west, 3440, 1440)
+    }
+
+    private static func builtPlaces(_ opening: VillageState) throws -> JournalBook {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let streets = District(StreetPanel.allCases)
+        try VillageLedger(directory: directory).commit(opening, events: [])
+        let writer = try VillageStore(support: directory)
+        var town = try writer.restore(streets: streets)
+        for _ in 0..<40 {
+            let receipts = town.advance(48 * NeighbourShift.midpoint, streets: streets)
+            writer.save(town, receipts) { preconditionFailure("Places preview could not save") }
+            writer.flush()
+            let sites = town.places.sites
+            if sites.count >= 6, let bench = sites.first, bench.visits >= 2, bench.repairs >= 2,
+               town.places.lastVisit?.site == bench.id { break }
+        }
+        let book = JournalBook(town, archive: writer.archive)
+        precondition(book.complete && town.places.sites.first?.built == true)
+        return book
+    }
+}

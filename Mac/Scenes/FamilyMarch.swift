@@ -12,10 +12,29 @@ struct FamilyMarch {
     let travel: Int
 
     init(_ scene: FamilyAppearance, day: Int, avoiding occupied: Set<NeighbourSite>) {
-        let road = Self.road(scene.panel, occupied)
         self.scene = scene
-        lane = road
         let pages = scene.costumes(on: day)
+        if let place = scene.place {
+            lane = PlaceSite.lane(place.kind, scene.panel)
+            let route = PlaceWorkerWalk(place, lane: lane, scene: scene, pages: pages, day: day)
+            tracks = route.tracks
+            travel = route.travel
+            return
+        }
+        let road = scene.post == .feed ? PostWalk.bank(scene.panel, occupied) : Self.road(scene.panel, occupied)
+        lane = road
+        if let action = scene.post, action != .visit {
+            let route = PostWalk(scene, lane: road, pages: pages, day: day)
+            tracks = route.tracks
+            travel = route.travel
+            return
+        }
+        if let kind = scene.post == .visit ? StoryKind.share : scene.story {
+            let route = StoryWalk(kind, lane: road, people: scene.people, pages: pages, day: day)
+            tracks = route.tracks
+            travel = route.travel
+            return
+        }
         let center = road.counter
         let goodbye = scene.occasion == .funeral
         let order = CGFloat((pages.count-1)/2) * 0.48 + (goodbye ? 0.46 : 0.23)

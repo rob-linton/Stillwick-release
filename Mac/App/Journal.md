@@ -1,14 +1,64 @@
 # Village Journal
 
-Open **Village Journal…** from the companion's leaf menu. A snapshot of the owner's village stays open until you refresh or close it. Browsing does not advance the clock, start a player, ask the local model another question or update a resident’s memory.
+Open **Village Journal…** from the companion’s leaf menu. **Live** follows the running village. The other pages stay still until you refresh or close the journal. Browsing never advances the clock, starts a player, calls the local model or changes a resident’s memory.
 
-- **Chronicle** shows family milestones, including earlier entries in the saved register. Choose a year and season. The four latest recorded quarters include actual fruit picked and delivered, fish landed and loaves given. Earlier quarters can still show family events. Stage 08 had no seasonal totals, so an upgrade can begin partway through a quarter.
-- **Families** lets you search by name, follow relatives and teachers, and read the events involving a resident. Earlier arrivals remain searchable when their register is available. Names link the two views.
+## Watch the village
+
+Choose **Live** to follow the last twelve recorded events in order. The newest line sits at the foot of the page in indigo. Each entry gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
+
+Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current twelve. The running village can replace older entries while you read.
+
+The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/VillageRuntime.swift) only while visible. It receives the recent entries and family date when you return, then changes as they arrive. A paused village stays still. The [full saver](../Saver/Feed.md) can show one short entry at a time. The desktop stays clear.
+
+## Follow a place
+
+Choose **Places** and select a landmark by name and street. The illustration uses the saved state, season and clock. **Projects** shows progress, the initial contributors, the latest parcel if one was used, and any remaining materials. **Legacy** follows the keeper, previous keeper and surviving memories. Each [entry](JournalPlaceEntry.swift) reads the same snapshot as the other reference pages. Use **Refresh** to bring them up to date.
+
+## Follow the morning post
+
+Choose **Stories** and open a plan. Pick a person from **All residents** to see just the plans they made or helped with. **Families** links back to the same stories. Each [timeline](JournalStoryPage.swift) follows one plan from its first surviving entry. Steps at the same time appear together. Select a letter or parcel to follow it across the streets.
+
+**Post Office** shows who sent each item, who should receive it and how far it got. The [envelope](JournalEnvelope.swift) carries the writing or packing date. The stamp uses the current season’s picture. The [route](../Village/MailDispatch.swift) appears at takeoff. Delivery and opening are separate entries. Links between letters require a [recorded reply](JournalPostFacts.swift) with the same plan and reversed correspondents. The journal keeps no invented dialogue.
+
+**Ambitions** puts open plans first. The [account](JournalAmbitionPage.swift) shows the quoted price until the visit settles the purchase. A family with enough saved when they write can still need that money for a meal later. Delays count recorded overnight deferrals. The log cannot explain every wait. **Field Notes** links to the latest plan. Its source describes the [morning choice](../Village/MorningPlans.swift) alone. Rules handle the post and visits.
+
+The village keeps ten plans, including up to three underway, with their letters and replies. The [post log](../Village/PostOffice.swift) holds up to 60 steps shared across all ten. The journal flags missing beginnings. When an old plan leaves, its letters leave too. A [bookmark](JournalPostLinks.swift) for a missing entry leads to a notice and a way back to recent entries.
+
+## Follow a favour
+
+Choose **Chronicle → Favours**. Pick an entry with a return gift or a gift passed on to a third neighbour. The prose links the two dates only when the earlier transfer survives in the record. Select **On-device model** or **Village rules** beside the entry to open its [Field Notes](JournalChoice.swift). A longer sequence appears in gift order, with the giver, recipient and source of each choice. A visit between the same two residents is insufficient evidence of a link.
+
+- **Chronicle** interleaves family milestones with the [32 most recent completed encounters](../Village/VillageStories.swift). Browse all years or choose a year and season. **Gatherings** includes arrivals by airship. A harvest feast also appears under **Favours** because the host shared one portion with the first guest. The four latest recorded quarters include fruit picked and delivered, fish landed and loaves given. Earlier quarters can still show family events.
+- **Families** lets you find someone by name or follow links from the chronicle. **Household** shows who shares a home, its balance and pantry, income and spending since midnight, relatives and teachers. The 12 most recent household transfers supply the individual’s list of exchanges. These credits circulate separately from the market tills. **Company** shows the resident’s three strongest surviving ties, their own market memories and recent encounters. **Life & work** includes public milestones and a filter for lessons, succession and retirement.
 - **Market** shows grain at the field and mill, sacks ready to travel, flour at the bakery and loaves on the counter. Choose **Recent work** for the last 36 entries or a repair number to follow the recorded steps in order. The [repair log](../Village/RepairLog.swift) keeps 64 linked entries in total. The oldest repair can be incomplete. The running village saves at short intervals. A tool advancing more than 36 market events between commits can lose older details.
-- **Field Notes** shows [the baker’s midday choice](JournalHelp.swift), the latest recorded tea choice, how it was chosen and which cited memories the keeper still has. Compare neighbours’ own accounts. The local ranker scores eligible guests and can compare evening visits. Its inputs do not establish why one input mattered. A different, authored rule controls [winter gifts](../Village/Seasons.md).
+- **Field Notes** shows each recent encounter, [the baker’s midday choice](JournalHelp.swift), the latest recorded tea choice and surviving eyewitness memories. The source describes how the village selected an action. Model inputs alone cannot establish which input changed the decision. A separate rule controls [winter gifts](../Village/Seasons.md).
 
-## Data and presentation
+## What the records mean
 
-[JournalWindow](JournalWindow.swift) takes a snapshot from the companion and asks a cancellable task to gather history and prepare the seasonal picture. [JournalArchive](JournalArchive.swift) uses the [owner’s storage queue](../Transport/VillageStore.swift) for at most 64 records per page. Decoding happens after the queue is released. There is no second SQLite connection. Current residents and the recent tail of events take precedence over the archive. A missing, invalid or unrelated archive leaves the current snapshot available with a warning.
+[Profiles](JournalProfiles.swift) describe sociability, generosity and curiosity from the resident’s own traits. Closest ties use that person’s affection, then distinct dates of contact. Affection can be one-sided. Only current role holders can see the corresponding market memories. A market day counts a day watched. The family date can move to another season overnight in Generations.
 
-[JournalView](JournalView.swift) connects the [chronicle](JournalChronicle.swift), [family browser](JournalFamilies.swift), [market ledger](JournalMarket.swift) and [research notes](JournalResearch.swift). [JournalArt](JournalArt.swift) draws from the installed artwork. No journal page runs inside the screensaver. See [the verification record](../Tests/Seasons.md) for the temporary register, concurrent save and offscreen window checks.
+[Stories](JournalStories.swift) use saved identities, times and street assignments. An appointment first appears when it settles. Earlier encounters may disappear when the record fills. The family register keeps older milestones and names. Archived profiles never borrow a new resident’s finances or memories. Upgrades start new records at the migration date without reconstructing earlier gifts or meals.
+
+[JournalWindow](JournalWindow.swift) takes a snapshot from the companion and asks a cancellable task to gather history and prepare the seasonal picture. [JournalArchive](JournalArchive.swift) uses the [owner’s storage queue](../Transport/VillageStore.swift) for at most 64 records per page. Decoding happens after the queue is released. There is no second SQLite connection. Current residents and recent events take precedence over the archive. A missing, invalid or unrelated archive leaves the current snapshot available with a warning.
+
+[JournalView](JournalView.swift) connects the [chronicle](JournalChronicle.swift), [family browser](JournalFamilies.swift), [market ledger](JournalMarket.swift), [morning post](JournalMorningPost.swift) and [research notes](JournalResearch.swift). [JournalArt](JournalArt.swift) uses the bundled artwork. No journal page runs inside the screensaver.
+
+## Check the pages
+
+On Apple silicon, after building the companion, run the [post replay](../Tests/Stage12/JournalChecks.swift) from the repository root. Over 64 watched days it uses direct rankings on eligible even days and ordinary rules otherwise. It checks [links and attribution](../Tests/Stage12/JournalLinks.swift), in-flight mail, payments, expiry and reopening the register. This comparison bypasses physical idle admission. It does not measure installed energy use.
+
+```sh
+d=Build/Stage12/Journal
+mkdir -p "$d"
+xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 \
+    -whole-module-optimization -parse-as-library -Onone \
+    Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+    Mac/Playback/TeaWorker.swift Mac/Transport/VillageStore.swift \
+    Mac/App/Journal*.swift Mac/Tests/Stage12/Journal*.swift -o "$d/Check"
+"$d/Check" "$PWD/Build/Stillwick.app" "$PWD/$d/Proof"
+```
+
+Review the PNGs in `Build/Stage12/Journal/Proof`. The [offscreen renderer](../Tests/Stage12/JournalPreview.swift) uses an unordered window and never opens the installed companion. Omit both arguments to run the checks alone.
+
+Replace `Stage12` with `Stage11` in both paths to check the [earlier replay](../Tests/Stage11/JournalChecks.swift). It checks that pending meetings are absent, cause links stay ordered, people keep the correct homes and accounts, and reopening the register gives the same snapshot. See [the earlier verification record](../Tests/Seasons.md) for the temporary register, concurrent save and offscreen window checks.

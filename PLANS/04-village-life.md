@@ -12,6 +12,12 @@ The [Stage 06 prototype](../Mac/Village/README.md#the-market-day) now reaches te
 
 The [Stage 08 implementation](../Mac/Village/Generations/README.md) starts with 18 people. The first succession follows Pip at Otto’s oven. Six new occupations have their own work gestures. The original eight household accounts still handle the market, while family households track care, relationships and personal property. An inheritance transfers keepsakes. A new shopkeeper assumes the existing counter and stock. The [Stage 10 market](../Mac/Village/Trade.md) now connects grain, flour and bread, cloth and sack linings, aprons and wedding embroidery, iron and repairs, timber and stall boards. Existing adults take spare shifts. Household meals draw on shared reserves. Outside supplies are recorded. The claims below about other trades, a wider price system and private ownership remain proposals.
 
+[Stage 13](../Mac/Village/Places.md) keeps eight fixed addresses, a bounded set of place memories and a short record of events. Test the death of a founder, a remembered companion, an absent display, a delayed repair and an interrupted build. Reserve meals first. Live entries follow recorded facts while the longer journal sections remain snapshots.
+
+[Stage 12](../Mac/Village/MorningPost.md) links a named pair over several watched dates. Follow a goal through a decision, delivery, optional reply and meeting. Compare choices under pressure on the household purse and verify the final cost, effects and unfinished plans after a calendar jump. Keep skipped dates free of invented letters.
+
+[Stage 11](../Mac/Village/Stories.md) adds joint family purses and provisions for the actual living cohort. The old counters and their reservations keep their existing balances. [The co-operative](../Mac/Village/Households.md) funds wages and supplies provisions. The two books reconcile the same supper once. Inheritance now follows the named heir for savings and provisions as well as keepsakes. Generations moves families on a calendar boundary and charges meals only for watched days.
+
 ## One calendar
 
 The Village Agent owns the only world clock and database writer. Advance by **admitted time in Living**. Use a monotonic delta, reset its origin at every transition and discard long scheduler gaps. Presenters interpolate published motion segments. They cannot advance the world, even when several displays show it.
@@ -25,7 +31,7 @@ Stage 08 advances the biographical date at midnight and stages public gatherings
 
 The [companion journal](../Mac/App/Journal.md) reads archived milestones and the current register on demand. A remembered lesson can change how the baker shares food in winter. Keep that rule separate from the local model’s ranking of guests and evening calls. The paired test changes one remembered encounter and checks the saved pantry and purses.
 
-For a future household economy, at a page turn, inspect the next significant date before advancing. Stop early for a birth, wedding, death or funeral. Resolve uneventful intervals with bounded household totals, work attendance and sparse social encounters. Handle at most one household or scheduled event per admitted slice. Stage a complete interval against its starting revision, then publish date and effects atomically. On interruption, discard uncommitted work. Keep showing the last night scene until a consistent dawn is ready. Never calculate an interval from time away from the Mac.
+For a future model of household spending on skipped dates, at a page turn, inspect the next significant date before advancing. Stop early for a birth, wedding, death or funeral. Resolve uneventful intervals with bounded household totals, work attendance and sparse social encounters. Handle at most one household or scheduled event per admitted slice. Stage a complete interval against its starting revision, then publish date and effects atomically. On interruption, discard uncommitted work. Keep showing the last night scene until a consistent dawn is ready. Never calculate an interval from time away from the Mac.
 
 ## A working market
 

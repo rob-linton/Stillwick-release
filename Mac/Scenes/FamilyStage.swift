@@ -8,6 +8,9 @@ final class FamilyStage {
     private let images: CastArt
     private let actors: [StreetFigure]
     private let props = FamilyProps()
+    private let venue = StoryVenue()
+    private let parcel = StoryParcel()
+    private let post = PostFurniture()
     private var march: FamilyMarch?
     private var active = [Int: FamilyCue]()
     private var loose: LooseFamilyBooks?
@@ -19,11 +22,14 @@ final class FamilyStage {
         actors = (0..<FamilyMarch.capacity).map { StreetFigure("Stillwick.Family.\($0)", size: size) }
     }
 
-    var layers: [CALayer] { actors.map(\.stage) + props.layers }
+    var layers: [CALayer] { actors.map(\.stage) + props.layers + [venue.stage, post.stage] }
 
     private func clear() {
         actors.forEach { $0.hide() }
         props.hide()
+        venue.clear()
+        parcel.clear()
+        post.clear()
         active.removeAll()
         march = nil
         loose = nil
@@ -36,7 +42,9 @@ final class FamilyStage {
             if march != nil { clear() }
             return NeighbourShift.duration - tick % NeighbourShift.duration
         }
-        if march?.scene.start != scene.start || march?.scene.occasion != scene.occasion ||
+        if march?.scene.start != scene.start || march?.scene.occasion != scene.occasion || march?.scene.story != scene.story ||
+            march?.scene.post != scene.post || march?.scene.place != scene.place ||
+            march?.scene.ambition != scene.ambition ||
             march?.tracks.map(\.person.id) != scene.people.map(\.id) {
             clear()
             march = FamilyMarch(scene, day: state.lineage.day, avoiding: occupied)
@@ -61,14 +69,32 @@ final class FamilyStage {
             books[id] = book
             if moving && active[id] == cue { continue }
             active[id] = moving ? cue : nil
-            actor.stage.zPosition = march.lane.z - 0.001 * CGFloat(id)
+            let nearer = scene.post == .together && track.stop.y > march.tracks[0].stop.y
+            actor.stage.zPosition = march.lane.z + (nearer ? 0.001 : -0.001) * CGFloat(id)
             actor.show(book, named: track.page.name, clip: cue.clip,
                        timing: cue.start..<cue.end, at: tick, moving: moving,
                        images: images, lane: march.lane,
                        facing: march.lane.approach * (cue.returning ? -1 : 1),
                        ribbon: track.person.accent, frame: { cue.frame(track, at: $0) })
         }
-        props.show(march, at: tick, moving: moving, books: books)
+        if let place = scene.place {
+            if place.action == .celebrate {
+                parcel.show(march, at: tick, moving: moving, actors: actors, books: books)
+                let contact = scene.start + NeighbourShift.midpoint
+                if tick < contact { delay = min(delay, contact - tick) }
+            }
+        } else if let kind = scene.post == .visit ? StoryKind.share : scene.story {
+            venue.show(march, at: tick, moving: moving)
+            parcel.show(march, at: tick, moving: moving, actors: actors, books: books)
+            if kind == .share || kind == .repay || kind == .flowers {
+                let contact = scene.start + NeighbourShift.midpoint
+                if tick < contact { delay = min(delay, contact - tick) }
+            }
+        } else if let action = scene.post {
+            post.show(action, march, at: tick, moving: moving)
+        } else {
+            props.show(march, at: tick, moving: moving, books: books)
+        }
         if !moving { loose = nil }
         return delay
     }
@@ -87,7 +113,7 @@ private final class LooseFamilyBooks {
                 let result = await Task.detached(priority: .utility) {
                     let clips: Set<String>
                     switch page {
-                    case .outfit: clips = FamilyPage.clips
+                    case .outfit: clips = ProductionShift.clips(page.name)
                     case let .road(role): clips = NeighbourPage.road(role).clips
                     }
                     return SpriteBook(page.name, in: bundle, requiring: clips)

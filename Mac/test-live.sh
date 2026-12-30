@@ -31,7 +31,7 @@ for media in "$PWD"/Build/Stillwick.app/Contents/Resources/*; do
     ln -s "$media" "$tmp/"
 done
 case "$*" in
-    --economy|--trade|--work|--families|--seasons|--social|--audio-flow|--wakeups|--pauses|--village|--rest|--cycles|--streets|--peers|--soak) opt=(-O) ;;
+    --places|--post|--stories|--economy|--trade|--work|--families|--seasons|--social|--audio-flow|--wakeups|--pauses|--village|--rest|--cycles|--streets|--peers|--soak) opt=(-O) ;;
     *) opt=(-Onone) ;;
 esac
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library "${opt[@]}" \
@@ -39,9 +39,9 @@ xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse
     Mac/{Shared,Resident,Village,Village/Generations,Routes,Scenes,Transport,Playback}/*.swift Mac/Desktop/*.swift Mac/Tests/Live*.swift -o "$tmp/StillwickLive"
 case "$*" in
     "") echo "Expose the desktops and avoid input during the short saver check." ;;
-    --economy|--trade|--work|--families|--seasons|--social|--cycles|--village|--pauses|--audio-flow|--wakeups|--rest|--streets|--peers|--soak|--continuity|--projection|--queues|--remote) ;;
+    --places|--post|--stories|--economy|--trade|--work|--families|--seasons|--social|--cycles|--village|--pauses|--audio-flow|--wakeups|--rest|--streets|--peers|--soak|--continuity|--projection|--queues|--remote) ;;
     "--remote --sound") echo "The market soundscape will play briefly." ;;
-    *) echo "Usage: bash Mac/test-live.sh [--resident | --motion-pixels | --cycles | --economy | --seasons | --trade | --work | --families | --social | --village | --pauses | --audio-flow | --wakeups | --rest | --streets | --peers | --soak | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
+    *) echo "Usage: bash Mac/test-live.sh [--resident | --motion-pixels | --cycles | --places | --post | --stories | --economy | --seasons | --trade | --work | --families | --social | --village | --pauses | --audio-flow | --wakeups | --rest | --streets | --peers | --soak | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
 esac
 saver="$PWD/Build/Stillwick.saver"
 case "$*" in

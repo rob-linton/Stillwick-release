@@ -10,3 +10,9 @@
 *.p12
 *.pfx
 *.token
+
+# Local village state, migration fixtures and Python environments
+Village.sqlite
+Village.sqlite-*
+.venv/
+__pycache__/

@@ -15,6 +15,17 @@ enum FamilyPage: Hashable {
     }
 
     static let clips: Set<String> = ["stand", "walk", "turn", "wave", "give", "bow", "mourn", "teach"]
+    static let storyClips: Set<String> = ["stand", "walk", "linked", "unlink", "turn", "wave", "give",
+                                          "bow", "hug", "lean", "sit", "listen", "sip", "rise"]
+
+    /// Only the two principals use the new off-duty clothes. A festival's
+    /// onlookers share the existing family and work books.
+    var offDuty: Self {
+        switch self {
+        case let .road(role): return .outfit("story-" + role.rawValue)
+        case let .outfit(key): return .outfit("story-" + key)
+        }
+    }
 
     init(_ person: Villager, on day: Int, occasion: FamilyOccasion, index: Int) {
         if occasion == .wedding && index < 2 {
@@ -68,7 +79,10 @@ enum FamilyPage: Hashable {
 extension FamilyAppearance {
     func costumes(on day: Int) -> [FamilyPage] {
         people.prefix(FamilyMarch.capacity).enumerated().map { index, person in
-            FamilyPage(person, on: day, occasion: occasion, index: index)
+            let page = FamilyPage(person, on: day, occasion: occasion, index: index)
+            if let place { return PlaceWorkerPage(place).outfit(page) }
+            if let post { return PostPage.outfit(page, post, index) }
+            return story != nil && index < 2 ? page.offDuty : page
         }
     }
 }

@@ -20,10 +20,13 @@ if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; t
 fi
 media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
        Motion/seasons/plates/Season-{Skygarden,West,East}-{spring,summer,autumn,winter}.png
-       Motion/seasons/Night{Crickets,Cicadas,Water}.wav
+       Motion/seasons/Night{Crickets,Cicadas,Water}.wav Motion/foley/PostOffice.wav
        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-{road,shop}.{png,json}
        Motion/families/Neck.json
        Motion/cart/{Family-mender,Cart}.{json,png}
+       Motion/post/Family-post-*.{json,png}
+       Motion/places/Family-place-*.{json,png}
+       Motion/stories/Hall.png Motion/stories/Family-story-*.{json,png}
        Motion/production/Family-{sower,reaper,miller,tailor,embroiderer,apron,joiner}.{json,png}
        Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png}
        Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png}

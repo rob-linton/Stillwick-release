@@ -14,6 +14,13 @@ extension LivePlayback {
     }
 
     static func measureRest(_ views: [SkygardenView], seconds: Int) async throws {
+        // Doors and props can move beneath several empty positioning layers.
+        // Inspect masks as well, without polling during the rest interval.
+        func still(_ layer: CALayer) -> Bool {
+            guard layer.animationKeys()?.isEmpty ?? true else { return false }
+            if let mask = layer.mask, !still(mask) { return false }
+            return (layer.sublayers ?? []).allSatisfy(still)
+        }
         let session = VillageSession.shared
         let frozen = session.runtime.state
         // The apprentice remains on duty during an outing. The market
@@ -38,8 +45,7 @@ extension LivePlayback {
                 guard let player = view.video.player, player.rate == 0, player.isMuted,
                       player.currentTime().isNumeric else { throw Failure("Resting film still active") }
                 for root in view.layer?.sublayers ?? [] where root.name?.hasPrefix("Stillwick.") == true {
-                    let layers = [root] + (root.sublayers ?? []) + [root.mask].compactMap { $0 }
-                    guard layers.allSatisfy({ $0.animationKeys()?.isEmpty ?? true }) else {
+                    guard still(root) else {
                         throw Failure("Resting village retained animation keys")
                     }
                 }

@@ -7,13 +7,15 @@ import OSLog
 @objc(StillwickSaverView)
 final class StillwickSaverView: ScreenSaverView {
     private static let owners = NSMapTable<NSString, StillwickSaverView>.strongToWeakObjects()
+    private static weak var inkOwner: StillwickSaverView?
     private static let log = Logger(subsystem: "com.rob-linton.stillwick.saver", category: "Playback")
     private var host = SaverHost()
-    private lazy var sound = SaverSound()
+    private lazy var options = SaverOptions()
     override var hasConfigureSheet: Bool { true }
-    override var configureSheet: NSWindow? { sound.sheet }
+    override var configureSheet: NSWindow? { options.sheet }
     private let scene = SkygardenView(frame: .zero)
     private let scroll = VillageScroll()
+    private var feed: FeedLayer?
     private var previewOnly = true
     private var startedAt: TimeInterval?
     private var startup: Task<Void, Never>?
@@ -130,7 +132,8 @@ final class StillwickSaverView: ScreenSaverView {
             Self.owners.object(forKey: name as NSString)?.stopAnimation()
             Self.owners.setObject(self, forKey: name as NSString)
             presenting = true
-            let audible = scene.panel == .market && SaverSound.enabled
+            let audible = scene.panel == .market && SaverOptions.playSounds
+            if SaverOptions.showJournal { feed = FeedLayer() }
             let visible = window.occlusionState.contains(.visible)
             Self.log.notice("Start \(name, privacy: .public) \(Int(self.bounds.width))x\(Int(self.bounds.height)) sound=\(audible) localVisible=\(visible)")
             scene.play(sound: audible)
@@ -142,22 +145,38 @@ final class StillwickSaverView: ScreenSaverView {
             RunLoop.main.add(timer, forMode: .common)
         }
         if SaverHost.remote { VillageSession.shared.runtime.renew() }
-        updateScroll()
+        updateInk()
         expiry?.fireDate = Date(timeIntervalSinceNow: 2)
     }
 
-    // Only a live projection or standalone movie gets the welcome scroll.
+    // Only a live projection or standalone movie gets the scroll and journal.
     // Use street order because the remote windows can report the same screen.
-    private func updateScroll() {
+    private func updateInk() {
         guard scene.video.player != nil, VillageSession.shared.runtime.playing,
               let parent = scene.video.superlayer,
               StreetPanel.allCases.first(where: {
                   Self.owners.object(forKey: $0.rawValue as NSString) != nil
               }) == scene.panel else {
-            scroll.remove()
+            clearInk()
             return
         }
+        // A western neighbour can arrive between callbacks. Hand over
+        // together, before either display paints the next entry.
+        if Self.inkOwner !== self {
+            Self.inkOwner?.clearInk()
+            Self.inkOwner = self
+        }
         scroll.place(on: parent, bundle: scene.assets)
+        if let feed {
+            let state = VillageSession.shared.runtime.state
+            feed.update(state.bulletins.last, at: state.elapsed, on: parent)
+        }
+    }
+
+    private func clearInk() {
+        if Self.inkOwner === self { Self.inkOwner = nil }
+        scroll.remove()
+        feed?.remove()
     }
 
     @objc private func expire(_ timer: Timer) {
@@ -188,7 +207,8 @@ final class StillwickSaverView: ScreenSaverView {
         }
         presenting = false
         assignedSize = nil
-        scroll.remove()
+        clearInk()
+        feed = nil
         scene.stop()
     }
 

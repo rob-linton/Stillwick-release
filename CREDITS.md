@@ -13,11 +13,25 @@ Rob’s [design brief](DESIGN.md#robs-brief) sets out the visual, sound and simu
 
 The [cart assembly](Motion/cart/README.md) and [work gestures](Motion/production/README.md) describe the new drawings and their registration. The [test record](Mac/Tests/Economy.md) explains how the packaged PNG and JSON files were checked against regenerated output. The model used for [the baker’s choice](Mac/Village/Help.md) is documented separately from these illustrations.
 
+## Stage 11 · A village of stories
+
+The [social drawings](Motion/stories/README.md) use Stillwick’s neighbour and family rigs. The [window details](Mac/Scenes/DomesticInk.swift), [passenger cabin](Mac/Scenes/PassengerCabin.swift) and [seasonal venues](Mac/Scenes/StoryFestival.swift) use original Core Graphics drawings. The [social model](Mac/Tools/StoryTraining/train.py) learns from synthetic examples generated locally.
+
+## Stage 12 · The Morning Post
+
+Stage 12 uses [procedural drawings](Motion/post/README.md) built from the existing Stillwick cast and [native artwork](Mac/Scenes/Postal.md) for boats, piers and occasional sightings. The [morning weights](Mac/Village/GoalWeights.swift) come from [synthetic comparisons](Mac/Tools/GoalTraining/train.py).
+
+## Stage 13 · A village that remembers
+
+Stage 13 uses [new poses and tools](Motion/places/README.md) painted with the village drawing sources. [Landmarks and wildlife](Mac/Scenes/Places.md) are native Core Graphics illustrations. [Additional effects](Motion/foley/places.cjs) use the project’s procedural sound sources. The [place model](Mac/Tools/PlaceTraining/train.py) fits locally generated synthetic comparisons.
+
 ## Sound
 
 The two [ambience recordings](ASSETS/README.md) and the fish splash were generated with Sound. Each ambience recording was crossfaded into a 45-second loop. The [mix notes](Motion/README.md) describe the workshop’s mechanical and air sounds, the glass bell resonances and the three splash cues. The [mix source](Motion/audio/mix.cjs) records the layers and levels.
 
 Sound generated the [cicada and cricket recordings](Masters/Night/) separately. The cicada master is a trimmed excerpt. The [night edit](Motion/seasons/night.py) overlaps and pans the calls. The water layer uses the existing Dusk recording with quieter bells and the original fish splashes. The forge falls silent. In winter, only the water layer plays at night. The [sound notes](Motion/seasons/README.md#sounds-after-sunset) document the 45-second, 48 kHz stereo loops and the extra gain used only in review exports.
+
+The [post office effects](Motion/foley/README.md) use deterministic synthesis for the motors, winch, dock bells, pen, paper, water, brush and handling sounds. The original street recordings and night layers are unchanged.
 
 ## Reproducing the work
 

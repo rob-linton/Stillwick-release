@@ -12,14 +12,15 @@ struct SceneSignal: Equatable {
     let invitation: Int?
 
     init?(_ kind: Kind, object: String) {
-        guard (38...68).contains(object.utf8.count),
+        guard (38...69).contains(object.utf8.count),
               let ticket = UUID(uuidString: String(object.prefix(36))),
               object.dropFirst(36).first == "." else { return nil }
         let parts = object.dropFirst(37).split(separator: ".", omittingEmptySubsequences: false)
         guard let suffix = parts.first else { return nil }
         if parts.count == 2 {
             guard kind == .ack, let code = Int(parts[1]), String(code) == parts[1],
-                  Invitation.read(code) != nil || HelpChoice.read(code) != nil else { return nil }
+                  Invitation.read(code) != nil || HelpChoice.read(code) != nil ||
+                    StoryChoice.read(code) != nil || GoalChoice.read(code) != nil || PlaceChoice.read(code) != nil else { return nil }
             invitation = code
         } else {
             guard parts.count == 1 else { return nil }

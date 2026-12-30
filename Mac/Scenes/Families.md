@@ -40,6 +40,22 @@ The outgoing worker passes the key to the successor. A pupil studies
 the book held by the teacher. The wedding arch and memorial wreath are
 small reusable [paintings](FamilyInk.swift) behind the participants.
 
+## Stage 11 social visits
+
+When an appointment carries a story, [StoryWalk](StoryWalk.swift) sets
+the pair's distance using their individual heights. The existing gate
+and foreground mask still apply. [StoryGesture](StoryGesture.swift)
+times the first wave, reply, contact and departure. The
+[parcel](StoryParcel.swift) sits in its current carrier's layer. It
+changes owner at half past, when both hands overlap. The
+[venue](StoryVenue.swift) keeps the tea table and seasonal lighting
+separate from the two speakers and their guests.
+
+Run `bash Mac/review-stories.sh` for the [linked gift sequence and
+social reel](../../Motion/stories/README.md). Check the schoolchild's
+shorter stride on the way in, the first nod before an embrace and the
+direction of each gift.
+
 ## Resource limits and review
 
 [MotionLibrary](MotionLibrary.swift) admits the visible gathering's

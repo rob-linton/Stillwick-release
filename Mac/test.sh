@@ -10,9 +10,12 @@ for name in Stillwick.app Stillwick.saver; do
     done
     for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
         Motion/seasons/plates/Season-{Skygarden,West,East}-{spring,summer,autumn,winter}.png \
-        Motion/seasons/Night{Crickets,Cicadas,Water}.wav \
+        Motion/seasons/Night{Crickets,Cicadas,Water}.wav Motion/foley/PostOffice.wav \
         Motion/families/Neck.json \
         Motion/cart/{Family-mender,Cart}.{json,png} \
+        Motion/post/Family-post-*.{json,png} \
+        Motion/places/Family-place-*.{json,png} \
+        Motion/stories/Hall.png Motion/stories/Family-story-*.{json,png} \
         Motion/production/Family-{sower,reaper,miller,tailor,embroiderer,apron,joiner}.{json,png} \
         Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png} \
         Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png} \
@@ -131,4 +134,71 @@ for suite in Cart Production; do
     "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
         Mac/Tests/Stage06/ReviewTarget.swift Mac/Tests/Stage10/ProvisionVisual.swift Mac/Tests/Stage10/"$suite"*.swift -o "$tmp/$suite"
     "$tmp/$suite" "$PWD/Build/Stillwick.app"
+done
+
+# Stage 11 shares the existing transport and clock. Run the on-device
+# choice through two processes, with an isolated ledger and no UI.
+"${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage11/House*.swift -o "$tmp/house"
+"$tmp/house"
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage11/Social*.swift -o "$tmp/stories"
+"$tmp/stories"
+if [[ -n "${STILLWICK_STAGE10_SNAPSHOT:-}" ]]; then
+    "$tmp/stories" "$STILLWICK_STAGE10_SNAPSHOT"
+fi
+"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift \
+    Mac/Transport/VillageStore.swift Mac/App/Journal*.swift Mac/Tests/Stage11/Journal*.swift -o "$tmp/profiles"
+"$tmp/profiles"
+
+for suite in Domestic StoryVisual Passenger; do
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+        Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage11/"$suite"*.swift -o "$tmp/$suite"
+    if [[ "$suite" == Passenger ]]; then
+        "$tmp/$suite"
+    else
+        "$tmp/$suite" "$PWD/Build/Stillwick.app"
+    fi
+done
+
+# Stage 12. Use only a standalone Stage 11 SQLite backup for the optional
+# year-long upgrade replay. The writer runs against a new temporary copy.
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage12/Morning*.swift -o "$tmp/morning"
+"$tmp/morning"
+if [[ -n "${STILLWICK_STAGE11_SNAPSHOT:-}" ]]; then
+    "$tmp/morning" "$STILLWICK_STAGE11_SNAPSHOT"
+fi
+"${swift[@]}" -O "${engine[@]}" Mac/Shared/PostAmbience.swift Mac/Playback/Night*.swift \
+    Mac/Tests/OfflineTap.swift Mac/Tests/Stage12/{PostShots,Foley*}.swift -o "$tmp/foley"
+"$tmp/foley" "$PWD/Motion/foley"
+"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift \
+    Mac/Transport/VillageStore.swift Mac/App/Journal*.swift Mac/Tests/Stage12/Journal*.swift -o "$tmp/post-office"
+"$tmp/post-office"
+for suite in PostVisual Sky; do
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+        Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage12/PostShots.swift Mac/Tests/Stage12/"$suite"*.swift -o "$tmp/$suite"
+    if [[ "$suite" == Sky ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
+done
+
+# Stage 13. Replay the family register on a disposable copy only.
+"${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage13/Civic*.swift -o "$tmp/civic"
+"$tmp/civic"
+if [[ -n "${STILLWICK_STAGE12_SNAPSHOT:-}" ]]; then
+    "$tmp/civic" "$STILLWICK_STAGE12_SNAPSHOT"
+fi
+"${swift[@]}" -O "${engine[@]}" Mac/Shared/PostAmbience.swift Mac/Playback/Night*.swift \
+    Mac/Tests/OfflineTap.swift Mac/Tests/Stage13/{CraftShots,Sound*}.swift -o "$tmp/place-sounds"
+"$tmp/place-sounds" "$PWD/Motion/foley"
+"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes,Transport}/*.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/App/Journal*.swift \
+    Mac/Saver/{VillageScroll,Feed*}.swift Mac/Tests/Stage13/Feed*.swift -o "$tmp/feed"
+"$tmp/feed"
+for suite in Landmark Craft; do
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+        Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage13/"$suite"*.swift -o "$tmp/$suite"
+    if [[ "$suite" == Landmark ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
 done

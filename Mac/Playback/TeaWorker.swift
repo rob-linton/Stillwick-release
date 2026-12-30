@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 
-/// Share one CPU worker between the midday and evening decisions. No
+/// Share one CPU worker across all decision windows. No
 /// timer, polling loop, model file, GPU work, network or per-view worker.
 @MainActor
 final class TeaWorker {
@@ -23,11 +23,17 @@ final class TeaWorker {
 
     typealias Judge = @Sendable ([TeaFeatures]) -> Int?
     private enum Intent {
+        case place(PlaceRequest)
+        case morning(GoalRequest)
+        case neighbours(StoryRequest)
         case lunch(HelpRequest)
         case tea(TeaRequest)
 
         init?(_ state: VillageState) {
-            if let lunch = HelpRequest(state) { self = .lunch(lunch) }
+            if let place = PlaceRequest(state) { self = .place(place) }
+            else if let goal = GoalRequest(state) { self = .morning(goal) }
+            else if let lunch = HelpRequest(state) { self = .lunch(lunch) }
+            else if let story = StoryRequest(state) { self = .neighbours(story) }
             else if let tea = TeaRequest(state) { self = .tea(tea) }
             else { return nil }
         }
@@ -35,6 +41,9 @@ final class TeaWorker {
         func decide(_ judge: Judge) -> (Int?, Int?) {
             guard !Task.isCancelled else { return (nil, nil) }
             switch self {
+            case let .place(request): return (PlaceFeatures.rank(request.options), nil)
+            case let .morning(request): return (GoalFeatures.rank(request.options), nil)
+            case let .neighbours(request): return (PersonalGoals.rank(request.goals), nil)
             case let .lunch(request):
                 return (HelpFeatures.rank(request.plan.options.map(\.features)), nil)
             case let .tea(request):
@@ -46,6 +55,9 @@ final class TeaWorker {
 
         func apply(to agent: inout VillageAgent, label: Int, visit: Int?) -> Bool {
             switch self {
+            case let .place(request): return agent.accept(request, label: label)
+            case let .morning(request): return agent.accept(request, label: label)
+            case let .neighbours(request): return agent.accept(request, label: label)
             case let .lunch(request): return agent.accept(request, label: label)
             case let .tea(request): return agent.accept(request, label: label, visit: visit)
             }
@@ -85,7 +97,8 @@ final class TeaWorker {
     /// leaving several renewals to share it with a running projection.
     func sample(_ agent: inout VillageAgent, now: TimeInterval) -> Bool {
         let date = agent.state.date
-        guard agent.clock.living, date.hour == 18 || date.hour == HelpRequest.hour,
+        guard agent.clock.living, date.hour == 5 || date.hour == 6 || date.hour == 18 || date.hour == HelpRequest.hour ||
+              StoryPlan.hours.contains(date.hour + 1),
               (30..<50).contains(date.minute) else {
             if submitted != nil || result != nil { stop() }
             return false
@@ -99,7 +112,7 @@ final class TeaWorker {
         let slot = agent.state.neighbourhood.revision
         guard date.minute < 45, lastAttempt != slot, task == nil else { return false }
         lastAttempt = slot
-        guard let intent = Intent(agent.state), permitted() else { return false }
+        guard permitted(), let intent = Intent(agent.state) else { return false }
         submitted = now
         task = Task.detached(priority: .utility) { [weak self, judge] in
             let start = ProcessInfo.processInfo.systemUptime
