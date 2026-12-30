@@ -16,6 +16,12 @@ struct FamilyMarch {
         self.scene = scene
         lane = road
         let pages = scene.costumes(on: day)
+        if let kind = scene.story {
+            let route = StoryWalk(kind, lane: road, people: scene.people, pages: pages, day: day)
+            tracks = route.tracks
+            travel = route.travel
+            return
+        }
         let center = road.counter
         let goodbye = scene.occasion == .funeral
         let order = CGFloat((pages.count-1)/2) * 0.48 + (goodbye ? 0.46 : 0.23)

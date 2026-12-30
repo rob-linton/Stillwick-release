@@ -8,6 +8,8 @@ final class FamilyStage {
     private let images: CastArt
     private let actors: [StreetFigure]
     private let props = FamilyProps()
+    private let venue = StoryVenue()
+    private let parcel = StoryParcel()
     private var march: FamilyMarch?
     private var active = [Int: FamilyCue]()
     private var loose: LooseFamilyBooks?
@@ -19,11 +21,13 @@ final class FamilyStage {
         actors = (0..<FamilyMarch.capacity).map { StreetFigure("Stillwick.Family.\($0)", size: size) }
     }
 
-    var layers: [CALayer] { actors.map(\.stage) + props.layers }
+    var layers: [CALayer] { actors.map(\.stage) + props.layers + [venue.stage] }
 
     private func clear() {
         actors.forEach { $0.hide() }
         props.hide()
+        venue.clear()
+        parcel.clear()
         active.removeAll()
         march = nil
         loose = nil
@@ -36,7 +40,7 @@ final class FamilyStage {
             if march != nil { clear() }
             return NeighbourShift.duration - tick % NeighbourShift.duration
         }
-        if march?.scene.start != scene.start || march?.scene.occasion != scene.occasion ||
+        if march?.scene.start != scene.start || march?.scene.occasion != scene.occasion || march?.scene.story != scene.story ||
             march?.tracks.map(\.person.id) != scene.people.map(\.id) {
             clear()
             march = FamilyMarch(scene, day: state.lineage.day, avoiding: occupied)
@@ -68,7 +72,16 @@ final class FamilyStage {
                        facing: march.lane.approach * (cue.returning ? -1 : 1),
                        ribbon: track.person.accent, frame: { cue.frame(track, at: $0) })
         }
-        props.show(march, at: tick, moving: moving, books: books)
+        if let kind = scene.story {
+            venue.show(march, at: tick, moving: moving)
+            parcel.show(march, at: tick, moving: moving, actors: actors, books: books)
+            if kind == .share || kind == .repay || kind == .flowers {
+                let contact = scene.start + NeighbourShift.midpoint
+                if tick < contact { delay = min(delay, contact - tick) }
+            }
+        } else {
+            props.show(march, at: tick, moving: moving, books: books)
+        }
         if !moving { loose = nil }
         return delay
     }
@@ -87,7 +100,7 @@ private final class LooseFamilyBooks {
                 let result = await Task.detached(priority: .utility) {
                     let clips: Set<String>
                     switch page {
-                    case .outfit: clips = FamilyPage.clips
+                    case .outfit: clips = ProductionShift.clips(page.name)
                     case let .road(role): clips = NeighbourPage.road(role).clips
                     }
                     return SpriteBook(page.name, in: bundle, requiring: clips)

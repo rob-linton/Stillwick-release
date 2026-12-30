@@ -25,6 +25,10 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--stories") {
+                    try await withPanels(testStories)
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--economy") {
                     try await withPanels(testEconomy)
                     exit(EXIT_SUCCESS)
