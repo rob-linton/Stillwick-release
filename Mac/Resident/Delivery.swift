@@ -19,7 +19,7 @@ struct Delivery: Decodable {
         }
     }
 
-    struct Pose: Decodable {
+    struct Pose: Codable {
         let x, y, size, facing: CGFloat
         let cell, rest: Int
         let restX, restY, angle: CGFloat?
@@ -36,7 +36,7 @@ struct Delivery: Decodable {
         }
     }
 
-    struct Frame: Decodable {
+    struct Frame: Codable {
         let x, y, size, facing: CGFloat
         let torso, hair, head, far, near: Pose
     }
@@ -81,14 +81,18 @@ struct DeliveryArt {
     let atlas, hair, head, steps, mask, bridgeMask, loaves, stair: CGImage
 
     // Decode bundled resources once off the presenter thread.
-    static func load(from bundle: Bundle) -> DeliveryArt? {
+    static func load(from bundle: Bundle, lazySheets: Bool = false) -> DeliveryArt? {
         func image(_ name: String) -> CGImage? {
-            guard let url = bundle.url(forResource: name, withExtension: "png"),
-                  let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-            return CGImageSourceCreateImageAtIndex(source, 0,
-                [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+            // ImageIO finishes a decode already in progress. Stop before
+            // starting the next sheet when the final view has gone away.
+            guard !Task.isCancelled, let url = bundle.url(forResource: name, withExtension: "png"),
+                  let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+                  !Task.isCancelled else { return nil }
+            let deferDecode = lazySheets && ["Apprentice", "Steps", "Head", "Hair"].contains(name)
+            let options = deferDecode ? [kCGImageSourceShouldCache: false] : [kCGImageSourceShouldCacheImmediately: true]
+            return CGImageSourceCreateImageAtIndex(source, 0, options as CFDictionary)
         }
-        guard let url = bundle.url(forResource: "Delivery", withExtension: "json"),
+        guard !Task.isCancelled, let url = bundle.url(forResource: "Delivery", withExtension: "json"),
               let bytes = try? Data(contentsOf: url), bytes.count <= 5 * 1024 * 1024,
               let route = try? JSONDecoder().decode(Delivery.self, from: bytes), route.valid,
               let atlas = image("Apprentice"), route.body.fits(atlas),
@@ -97,7 +101,7 @@ struct DeliveryArt {
               let steps = image("Steps"), route.legs.fits(steps),
               let mask = image("MarketMask"), mask.width == 1584, mask.height == 992,
               let bridge = image("BridgeMask"), bridge.width == mask.width, bridge.height == mask.height,
-              let loaves = image("Loaves"), let stair = image("StepsStone") else { return nil }
+              let loaves = image("Loaves"), let stair = image("StepsStone"), !Task.isCancelled else { return nil }
         return DeliveryArt(route: route, atlas: atlas, hair: hair, head: head, steps: steps, mask: mask,
                            bridgeMask: bridge, loaves: loaves, stair: stair)
     }

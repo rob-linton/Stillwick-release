@@ -4,7 +4,9 @@ The moment someone returns to their Mac, the smith lowers her hammer, a porter s
 
 The release gate is a fanless **8 GB M1 MacBook Air** with one display. It must show a coherent village and make occasional genuine local model decisions on external power. All numbers here are initial engineering targets to verify on hardware.
 
-Stage 04 uses [the apprentice](../Motion/residents/README.md) at 60 fps as the minimum visual quality for subsequent work. The [offscreen measurements](../Mac/Tests/Playback.md) exceed the Air memory target below. Compare smaller working sets against the full drawings, including the intermediate profiles, short steps, gestures and still behaviour. Recheck actual energy and cadence on the target hardware.
+Stage 04 uses [the apprentice](../Motion/residents/README.md) at 60 fps as the minimum visual quality for subsequent work. The [offscreen measurements](../Mac/Tests/Playback.md) exceed the Air memory target below. Stage 05 now [loads smaller sheets by movement](../Mac/Village/README.md#resource-bounds). The M3 Pro trial used less active memory and more CPU time and disk space. Compare the results against the full drawings on actual displays, including the intermediate profiles, short steps, gestures and still behaviour. Recheck actual energy and cadence on the target hardware.
+
+The [Stage 05 measurements](../Mac/Tests/Playback.md) compare active and resting process memory and CPU time on two offscreen views. The drawing sheets are shared and released on the last pause. Packing lossless resting poses at build time shortened the median synchronous pause from 1,267.4 to 30.7 ms in ten trials per build. A separate index kept the median at 30.9 ms and brought resting footprint back within 1 MiB of the original run. Measure the complete path from input to silence separately. The presenter has one animation deadline during playback. The app stops on a memory warning. The installed-host traces and hardware energy targets below still need measurement.
 
 ## One decision for the whole Mac session
 

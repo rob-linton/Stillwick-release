@@ -13,6 +13,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let trial = NSMenuItem()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        VillageSession.shared.runtime.activate()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status = item
         item.button?.image = NSImage(systemSymbolName: "leaf.fill", accessibilityDescription: "Stillwick")
@@ -29,7 +30,10 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return true
     }
 
-    func applicationWillTerminate(_ notification: Notification) { desktop.stop() }
+    func applicationWillTerminate(_ notification: Notification) {
+        desktop.stop()
+        VillageSession.shared.runtime.close()
+    }
 
     private func showMenu() {
         DispatchQueue.main.async { [weak self] in self?.status?.button?.performClick(nil) }
@@ -63,7 +67,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        let restriction = PowerPolicy.reason
+        let restriction = VillageSession.shared.runtime.failure ?? PowerPolicy.reason
         state.title = restriction ?? desktop.summary
         background.state = desktop.enabled ? .on : .off
         sound.state = desktop.soundEnabled ? .on : .off

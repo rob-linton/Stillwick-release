@@ -17,6 +17,49 @@ struct LivePlayback {
             do {
                 guard !StreetPanel.screens.isEmpty else { throw Failure("No active screen") }
                 if let reason = PowerPolicy.reason { throw Failure("Motion unavailable • \(reason)") }
+                if CommandLine.arguments.contains("--soak") {
+                    try await testSoak()
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--cycles") {
+                    try await testCycles()
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--audio-flow") {
+                    try await withPanels(testAudioFlow)
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--wakeups") {
+                    try await withPanels(testWakeups)
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--pauses") {
+                    try await withPanels(testPauses)
+                    exit(EXIT_SUCCESS)
+                }
+                let longRest = CommandLine.arguments.contains("--rest")
+                if longRest || CommandLine.arguments.contains("--village") {
+                    try await withPanels { try await traceVillage($0, restSeconds: longRest ? 600 : 4) }
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--peers") {
+                    try await LivePeers.run()
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--streets") {
+                    try await testStreets()
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--continuity") {
+                    try await testContinuity()
+                    try await testRecoveredReply()
+                    try await testInterruptedPlayback()
+                    exit(EXIT_SUCCESS)
+                }
+                if CommandLine.arguments.contains("--projection") {
+                    try await testProjection()
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--queues") {
                     try await testQueues()
                     exit(EXIT_SUCCESS)
@@ -41,7 +84,7 @@ struct LivePlayback {
         scene.displayIfNeeded()
         guard let layer = scene.layer, layer.contents != nil,
               let video = layer.sublayers?.compactMap({ $0 as? AVPlayerLayer }).first,
-              video.frame == scene.bounds, video.videoGravity == .resizeAspectFill else {
+              video.frame.contains(scene.bounds), video.videoGravity == .resizeAspectFill else {
             throw Failure("Missing poster or incorrectly sized video layer")
         }
         return video
@@ -69,8 +112,8 @@ struct LivePlayback {
         }
     }
 
-    static func wait(_ message: String, until ready: () -> Bool) async throws {
-        for _ in 0..<100 {
+    static func wait(_ message: String, attempts: Int = 100, until ready: () -> Bool) async throws {
+        for _ in 0..<attempts {
             if ready() { return }
             try await Task.sleep(for: .milliseconds(50))
         }

@@ -8,10 +8,16 @@ for name in Stillwick.app Stillwick.saver; do
     for media in sky.jpg Skygarden.mp4 West.jpg West.mp4 East.jpg East.mp4; do
         cmp "Motion/$media" "Build/$name/Contents/Resources/$media"
     done
+    for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png}; do
+        cmp "$source" "Build/$name/Contents/Resources/${source##*/}"
+    done
     for media in Apprentice.png Hair.png Head.png Steps.png StepsStone.png Delivery.json MarketMask.png BridgeMask.png Loaves.png; do
         cmp "Motion/residents/$media" "Build/$name/Contents/Resources/$media"
     done
 done
+cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.poses
+cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.cells
+diff -qr Build/Stillwick.{app,saver}/Contents/Resources/MotionPages
 swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library)
 "${swift[@]}" Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopPolicy.swift \
     Mac/Tests/DesktopPolicyTests.swift -o "$tmp/policy"
@@ -27,3 +33,35 @@ swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5
 "${swift[@]}" -framework ScreenSaver -framework AppKit -framework AVFoundation \
     Mac/Tests/SaverSmoke.swift -o "$tmp/smoke"
 "$tmp/smoke" "$PWD/Build/Stillwick.saver"
+
+engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/*.swift)
+"${swift[@]}" Mac/Village/VillageClock.swift Mac/Playback/MovieProgress.swift \
+    Mac/Tests/Stage05/MovieProgressTests.swift -o "$tmp/movie-progress"
+"$tmp/movie-progress"
+for suite in Engine Visibility ChangingStreets LongReplay; do
+    "${swift[@]}" "${engine[@]}" "Mac/Tests/Stage05/${suite}Tests.swift" -o "$tmp/$suite"
+    "$tmp/$suite"
+done
+for suite in File Handoff Owner Recovery Renewal Repeat; do
+    "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift "Mac/Tests/Stage05/${suite}Tests.swift" -o "$tmp/$suite"
+    "$tmp/$suite"
+done
+"${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopEvents.swift \
+    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,SaverHost,VillageRuntime}.swift \
+    Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
+"$tmp/panels"
+"${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverHost,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
+"$tmp/replies"
+"${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
+    Mac/Tests/RouteTests.swift -o "$tmp/routes"
+"$tmp/routes" "$PWD/Motion/residents/Delivery.json"
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+    Mac/Tests/Stage05/ContinuityTests.swift -o "$tmp/continuity"
+"$tmp/continuity" "$PWD/Motion/residents/Delivery.json"
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+    Mac/Tests/Stage05/{Atlas,Scene}Tests.swift -o "$tmp/scenes"
+"$tmp/scenes" "$PWD/Build/Stillwick.app"
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+    Mac/Tests/Stage05/{Motion,MotionPlan,SmithPage,SmithLoading,Margin,GestureSheet,CalicoPage}Tests.swift -o "$tmp/motion"
+"$tmp/motion" "$PWD/Build/Stillwick.app" "$PWD/Build/Stillwick.app/Contents/Resources/MotionPages"

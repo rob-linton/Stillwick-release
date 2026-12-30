@@ -1,0 +1,173 @@
+import AppKit
+
+/// The app owns one durable agent. The saver runs only a deterministic
+/// projection. With the app closed it keeps its own unsaved demonstration.
+@MainActor
+final class VillageRuntime {
+    static let channel = "com.rob-linton.stillwick.stage5.scene"
+    static let appID = "com.rob-linton.stillwick.desktop"
+    typealias Source = (file: SceneFile, channel: String)
+    private let source: () throws -> Source?
+    private var store: VillageStore?
+    private var publisher: ScenePublisher?
+    private var reader: SceneReader?
+    private var lastSave = 0
+    private var agent = VillageAgent(VillageState(seed: UInt64.random(in: 1...UInt64.max), streets: []), streets: [])
+    private(set) var projection = false
+    private(set) var failure: String?
+    private(set) var waiting = false
+    var changed: (() -> Void)?
+    var suspend: (() -> Void)?
+    var state: VillageState { agent.state }
+    var reserved: Bool { publisher?.busy == true || failure != nil }
+    var playing: Bool { !reserved && !waiting && agent.clock.living }
+
+    init(source: @escaping () throws -> Source?) {
+        self.source = source
+    }
+
+    /// No companion means standalone motion. An inaccessible companion
+    /// keeps the poster until the next launch, without replacing the village.
+    convenience init() {
+        self.init {
+            guard SaverHost.remote,
+                  !NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty
+            else { return nil }
+            guard let url = SceneFile.support else { throw SceneFile.Failure.unsafe }
+            return (SceneFile(support: url), Self.channel)
+        }
+    }
+
+    func activate() {
+        guard store == nil else { return }
+        do {
+            guard let support = SceneFile.support else { throw VillageLedger.Failure.invalid }
+            let streets = District(StreetPanel.layout(StreetPanel.screens.map(\.frame)))
+            try activate(support: support, channel: Self.channel, streets: streets) { [weak self] district in
+                self?.eligible(district) == true
+            }
+        } catch { fail("Village paused • Can’t open the save") }
+    }
+
+    /// The menu supplies the real storage, channel and host checks. An
+    /// isolated owner can exercise the same writer without a system saver.
+    func activate(support: URL, channel: String, streets: District,
+                  eligible: @escaping (District) -> Bool) throws {
+        guard store == nil else { return }
+        let store = try VillageStore(support: support)
+        let saved = try store.restore(streets: streets)
+        self.store = store
+        lastSave = saved.elapsed
+        agent = VillageAgent(saved, streets: streets)
+        publisher = ScenePublisher(file: SceneFile(support: support), channel: channel,
+            eligible: eligible,
+            take: { [weak self] ticket, streets, now in
+                guard let self else { return nil }
+                // The outgoing desktop and the new projection meet at
+                // the issue tick, before any window teardown work.
+                self.sample(now, pausing: true)
+                self.suspend?()
+                return SceneEnvelope(ticket: ticket, issued: now, streets: streets, state: self.state)
+            }, advance: { [weak self] scene, now, stop in
+                guard let self else { return }
+                if !self.agent.clock.living { self.agent.start(scene.issued, streets: scene.streets) }
+                self.sample(now, pausing: stop)
+            })
+    }
+
+    private func eligible(_ streets: District) -> Bool {
+        guard failure == nil, PowerPolicy.permitsMotion, InputAge.seconds > 0.1,
+              SaverHost.engine != nil
+        else { return false }
+        let layout = Set(StreetPanel.layout(StreetPanel.screens.map(\.frame)))
+        return streets.visible.allSatisfy { layout.contains($0.panel) }
+    }
+
+    func present(_ streets: District, now: Double) {
+        guard !reserved else { return }
+        if reader == nil {
+            do {
+                guard let endpoint = try source() else {
+                    sample(now)
+                    agent.start(now, streets: streets)
+                    return
+                }
+                reader = SceneReader(file: endpoint.file, channel: endpoint.channel) { [weak self] scene in
+                    self?.receive(scene)
+                }
+            } catch {
+                // The host must end its callbacks even when discovery fails
+                // before a reader exists. Leave the next launch free to retry.
+                projection = true
+                suspend?()
+                return
+            }
+        }
+        // An added view replaces a live projection between alarms.
+        // Freeze its neighbours at the handoff tick, before waiting for
+        // permission. Only the companion can commit that elapsed time.
+        if projection && playing { sample(now, pausing: true) }
+        waiting = true
+        projection = true
+        reader?.request(streets)
+    }
+
+    private func receive(_ scene: SceneEnvelope?) {
+        waiting = false
+        guard let scene else { suspend?(); return }
+        agent = VillageAgent(scene.state, streets: scene.streets)
+        agent.start(scene.issued, streets: scene.streets)
+        changed?()
+    }
+
+    func renew() { reader?.renew() }
+
+    /// A street that just disappeared must not earn a new departure while
+    /// AppKit finishes ordering its neighbours. A projection needs fresh
+    /// permission. A local clock can immediately use the remaining streets.
+    func withdraw(to streets: District, now: Double) {
+        if projection {
+            reader?.finish()
+            sample(now, pausing: true)
+            waiting = true
+        } else if playing {
+            sample(now)
+            agent.start(now, streets: streets)
+        }
+    }
+
+    func sample(_ now: Double, pausing: Bool = false) {
+        guard agent.clock.living else { return }
+        let events = agent.update(now, pausing: pausing)
+        guard let store, state.elapsed > lastSave,
+              pausing || !events.isEmpty || state.elapsed - lastSave >= 600 else { return }
+        lastSave = state.elapsed
+        store.save(state, events) { [weak self] in self?.fail("Village paused • Can’t save progress") }
+    }
+
+    func rest(_ now: Double) {
+        if !reserved { sample(now, pausing: true) }
+        reader?.finish()
+        reader = nil
+        waiting = false
+        if projection {
+            agent = VillageAgent(VillageState(seed: state.seed, streets: []), streets: [])
+            projection = false
+        }
+    }
+
+    private func fail(_ message: String) {
+        failure = message
+        publisher?.revoke()
+        suspend?()
+    }
+
+    func close() {
+        let instant = ProcessInfo.processInfo.systemUptime
+        publisher?.close()
+        publisher = nil
+        rest(instant)
+        store?.flush()
+        store = nil
+    }
+}

@@ -35,9 +35,13 @@ extension Delivery {
 
     /// A planted shoe has identical position keys throughout the step. The
     /// torso can continue moving independently, with no Swift frame callbacks.
-    func walking(_ part: KeyPath<Frame, Pose>, on sheet: Sheet) -> CAAnimationGroup {
+    func walking(_ part: KeyPath<Frame, Pose>, on sheet: Sheet,
+                 segment: [Frame]? = nil, height: CGFloat = 992,
+                 rectangles: [Int: CGRect]? = nil) -> CAAnimationGroup {
+        let frames = segment ?? self.frames
+        let duration = Double(frames.count) / Double(fps)
         let poses = frames.map { track(part, at: $0) }
-        let loop = poses + [poses[0]]
+        let loop = poses + [segment == nil ? poses[0] : poses[poses.count - 1]]
         func keys(_ property: String, _ values: [Any], discrete: Bool = false) -> CAKeyframeAnimation {
             let animation = CAKeyframeAnimation(keyPath: property)
             animation.duration = duration
@@ -50,15 +54,17 @@ extension Delivery {
         let left = NSValue(caTransform3D: CATransform3DMakeScale(-1, 1, 1))
         let right = NSValue(caTransform3D: CATransform3DIdentity)
         var keysToPlay = [
-            keys("position", loop.map { NSValue(point: $0.position) }),
+            keys("position", loop.map { NSValue(point: CGPoint(x: $0.x, y: height - $0.y)) }),
             keys("bounds", loop.map { NSValue(rect: sheet.bounds(size: $0.size)) }),
-            keys("contentsRect", poses.map { NSValue(rect: sheet.rect($0.cell)) }, discrete: true),
+            keys("contentsRect", poses.map { NSValue(rect: rectangles?[$0.cell] ?? sheet.rect($0.cell)) }, discrete: true),
             keys("transform", poses.map { $0.facing < 0 ? left : right }, discrete: true)
         ]
         if part == \.far {
             keysToPlay.append(keys("zPosition", frames.map { $0.facing < 0 ? 0.5 : 0.0 }, discrete: true))
         }
-        if part == \.head || part == \.hair {
+        let alignedLeg = segment != nil && (part == \.near || part == \.far)
+            && poses.contains { ($0.angle ?? 0) != 0 }
+        if part == \.head || part == \.hair || alignedLeg {
             // Canvas rotates before mirroring in a downward Y axis. Hair
             // is authored in screen space so its facing stays positive.
             let pitch = keys("transform.rotation.z", loop.map { -$0.facing * ($0.angle ?? 0) })

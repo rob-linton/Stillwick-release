@@ -8,7 +8,7 @@ import OSLog
 final class StillwickSaverView: ScreenSaverView {
     private static let owners = NSMapTable<NSString, StillwickSaverView>.strongToWeakObjects()
     private static let log = Logger(subsystem: "com.rob-linton.stillwick.saver", category: "Playback")
-    private static let remoteHost = Bundle.main.bundleIdentifier == "com.apple.ScreenSaver.Engine.legacyScreenSaver"
+    private var host = SaverHost()
     private lazy var sound = SaverSound()
     override var hasConfigureSheet: Bool { true }
     override var configureSheet: NSWindow? { sound.sheet }
@@ -18,6 +18,7 @@ final class StillwickSaverView: ScreenSaverView {
     private var startup: Task<Void, Never>?
     private var expiry: Timer?
     private var presenting = false
+    private var assignedSize: CGSize?
 
     override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
@@ -34,10 +35,8 @@ final class StillwickSaverView: ScreenSaverView {
     private func installScene() {
         // The host renews playback permission. AVFoundation supplies frames.
         animationTimeInterval = previewOnly ? 60 : 0.5
+        scene.playbackFailed = { [weak self] in self?.stopAnimation() }
         scene.frame = bounds
-        if !previewOnly, Self.remoteHost {
-            scene.walkDefaults = ScreenSaverDefaults(forModuleWithName: "com.rob-linton.stillwick.saver")
-        }
         scene.autoresizingMask = [.width, .height]
         addSubview(scene)
     }
@@ -47,11 +46,18 @@ final class StillwickSaverView: ScreenSaverView {
         startedAt = ProcessInfo.processInfo.systemUptime
         super.startAnimation()
         guard !previewOnly else { return }
+        // Pin this launch before the window-ordering delay. A dropped
+        // lock-screen callback cannot join a later full-screen session.
+        guard host.admit() else {
+            Self.log.notice("No full saver at remote start")
+            stopAnimation()
+            return
+        }
         observeSuspension()
         // A repeat launch can briefly report visibility on the old remote
         // context. Let AppKit finish ordering the window before attaching video.
         // Host frame callbacks need not begin during this transition.
-        Self.log.notice("Preparing \(Int(self.bounds.width))x\(Int(self.bounds.height)) remote=\(Self.remoteHost)")
+        Self.log.notice("Preparing \(Int(self.bounds.width))x\(Int(self.bounds.height)) remote=\(SaverHost.remote)")
         startup = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let self else { return }
@@ -70,8 +76,13 @@ final class StillwickSaverView: ScreenSaverView {
         let elapsed = ProcessInfo.processInfo.systemUptime - start
         // A manually invoked saver can begin immediately after a click.
         // Later activity also ends playback if the host misses its stop.
-        guard InputAge.seconds + 0.15 >= elapsed else {
+        guard InputAge.permitsSaver(elapsed: elapsed, idle: InputAge.seconds) else {
             Self.log.notice("Stopped for input")
+            stopAnimation()
+            return
+        }
+        guard host.admit() else {
+            Self.log.notice("No active full saver for remote view")
             stopAnimation()
             return
         }
@@ -79,7 +90,7 @@ final class StillwickSaverView: ScreenSaverView {
         // Its local occlusion flag can be false throughout a full-screen run.
         // Require attachment and live host callbacks, including on repeat runs.
         guard let window, !bounds.isEmpty,
-              Self.remoteHost || (window.isVisible && !isHiddenOrHasHiddenAncestor &&
+              SaverHost.remote || (window.isVisible && !isHiddenOrHasHiddenAncestor &&
                                   window.occlusionState.contains(.visible)) else {
             // Allow a brief interval for the host to order the window on screen.
             if presenting || elapsed > 2 {
@@ -88,15 +99,21 @@ final class StillwickSaverView: ScreenSaverView {
             }
             return
         }
-        if !presenting {
+        if !presenting || assignedSize != bounds.size {
             let screens = StreetPanel.screens
             let occupied = Set(StreetPanel.allCases.filter {
-                Self.owners.object(forKey: $0.rawValue as NSString) != nil
+                guard let owner = Self.owners.object(forKey: $0.rawValue as NSString) else { return false }
+                return owner !== self
             })
             guard let panel = StreetPanel.saverPanel(
                 size: bounds.size, frames: screens.map(\.frame),
                 reported: window.screen.flatMap { screens.firstIndex(of: $0) }, occupied: occupied
-            ) else { return }
+            ) else {
+                if presenting { stopAnimation() }
+                return
+            }
+            if presenting && panel != scene.panel { releasePanel() }
+            assignedSize = bounds.size
             scene.frame = bounds
             scene.layoutSubtreeIfNeeded()
             scene.show(panel)
@@ -116,11 +133,14 @@ final class StillwickSaverView: ScreenSaverView {
             let visible = window.occlusionState.contains(.visible)
             Self.log.notice("Start \(name, privacy: .public) \(Int(self.bounds.width))x\(Int(self.bounds.height)) sound=\(audible) localVisible=\(visible)")
             scene.play(sound: audible)
+        }
+        if expiry == nil {
             let timer = Timer(timeInterval: 2, target: self, selector: #selector(expire(_:)),
                               userInfo: nil, repeats: false)
             expiry = timer
             RunLoop.main.add(timer, forMode: .common)
         }
+        if SaverHost.remote { VillageSession.shared.runtime.renew() }
         expiry?.fireDate = Date(timeIntervalSinceNow: 2)
     }
 
@@ -134,19 +154,25 @@ final class StillwickSaverView: ScreenSaverView {
     override func stopAnimation() {
         guard startedAt != nil else { return }
         startedAt = nil
+        host = SaverHost()
         startup?.cancel()
         startup = nil
         expiry?.invalidate()
         expiry = nil
+        releasePanel()
+        stopObservingSuspension()
+        super.stopAnimation()
+    }
+
+    private func releasePanel() {
         let name = scene.panel.rawValue
         if Self.owners.object(forKey: name as NSString) === self {
             Self.owners.removeObject(forKey: name as NSString)
             Self.log.notice("Stop \(name, privacy: .public)")
         }
         presenting = false
+        assignedSize = nil
         scene.stop()
-        stopObservingSuspension()
-        super.stopAnimation()
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -172,7 +198,17 @@ private extension StillwickSaverView {
          NSWorkspace.sessionDidResignActiveNotification]
     }
 
+    /// AppKit delivers this synchronously to all active views. Drop the old
+    /// claims together so the first view to reclaim the market cannot stop
+    /// its still-live neighbour during a role swap. Keep the original host
+    /// generation and expiry until the next frame verifies the new layout.
+    @objc func displayChanged(_ note: Notification) {
+        if presenting { releasePanel() }
+    }
+
     func observeSuspension() {
+        NotificationCenter.default.addObserver(self, selector: #selector(displayChanged(_:)),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
         let center = NSWorkspace.shared.notificationCenter
         for event in Self.suspensionEvents {
             center.addObserver(self, selector: #selector(suspend(_:)), name: event, object: nil)
@@ -180,6 +216,8 @@ private extension StillwickSaverView {
     }
 
     func stopObservingSuspension() {
+        NotificationCenter.default.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification,
+                                                   object: nil)
         let center = NSWorkspace.shared.notificationCenter
         for event in Self.suspensionEvents {
             center.removeObserver(self, name: event, object: nil)

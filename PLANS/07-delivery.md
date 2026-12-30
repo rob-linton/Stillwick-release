@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 05 engineering checkpoint
+
+The [village engine](../Mac/Village/README.md) exercises parts of the first two gates with two people and a cat. Build and run the [checks](../MAC.md), including continuous trips across active screens, interruption around each transfer and memory after pause. Review the [evidence](../Mac/Tests/Playback.md) separately from the full release gates below. Stage 05 does not include local AI.
+
 ## Ordered backlog
 
 1. **One resident, two surfaces.** Build the signed app, single Village Agent, governor diagnostics and a walker who can stop. Connect a real saver and click-through desktop to one read-only scene. Prove [supported transport and shutdown](02-macos.md) on the M1 Air and Mac mini. Run 100 preview, activation and dismissal cycles per baseline configuration. Fail on extra writers, blocked Finder clicks or any dismissed presenter still submitting frames after two seconds.

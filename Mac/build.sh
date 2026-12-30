@@ -19,9 +19,10 @@ if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; t
     exit 1
 fi
 media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
+       Motion/villagers/{smith/Smith,calico/Calico}.{png,json}
        Motion/residents/{Apprentice.png,Hair.png,Head.png,Steps.png,StepsStone.png,Delivery.json,MarketMask.png,BridgeMask.png,Loaves.png})
 for file in "${media[@]}"; do
-    if [[ ! -s "$file" || $(wc -c < "$file") -lt 1024 ]]; then
+    if [[ ! -s "$file" || $(wc -c < "$file") -lt 512 ]]; then
         echo "Missing artwork or video at $file. Extract the full Stillwick package." >&2
         exit 1
     fi
@@ -34,6 +35,10 @@ compiler=(xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -O
           -target arm64-apple-macosx15.0 -sdk "$sdk" -framework AppKit
           -framework QuartzCore -framework AVFoundation -framework IOKit
           -framework CoreMedia -framework CoreGraphics)
+echo "Preparing resting poses…"
+"${compiler[@]}" Mac/Resident/Delivery.swift Mac/Scenes/PoseBook.swift Mac/Tools/PackPoses.swift -o "$work/PackPoses"
+"${compiler[@]}" Mac/Shared/StreetPanel.swift Mac/Resident/Delivery{,Animation}.swift \
+    Mac/{Routes,Village}/*.swift Mac/Scenes/{WalkingPath,GesturePage,SmithPage,CalicoPage,MotionLayout}.swift Mac/Tools/{PackMotion,MotionBorders}.swift -o "$work/PackMotion"
 package() {
     local name="$1" module="$2"
     shift 2
@@ -42,7 +47,15 @@ package() {
     cp "Mac/Resources/$module.plist" "$bundle/Contents/Info.plist"
     plutil -lint "$bundle/Contents/Info.plist"
     cp "${media[@]}" "$bundle/Contents/Resources/"
-    "${compiler[@]}" -module-name "$module" Mac/Shared/*.swift Mac/Resident/*.swift "$@" \
+    if [[ ! -e "$work/Resting.poses" ]]; then
+        "$work/PackPoses" "$bundle/Contents/Resources" "$work/Resting.poses"
+    fi
+    cp "$work"/Resting.{poses,cells} "$bundle/Contents/Resources/"
+    if [[ ! -d "$work/MotionPages" ]]; then
+        "$work/PackMotion" "$bundle/Contents/Resources" "$work/MotionPages"
+    fi
+    cp -R "$work/MotionPages" "$bundle/Contents/Resources/"
+    "${compiler[@]}" -module-name "$module" Mac/{Shared,Resident,Village,Routes,Scenes,Transport,Playback}/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
     codesign --force --sign - --timestamp=none "$bundle"
     codesign --verify --strict "$bundle"

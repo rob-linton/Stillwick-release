@@ -24,10 +24,13 @@ final class DesktopEvents: NSObject {
         super.init()
         let action = #selector(received(_:))
         for name in [
+            // The saver can finish after the OS has already announced
+            // dismissal. Recheck eligibility when the agent releases it.
+            ScenePublisher.reservationChanged,
             NSApplication.didChangeScreenParametersNotification,
             NSWindow.didChangeOcclusionStateNotification,
             ProcessInfo.thermalStateDidChangeNotification,
-            .NSProcessInfoPowerStateDidChange, Self.powerChanged
+            .NSProcessInfoPowerStateDidChange, Self.powerChanged, PowerPolicy.memoryChanged
         ] {
             NotificationCenter.default.addObserver(self, selector: action, name: name, object: nil)
         }
@@ -84,6 +87,6 @@ final class DesktopEvents: NSObject {
         default: break
         }
         let rebuild = name == NSApplication.didChangeScreenParametersNotification
-        changed?(rebuild, rebuild || wasAwake != awake)
+        changed?(rebuild, rebuild || wasAwake != awake || name == ScenePublisher.reservationChanged)
     }
 }

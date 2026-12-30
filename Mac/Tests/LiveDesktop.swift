@@ -30,11 +30,15 @@ extension LivePlayback {
         }
         if windows.count > 1 {
             windows[0].orderOut(nil)
-            try await wait("Hiding one panel did not pause just its own player") {
-                checks[0].1.rate == 0 && checks.dropFirst().allSatisfy { $0.1.rate > 0 }
+            try await wait("Hiding one panel did not withdraw just its own player") {
+                checks[0].0.player == nil && checks.dropFirst().allSatisfy { $0.1.rate > 0 }
             }
+            try stopped(checks[0].0, checks[0].1)
             windows[0].orderFrontRegardless()
-            try await wait("The uncovered panel did not resume") { checks[0].1.rate > 0 }
+            guard let screen = windows[0].screen else { throw Failure("Missing screen after return") }
+            let fresh = try await playing(checks[0].0, on: screen)
+            guard fresh !== checks[0].1 else { throw Failure("Reused a covered queue") }
+            checks[0].1 = fresh
         }
         // Post in this process alone. Do not sleep the actual displays.
         let center = NSWorkspace.shared.notificationCenter
