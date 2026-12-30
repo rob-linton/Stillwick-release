@@ -14,6 +14,7 @@ final class VillageRuntime {
         didSet { if !localInvitations { tea?.stop() } }
     }
     private var publisher: ScenePublisher?
+    private var activity = SaverActivity()
     private var reader: SceneReader?
     private var lastSave = 0
     private var agent = VillageAgent(VillageState(seed: UInt64.random(in: 1...UInt64.max), streets: []), streets: [])
@@ -31,13 +32,17 @@ final class VillageRuntime {
         self.source = source
     }
 
-    /// No companion means standalone motion. An inaccessible companion
-    /// keeps the poster until the next launch, without replacing the village.
+    /// A standalone engine may run a demo. A loginwindow launch needs a
+    /// companion to confirm the start before any motion or sound.
     convenience init() {
         self.init {
-            guard SaverHost.remote,
-                  !NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty
-            else { return nil }
+            guard SaverHost.remote else { return nil }
+            if NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty {
+                // A vanished companion must not turn an unconfirmed
+                // loginwindow request into an unsaved, audible demo.
+                guard SaverHost.engine != nil else { throw SceneFile.Failure.unsafe }
+                return nil
+            }
             guard let url = SceneFile.support else { throw SceneFile.Failure.unsafe }
             return (SceneFile(support: url), Self.channel)
         }
@@ -96,12 +101,24 @@ final class VillageRuntime {
         }
     }
 
+    func fullSaverChanged(_ active: Bool) {
+        let now = ProcessInfo.processInfo.systemUptime
+        if active {
+            activity.start(at: now)
+        } else {
+            activity.end()
+            publisher?.revoke(at: now)
+        }
+    }
+
     private func eligible(_ streets: District) -> Bool {
-        guard failure == nil, PowerPolicy.permitsMotion, InputAge.seconds > 0.1,
-              SaverHost.engine != nil
-        else { return false }
+        guard failure == nil, PowerPolicy.permitsMotion else { return false }
         let layout = Set(StreetPanel.layout(StreetPanel.screens.map(\.frame)))
-        return streets.visible.allSatisfy { layout.contains($0.panel) }
+        guard streets.visible.allSatisfy({ layout.contains($0.panel) }) else { return false }
+        let now = ProcessInfo.processInfo.systemUptime
+        let idle = InputAge.seconds
+        guard idle > 0.1 else { return false }
+        return SaverHost.engine != nil || activity.permits(at: now, idle: idle)
     }
 
     func present(_ streets: District, now: Double) {
@@ -189,6 +206,7 @@ final class VillageRuntime {
     }
 
     func close() {
+        activity.end()
         tea?.stop()
         tea = nil
         let instant = ProcessInfo.processInfo.systemUptime

@@ -41,8 +41,16 @@ xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 \
 Build/Stage09/NightTest "$PWD/Motion" live
 ```
 
+## Installed hot-corner restart
+
+On a mains-powered M3 Pro running macOS 27.3.1 with Generations enabled, the original Stage 09 pair played through `ScreenSaverEngine.app`. After dismissal the hot corner started two remote views without that app. Both views rejected the launch and stayed on the silent paintings.
+
+With the [companion start check](../Playback/SaverActivity.swift) installed, the direct launch received three numbered acknowledgements. Mouse movement released the scene. About 1.4 seconds later, loginwindow registered the hot corner. The same remote service requested a fresh scene for Skygarden (1728 × 1117) and East (3440 × 1440). The companion acknowledged the first pulse without a separate engine. During the short restart the two video queues reported 63 and 52 displayed frames, each with zero drops. Input stopped both views. The saved village continued from tick 227,378 in the shared scene to tick 228,600 on the desktop.
+
+Only Skygarden requested sound on both launches. Core Audio reported output from the saver on the direct launch and from the desktop after the second dismissal. The hot-corner session ended before a separate audio level measurement. This short test does not establish long-run reliability or the ten-minute idle launch.
+
 ## Inspect the result
 
 - Run `bash Mac/review-seasons.sh --panel all` with FFmpeg. Each [reel](../../Motion/seasons/README.md) uses an isolated seed 1 village on one street, with a summer night at the end. Each has 900 frames at 30 fps. The separate 45-second listening export follows the market through dusk water, cicadas, crickets and three fish splashes. The films and sound export use review-only gains.
 - Use the command at the top of [JournalTests.swift](Stage09/JournalTests.swift) to reproduce the three journal views. Check the [scroll](../../MAC.md#the-village-scroll) against the market and West posters.
-- Open checks include the installed Stage 09 pair in the real system saver host, physical screen changes, audible output on speakers and headphones, long sessions under pressure and battery and energy measurements on the baseline Air.
+- Open checks include repeated and idle starts in the installed host, physical screen changes, audible output on speakers and headphones, long sessions under pressure and battery and energy measurements on the baseline Air.

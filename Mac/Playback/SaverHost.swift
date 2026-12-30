@@ -2,7 +2,8 @@ import AppKit
 
 /// WallpaperAgent can order fresh remote views while displaying the lock
 /// screen, after the full saver has exited. A callback alone isn't demand.
-/// Bind to the first full saver for this start, never to its replacement.
+/// Pin the original engine, or the original companion for an owner-verified
+/// request. The latter must obtain an active lease before it can draw.
 @MainActor
 struct SaverHost {
     static let remote = Bundle.main.bundleIdentifier == "com.apple.ScreenSaver.Engine.legacyScreenSaver"
@@ -19,8 +20,10 @@ struct SaverHost {
     mutating func admit() -> Bool {
         guard Self.remote else { return true }
         return admitRemote {
-            guard let engine = Self.engine else { return nil }
-            return { !engine.isTerminated }
+            if let engine = Self.engine { return { !engine.isTerminated } }
+            guard let owner = NSRunningApplication.runningApplications(withBundleIdentifier: VillageRuntime.appID)
+                .first(where: { !$0.isTerminated }) else { return nil }
+            return { !owner.isTerminated }
         }
     }
 

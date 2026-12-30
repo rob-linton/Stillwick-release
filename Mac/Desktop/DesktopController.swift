@@ -38,6 +38,8 @@ final class DesktopController: NSObject {
 
     override init() {
         super.init()
+        // The menu owns the saver even when the desktop switch is off.
+        events.fullSaverChanged = { VillageSession.shared.runtime.fullSaverChanged($0) }
         events.changed = { [weak self] rebuild, resetIdle in
             guard let self, self.enabled else { return }
             if resetIdle {

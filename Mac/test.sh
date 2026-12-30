@@ -60,11 +60,11 @@ for suite in File Handoff Owner Recovery Renewal Repeat; do
     "$tmp/$suite"
 done
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopEvents.swift \
-    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,SaverHost,TeaWorker,VillageRuntime}.swift \
+    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift \
     Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
 "$tmp/panels"
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
-    Mac/Playback/{SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
 "$tmp/replies"
 "${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
     Mac/Tests/RouteTests.swift -o "$tmp/routes"
@@ -93,7 +93,7 @@ done
 "$tmp/history"
 for suite in Decision InvitationRelay; do
     "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
-        Mac/Playback/{SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage07/GuestComparison.swift \
+        Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage07/GuestComparison.swift \
         Mac/Tests/Stage08/VisitTests.swift "Mac/Tests/Stage07/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done
