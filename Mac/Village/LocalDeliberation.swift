@@ -13,18 +13,19 @@ enum LocalDeliberation {
     }
 
     func evaluate(snapshot: VillageState?, streets: District, deadline: TimeInterval,
-                  judge: @Sendable ([TeaFeatures]) -> Int?) async -> VillageForecast.Result? {
+                  judge: @Sendable ([TeaFeatures]) -> Int?,
+                  progress: ForecastProgress? = nil) async -> VillageForecast.Result? {
         switch self {
         case .overnight(let request):
             guard let snapshot else { return nil }
-            return await request.search(in: snapshot, streets: streets, deadline: deadline)
+            return await request.search(in: snapshot, streets: streets, deadline: deadline, progress: progress)
         case .appointment(let menu):
             let (label, visit) = menu.decide(judge)
             guard let label else { return nil }
             let original = VillageForecast.Result(label: label, visit: visit, futures: 0)
             guard let snapshot else { return original }
             return await VillageForecast.search(menu, in: snapshot, streets: streets, original: original,
-                                                deadline: deadline)
+                                                deadline: deadline, progress: progress)
         }
     }
 

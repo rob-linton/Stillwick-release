@@ -21,6 +21,8 @@ These are the standing design requirements. Each section links to examples and r
 
 A gift can make the giver worry about a neighbour and the recipient trust a friend. Follow the two people in the [Mind journal](Mac/App/Journal.md). Let each [remember and reconsider](Mac/Village/Cognition.md) what mattered, even after a change of trade. On external power, let them [weigh today's opportunity against waiting](Mac/Village/Strategy.md). Show a forecast as a forecast. Check [what actually changed](Mac/Tests/Minds.md), including who went short.
 
+Let the viewer see the work in progress. In the full saver, use one [live meter](Mac/Saver/Feed.md) to distinguish GPU time spent estimating the prospects of current intentions from CPU futures being compared for an actual decision. Keep the two journal rows for changes in the village.
+
 ## Stage 14 · A village that plans ahead
 
 Make local AI the centre of the experiment. When the Mac has external power and spare capacity, let residents [compare several days of consequences](Mac/Village/Foresight.md) before choosing what to do. Keep their own preferences in the decision. Show how many futures they compared, then use the journal for the choice and the changes that actually followed. [Compare the result](Mac/Tests/Foresight.md) with the same village using direct rankings.

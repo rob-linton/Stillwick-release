@@ -40,13 +40,15 @@ enum FeedChecks {
         guard let snapshot else { fatalError("Missing events in replay") }
         let (changes, _) = checkChanges()
         checkStrip(changes)
-        let (planned, measured) = checkPlanning()
+        let preview = CommandLine.arguments.count == 3
+        let (planned, measured, frames) = checkPlanning(preview: preview)
         FeedTiming.checks()
         checkPerformance(changes.last!)
+        checkSweep()
         try checkOwner()
         print("Live journal replay, hold, catch-up, persistent panel, AI timing and dismissal passed")
-        if CommandLine.arguments.count == 3 {
-            try render(opening, snapshot, changes: planned, measured: measured)
+        if preview {
+            try render(opening, snapshot, changes: planned, measured: measured, frames: frames)
         }
     }
 
@@ -55,10 +57,7 @@ enum FeedChecks {
         let parent = CALayer()
         let waiting = AIReading(enabled: true, microseconds: nil)
         let timing = AIReading(enabled: true, microseconds: 25, busyMicroseconds: 42)
-        for (index, work) in [0, 1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000].enumerated() {
-            precondition(abs(FeedGauge.fraction(work) - CGFloat(index) / 8) < 0.0001)
-        }
-        precondition(FeedGauge.fraction(20_000_000) == 1)
+        checkGauge()
         for (w, h) in [(1728, 1117), (3440, 1440), (1024, 768), (1080, 1920), (640, 1280)] {
             let bounds = CGRect(x: 19, y: 30, width: w, height: h)
             parent.bounds = bounds
@@ -106,8 +105,9 @@ enum FeedChecks {
             precondition(!feed.hasEntry && feed.hasTiming)
             precondition(parent.sublayers?.count == 1 && parent.sublayers?.first === newMeter)
             precondition(newMeter.contents as AnyObject? === image && newMeter.animationKeys()?.isEmpty != false)
-            // Expiring the 60 s window changes the dial even when the last decision stays the same.
-            let next = AIReading(enabled: true, microseconds: 25)
+            // A newly received batch moves the dial even when the last decision stays the same.
+            var next = timing
+            next.gpu = AIGPUReading(microseconds: 67, goalPercent: 42, batch: 1, revision: 0)
             feed.update([], at: entry.tick, reading: next, on: parent)
             precondition(parent.sublayers?.first === newMeter && newMeter.contents as AnyObject? !== image)
             feed.update([], at: entry.tick, reading: AIReading(enabled: false, microseconds: nil), on: parent)

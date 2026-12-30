@@ -4,8 +4,10 @@ import AppKit
 /// leftmost street. Repaint only when a measurement or layout changes.
 @MainActor
 final class FeedPerformance {
-    private static let size = CGSize(width: 300, height: 88)
-    private static let separate = CGSize(width: 300, height: 73)
+    private static let size = CGSize(width: 300, height: 100)
+    private static let separate = CGSize(width: 300, height: 85)
+    private let sweep = FeedSweep()
+    private var trace = FeedGPUTrace()
     private var layer: CALayer?
     private var previous: AIReading?
     private var layout: CGRect?
@@ -22,15 +24,16 @@ final class FeedPerformance {
         let scale = width / size.width
         let height = (besideScroll ? size.height : separate.height) * scale
         let frame = CGRect(x: besideScroll ? scroll.midX - width / 2 : scroll.minX,
-                           y: besideScroll ? seam - 67 * scale : scroll.maxY - height,
+                           y: besideScroll ? seam - 79 * scale : scroll.maxY - height,
                            width: width, height: height).integral
         guard bounds.contains(frame) else { return nil }
         return frame
     }
 
-    static func image(_ reading: AIReading, besideScroll: Bool = true) -> CGImage? {
+    static func image(_ reading: AIReading, besideScroll: Bool = true, trace: FeedGPUTrace = .init(),
+                      movingParts: Bool = true) -> CGImage? {
         guard reading.enabled, let pen = FeedDrawing.paper(besideScroll ? size : separate) else { return nil }
-        FeedGauge.draw(reading, in: pen)
+        FeedGauge.draw(reading, trace: trace, movingParts: movingParts, in: pen)
         return pen.makeImage()
     }
 
@@ -38,11 +41,14 @@ final class FeedPerformance {
         guard let reading, reading.enabled else { remove(); return }
         if reading == previous, layout == parent.bounds, attached == besideScroll,
            layer == nil || layer?.superlayer === parent { return }
+        let animate = layer?.superlayer === parent && layout == parent.bounds && attached == besideScroll
+        trace.receive(reading.gpu)
         previous = reading
         attached = besideScroll
         layout = parent.bounds
         guard let frame = Self.frame(in: parent.bounds, besideScroll: besideScroll),
-              let image = Self.image(reading, besideScroll: besideScroll) else {
+              let image = Self.image(reading, besideScroll: besideScroll, trace: trace, movingParts: false) else {
+            sweep.remove()
             layer?.removeFromSuperlayer()
             layer = nil
             return
@@ -54,15 +60,19 @@ final class FeedPerformance {
         tab.zPosition = 20.5
         tab.frame = frame
         tab.contents = image
+        sweep.show(FeedGauge.fraction(reading.gpu?.microseconds ?? 0), on: tab,
+                   design: besideScroll ? Self.size : Self.separate, animate: animate)
         if tab.superlayer !== parent { parent.addSublayer(tab) }
         CATransaction.commit()
         layer = tab
     }
 
     func remove() {
+        sweep.remove()
         layer?.removeFromSuperlayer()
         layer = nil
         previous = nil
+        trace = FeedGPUTrace()
         layout = nil
     }
 }

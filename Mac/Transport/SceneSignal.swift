@@ -3,8 +3,8 @@ import Foundation
 /// The request carries a three-bit display set. Renewal messages use
 /// pulse numbers. Only an owner confirmation can carry a decision label.
 struct SceneSignal: Equatable {
-    // Largest packet is UUID.pulse.6500002.60000000.f8192.
-    static let byteCount = 38...80
+    // UUID.pulse.6500002.60000000.f8192.s8192.g1000000_100_30_1111111111
+    static let byteCount = 38...113
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke, performance }
 
     let kind: Kind

@@ -8,6 +8,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 Give each resident [private evidence](../Mac/Village/Cognition.md) and a [four-season decision](../Mac/Village/Strategy.md). Test personal preferences on identical menus and identical simulated outcomes. Then let the villages diverge. Measure gifts, repayments, provisions and delayed commitments as well as forecast accuracy. Compare with a simple policy and exclude meetings that predate the forecast. The current [CPU search](../Mac/Tests/Minds.md) uses the [Stage 15 power trial](03-idle-and-energy.md). The separate language model proposals below remain research plans.
 
+### Live forecast on Metal
+
+Use [a batched four-season model](../Mac/Village/GPU.md) to estimate how many current goals could succeed. Verify completion counts against an independent CPU calculation on the same scenarios. Report dedicated GPU command times separately from frame rendering, the [CPU search](../Mac/Village/Foresight.md) and whole-device usage. A meter reading must never cause a booking or write any state. Retain the [small-menu experiment](../Mac/Tests/RankBenchmark.md) as evidence for CPU scoring of those menus.
+
 ## Stage 14 trial
 
 Use the [local models and the village simulation](../Mac/Village/Foresight.md) together. On external power compare choices across multiple watched days. Spend spare CPU on complete comparisons. Compare one owner with one, two and three streets. Measure how often another option wins, meeting variety, relief and the evening food gap. Check the [handoff and replays](../Mac/Tests/Foresight.md) separately from rendering, energy and the future language model trial below.
@@ -16,7 +20,7 @@ Use the [local models and the village simulation](../Mac/Village/Foresight.md) t
 
 Compare [eligible destinations](../Mac/Village/PlaceChoice.swift) at dawn. For each menu use a second score with familiarity, childhood, shared company and family connections removed. Report unique winners separately from ties and fallback appointments. [These tests](../Mac/Tests/Places.md) cannot show whether someone watching recognises the reason for a visit.
 
-Show the [latest local ranking duration](../Mac/App/Journal.md#local-ai) on the Live page and with the full saver’s optional journal. Count only accepted decisions in the last-decision reading and session average. For the [activity dial](../Mac/Saver/Feed.md), also include time spent ranking options that the village declined. Use the worker’s existing monotonic timing and keep measurements outside the village save. Never initiate a choice for the display. Evaluate playback, total CPU usage and energy separately.
+Show the [latest local ranking duration](../Mac/App/Journal.md#local-ai) on the Live page and with the full saver’s optional journal. Count only accepted decisions in the last-decision reading and session average. The original Stage 13 dial also included time spent ranking options the village declined. Keep that measurement for workload limits. The [current dial](../Mac/Saver/Feed.md) shows dedicated GPU batch times, with progress during CPU searches in a separate row. Use the worker’s existing monotonic timing and keep measurements outside the village save. Never initiate a choice for the display. Evaluate playback, total CPU usage and energy separately.
 
 ## Stage 12 trial
 

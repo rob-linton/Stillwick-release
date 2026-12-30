@@ -1,8 +1,8 @@
 import Foundation
 import Darwin
 
-/// One village owner schedules bounded CPU work across all displays.
-/// No timer, polling loop, model file, GPU work, network or per-view worker.
+/// One village owner shares the planner and the optional Metal outlook
+/// across displays. Neither needs its own clock or a per-view worker.
 @MainActor
 final class TeaWorker {
     struct Conditions {
@@ -30,6 +30,8 @@ final class TeaWorker {
     private let permitted: @MainActor () -> Bool
     private let judge: Judge
     private let planning: Bool
+    private let meter: IntentionMeter?
+    private var progress: ForecastProgress?
     private var task: Task<Void, Never>?
     private var lastAttempt: Int?
     private var submitted: TimeInterval?
@@ -37,14 +39,28 @@ final class TeaWorker {
     private var accepted = AIPerformance()
     private var workload = AIWorkload()
     var performance: AIPerformance {
-        accepted.snapshot(busyMicroseconds: workload.microseconds(at: ProcessInfo.processInfo.systemUptime))
+        accepted.snapshot(busyMicroseconds: workload.microseconds(at: ProcessInfo.processInfo.systemUptime),
+                          searching: progress != nil, liveFutures: progress?.completed ?? 0)
+    }
+
+    /// Only the owner's confirmed, metered full-screen renewal calls this.
+    /// The journal and desktop can inspect performance without starting work.
+    func saverReading(_ state: VillageState) -> AIReading {
+        var value = performance.reading
+        if let meter {
+            if permitted() { value.gpu = meter.sample(state) }
+            else { meter.stop() }
+        }
+        return value
     }
     private var expiry: TimeInterval { planning ? 7 : 1.25 }
     var working: Bool { task != nil }
 
-    init(planning: Bool = false, permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
+    init(planning: Bool = false, meter: IntentionMeter? = nil,
+         permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
          judge: @escaping Judge = { TeaWorker.rank($0) }) {
         self.planning = planning
+        self.meter = planning ? meter : nil
         self.permitted = permitted
         self.judge = judge
     }
@@ -54,6 +70,8 @@ final class TeaWorker {
     }
 
     func stop() {
+        meter?.stop()
+        progress = nil
         task?.cancel()
         submitted = nil
         result = nil
@@ -93,10 +111,12 @@ final class TeaWorker {
         let snapshot = planning ? agent.state : nil
         let streets = agent.streets
         submitted = now
+        let counter = planning ? ForecastProgress() : nil
+        progress = counter
         task = Task.detached(priority: .utility) { [weak self, judge] in
             let start = ProcessInfo.processInfo.systemUptime
             let decision = await intent.evaluate(snapshot: snapshot, streets: streets,
-                                                 deadline: start + allowance, judge: judge)
+                                                 deadline: start + allowance, judge: judge, progress: counter)
             let end = ProcessInfo.processInfo.systemUptime
             await self?.receive(intent, decision, seconds: end-start, finished: end)
         }
@@ -108,6 +128,7 @@ final class TeaWorker {
         workload.record(seconds: seconds, finished: finished)
         let start = submitted
         let active = task?.isCancelled == false
+        progress = nil
         task = nil
         submitted = nil
         let limit = planning ? AIPerformance.limit : 0.1

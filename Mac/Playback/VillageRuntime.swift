@@ -90,7 +90,7 @@ final class VillageRuntime {
         let store = try VillageStore(support: support)
         let saved = try store.restore(streets: streets)
         self.store = store
-        tea = decisionWorker ?? TeaWorker(planning: true, permitted: { [weak self] in
+        tea = decisionWorker ?? TeaWorker(planning: true, meter: IntentionMeter(), permitted: { [weak self] in
             guard let self else { return false }
             // Only a confirmed full saver lease qualifies for the shorter
             // idle threshold. Ordinary motion while working keeps its wait.
@@ -115,7 +115,8 @@ final class VillageRuntime {
             })
         publisher?.reading = { [weak self] in
             guard let self, self.saverOverlays?.meter != false else { return nil }
-            return self.performance?.reading
+            guard self.localInvitations, self.agent.clock.living else { return self.performance?.reading }
+            return self.tea?.saverReading(self.state)
         }
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }

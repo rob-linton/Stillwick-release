@@ -1,7 +1,7 @@
 /// Immediate incentives and the seasonal consequences use the same values.
 /// Motives are modest logit adjustments around a neutral starting point.
 extension ResidentMind {
-    private func priority(_ aim: MindAim) -> Double {
+    func priority(_ aim: MindAim) -> Double {
         let score: Int
         switch aim {
         case .provide: score = values.security + values.family

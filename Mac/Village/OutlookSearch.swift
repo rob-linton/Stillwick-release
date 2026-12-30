@@ -5,10 +5,10 @@ extension OutlookRequest {
     /// path has its own later decisions. Every person gets the same sample
     /// count and the projection receives only the final threshold decisions.
     func search(in initial: VillageState, streets: District, deadline: TimeInterval,
-                limit: Int = VillageForecast.maximum) async -> VillageForecast.Result? {
+                limit: Int = VillageForecast.maximum, progress: ForecastProgress? = nil) async -> VillageForecast.Result? {
         let clock = ProcessInfo.processInfo
         let count = min(VillageForecast.maximum, max(0, limit))
-        let results: [Int] = await ForecastBatch.collect(count: count, deadline: deadline) { scenario in
+        let results: [Int] = await ForecastBatch.collect(count: count, deadline: deadline, progress: progress) { scenario in
             var world = initial
             let stop = revision + 46
             while world.neighbourhood.revision < stop {

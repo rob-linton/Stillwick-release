@@ -1,5 +1,14 @@
 import Foundation
 
+/// GPU time for one completed Metal batch and the cumulative estimate
+/// for this half hour. Never a system-wide GPU utilisation percentage.
+struct AIGPUReading: Equatable, Sendable {
+    let microseconds: Int
+    let goalPercent: Int
+    let batch: Int
+    let revision: Int
+}
+
 /// One display value for both processes. Zero denotes a measured interval
 /// shorter than one microsecond. No sample yet is a distinct state.
 struct AIReading: Equatable, Sendable {
@@ -8,6 +17,9 @@ struct AIReading: Equatable, Sendable {
     let microseconds: Int?
     var busyMicroseconds = 0
     var futures = 0
+    var gpu: AIGPUReading? = nil
+    var searching = false
+    var liveFutures = 0
 
     var futureCountText: String? {
         guard enabled, microseconds != nil, futures > 0 else { return nil }
@@ -49,9 +61,13 @@ struct AIPerformance: Equatable, Sendable {
     var lastText: String? { reading.lastText }
     var meanText: String? { count == 0 ? nil : Self.measurement(total / Double(count)).lastText }
 
-    func snapshot(busyMicroseconds: Int) -> Self {
+    func snapshot(busyMicroseconds: Int, searching: Bool = false, liveFutures: Int = 0,
+                  gpu: AIGPUReading? = nil) -> Self {
         var copy = self
         copy.reading.busyMicroseconds = busyMicroseconds
+        copy.reading.searching = searching
+        copy.reading.liveFutures = liveFutures
+        copy.reading.gpu = gpu
         return copy
     }
 

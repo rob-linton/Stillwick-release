@@ -4,7 +4,8 @@ import ImageIO
 /// Draw the real views in memory, with replayed local events and poster
 /// art from the supplied saver bundle. No desktop, owner, or saver host.
 extension FeedChecks {
-    static func render(_ empty: JournalBook, _ snapshot: JournalBook, changes: [FeedChange], measured: AIPerformance) throws {
+    static func render(_ empty: JournalBook, _ snapshot: JournalBook, changes: [FeedChange],
+                       measured: AIPerformance, frames: [MeterFrame]) throws {
         let bundle = Bundle(path: CommandLine.arguments[1])!
         let output = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
@@ -59,8 +60,9 @@ extension FeedChecks {
             }
         }
 
-        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true,
-                   waiting: Bool = false, night: (cards: [FeedChange], reading: AIReading)? = nil) {
+        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true, scroll: Bool = true,
+                   waiting: Bool = false, night: (cards: [FeedChange], reading: AIReading)? = nil,
+                   search: MeterFrame? = nil) {
             let entries = night?.cards ?? changes
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
@@ -73,10 +75,12 @@ extension FeedChecks {
             let w = CGFloat(image.width) * scale, h = CGFloat(image.height) * scale
             canvas.interpolationQuality = .high
             canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
-            let reading = waiting ? AIReading(enabled: true, microseconds: nil) : night?.reading ?? measured.reading
-            let overlays = SaverOverlays().onStreet(first: first)
+            let frame = search ?? frames.last!
+            let reading = waiting ? AIReading(enabled: true, microseconds: nil) : night?.reading ?? frame.reading
+            // During this first search the two later decisions have yet to occur.
+            let overlays = SaverOverlays(welcome: scroll, journal: search == nil).onStreet(first: first)
             if overlays.meter {
-                canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome)!,
+                canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome, trace: frame.trace)!,
                             in: FeedPerformance.frame(in: bounds, besideScroll: overlays.welcome)!)
             }
             if overlays.welcome {
@@ -91,7 +95,9 @@ extension FeedChecks {
                     canvas.draw(FeedDrawing.image(previous)!, in: lower)
                 }
             }
-            let suffix = waiting ? "Waiting" : night == nil ? "" : "Overnight"
+            var suffix = waiting ? "Waiting" : night == nil ? "" : "Overnight"
+            if !scroll { suffix = "Detached" }
+            if search != nil { suffix = "Searching" }
             save(canvas.makeImage()!, panel.rawValue + String(width) + suffix)
         }
         journal(empty, "Before", small: true)
@@ -115,6 +121,10 @@ extension FeedChecks {
         journal(places, "Memories", tab: .mind, resident: chosen.person, lens: .memories)
         journal(places, "Character", tab: .mind, resident: chosen.person, lens: .character)
         saver(.market, 1470, 956)
+        saver(.market, 1470, 956, scroll: false)
+        if let search = frames.last(where: { $0.reading.searching && $0.reading.liveFutures > 0 }) {
+            saver(.market, 1470, 956, search: search)
+        }
         saver(.market, 1470, 956, waiting: true)
         saver(.market, 1728, 1117)
         saver(.market, 1728, 1117, night: overnight(empty.state))

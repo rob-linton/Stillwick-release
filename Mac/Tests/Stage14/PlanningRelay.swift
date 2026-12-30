@@ -32,7 +32,9 @@ import Foundation
         initial.setPace(.generations)
         let history = initial.advance((overnight ? 37 : 1) * NeighbourShift.midpoint, streets: streets)
         try VillageLedger(directory: root).commit(initial, events: history)
-        let worker = TeaWorker(planning: true, permitted: { true })
+        // Opt in on AC for a hardware trial with the same renewal cadence.
+        let gpu = ProcessInfo.processInfo.environment["STILLWICK_TEST_GPU"] == "1"
+        let worker = TeaWorker(planning: true, meter: gpu ? IntentionMeter() : nil, permitted: { true })
         let owner = VillageRuntime(source: { nil })
         try owner.activate(support: root, channel: channel, streets: streets,
                            decisionWorker: worker) { $0 == streets }
@@ -105,13 +107,22 @@ import Foundation
         let view = VillageRuntime { (SceneFile(support: root), channel) }
         view.present(streets, now: now)
         let deadline = now + 12
+        var live = Set<Int>(), batches = [Int: Int]()
         while now < deadline {
             step()
             view.renew()
             view.sample(now)
-            guard view.state.post.pending != nil || view.state.outlook.signal != nil, let reading = view.reading,
+            guard let reading = view.reading else { continue }
+            if let gpu = reading.gpu { batches[gpu.batch] = gpu.microseconds }
+            if reading.searching && reading.liveFutures > 0 { live.insert(reading.liveFutures) }
+            guard view.state.post.pending != nil || view.state.outlook.signal != nil,
                   let us = reading.microseconds, reading.futures > 0 else { continue }
             precondition(view.playing && view.projection && view.performance == nil && reading.enabled)
+            precondition(!reading.searching && reading.liveFutures == 0)
+            if ProcessInfo.processInfo.environment["STILLWICK_TEST_GPU"] == "1" {
+                print("Live CPU counts", live.sorted(), "Metal times in µs", batches.sorted { $0.key < $1.key }.map(\.value))
+                precondition(!batches.isEmpty && !live.isEmpty && live.allSatisfy { $0 <= reading.futures })
+            }
             let seen = Observation(state: view.state, microseconds: us,
                                    busy: reading.busyMicroseconds, futures: reading.futures)
             view.rest(now)
