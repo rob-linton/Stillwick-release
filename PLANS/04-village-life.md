@@ -10,16 +10,20 @@ The [Stage 06 prototype](../Mac/Village/README.md#the-market-day) now reaches te
 
 [Stage 07](../Mac/Village/Memory.md) adds fixed dispositions and a bounded account of each person's own encounters. The child can learn at the oven, the baker can give a loaf and the tea keeper can choose a guest locally. Keep the calendar, trade and social effects together at settlement. Derive the next gestures from that state across all views.
 
+The [Stage 08 implementation](../Mac/Village/Generations/README.md) starts with 18 people. The first succession follows Pip at Otto’s oven. Six new occupations have their own work gestures. The original eight household accounts still handle the market, while family households track care, relationships and personal property. An inheritance transfers keepsakes. A new shopkeeper assumes the existing counter and stock. Additional production chains below remain proposals.
+
 ## One calendar
 
 The Village Agent owns the only world clock and database writer. Advance by **admitted time in Living**. Use a monotonic delta, reset its origin at every transition and discard long scheduler gaps. Presenters interpolate published motion segments. They cannot advance the world, even when several displays show it.
 
 - **Settling** freezes the calendar at entry. A last footfall, a lean against a post or a nap changes only the pose. Preserve the journey, its exact route position and any reserved goods.
 - **Resting, Suspended and Waking** add nothing to age, grief, pregnancy, food demand, production, appointments, weather or daylight. Rejoin the saved journey before resuming. Sleeping for a week costs the village zero days.
-- **Slow life** initially tests one day per 12 minutes of Living, including night. Trial dawn at 05:00, deliveries from 06:00, market at 09:00, quieter work after lunch, shuttering at dusk and a few late lamps. Vary starts by household.
+- **Village Life** uses one day per 12 minutes of Living, including night. Trial dawn at 05:00, deliveries from 06:00, market at 09:00, quieter work after lunch, shuttering at dusk and a few late lamps. Vary starts by household.
 - **Generations** can turn the page at night to the next season. Test four 90-day seasons, one watched day per season. At that pace a year takes about 48 minutes of Living before extra ceremony days. Age derives from dates on the same calendar in both modes.
 
-At a page turn, inspect the next significant date before advancing. Stop early for a birth, wedding, death or funeral. Resolve uneventful intervals with bounded household totals, work attendance and sparse social encounters. Handle at most one household or scheduled event per admitted slice. Stage a complete interval against its starting revision, then publish date and effects atomically. On interruption, discard uncommitted work. Keep showing the last night scene until a consistent dawn is ready. Never calculate an interval from time away from the Mac.
+Stage 08 advances the biographical date at midnight and stages public gatherings on the resulting day. A date change and its event IDs commit together. Merchants reserve time off before promising goods. Market orders, meals and trips follow the watched days. Seasons between them resolve care, training and relationships, without inventing unseen transactions. A calendar season currently names a date and leaves the painted environment unchanged.
+
+For a future household economy, at a page turn, inspect the next significant date before advancing. Stop early for a birth, wedding, death or funeral. Resolve uneventful intervals with bounded household totals, work attendance and sparse social encounters. Handle at most one household or scheduled event per admitted slice. Stage a complete interval against its starting revision, then publish date and effects atomically. On interruption, discard uncommitted work. Keep showing the last night scene until a consistent dawn is ready. Never calculate an interval from time away from the Mac.
 
 ## A working market
 

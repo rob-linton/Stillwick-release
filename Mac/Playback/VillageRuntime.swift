@@ -4,7 +4,7 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage7.scene"
+    static let channel = "com.rob-linton.stillwick.stage8.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
@@ -40,6 +40,15 @@ final class VillageRuntime {
             guard let url = SceneFile.support else { throw SceneFile.Failure.unsafe }
             return (SceneFile(support: url), Self.channel)
         }
+    }
+
+    // A saver lease already has its immutable copy of the calendar.
+    // The menu is available again once the lease returns to the owner.
+    @discardableResult
+    func setPace(_ pace: VillagePace) -> Bool {
+        guard store != nil, !reserved, !projection else { return false }
+        agent.setPace(pace)
+        return true
     }
 
     func activate() {

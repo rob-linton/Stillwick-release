@@ -14,8 +14,12 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the town depth](DESIGN/art-and-sound.md) | Fill each display with a hand-painted Japanese anime village. Let the street continue onto neighbouring screens. Favour receding streets over extra houses. Make room for trees, working shops and fantastical, futuristic steam machinery. |
 | [Make quiet moments interesting](DESIGN/art-and-sound.md) | Even on an empty street, gears turn, steam rises, a breeze passes and birds fly. Keep the sound pleasant, with birdsong and no need for voices. |
 | [Let lives unfold](DESIGN/village.md) | Use on-device AI to guide daily work, meetings and relationships. Follow familiar people through day and night, marriage, childhood, ageing, death and funerals. |
-| [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the village come naturally to rest when work resumes. |
+| [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
+
+## Stage 08 · Families and generations
+
+Follow Pip from a first lesson to a working shift at the same oven. Carry a family colour through changes in age and occupation. Give the two partners and their witnesses time away from work for a wedding. Keep [family decisions](Mac/Village/Generations/README.md), [street appointments](Mac/Village/FamilySchedule.swift) and [drawings](Motion/families/README.md) independent. Compare [calendar and playback evidence](Mac/Tests/Generations.md) when changing the pace.
 
 ## Stage 07 · Memory and personality
 

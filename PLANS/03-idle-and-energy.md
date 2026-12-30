@@ -1,6 +1,6 @@
 # 03 · When the village rests
 
-The moment someone returns to their Mac, the smith lowers her hammer, a porter shifts his basket onto the wall and a child sits down on the step. Then the drawing holds. **No clock ticks, animation frames, bird calls or plans accumulate while it rests.**
+In the default desktop mode, the moment someone returns to their Mac the smith lowers her hammer, a porter shifts his basket onto the wall and a child sits down on the step. Then the drawing holds. **No clock ticks, animation frames, bird calls or plans accumulate while it rests.**
 
 The release gate is a fanless **8 GB M1 MacBook Air** with one display. It must show a coherent village and make occasional genuine local model decisions on external power. All numbers here are initial engineering targets to verify on hardware.
 
@@ -19,11 +19,13 @@ Reconcile in this order. Every restriction still applies when a lower row grants
 | 1 | Sleep, inactive session, critical heat or critical memory pressure | **Suspended**. Revoke every permit, silence immediately, release expendable resources and stop polling. Never prevent sleep. On lid closure stop the laptop scene. Requalify any active external display independently. |
 | 2 | View dismissed, hidden, disconnected, obsolete or no longer verifiable | Cut that view immediately. If no eligible surface remains, suspend the world and all audio. A headless Mac mini has no audience. |
 | 3 | User pause, excluded work, Low Power Mode, low battery, unknown power, serious heat or memory warning | **Resting** on any remaining display. Stop the worker, release caches and hold a safe frame. Skip decorative motion under pressure. |
-| 4 | On battery | Static by default. An explicit animation preference allows reduced-rate cached routines under the remaining gates. No automatic inference. A mains-powered mini needs no battery sensor. |
-| 5 | Input resumes, ordinary app takes focus or sustained workload appears | Close automatic inference globally. A still-visible ambient view may enter **Settling**. Dismiss a saver immediately. |
-| 6 | Eligible view, healthy resources and sufficient inactivity | **Waking**, then **Living**. Admit AI separately. Fair thermal state restricts presentation to inexpensive routines and blocks AI. |
+| 4 | On battery | Hold the village still in both desktop modes. Resume automatically after external power returns and the recovery interval passes. No automatic inference. A mains-powered mini needs no battery sensor. |
+| 5 | Input resumes, ordinary app takes focus or sustained workload appears | Close automatic inference globally. Settle the default desktop on input or focus changes. A workload veto applies to both modes. Dismiss a saver immediately. |
+| 6 | Eligible view, healthy resources and any required idle wait complete | **Waking**, then **Living**. Admit AI separately. Fair thermal state restricts presentation to inexpensive routines and blocks AI. |
 
-**View rules.** Previews are silent stills and create no demand. A desktop requires credible exposure and a suitable foreground context. Keep it resting while another ordinary app is frontmost, even after hours of reading. Finder alone cannot establish exposure. An independently verified active system saver can qualify. A deliberate, visible foreground Watch session may play through interaction, subject to resource limits. Input still closes automatic AI and fades ambient sound. Watch cannot authorise background views.
+**Desktop motion.** Require credible exposure on each display. By default, require Finder in front and 60 seconds without input. With **Animate While I Work** on, begin playback immediately on eligible streets and keep playing through input and changes of app. Preserve the recovery intervals after restrictions clear. The shared clock runs while any street plays. Sound and local AI retain their own eligibility checks.
+
+**Other views.** System Settings previews are silent stills and create no demand. An independently verified active system saver can qualify. A deliberate, visible foreground Watch session may play through interaction, subject to resource limits. Input still closes automatic AI and fades ambient sound. Watch cannot authorise background views.
 
 Key each short-lived rendering permit by agent session, presenter, display, generation and expiry. Check it immediately before submitting a frame. Invalidate the generation on dismissal, remove subscriptions and ignore late [saver callbacks](https://developer.apple.com/documentation/screensaver). Trial a one-second maximum permit lifetime, refreshed from current evidence during motion. A heartbeat, snapshot or stale visibility flag cannot renew it. If positive evidence is unavailable, hold a static image. Never wait for the worker before returning control to macOS.
 
@@ -34,11 +36,11 @@ Key each short-lived rendering permit by agent session, presenter, display, gene
 - Sample host CPU counter deltas on the existing schedule. Track aggregate and busiest-core utilisation to catch a single-threaded build. Trial a busy veto at 35% aggregate or 85% on one core over two consecutive five-second windows. Back off sooner on pressure or persistent frame overruns. Calibrate against builds, exports and local inference. [Metal command timings](https://developer.apple.com/documentation/metal/mtlcommandbuffer/gpuendtime) measure our submitted work. A quiet CPU cannot rule out somebody else's GPU workload. Provide persistent pause and app exclusions.
 - In Resting, use at most **one coalesced eligibility check every 5–10 seconds** across the product, only when time could change eligibility. Otherwise wait for events. Suspended has no poll. In motion, reuse frame scheduling for input checks and recheck before each inference slice. Follow Apple's [timer guidance](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/power_efficiency_guidelines_osx/Timers.html) and [wind down before App Nap](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/power_efficiency_guidelines_osx/AppNap.html).
 
-After **60 seconds without input** and **30 continuous healthy seconds**, start a staggered two-second wake from cached commitments. Explicit Watch may waive only the input wait for motion. Start the world clock only in Living. After a workload veto require 30 healthy seconds again, or 60 after pressure. Repeated activity resets the idle interval. No missed years, queued chores or unused compute credits accrue.
+For the default desktop, trial a staggered two-second wake from cached commitments after **60 seconds without input** and **30 continuous healthy seconds**. Explicit Watch and **Animate While I Work** may waive the input wait for motion. Start the world clock only in Living. After a workload veto require 30 healthy seconds again, or 60 after pressure. Repeated activity resets the idle interval. No missed years, queued chores or unused compute credits accrue.
 
 ## Make the last frame believable
 
-Every clip ships with an interrupt marker, nearby anchor, short exit and in-place fallback. On return freeze logical time, save the committed action phase, revoke new work and use only prepared exits. Choose small offsets by stable resident ID. Repeated input cannot extend the deadline.
+Every clip ships with an interrupt marker, nearby anchor, short exit and in-place fallback. When the last eligible view settles, freeze logical time, save the committed action phase, revoke new work and use only prepared exits. Choose small offsets by stable resident ID. Repeated input cannot extend the deadline.
 
 | Elapsed from detection | Example of a visible desktop settling |
 | --- | --- |
@@ -73,10 +75,11 @@ Use local signposts and bounded counters by process, generation and reason. Reco
 
 ## Deterministic regression traces
 
-Inject observations, a fake monotonic clock and completion events. These are test expectations.
+Inject observations, a fake monotonic clock and completion events. The first two traces use the default desktop mode.
 
 1. **Desktop on mains.** Healthy from 0 s, Waking at 60, Living at 62. A 70 ms slice starts at 120. Input at 120.010 is detected at 120.050. Close admission then, discard completion at 120.070, start unloading and silence by 120.800. With a 1.6 s exit, hold the drawing at 121.650. Repeated mouse movement never restarts that exit.
 2. **Long read, then pressure.** A document stays frontmost for 900 s. Expect zero world ticks. A visible desktop returns with fresh input at 900. Memory warning at 955 clears at 970. Earliest Waking is 1030 after 60 healthy seconds. No catch-up.
 3. **Mini with two displays.** Remove one saver while Watch remains eligible. Deliver its late callback and a fresh snapshot. Expect zero frames from the old generation and one world. Disconnect the last screen. Expect no timers, audio or worker. Reconnect into Resting with fresh evidence required.
+4. **Animate While I Work.** Type in another app with two streets visible on mains. Cover one and expect only its player to stop. Cover both and expect zero world ticks. Reveal one, then unplug the Mac. Expect a still image until power returns and the 30-second recovery completes.
 
 Two implementations inform these tests. [LiveWall](https://github.com/Ostailor/LiveWallpaper_Mac) shares playback across displays and allows display sleep. [WallpaperMachine](https://github.com/TheNightlyGod/WallpaperMachine-intel/blob/main/docs/features/performance.md) reconciles per-display pauses and describes the menu-bar sliver left by a maximised window. Test that sliver explicitly because [AppKit occlusion changes](https://developer.apple.com/documentation/appkit/nswindow/didchangeocclusionstatenotification) do not describe the visible region.

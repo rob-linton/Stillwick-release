@@ -1,7 +1,33 @@
-/// One decision per desktop. Deliberate previews waive only the two work checks.
+/// Both manual previews and continuous desktop motion keep the power and
+/// visibility checks. Only the normal idle mode needs Finder and quiet input.
 enum DesktopPolicy {
     static let idleDelay = 60.0
     static let previewLength = 30.0
+
+    /// AppKit can deliver the first occlusion notification after orderFront.
+    /// Allow that notification to admit a new preview, without a polling timer
+    /// or a queued request which might start much later on another Space.
+    struct Preview {
+        private var openingUntil: Double?
+        private var end = 0.0
+
+        mutating func request(at now: Double, opening: Bool) {
+            openingUntil = opening ? now + 1 : nil
+            end = now + previewLength
+        }
+
+        mutating func active(at now: Double, allowed: Bool, visible: Bool) -> Bool {
+            guard allowed, now < end else { self = Preview(); return false }
+            if let deadline = openingUntil {
+                guard now < deadline else { self = Preview(); return false }
+                guard visible else { return false }
+                openingUntil = nil
+                end = now + previewLength
+            }
+            guard visible else { self = Preview(); return false }
+            return true
+        }
+    }
 
     /// Start the healthy interval on the first good reading, not the last
     /// warning. A less severe limit cannot shorten a pressure recovery.
@@ -51,15 +77,18 @@ enum DesktopPolicy {
 
     static func decide(awake: Bool, visible: Bool, finderActive: Bool, preview: Bool,
                        limit: PowerPolicy.Limit?, observesPower: Bool, idleSeconds: Double,
-                       recoveryRemaining: Double = 0) -> Decision {
+                       recoveryRemaining: Double = 0, animateWhileWorking: Bool = false) -> Decision {
         guard awake else { return .suspended }
         guard visible else { return .covered }
         let trial = preview && recoveryRemaining <= 0
-        guard finderActive || trial else { return .working }
+        guard animateWhileWorking || finderActive || trial else { return .working }
         if let limit {
             return .powerLimited(retry: limit == .unknown || (limit == .battery && !observesPower))
         }
         if trial { return .previewing }
+        if animateWhileWorking {
+            return recoveryRemaining > 0 ? .waiting(recoveryRemaining) : .playing
+        }
         let idle = idleSeconds.isFinite ? max(0, idleSeconds) : 0
         let wait = max(idleDelay - idle, recoveryRemaining)
         if wait > 0 { return .waiting(wait) }

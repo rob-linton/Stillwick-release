@@ -1,9 +1,10 @@
 extension DayStage {
     func east() {
-        add(.stars, 329, 76, 108, 49, .stars, 1)
-        add(.stars, 478, 33, 78, 46, .stars, 1)
-        add(.stars, 947, 22, 95, 36, .stars, 1)
-        add(.stars, 1067, 69, 106, 42, .stars, 1)
+        // Stars sit above the movie. Keep both postal flights clear.
+        add(.stars, 310, 76, 81, 34, .stars, 1)
+        add(.stars, 643, 13, 73, 21, .stars, 1)
+        add(.stars, 914, 27, 76, 37, .stars, 1)
+        add(.stars, 1243, 23, 38, 32, .stars, 1)
         add(.stars, 1400, 92, 89, 38, .stars, 0.91)
         pool(628, 216, 620, 291, 0.71, .sunset, 0xffb757)
         jewel(779, 183, 16)

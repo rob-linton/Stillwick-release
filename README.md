@@ -2,11 +2,15 @@
 
 **Stillwick is an AI research project about real-time village life.** The tea keeper has one spare stool and five neighbours are free. Can you tell, just by watching who comes to tea, which encounters the tea keeper remembers?
 
-The village runs on Apple silicon Macs. A day takes twelve minutes of active viewing. Ten people and a calico share the streets. You can follow a sack of flour to the bakery, watch the apprentice carry rolls to the forge and come back later to see who sits together. The research question is whether a small on-device model can make a resident’s choices reflect their own experiences in ways a viewer can recognise.
+The village runs on Apple silicon Macs. A day takes twelve minutes of active viewing. The first ten neighbours and their calico now share the streets with eight more residents. You can follow a sack of flour to the bakery, watch the apprentice carry rolls to the forge and come back later to see who sits together. The research question is whether a small on-device model can make a resident’s choices reflect their own experiences in ways a viewer can recognise.
 
 *A village that wakes when your Mac rests.*
 
 [Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
+
+## Who will run the bakery?
+
+In [Stage 08](Mac/Village/Generations/README.md), Pip learns from Otto, grows up and can take over the bakery. Follow the ribbon from the oven lesson to the handover. The leaf menu lists residents and families. **Village Life** follows one day at a time. **Generations** advances to the next season or an earlier milestone at midnight. Both calendars stop when the village rests. [Simulation and playback checks](Mac/Tests/Generations.md)
 
 ## Who comes to tea?
 
@@ -80,7 +84,7 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 | Planned experience | How it works |
 | --- | --- |
 | System screensaver | A macOS-hosted view presents the village. It disappears immediately on dismissal. |
-| Optional desktop | A click-through window behind desktop icons lets people finish small gestures, then holds a still. |
+| Optional desktop | Click through to Finder. Choose idle playback or **Animate While I Work** for immediate motion on visible desktops. Both modes hold a still on battery. |
 | Watch | A normal window lets you deliberately spend time in the square. |
 | One village | One local clock, one save and one sound mix across displays. Time pauses when nobody can see it. |
 | Local AI | Ordinary routines use schedules and needs. A small on-device model can choose between plausible actions using shared history. |

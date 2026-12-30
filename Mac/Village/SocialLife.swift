@@ -9,6 +9,13 @@ struct SocialLife: Codable, Equatable {
 
     mutating func invite(_ choice: Invitation) { invitation = choice }
 
+    mutating func vacate(_ former: Set<Person>) {
+        memories.vacate(former)
+        if let invitation, former.contains(.tea) || former.contains(Person(invitation.guest)) {
+            self.invitation = nil
+        }
+    }
+
     mutating func dawn(_ day: Int) {
         memories.forget(on: day)
     }

@@ -12,6 +12,8 @@ struct VillageAgent {
         self.streets = streets
     }
 
+    mutating func setPace(_ pace: VillagePace) { state.setPace(pace) }
+
     mutating func start(_ now: Double, streets: District) {
         if !streets.visible.isEmpty {
             state.redirect(streets)
@@ -27,14 +29,14 @@ struct VillageAgent {
     }
 }
 extension VillageAgent {
-    mutating func accept(_ request: TeaRequest, label: Int) -> Bool {
-        guard clock.living, TeaRequest(state) == request, let invite = request.invitation(label: label) else { return false }
+    mutating func accept(_ request: TeaRequest, label: Int, visit: Int? = nil) -> Bool {
+        guard clock.living, TeaRequest(state) == request, let invite = request.invitation(label: label, visit: visit) else { return false }
         state.record(invite)
         return true
     }
 
     mutating func project(_ token: Int) {
-        guard token / 10 == state.date.day, let request = TeaRequest(state) else { return }
-        _ = accept(request, label: token % 10)
+        guard let reply = Invitation.read(token), reply.day == state.date.day, let request = TeaRequest(state) else { return }
+        _ = accept(request, label: reply.guest, visit: reply.visit)
     }
 }

@@ -21,9 +21,9 @@ For a later season, try a travelling workshop crossing a distant ridge, a small 
 | Situation | What the observer sees |
 | --- | --- |
 | Walk away from a plugged-in Mac | When idle, visible and healthy, the drawing wakes in stages. On a saver transition the same journey continues on the new surface. |
-| Return to a desktop | A porter rests a load. A customer studies the fruit and an older neighbour nods off in a chair. Sound fades. Within three seconds the drawing holds. |
+| Return to a desktop with default settings | A porter rests a load. A customer studies the fruit and an older neighbour nods off in a chair. Sound fades. Within three seconds the drawing holds. |
 | Dismiss a screensaver | macOS takes over immediately. Returning later reveals the same people and commitments. |
-| Work with a document open for an hour | No advancing generation behind the window, missed funeral, bird calls or backlog of AI work. |
+| Work with a document open for an hour | The village rests by default. With **Animate While I Work** on, the saved calendar advances while an exposed street plays. Cover the last street and village time stops. |
 | Open Watch | Inspect the village deliberately in a window. Offer sound, a close view and an optional short journal of actual events. |
 | Unplug an Air or disconnect the last display from a mini | The Air defaults to a resting picture. A displayless mini suspends entirely. |
 

@@ -5,7 +5,9 @@ extension LivePlayback {
     static func testDesktop() async throws {
         let desktop = DesktopController()
         defer { desktop.stop() }
-        desktop.enabled = true
+        // Use the first menu click from a disabled desktop. AppKit has not
+        // necessarily published its initial window visibility yet.
+        desktop.preview()
         let windows = NSApp.windows.compactMap { $0 as? DesktopWindow }.filter(\.isVisible)
         guard windows.count == StreetPanel.screens.count,
               Set(windows.compactMap(\.screen)).count == windows.count else {
@@ -14,7 +16,9 @@ extension LivePlayback {
         try await wait("Expose each desktop and try again") {
             windows.allSatisfy { $0.occlusionState.contains(.visible) }
         }
-        desktop.preview()
+        try await wait("First preview was lost while opening the windows") {
+            windows.allSatisfy(\.isPlaying)
+        }
         var checks = [(AVPlayerLayer, AVQueuePlayer)]()
         for window in windows {
             guard let screen = window.screen, window.frame == screen.frame,
@@ -53,6 +57,35 @@ extension LivePlayback {
         desktop.enabled = false
         for (video, player) in checks { try stopped(video, player) }
         guard windows.allSatisfy({ !$0.isVisible }) else { throw Failure("Desktop windows remained") }
+        try await testContinuousDesktop(desktop)
         print("Desktop passed on \(windows.count) display(s), including teardown")
+    }
+
+    private static func testContinuousDesktop(_ desktop: DesktopController) async throws {
+        desktop.animateWhileWorking = true
+        desktop.enabled = true
+        let windows = NSApp.windows.compactMap { $0 as? DesktopWindow }.filter(\.isVisible)
+        guard windows.count == StreetPanel.screens.count else { throw Failure("Missing desktop") }
+        try await wait("Visible desktops did not start immediately at normal speed") {
+            windows.allSatisfy { $0.scene.video.player?.rate == 1 }
+        }
+        for window in windows { window.orderOut(nil) }
+        try await wait("Covered desktops kept the village awake") {
+            VillageSession.shared.resting && windows.allSatisfy { $0.scene.video.player == nil }
+        }
+        for window in windows { window.orderFrontRegardless() }
+        try await wait("Revealing the desktop did not restore full motion") {
+            windows.allSatisfy { $0.scene.video.player?.rate == 1 }
+        }
+        desktop.enabled = false
+        let session = VillageSession.shared
+        guard !session.runtime.playing, session.visible.isEmpty,
+              windows.allSatisfy({ $0.scene.video.player == nil }) else {
+            throw Failure("Desktop kept playing after disable")
+        }
+        // Turning the desktop off mid-load cancels any artwork decode.
+        // The session releases the task when the utility thread returns.
+        try await wait("Desktop decode did not drain") { session.resting }
+        print("Continuous motion, full coverage and immediate return passed")
     }
 }

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Offline renderer for the Skygarden morning loop",
   "scripts": {
-    "test": "node test/loop.cjs && node villagers/smith/check.cjs && node villagers/calico/check.cjs && node neighbours/check.cjs && node neighbours/social/check.cjs && node neighbours/teaTime/check.cjs",
+    "test": "node test/loop.cjs && node villagers/smith/check.cjs && node villagers/calico/check.cjs && node neighbours/check.cjs && node neighbours/social/check.cjs && node neighbours/teaTime/check.cjs && node families/check.cjs",
     "render": "node build/render.cjs"
   },
   "dependencies": {

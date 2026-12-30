@@ -17,6 +17,10 @@ struct NeighbourCue: Equatable {
               WorkRoutine.Part(rawValue: clip) == nil else { return nil }
         return .job(job.person, .station)
     }
+    /// The same oven, parcels, cues and hand registration. Only the
+    /// person in the drawing changes after Pip takes over the bakery.
+    var drawing: NeighbourPage { booking.pipAtOven ? .successor(page) : page }
+
     var page: NeighbourPage {
         if booking.meeting != nil {
             switch clip {
@@ -44,24 +48,17 @@ struct NeighbourCue: Equatable {
         var mark = target
         let index: Int
         if clip == "walk" {
-            // Ease both feet and ground travel by the same amount. Pace
-            // varies with perspective, ending on a whole number of strides.
-            let t = CGFloat(offset) / CGFloat(end - start)
-            let ramp = min(0.16, 14 / CGFloat(end - start))
-            let u = t < ramp ? t*t/(2*ramp) :
-                t > 1-ramp ? 1-ramp-(1-t)*(1-t)/(2*ramp) : t-ramp/2
-            let phase = min(1, max(0, u / (1-ramp)))
-            let p = reversed ? 1-phase : phase
             let gate = booking.meeting?.gate(for: booking) ?? lane.gate
-            let slope = log(target.height / gate.height)
-            let distance = abs(slope) < 0.0001 ? p : expm1(p*slope) / expm1(slope)
-            mark = gate.between(target, distance)
+            let travel = Frame.walk(from: gate, to: target, steps: strides, reversed: reversed,
+                                    offset: offset, length: end - start)
+            mark = travel.foot
+            index = travel.index
             if let job = booking.job {
                 mark = job.passing(mark, on: booking)
             } else if booking.site == .bridge {
-                mark = Pavement(mark.x, mark.y - 4*25*distance*(1-distance), mark.height)
+                let u = (mark.x - gate.x) / (target.x - gate.x)
+                mark = Pavement(mark.x, mark.y - 4*25*u*(1-u), mark.height)
             }
-            index = Int(phase * CGFloat(strides * 24)) % 24
         } else if clip == "work" || clip == "idle" || clip == "greet" || (clip == "watch" && booking.fishing != nil) {
             let cells = clip == "greet" ? 24 : 48
             let cycles = max(1, Int((Double(end-start)*24 / Double(cells * VillageClock.rate)).rounded()))
@@ -72,6 +69,23 @@ struct NeighbourCue: Equatable {
             index = min(max(0, end-start-1), offset) * 24 / VillageClock.rate
         }
         return Frame(foot: Pavement(mark.x, mark.y, mark.height * booking.scale), index: index)
+    }
+}
+
+extension NeighbourCue.Frame {
+    /// Ease motion and both feet together, taking whole strides on a
+    /// path whose perspective changes the distance covered by each step.
+    static func walk(from gate: Pavement, to target: Pavement, steps: Int,
+                     reversed: Bool, offset: Int, length: Int) -> Self {
+        let t = CGFloat(offset) / CGFloat(length)
+        let ramp = min(0.16, 14 / CGFloat(length))
+        let u = t < ramp ? t*t/(2*ramp) :
+            t > 1-ramp ? 1-ramp-(1-t)*(1-t)/(2*ramp) : t-ramp/2
+        let phase = min(1, max(0, u / (1-ramp)))
+        let p = reversed ? 1-phase : phase
+        let slope = log(target.height / gate.height)
+        let distance = abs(slope) < 0.0001 ? p : expm1(p*slope) / expm1(slope)
+        return Self(foot: gate.between(target, distance), index: Int(phase * CGFloat(steps * 24)) % 24)
     }
 }
 
@@ -88,7 +102,7 @@ extension NeighbourPlan.Booking {
     }
 
     // Each salon drawing has the same saucer and seat registration.
-    var scale: CGFloat { meeting == .supper ? 1 : Self.scale(of: person) }
+    var scale: CGFloat { meeting == .supper ? 1 : growth ?? Self.scale(of: person) }
     static func scale(of person: Neighbour) -> CGFloat {
         switch person {
         case .child: return 0.69

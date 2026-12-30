@@ -19,6 +19,8 @@ Rob’s touchstones are the warmth of Studio Ghibli and the improbable machinery
 
 ## Compose from the street out
 
+Give each street its own postal flight. The market skiff keeps its hinged wings. A teal airship passes behind the western mill while the balloon at the post tower stays moored. Over the baths, a red airship glides behind the garden arches and returns higher above the orchard. Keep the ginkgo crest, working propeller and lantern legible in the laptop crop. Leave stretches of open sky between visits.
+
 Draw the route before adding buildings. Follow the paving from a foreground stall across the bridge, up steps and into narrow lanes. Reduce contrast, detail and scale in the distance. Fill the frame while leaving clear paths for workers and processions. A tree can shade a seat or support a shop. Keep the town visible through the branches.
 
 **Painting and depth.** Paint each background at twice the intended movie size in both dimensions. Keep important buildings, machinery and foreground objects independently editable. Let an entire roof or stairway cross underlying section joins. Draw a separate, sharp silhouette wherever a resident can pass behind an object. Keep the traveller visible through gaps between posts. [Assemble and reduce the painting](../Backgrounds/Market/Masters.md) once before drawing the moving layers. Review all streets at actual display size. Keep window frames and roof trim crisp, distant hills soft and edges free of visible seams.
@@ -36,6 +38,8 @@ At the bank, follow the red float from the backswing to the water. A small wake 
 Set the [workplace](../Motion/neighbours/README.md#at-work) on open paving before the resident turns towards it. Keep the feet and the furniture steady while the hands work. Let the tool respond to the grip, then give the result a beat to read at street scale. Keep the fresh loaf on the tray and the dispatch flag raised as their owners leave.
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
+
+**Stage 08 families.** Follow the same ribbon across outfits. Show pupils watching a demonstration, two witnesses stepping aside for the couple and the retiring baker passing a key to a familiar young adult. Give the new baker his own clothes and face even while he is working. Leave a quiet space around a memorial. The street soundtrack continues through these scenes.
 
 **Stage 07 company.** Let the elder and child share a pace by the river. Show who is listening through a pause, a head turn and an answering gesture. At tea keep the hands, seat and cup aligned as each person sits down and stands. Use [separate social drawings](../Motion/neighbours/README.md) at the same scale and cadence as the work. Let conversation stay silent.
 

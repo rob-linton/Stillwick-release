@@ -4,10 +4,10 @@ struct DesktopPolicyTests {
         func decide(awake: Bool = true, visible: Bool = true, finder: Bool = true,
                     preview: Bool = false, limit: PowerPolicy.Limit? = nil,
                     observesPower: Bool = true, idle: Double = 60,
-                    recovery: Double = 0) -> DesktopPolicy.Decision {
+                    recovery: Double = 0, continuous: Bool = false) -> DesktopPolicy.Decision {
             DesktopPolicy.decide(awake: awake, visible: visible, finderActive: finder,
                                  preview: preview, limit: limit, observesPower: observesPower, idleSeconds: idle,
-                                 recoveryRemaining: recovery)
+                                 recoveryRemaining: recovery, animateWhileWorking: continuous)
         }
 
         precondition(decide(idle: 0) == .waiting(60))
@@ -19,6 +19,32 @@ struct DesktopPolicyTests {
         precondition(decide(finder: false, idle: 3600) == .working)
         precondition(decide(finder: false).nextCheck == nil)
         precondition(decide(finder: false, preview: true, idle: 0) == .previewing)
+        precondition(decide(finder: false, idle: 0, continuous: true) == .playing)
+        precondition(decide(idle: 0, continuous: true) == .playing)
+        precondition(decide(awake: false, continuous: true) == .suspended)
+        precondition(decide(visible: false, continuous: true) == .covered)
+        precondition(decide(finder: false, idle: 0, recovery: 2, continuous: true) == .waiting(2))
+        for limit in PowerPolicy.Limit.allCases {
+            precondition(!decide(finder: false, limit: limit, idle: 0, continuous: true).runsMovie)
+        }
+        var unplugged = DesktopPolicy.Recovery()
+        _ = unplugged.observe(.battery, at: 5)
+        precondition(decide(finder: false, idle: 0, recovery: unplugged.observe(nil, at: 8),
+                            continuous: true) == .waiting(30))
+        precondition(decide(finder: false, idle: 0, recovery: unplugged.observe(nil, at: 38),
+                            continuous: true) == .playing)
+
+        var opening = DesktopPolicy.Preview()
+        opening.request(at: 2, opening: true)
+        precondition(!opening.active(at: 2, allowed: true, visible: false))
+        precondition(opening.active(at: 2.25, allowed: true, visible: true))
+        precondition(opening.active(at: 32, allowed: true, visible: true))
+        precondition(!opening.active(at: 32.25, allowed: true, visible: true))
+        opening.request(at: 34, opening: true)
+        precondition(!opening.active(at: 36, allowed: true, visible: true))
+        opening.request(at: 37, opening: true)
+        precondition(!opening.active(at: 37, allowed: false, visible: false))
+        precondition(!opening.active(at: 37.1, allowed: true, visible: true))
         for trial in [true, false] {
             precondition(decide(awake: false, preview: trial).nextCheck == nil)
             precondition(decide(awake: false, preview: trial) == .suspended)
@@ -67,6 +93,6 @@ struct DesktopPolicyTests {
         _ = window.observe(.lowPower, at: 1151)
         precondition(window.observe(nil, at: 1155) == 60)
         precondition(window.observe(nil, at: 1215) == 0)
-        print("Desktop idle, preview, visibility and healthy recovery checks passed")
+        print("Desktop idle, continuous playback, first preview, visibility and healthy recovery checks passed")
     }
 }

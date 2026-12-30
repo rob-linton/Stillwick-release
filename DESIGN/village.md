@@ -16,6 +16,8 @@ Give the other neighbours equally legible moments. Watch the baker draw a hot lo
 
 Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. Keep the [market rules](../Mac/Village/README.md#the-market-day) deterministic. Life stages remain planned.
 
+**Stage 08 families.** Let a child grow into a trade. Give everyone a lasting identity, personal memories and a family colour that travels with them. Make weddings, new children, retirement and mourning visible in the street. Let the watcher choose the pace in the companion and keep the decisions with the residents. Both calendars stop when the village rests.
+
 **Stage 07 memories.** A child who watched the baker may fetch fruit to share. A missed delivery can cool a greeting. Give each person their own recollection of a meeting and let ordinary encounters fade first. Reserve the [local model](../Mac/Village/Memory.md) for one choice of guest at tea. When it cannot choose, let the invitation go ahead on time. Keep both views on the same visit through an interruption.
 
 **Stage 05 streets.** Give both walkers reasons to use every visible street. On three displays, alternate their assignments to the clockmaker, post office and quay. On two, keep them out of each other's way along the narrow path. Plan from the views actually showing the scene. Let a crossing finish naturally if the screen disappears. Keep the calico on the bakery wall where it can watch, wash, sleep or prick up its ears at a splash.
@@ -38,7 +40,7 @@ Day and night change who is outside. Over many visits, let neighbours meet and f
 
 ## Let the Mac interrupt a moment
 
-While the Mac is idle, even a quiet market has birds and working machinery. When someone starts using the Mac, the visible desktop should settle. A porter plants both feet and rests the basket on a wall. An older customer takes a nap. The sound recedes and the picture holds. A dismissed screensaver yields immediately.
+While the Mac is idle, even a quiet market has birds and working machinery. By default the visible desktop settles when someone starts using the Mac. A porter plants both feet and rests the basket on a wall. An older customer takes a nap. The sound recedes and the picture holds. With **Animate While I Work** on, let the porter continue the delivery on an exposed street. A dismissed screensaver yields immediately.
 
 **Working decisions for the simulation.** Use local AI where memory can affect a choice, such as which neighbour the baker visits. Let ordinary rules handle routes, stock and promises even when the model is unavailable. Save the basket, destination and owner together. Pause village time at rest so a week away cannot skip a wedding or funeral.
 

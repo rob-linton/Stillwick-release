@@ -1,9 +1,5 @@
 import Foundation
 
-enum Villager: String, Codable, CaseIterable {
-    case apprentice, smith, calico
-}
-
 enum Activity: String, Codable {
     case deliver, waitAtForge, offer, thank, east, returnToRiver
     case watchWater, climb, observe, descend, shortcut, west, visitCounter, collect, leave

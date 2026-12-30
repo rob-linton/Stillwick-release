@@ -9,7 +9,7 @@ final class NeighbourStage {
     private let actors: [(Neighbour, NeighbourActor)]
     private let counters: [TradeCounter]
     private let table = TeaTable()
-    private var bookings = [NeighbourPlan.Booking]()
+    private(set) var bookings = [NeighbourPlan.Booking]()
     private var hour: Int?
     private var district: District?
 

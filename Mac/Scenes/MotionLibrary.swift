@@ -8,6 +8,12 @@ final class MotionLibrary {
         case smith(SmithPage)
         case calico(CalicoPage)
         case neighbour(NeighbourPage)
+        case family(String)
+
+        static func costume(_ page: FamilyPage) -> Request {
+            if case let .road(role) = page { return .neighbour(.road(role)) }
+            return .family(page.name)
+        }
     }
 
     private enum Page {
@@ -34,12 +40,20 @@ final class MotionLibrary {
             }
             if bundle != nil {
                 result += NeighbourPlan.pages(state, visible: panels).map(Request.neighbour)
+                for scene in state.familyScene where panels.contains(scene.panel) {
+                    for page in scene.costumes(on: state.lineage.day) {
+                        let request = Request.costume(page)
+                        if !result.contains(request) { result.append(request) }
+                    }
+                }
             }
             return result
         }
 
         func load(_ request: Request) -> Page? {
             switch request {
+            case .family(let name):
+                return .neighbour(bundle.flatMap { SpriteBook(name, in: $0, requiring: FamilyPage.clips) })
             case .neighbour(let key):
                 // A damaged guest drawing should only cost that pose.
                 return .neighbour(bundle.flatMap { SpriteBook(key.name, in: $0, requiring: key.clips) })
@@ -150,6 +164,12 @@ final class MotionLibrary {
 
     @MainActor func drawing(_ page: NeighbourPage) -> SpriteBook? {
         let key = Request.neighbour(page)
+        guard needed.contains(key), case let .neighbour(book) = select(key) else { return nil }
+        return book
+    }
+
+    @MainActor func costume(_ page: FamilyPage) -> SpriteBook? {
+        let key = Request.costume(page)
         guard needed.contains(key), case let .neighbour(book) = select(key) else { return nil }
         return book
     }

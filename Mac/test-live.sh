@@ -12,7 +12,7 @@ done
 # saver never allocate this extra comparison target during playback.
 if [[ "$*" == "--motion-pixels" ]]; then
     xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -O \
-        Mac/Shared/{StreetPanel,PowerPolicy}.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+        Mac/Shared/{StreetPanel,PowerPolicy}.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
         Mac/Tests/Stage05/{MotionTarget,MotionPixels,GesturePixels}.swift -o "$tmp/MotionPixels"
     "$tmp/MotionPixels" "$PWD/Build/Stillwick.app"
     exit
@@ -31,16 +31,16 @@ for media in "$PWD"/Build/Stillwick.app/Contents/Resources/*; do
     ln -s "$media" "$tmp/"
 done
 case "$*" in
-    --trade|--work|--social|--audio-flow|--wakeups|--pauses|--village|--rest|--cycles|--streets|--peers|--soak) opt=(-O) ;;
+    --trade|--work|--families|--social|--audio-flow|--wakeups|--pauses|--village|--rest|--cycles|--streets|--peers|--soak) opt=(-O) ;;
     *) opt=(-Onone) ;;
 esac
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library "${opt[@]}" \
     -framework AppKit -framework AVFoundation -framework ScreenSaver -framework IOKit \
-    Mac/{Shared,Resident,Village,Routes,Scenes,Transport,Playback}/*.swift Mac/Desktop/*.swift Mac/Tests/Live*.swift -o "$tmp/StillwickLive"
+    Mac/{Shared,Resident,Village,Village/Generations,Routes,Scenes,Transport,Playback}/*.swift Mac/Desktop/*.swift Mac/Tests/Live*.swift -o "$tmp/StillwickLive"
 case "$*" in
     "") echo "Expose the desktops and avoid input during the short saver check." ;;
-    --trade|--work|--social|--cycles|--village|--pauses|--audio-flow|--wakeups|--rest|--streets|--peers|--soak|--continuity|--projection|--queues|--remote) ;;
+    --trade|--work|--families|--social|--cycles|--village|--pauses|--audio-flow|--wakeups|--rest|--streets|--peers|--soak|--continuity|--projection|--queues|--remote) ;;
     "--remote --sound") echo "The market soundscape will play briefly." ;;
-    *) echo "Usage: bash Mac/test-live.sh [--resident | --motion-pixels | --cycles | --trade | --work | --social | --village | --pauses | --audio-flow | --wakeups | --rest | --streets | --peers | --soak | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
+    *) echo "Usage: bash Mac/test-live.sh [--resident | --motion-pixels | --cycles | --trade | --work | --families | --social | --village | --pauses | --audio-flow | --wakeups | --rest | --streets | --peers | --soak | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
 esac
 "$tmp/StillwickLive" "$PWD/Build/Stillwick.saver" "$@"

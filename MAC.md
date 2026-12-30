@@ -1,6 +1,6 @@
 # Run Stillwick on your Mac
 
-The desktop app and screen saver share three local movies and the [Stage 07 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
+The desktop app and screen saver share three local movies and the [Stage 08 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
 
 ## First build
 
@@ -14,29 +14,33 @@ bash Build-Stillwick.command
 
 This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Quit any running copy before rebuilding.
 
-The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB in Stage 05. Stage 06 adds separate travel and work drawings for eight neighbours, plus compressed resting poses. Stage 07 adds separate social and seated drawings. See the [neighbourhood](Mac/Tests/Neighbourhood.md) and [memory](Mac/Tests/Memory.md) measurements.
+The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB in Stage 05. Stage 06 adds separate travel and work drawings for eight neighbours, plus compressed resting poses. Stage 07 adds separate social and seated drawings. Stage 08 adds [family outfits and Pip’s work shifts](Motion/families/README.md). See the [neighbourhood](Mac/Tests/Neighbourhood.md) and [memory](Mac/Tests/Memory.md) measurements.
 
 ## See the animation
 
-1. Connect power. Expose the desktop on the primary display. Click the leaf in the menu bar and choose **Try Motion for 30 Seconds**. This enables the background and temporarily skips the normal idle delay. The desktop is silent unless you select **Desktop Sounds**.
-2. To see automatic motion, leave Finder frontmost and the desktop visible for 60 seconds without input. Returning to work pauses playback. **Show Desktop Background** toggles the whole overlay. Quitting restores the normal desktop immediately.
+1. Connect power and open the leaf menu. Choose **Animate While I Work** to enable the background and play immediately on every visible desktop. Typing and changing apps leave the village running. **Show Desktop Background** hides or restores it and remembers your motion preference. Sound is separate under **Desktop Sounds**.
+2. With **Animate While I Work** off, the default desktop waits for 60 seconds without input with Finder in front. Returning to work pauses playback. **Try Motion for 30 Seconds** enables the background and skips that wait for one preview. Quitting restores the normal desktop immediately.
 3. Choose **Install Screen Saver…** or double-click **Build/Stillwick.saver**. Follow the macOS installation prompt and select Stillwick in **System Settings → Screen Saver**. To hear the full saver, choose **Options… → Play screen saver sounds → OK**. The small settings thumbnail stays still and silent. The macOS inactivity delay is separate from the desktop app's timer.
 
 The village clock advances one hour in 30 seconds of living time. The full twelve-minute day starts at 06:00. Look for a flour delivery after 15 seconds and the letter at 45 seconds. The lights come on street by street towards the end of the afternoon. For an edited review without opening either host, run `bash Mac/review-neighbourhood.sh` after building. FFmpeg is needed only for the review.
 
-Look for a shared walk at noon, a possible oven lesson at 14:00, tea at 19:00 and an occasional gift at 20:00. The leaf menu’s **On-Device AI for Tea Invitations** starts enabled. Turning it off leaves future guest choices to the village rules. The [64-second review](Mac/Tests/Memory.md) uses a private village and FFmpeg. Run `bash Mac/review-social.sh` after building.
+Look for a shared walk at noon, a possible oven lesson at 14:00, tea at 19:00 and an occasional gift at 20:00. The leaf menu’s **On-Device AI for Social Visits** starts enabled. Turning it off leaves future guest choices and evening calls to the village rules. The [64-second review](Mac/Tests/Memory.md) uses a private village and FFmpeg. Run `bash Mac/review-social.sh` after building.
+
+Open the leaf menu’s date and resident count to choose a calendar. **Village Life** is the default. It advances one day in twelve minutes of active viewing. **Generations** advances to the next season at midnight, stopping sooner for a milestone. Four seasons take about 48 minutes plus any extra watched days. A change takes effect at the next midnight. Under **Residents and Families**, look for Pip, his lessons and the change of baker. The menu also shows the last eight events.
+
+For an accelerated look without changing your own calendar, run `bash Mac/review-families.sh` after building. It uses a fresh village and FFmpeg to make a silent, 30 fps review in `Build/Stage08/Review/Families.mp4`.
 
 A new village opens with the apprentice on her way to the forge. The rolls arrive about ten seconds in. The smith picks them up, and the cat watches from the bakery wall. A single 30-second preview shows only part of a round. Watch a little longer to see trips along the outer streets.
 
 Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), both the earlier and updated Stage 05 pairs resumed the same errand on both displays. Other systems still need verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
 
-**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 07 reads Stage 05 and 06 saves and writes version 3 at the next save. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Older apps cannot read the new snapshots. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
+**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 08 reads Stage 05, 06 and 07 saves. The next save writes version 4 and its family register. The biographical calendar starts at the upgrade, keeping existing market progress and personal memories. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Older apps cannot read the new snapshots. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
 
 ## The village scroll
 
 The full saver shows one introduction in the upper left. It follows the leftmost street if the displays change sides. The desktop and System Settings thumbnails stay clear. [ScrollText](Mac/Tools/ScrollText.swift) holds the words, [PackScroll](Mac/Tools/PackScroll.swift) typesets them on the [paper](Mac/Resources/ScrollPaper.png) during the build and [VillageScroll](Mac/Saver/VillageScroll.swift) places the image above the changing light. The scroll adds no timer, network request or model call.
 
-Review the wording as the village logic evolves. Explain what the current experiment explores in everyday language. The present build can use memories to invite someone to tea. Daily routines follow the village rules. Later life stages remain planned.
+Review the wording as the village logic evolves. Explain what the current experiment explores in everyday language. The local model can compare possible guests and evening visits. Families, ageing and succession follow village rules. Keep the distinction clear as the experiment evolves.
 
 After building, preview the scroll over the two possible leftmost streets without starting a screen saver. The dimensions are display points rendered at one pixel per point.
 
@@ -56,7 +60,7 @@ Both hosts use the display arrangement in macOS. Mirrored screens share one view
 | Two | The primary display keeps the market. A neighbour on the left shows the [post office and tram](Motion/West.mp4). A neighbour on the right shows the [canal baths](Motion/East.mp4). |
 | Three | Post office, market and baths in order of horizontal centre. Ties go from top to bottom. |
 
-Destinations follow the windows that can play. A fully covered desktop panel releases its movie and actors. Uncovering it while working reveals the painting until motion resumes. Visible windows that settle together keep their poses from one shared instant. Both walkers use the visible extension. With two extensions they trade sides on successive rounds. A crossing already under way can finish off camera. If you make the ultrawide the primary display, the animated market keeps its pavement in view and crops more sky.
+Destinations follow the windows that can play. A fully covered desktop panel releases its movie and actors. With **Animate While I Work** on, revealing it restores full motion as soon as power and session checks allow. The shared calendar advances while any street plays. Visible windows that settle together keep their poses from one shared instant. Both walkers use the visible extension. With two extensions they trade sides on successive rounds. A crossing already under way can finish off camera. If you make the ultrawide the primary display, the animated market keeps its pavement in view and crops more sky.
 
 Only the market has an audio track. Both hosts keep a still image on battery, in Low Power Mode, under serious heat or with Reduce Motion enabled. The desktop waits for 60 healthy seconds after a memory or thermal warning, or 30 after another power or motion restriction clears. A preview refused during recovery is discarded. Additional decoders cost energy. The fanless Air baseline still needs measurement.
 
@@ -70,7 +74,7 @@ git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. For the memory build, use `git switch stage-07/memory-and-personality` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
+If that folder already contains this repository, check `git status` for local work first. For the generations build, use `git switch stage-08/families-and-generations` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
 
 In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
 
@@ -91,6 +95,7 @@ For focused checks without opening visible windows, choose one mode.
 | `bash Mac/review-neighbourhood.sh --fishing` | Follow a cast at the river and review the three banks. |
 | `bash Mac/review-jobs.sh` | Render seven close-ups of the work and play routines with the street ambience. |
 | `bash Mac/test-live.sh --work` | Interrupt a harvest, check the resting pose and confirm a single stock change on resumption. |
+| `bash Mac/test-live.sh --families` | Follow two partners and two witnesses in muted offscreen views. Pause mid-ceremony, check the layers, memory and idle wakeups, then compare resumption with uninterrupted playback. |
 | `bash Mac/test-live.sh --pauses` | Pause and resume ten times with the same offscreen windows and muted players. Check fresh actors, stopped clocks, release of the drawing sheets and synchronous pause times. |
 | `bash Mac/test-live.sh --rest` | Extend the village trace with ten minutes at rest. Sample process CPU time, wakeup counters, movie positions, animation keys, memory and village state on each side of a single wait. |
 | `bash Mac/test-live.sh --wakeups` | Compare resting process activity in two offscreen windows with both films, each film alone and neither film attached. Requires two displays. Allow about eight minutes on mains power. |

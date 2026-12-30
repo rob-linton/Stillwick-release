@@ -31,7 +31,7 @@ Keep the market painting at approximately 16∶10. Paint extra scenery at the si
 | Copper workshop | The waterwheel turns under a round boiler. A basket hoist hangs below the projecting glasshouse. Steam catches the light above the roof. |
 | High walkway and treehouse | Tea arrives on the upper balcony. Keep the gap above the walkway clear for incoming post. |
 | Elevated railway | The tram follows the bend under the treehouse. Give the post office a longer stop on one visit. Send the gold carriage above the baths on one round trip over two market loops, leaving different waits at either end. |
-| Air route | The pilot banks into the wind. The smith and child look up in succession. The other customers carry on. |
+| Air route | Keep the market skiff and [outer postal routes](../Motion/effects/post/dispatch.cjs) on independent paths. Bake the flights into the street movies and check the stars at night. For a future live delivery, let the smith and child look up in succession while the other customers carry on. |
 | Upper market | Bring the butcher, well and windmill from the [ink study](../ASSETS/market-study.png) into a later district. |
 
 At dusk let a few interiors light up in sequence, drain the colour from the distant slopes and keep the reflected light broken across the canal. In the native version, share a single drawing of the architecture between lighting states. Give the baker a route home and a reason to close the shutters. Returning to the Mac in the middle of a bright morning should leave the town resting in daylight.

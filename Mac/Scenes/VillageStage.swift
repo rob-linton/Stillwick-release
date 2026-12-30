@@ -9,6 +9,9 @@ final class VillageStage {
     let images: CastArt
     private let day: DayStage
     private let neighbours: NeighbourStage
+    private let family: FamilyStage
+    private let courierPin = FamilyPin(), smithPin = FamilyPin()
+    private var courier: Int?
     private let walker: ResidentLayer
     private let smith, cat: GestureLayer?
     private let visitor: SmithStage?
@@ -22,6 +25,7 @@ final class VillageStage {
         self.images = images
         day = DayStage(panel: panel)
         neighbours = NeighbourStage(panel: panel, images: images)
+        family = FamilyStage(panel: panel, images: images)
         walker = ResidentLayer(art: images.art, defaults: nil)
         walker.configure(for: panel)
         smith = panel == .market ? GestureLayer("Smith", images.smith, z: 0.5) : nil
@@ -31,7 +35,7 @@ final class VillageStage {
 
     var layers: [CALayer] {
         [smith?.stage, walker.stage, cat?.stage, visitor?.stage].compactMap { $0 }
-            + neighbours.layers + [day.stage]
+            + neighbours.layers + family.layers + [day.stage]
     }
 
     func place(above video: CALayer) {
@@ -58,12 +62,17 @@ final class VillageStage {
                                trip: images.journey(for: span.action))
             first = nil
         }
-        let run = path?.run(at: local)
+        let apprentice = state.onDuty(.apprentice)
+        let run = apprentice == nil ? nil : path?.run(at: local)
         let next = run?.end ?? path?.runs.first(where: { $0.first > local })?.first ?? span.length
         day.update(state, moving: moving)
         var delay = min(next - local, neighbours.update(state, moving: moving))
-        if !moving || first != (run?.first ?? -1) {
+        let sites = Set(neighbours.bookings.map(\.site))
+        delay = min(delay, family.update(state, occupied: sites, moving: moving))
+        if !moving || first != (run?.first ?? -1) || courier != apprentice?.id {
+            courier = apprentice?.id
             first = moving ? (run?.first ?? -1) : nil
+            var torso = images.art.route.body
             if moving, let run {
                 let key = MotionKey(action: span.action, panel: panel, first: run.first)
                 let index = local - run.first
@@ -73,9 +82,14 @@ final class VillageStage {
                     first = nil
                 } else {
                     walker.walk(run, index: index, images: images, page: page)
+                    torso = page?[images.art.atlas]?.drawing ?? torso
                 }
             } else {
                 walker.stand(run, index: local - (run?.first ?? 0), resting: true, images: images)
+            }
+            if let chest = walker.sprites.first(where: { $0.pose == \.torso }) {
+                courierPin.workshop(apprentice, on: chest.layer, book: torso, motion: "walk",
+                                    moving: moving, smith: false)
             }
         }
         walker.stage.isHidden = panel != .market && run == nil
@@ -96,9 +110,18 @@ final class VillageStage {
         let work = Workshop.action(state)
         let library = images.motion
         if let smith {
-            show(smith, work, at: state.phase, cycle: state.round, packed: library?.packsSmith == true) {
-                library?.smith(.market(work, schedule: plan))
+            let owner = state.onDuty(.smith)
+            smith.stage.isHidden = owner == nil
+            if owner != nil {
+                show(smith, work, at: state.phase, cycle: state.round, packed: library?.packsSmith == true) {
+                    library?.smith(.market(work, schedule: plan))
+                }
+            } else {
+                smith.hide()
             }
+            let atForge = !["depart", "vacant", "arrive"].contains(work.clip)
+            smithPin.workshop(atForge ? owner : nil, on: smith.sprite, book: images.smith.sheet,
+                              motion: "gesture", moving: false, smith: true)
         }
         let lap = state.elapsed / Calico.period, time = state.elapsed % Calico.period
         if let cat, let pose = Calico.actions(seed: state.seed, lap: lap).first(where: { $0.end > time }) {

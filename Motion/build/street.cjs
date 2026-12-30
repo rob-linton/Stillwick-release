@@ -4,6 +4,8 @@ const { duration } = require('./scene.cjs');
 const { preparePainting, paintingCoordinates } = require('./painting.cjs');
 const { grid } = require('./street/layout.cjs').East;
 const sky = require('../effects/aerial/sky.cjs');
+const { dispatch } = require('../effects/post/dispatch.cjs');
+const eastCanopy = require('./street/east-canopy.cjs');
 const bunting = require('../effects/village/bunting.cjs');
 const birds = require('../effects/birds.cjs');
 const petals = require('../effects/petals.cjs');
@@ -15,6 +17,7 @@ async function makeStreet(panel) {
   const east = panel === 'East';
   const details = require('../effects/'+panel.toLowerCase()+'.cjs');
   const painting = await preparePainting(panel);
+  const leaves = east && eastCanopy(painting);
   const canvas = createCanvas(painting.width, painting.height);
   const ctx = canvas.getContext('2d');
   return function render(t) {
@@ -23,7 +26,8 @@ async function makeStreet(panel) {
     ctx.save();
     // Draw paths straight into the output pixels with the painting's transform.
     paintingCoordinates(ctx,panel);
-    sky(ctx, time, panel);
+    sky(ctx, t, panel, dispatch);
+    if (east) leaves(ctx);
     ctx.save();
     // Give each route the full clock. Birds and petals repeat with the market.
     details(ctx, t);

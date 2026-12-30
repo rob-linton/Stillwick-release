@@ -1,10 +1,11 @@
 extension DayStage {
     func west() {
         add(.stars, 350, 72, 95, 41, .stars, 1)
-        add(.stars, 770, 25, 100, 41, .stars, 1)
-        add(.stars, 880, 96, 69, 38, .stars, 0.8)
-        add(.stars, 1175, 68, 113, 52, .stars, 1)
-        add(.stars, 1391, 18, 87, 33, .stars, 1)
+        // Leave the lane on both sides of the windmill free of stars.
+        add(.stars, 753, 23, 94, 36, .stars, 1)
+        add(.stars, 827, 130, 57, 27, .stars, 0.8)
+        add(.stars, 1125, 20, 70, 31, .stars, 1)
+        add(.stars, 1465, 23, 77, 36, .stars, 1)
         pool(1175, 208, 518, 297, 0.71, .sunset, 0xffb757)
         jewel(1015, 169, 11)
         jewel(1291, 136, 7)

@@ -9,7 +9,7 @@ mkdir -p "$out"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library Mac/Shared/StreetPanel.swift \
-    Mac/{Resident,Village,Routes,Scenes}/*.swift Mac/Playback/MarketAmbience.swift \
+    Mac/{Resident,Village,Village/Generations,Routes,Scenes}/*.swift Mac/Playback/MarketAmbience.swift \
     Mac/Tests/Stage06/Review*.swift -o "$tmp/render"
 "$tmp/render" --social-shots "$district" > "$tmp/shots"
 while read -r key panel first x y gain; do

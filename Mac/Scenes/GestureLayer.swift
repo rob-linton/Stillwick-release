@@ -20,6 +20,12 @@ final class GestureLayer {
         stage.addSublayer(sprite)
     }
 
+    func hide() {
+        last = nil
+        sprite.removeAllAnimations()
+        sprite.contents = nil
+    }
+
     func show(_ gesture: Gesture, at tick: Int, cycle: Int, moving: Bool, page: MotionAtlas.Sheet? = nil) {
         if moving, let last, last.0 == gesture, last.1 == cycle { return }
         last = moving ? (gesture, cycle) : nil

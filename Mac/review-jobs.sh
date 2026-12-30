@@ -9,7 +9,7 @@ mkdir -p "$out"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library Mac/Shared/StreetPanel.swift \
-    Mac/{Resident,Village,Routes,Scenes}/*.swift Mac/Playback/MarketAmbience.swift \
+    Mac/{Resident,Village,Village/Generations,Routes,Scenes}/*.swift Mac/Playback/MarketAmbience.swift \
     Mac/Tests/Stage06/Review*.swift -o "$tmp/render"
 "$tmp/render" --shots "$district" > "$tmp/shots"
 # Put the baker first, then follow each craft through to the return walk.

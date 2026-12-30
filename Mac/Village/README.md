@@ -1,4 +1,8 @@
-# Stage 07 · Memory and personality
+# Stage 08 · Families and generations
+
+The [living population](Generations/README.md) starts at 18 and can change over the years. [VillageLife](VillageLife.swift) joins the market to the calendar. [FamilySchedule](FamilySchedule.swift) reserves street time, [EveningVisits](EveningVisits.swift) supplies social options and [FamilyRegister](FamilyRegister.swift) records identities and life events. The [native check](../Tests/Generations.md) exercises both the saver and the companion sources.
+
+## Stage 07 · Memory and personality
 
 Read [how encounters become memories](Memory.md) for the ten dispositions, decisions, gestures and save format. The [Stage 07 checks](../Tests/Memory.md) include a comparison of two ways to choose a guest.
 

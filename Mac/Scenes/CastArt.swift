@@ -5,6 +5,8 @@ import CoreGraphics
 /// presenter. A second screen shares the same drawings and route geometry.
 final class CastArt {
     let art: DeliveryArt
+    let bundle: Bundle
+    let lapels: [String: [CGPoint]]
     let motion: MotionLibrary?
     let smith, cat: SpriteBook
     private var drawings = Data()
@@ -36,6 +38,12 @@ final class CastArt {
               let cat = SpriteBook("Calico", in: bundle, requiring: catClips, lazy: catRoot != nil),
               !Task.isCancelled else { return nil }
         self.art = art
+        self.bundle = bundle
+        if let url = bundle.url(forResource: "Neck", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let points = try? JSONDecoder().decode([String: [CGPoint]].self, from: data) {
+            lapels = points
+        } else { lapels = [:] }
         if let pages, let state {
             let forge = GesturePages<SmithPage>(book: smith, root: pages.appendingPathComponent("Smith"))
             let wall = catRoot.map { GesturePages<CalicoPage>(book: cat, root: $0) }
@@ -52,7 +60,9 @@ final class CastArt {
            let books = try? PropertyListDecoder().decode([String: PoseBook].self, from: index),
            let mapped = try? Data(contentsOf: cells, options: .mappedIfSafe) {
             drawings = mapped
-            neighbours = books.filter { $0.key.hasPrefix("Neighbour-") }
+            neighbours = books.filter {
+                $0.key.hasPrefix("Neighbour-") || $0.key.hasPrefix("Family-") || $0.key.hasPrefix("Successor-")
+            }
             let route = art.route
             for (name, image, sheet) in [("Apprentice", art.atlas, route.body), ("Steps", art.steps, route.legs),
                                          ("Hair", art.hair, route.hair), ("Head", art.head, route.heads),
@@ -72,7 +82,11 @@ final class CastArt {
     // Neighbour textures are short-lived. Index holds by stable resource
     // name so allocator reuse cannot associate one actor with another.
     func restingCell(_ page: NeighbourPage, book: SpriteBook, rect: CGRect) -> CGImage? {
-        guard let poses = neighbours[page.name], poses.fits(book.image, sheet: book.sheet),
+        restingCell(named: page.name, book: book, rect: rect)
+    }
+
+    func restingCell(named name: String, book: SpriteBook, rect: CGRect) -> CGImage? {
+        guard let poses = neighbours[name], poses.fits(book.image, sheet: book.sheet),
               let space = book.image.colorSpace else { return nil }
         return poses.drawing(rect, from: drawings, space: space)
     }

@@ -11,6 +11,7 @@ const { makeStreet } = require('../build/street.cjs');
 const { eastPeriod } = require('../effects/rail/timetable.cjs');
 const checkVillage = require('./village.cjs');
 const checkAerial = require('./aerial.cjs');
+const checkAirships = require('./airship.cjs');
 const checkRiver = require('./river.cjs');
 const checkTrams = require('./tram.cjs');
 const checkResident = require('./resident.cjs');
@@ -50,6 +51,7 @@ async function check() {
   effects.forEach(checkMotion);
   checkVillage();
   checkAerial();
+  checkAirships();
   checkRiver();
   checkTrams();
   checkMasters();

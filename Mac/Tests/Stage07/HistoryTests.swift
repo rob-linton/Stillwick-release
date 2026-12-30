@@ -181,8 +181,9 @@ enum HistoryTests {
             town.removeValue(forKey: "history")
             old["neighbourhood"] = town
             old["schema"] = 2
+            old.removeValue(forKey: "life")
             var migrated = try decode(old)
-            precondition(migrated.valid && migrated.schema == 3 && migrated.village == state.village)
+            precondition(migrated.valid && migrated.schema == 4 && migrated.village == state.village)
             precondition(migrated.elapsed == state.elapsed && migrated.job == state.job && migrated.goods == state.goods)
             let local = migrated.neighbourhood
             precondition(local.market == state.neighbourhood.market && local.friends == state.neighbourhood.friends)
