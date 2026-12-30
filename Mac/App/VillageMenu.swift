@@ -22,8 +22,12 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         VillageSession.shared.runtime.activate()
         journal.connect = { receive in
             let owner = VillageSession.shared.runtime
-            owner.liveJournal = receive
-            if let receive, owner.failure == nil { receive(owner.state.bulletins, owner.state.lineage.day) }
+            owner.liveJournal = receive?.entries
+            owner.performanceChanged = receive?.performance
+            if let receive, owner.failure == nil {
+                receive.entries(owner.state.bulletins, owner.state.lineage.day)
+                receive.performance(owner.performance)
+            }
         }
         calendar.restorePreference()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

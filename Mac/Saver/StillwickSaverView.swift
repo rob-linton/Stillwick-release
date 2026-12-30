@@ -168,8 +168,9 @@ final class StillwickSaverView: ScreenSaverView {
         }
         scroll.place(on: parent, bundle: scene.assets)
         if let feed {
-            let state = VillageSession.shared.runtime.state
-            feed.update(state.bulletins.last, at: state.elapsed, on: parent)
+            let runtime = VillageSession.shared.runtime
+            let state = runtime.state
+            feed.update(state.bulletins.last, at: state.elapsed, reading: runtime.reading, on: parent)
         }
     }
 

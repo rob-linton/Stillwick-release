@@ -22,6 +22,9 @@ extension CivicTests {
         let owner = VillageRuntime(source: { nil })
         try owner.activate(support: root, channel: channel, streets: streets,
                            decisionWorker: TeaWorker(permitted: { true })) { $0 == streets }
+        precondition(owner.performance == AIPerformance())
+        var updates = [AIPerformance?]()
+        owner.performanceChanged = { updates.append($0) }
         let child = Process()
         child.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
         child.arguments = [root.path, channel]
@@ -35,7 +38,17 @@ extension CivicTests {
         let stopped = owner.state
         let decision = stopped.places.pending
         precondition(shown.valid && shown.places.pending == decision && decision != nil)
+        let timing = try String(contentsOf: root.appendingPathComponent("timing"), encoding: .utf8)
+        precondition(updates == [owner.performance] && owner.performance?.count == 1)
+        precondition(timing == owner.performance?.lastText)
+        let measured = owner.performance
+        owner.localInvitations = false
+        precondition(owner.performance == AIPerformance(enabled: false))
+        owner.localInvitations = true
+        precondition(updates == [measured, AIPerformance(enabled: false), measured])
+        owner.performanceChanged = nil
         owner.close()
+        precondition(owner.performance == nil)
         var restored = try VillageLedger(directory: root).restore()!
         precondition(restored == stopped && restored.valid)
         let settlement = state.elapsed + half
@@ -53,11 +66,14 @@ extension CivicTests {
             step()
             view.renew()
             view.sample(now)
-            if view.state.places.pending != nil { break }
+            if view.state.places.pending != nil && view.reading?.lastText != nil { break }
         }
         precondition(view.playing && view.projection && view.state.places.pending != nil)
         let snapshot = view.state
+        let timing = view.reading!.lastText!
         view.rest(now)
+        precondition(view.reading == nil && view.performance == nil)
+        try timing.write(to: root.appendingPathComponent("timing"), atomically: true, encoding: .utf8)
         try JSONEncoder().encode(snapshot).write(to: root.appendingPathComponent("projection.json"))
     }
 }

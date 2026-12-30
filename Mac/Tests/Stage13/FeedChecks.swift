@@ -39,11 +39,47 @@ enum FeedChecks {
         }
         guard let snapshot, let entry = snapshot.state.bulletins.last else { fatalError("No events in replay") }
         checkStrip(entry)
+        FeedTiming.checks()
+        checkPerformance(entry)
         try checkOwner()
-        print("Live journal replay, hold, catch-up, strip placement, timing and dismissal passed")
+        print("Live journal replay, hold, catch-up, strip placement, AI timing and dismissal passed")
         if CommandLine.arguments.count == 3 {
             try render(opening, snapshot)
         }
+    }
+
+    static func checkPerformance(_ entry: Bulletin) {
+        let feed = FeedLayer()
+        let parent = CALayer()
+        let timing = AIReading(enabled: true, microseconds: 25)
+        for (w, h) in [(1728, 1117), (3440, 1440), (1024, 768), (1080, 1920), (640, 1280)] {
+            let bounds = CGRect(x: 19, y: 30, width: w, height: h)
+            parent.bounds = bounds
+            let tab = FeedPerformance.frame(in: bounds)!
+            precondition(bounds.contains(tab) && !FeedLayer.frame(in: bounds)!.intersects(tab))
+            precondition(tab.midX == VillageScroll.frame(in: bounds).midX)
+            feed.update(nil, at: entry.tick, reading: AIReading(enabled: true, microseconds: nil), on: parent)
+            precondition(parent.sublayers?.isEmpty != false)
+            feed.update(entry, at: entry.tick, reading: timing, on: parent)
+            let layer = parent.sublayers!.first!
+            precondition(parent.sublayers?.count == 2 && layer.frame == tab && layer.contents != nil)
+            let image = layer.contents as AnyObject?
+            feed.update(nil, at: entry.tick + FeedLayer.lifetime * VillageClock.rate, reading: timing, on: parent)
+            precondition(parent.sublayers?.count == 1 && parent.sublayers?.first === layer)
+            precondition(layer.contents as AnyObject? === image && layer.animationKeys()?.isEmpty != false)
+            let next = AIReading(enabled: true, microseconds: 100_000)
+            feed.update(nil, at: entry.tick, reading: next, on: parent)
+            precondition(parent.sublayers?.first === layer && layer.contents as AnyObject? !== image)
+            feed.update(nil, at: entry.tick, reading: AIReading(enabled: false, microseconds: nil), on: parent)
+            precondition(parent.sublayers?.isEmpty != false)
+            feed.update(nil, at: entry.tick, reading: timing, on: parent)
+            feed.update(nil, at: entry.tick, reading: nil, on: parent)
+            precondition(parent.sublayers?.isEmpty != false)
+            feed.update(nil, at: entry.tick, reading: timing, on: parent)
+            feed.remove()
+            precondition(parent.sublayers?.isEmpty != false)
+        }
+        precondition(FeedPerformance.frame(in: CGRect(x: 0, y: 0, width: 320, height: 480)) == nil)
     }
 
     static func checkStrip(_ entry: Bulletin) {

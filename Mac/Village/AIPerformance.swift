@@ -1,0 +1,46 @@
+import Foundation
+
+/// One display value for both processes. Zero denotes a measured interval
+/// shorter than one microsecond. No sample yet is a distinct state.
+struct AIReading: Equatable, Sendable {
+    let enabled: Bool
+    let microseconds: Int?
+
+    var lastText: String? {
+        guard enabled, let microseconds else { return nil }
+        switch microseconds {
+        case 0: return "<1 µs"
+        case 1..<1000: return "\(microseconds) µs"
+        default: return String(format: "%.2f ms", Double(microseconds) / 1_000)
+        }
+    }
+}
+
+/// Session-only measurements of the worker's ranking pass. Keep constant
+/// space and retain no decisions, candidate data or wall-clock timestamps.
+struct AIPerformance: Equatable, Sendable {
+    static let limit: TimeInterval = 0.1
+    private(set) var reading: AIReading
+    private(set) var count = 0
+    private var total: TimeInterval = 0
+
+    init(enabled: Bool = true) {
+        reading = AIReading(enabled: enabled, microseconds: nil)
+    }
+
+    var enabled: Bool { reading.enabled }
+    var lastText: String? { reading.lastText }
+    var meanText: String? { count == 0 ? nil : Self.measurement(total / Double(count)).lastText }
+
+    mutating func record(seconds: TimeInterval) {
+        guard enabled, (0...Self.limit).contains(seconds) else { return }
+        reading = Self.measurement(seconds)
+        total += seconds
+        count += 1
+    }
+
+    private static func measurement(_ seconds: TimeInterval) -> AIReading {
+        let us = seconds * 1_000_000
+        return AIReading(enabled: true, microseconds: us < 1 ? 0 : Int(us.rounded()))
+    }
+}

@@ -30,12 +30,15 @@ struct RenewalTests {
                 if stopping { end = time }
                 else { pulses.append(time) }
             })
-        var ready = false, replies = 0
-        let observer = SceneSignals(channel: channel, listen: [.ready, .ack]) { signal in
+        let reading = AIReading(enabled: true, microseconds: 17)
+        owner.reading = { reading }
+        var ready = false, replies = 0, readings = [AIReading]()
+        let observer = SceneSignals(channel: channel, listen: [.ready, .ack, .performance]) { signal in
             let kind = signal.kind, token = signal.ticket
             guard token == ticket else { return }
             if kind == .ready { ready = true }
             if kind == .ack { replies += 1 }
+            if let value = signal.reading { readings.append(value) }
         }
         // The previous wire format has no counters. A mixed pair of
         // builds must stay still without ever reserving the owner.
@@ -60,7 +63,7 @@ struct RenewalTests {
         observer.send(.pulse, ticket, number: 1)
         pause(0.1)
         owner.close()
-        let passed = pulses.count == 2 && replies == 2 && end == pulses.last
+        let passed = pulses.count == 2 && replies == 2 && end == pulses.last && readings == [reading]
         print("Duplicate pulse ignored", passed, "updates", pulses.count, "replies", replies)
         return passed
     }
@@ -84,24 +87,35 @@ struct RenewalTests {
         try file.publish(scene)
         observer.send(.ready, ticket)
         try wait { pulses == 1 }
+        let first = AIReading(enabled: true, microseconds: 9)
+        let second = AIReading(enabled: true, microseconds: 5)
+        observer.send(.performance, ticket, number: 1, reading: first)
+        try wait { reader.reading == first }
+        guard replies.isEmpty else { throw Failure.scene }
         observer.send(.ack, ticket, number: 1)
         try wait { replies == [scene] }
         pause(0.5)
         reader.renew()
         try wait { pulses == 2 }
+        observer.send(.performance, UUID(), number: 2, reading: first)
+        observer.send(.performance, ticket, number: 3, reading: first)
+        observer.send(.performance, ticket, number: 2, reading: second)
+        try wait { reader.reading == second }
+        observer.send(.performance, ticket, number: 1, reading: first)
+        observer.send(.performance, ticket, number: 2, reading: first)
         observer.send(.ack, ticket, number: 1)
         observer.send(.ack, ticket, number: 3)
         pause(0.5)
         reader.renew()
         reader.renew()
         pause(0.15)
-        guard pulses == 2, replies == [scene], requests == [2] else { throw Failure.scene }
+        guard pulses == 2, replies == [scene], requests == [2], reader.reading == second else { throw Failure.scene }
         observer.send(.ack, ticket, number: 2)
         try wait { reader.renew(); return pulses == 3 }
         let passed = replies == [scene]
         print("Duplicate acknowledgement ignored", passed, "pulses", pulses)
         reader.finish()
-        return passed
+        return passed && reader.reading == nil
     }
 
     /// The second confirmation is valid but slow. It should renew the

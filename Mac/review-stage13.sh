@@ -9,7 +9,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -whole-module-optimization)
 scenes=(Mac/Shared/StreetPanel.swift Mac/{Resident,Village,Village/Generations,Routes,Scenes}/*.swift)
-"${swift[@]}" "${scenes[@]}" Mac/Shared/{PowerPolicy,InputAge}.swift Mac/Transport/*.swift \
+"${swift[@]}" -O "${scenes[@]}" Mac/Shared/{PowerPolicy,InputAge}.swift Mac/Transport/*.swift \
     Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/App/Journal*.swift \
     Mac/Saver/{VillageScroll,Feed*}.swift Mac/Tests/Stage13/Feed*.swift -o "$tmp/journal"
 "$tmp/journal" "$bundles/Stillwick.saver" "$out/Feed/Proof"

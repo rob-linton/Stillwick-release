@@ -25,6 +25,14 @@ These observations are from a development Mac with Apple silicon. They describe 
 - [Drawings](../../Motion/places/README.md) cover 10,850 cells. The [native check](Stage13/CraftChecks.swift) covers 41 appointment combinations including a seated pair and the lantern handoff. The [landmark check](Stage13/LandmarkTests.swift) exercises all seasons and street geometries. [Sound checks](Stage13/SoundChecks.swift) exercise 13 work and visit cues through the real tap, with matching planar and interleaved samples, stereo panning and immediate silence.
 - The largest new character page holds about 48.4 MiB of RGBA pixels. At ten sampled village hours on a summer street with all eight sites, the distinct decoded landmark images occupied 5.25–5.56 MiB. Neither figure includes the compositor or total process memory. The resting cell files are indexed on disk. Their file size is not a measurement of active memory.
 
+## Local decision timing
+
+The [journal replay](Stage13/FeedTiming.swift) advances a temporary two-street village in Generations through 30 days. It admits scheduled work without waiting for the Mac to be idle. It still uses the real detached worker, validation and acceptance path. For a release comparison use the [offscreen command](../Saver/Feed.md#replay-offscreen) with `-O`. The gallery reads the final measurement from that run.
+
+One optimized replay on an M3 Pro with 36 GB of memory, macOS 27.3.1, accepted 132 decisions. The median was 3 µs, the mean was 4 µs and the 95th percentile was 10 µs. Percentiles use the rounded readings. The interval covers the ranking call, including a second comparison when one applies. It excludes building the menu, waiting for a worker, committing a choice, saving the village and drawing the frame. These numbers describe one replay. They do not measure energy or predict the time until a villager acts.
+
+The [morning tests](Stage12/MorningWorker.swift) check that only accepted work contributes. The [two-process test](Stage13/CivicRelay.swift) compares the displayed reading with the owner’s value and reopens the village after dismissal. [Renewal tests](Stage05/RenewalTests.swift) check that timing messages cannot grant playback, replace newer measurements or renew a presentation. Only the last rounded value and its availability travel on the optional local channel. A lost timing message can leave the prior reading until the next change or launch.
+
 ## Two-display offscreen trial
 
 The host used a 1728 × 1117 Skygarden view and a 3440 × 1440 East view on mains power. A private saver copy used its own preference domain. An initial launch stopped on input. A later launch advanced both queues, displayed a single welcome scroll and dismissed cleanly. All of these checks used muted players.

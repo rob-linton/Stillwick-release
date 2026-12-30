@@ -10,6 +10,12 @@ Scroll back or choose **Hold page** to keep reading without losing your place. *
 
 The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/VillageRuntime.swift) only while visible. It receives the recent entries and family date when you return, then changes as they arrive. A paused village stays still. The [full saver](../Saver/Feed.md) can show one short entry at a time. The desktop stays clear.
 
+### Local AI
+
+The [reading](JournalPerformance.swift) beside **Around the village** shows how long the [local worker](../Playback/TeaWorker.swift) spent ranking options for the latest decision the village accepted. **µs** means microseconds, or millionths of a second. Hover over it for the number of decisions and their mean duration since the companion started. Holding the page keeps your place while this reading continues to update.
+
+**Awaiting first decision** is normal. The worker needs a scheduled choice, two minutes without input, external power and enough spare capacity. Turning off local decisions shows **Off**. Ordinary schedules, ties without a winner, cancellations and discarded results add no samples. The last measurement stays in place between choices. [Session totals](../Village/AIPerformance.swift) live in memory and clear when you quit the companion.
+
 ## Follow a place
 
 Choose **Places** and select a landmark by name and street. The illustration uses the saved state, season and clock. **Projects** shows progress, the initial contributors, the latest parcel if one was used, and any remaining materials. **Legacy** follows the keeper, previous keeper and surviving memories. Each [entry](JournalPlaceEntry.swift) reads the same snapshot as the other reference pages. Use **Refresh** to bring them up to date.

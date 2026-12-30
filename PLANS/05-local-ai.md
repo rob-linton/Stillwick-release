@@ -8,6 +8,8 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 Compare [eligible destinations](../Mac/Village/PlaceChoice.swift) at dawn. For each menu use a second score with familiarity, childhood, shared company and family connections removed. Report unique winners separately from ties and fallback appointments. [These tests](../Mac/Tests/Places.md) cannot show whether someone watching recognises the reason for a visit.
 
+Show the [latest local ranking duration](../Mac/App/Journal.md#local-ai) on the Live page and with the full saver’s optional journal. Count only accepted decisions. Use the worker’s existing monotonic timing and keep measurements outside the village save. Never initiate a choice for the display. Evaluate playback, total CPU usage and energy separately.
+
 ## Stage 12 trial
 
 Compare two to four possible [morning plans](../Mac/Village/MorningPost.md) for the same person. Disable the gift, previous completion and previous abandonment inputs in a paired replay. Keep the people, balances, affinity and menus fixed. Count changes only between unique winners. [The results](../Mac/Tests/MorningPost.md) show sensitivity to those inputs. Whether observers recognise a plan after several visits remains an open question.
