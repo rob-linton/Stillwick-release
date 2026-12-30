@@ -34,6 +34,12 @@ Median elapsed planning time was 548.57 ms and the 95th percentile was 550.07 ms
 - [FeedPlanning](Stage13/FeedPlanning.swift) checks admission, cancellation, the actual worker, measured packets and two journal rows. One offscreen tea preview compared 1,230 futures in 550.09 ms. Bea chose Otto and her affinity for him rose from 7 to 14. The 1728 × 1117 and 3440 × 1440 galleries use the same accepted reading. Generate the gallery with [the existing review](Places.md) after rebuilding the pair.
 - [Mac/test.sh](../test.sh) includes the forecast, handoff and presentation checks. The local stage run used the relevant suites, including desktop policy, layout, clock, saver loading, overlay controls, invitations, mutual aid, social visits, post, projects and the journal. The isolated app and saver passed strict ad hoc signature checks.
 
+## Installed pair on 31 December 2026
+
+On the same M3 Pro, the installed companion resumed the existing format 8 village in Generations on AC. A full saver launch without logout ran Skygarden at 1728 × 1117 and East at 3440 × 1440. The final run showed the welcome scroll, one meter and the two journal rows on Skygarden alone. Core Audio reported the saver using the built-in speakers. Both video queues reported advancing frames with zero drops in the sampled intervals. Two earlier launches ended before a decision.
+
+At the afternoon decision the owner confirmed a choice and reported 1,536 complete paths in 524.95 ms on the same renewal. The saved village had a pending social choice. These checks establish a live handoff. They do not measure subjective audio quality or frame timing beyond those samples.
+
 ## Still to measure
 
-Run the installed pair with the companion on two physical displays and confirm the hot corner handoff, sound, motion, first scheduled decision, return to work and current battery behaviour. Record sustained energy, frame timing and thermal recovery on target Macs, including the Air. Test other villages and seeds for disproportionate changes in the frequency of specific encounters.
+Repeat the hot corner handoff, return to work and battery transitions. Record sustained energy, frame timing and thermal recovery on target Macs, including the Air. Test other villages and seeds for disproportionate changes in the frequency of specific encounters.
