@@ -7,9 +7,11 @@ struct JournalBook {
     let people: [Int: Villager]
     let entries: [LifeEvent]   // Newest first, including the owner's unflushed tail.
     let complete: Bool
+    let repairs: [TradeFact]
 
     init(_ state: VillageState, archive: VillageStore.Archive?) {
         self.state = state
+        repairs = JournalTrade.repairs(state, archive: archive)
         var index = Dictionary(uniqueKeysWithValues: state.lineage.people.map { ($0.id, $0) })
         var events = Array(state.life.recent.reversed())
         let first = state.lineage.lastEvent - events.count

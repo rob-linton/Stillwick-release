@@ -31,7 +31,7 @@ for media in "$PWD"/Build/Stillwick.app/Contents/Resources/*; do
     ln -s "$media" "$tmp/"
 done
 case "$*" in
-    --trade|--work|--families|--seasons|--social|--audio-flow|--wakeups|--pauses|--village|--rest|--cycles|--streets|--peers|--soak) opt=(-O) ;;
+    --economy|--trade|--work|--families|--seasons|--social|--audio-flow|--wakeups|--pauses|--village|--rest|--cycles|--streets|--peers|--soak) opt=(-O) ;;
     *) opt=(-Onone) ;;
 esac
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library "${opt[@]}" \
@@ -39,8 +39,20 @@ xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse
     Mac/{Shared,Resident,Village,Village/Generations,Routes,Scenes,Transport,Playback}/*.swift Mac/Desktop/*.swift Mac/Tests/Live*.swift -o "$tmp/StillwickLive"
 case "$*" in
     "") echo "Expose the desktops and avoid input during the short saver check." ;;
-    --trade|--work|--families|--seasons|--social|--cycles|--village|--pauses|--audio-flow|--wakeups|--rest|--streets|--peers|--soak|--continuity|--projection|--queues|--remote) ;;
+    --economy|--trade|--work|--families|--seasons|--social|--cycles|--village|--pauses|--audio-flow|--wakeups|--rest|--streets|--peers|--soak|--continuity|--projection|--queues|--remote) ;;
     "--remote --sound") echo "The market soundscape will play briefly." ;;
-    *) echo "Usage: bash Mac/test-live.sh [--resident | --motion-pixels | --cycles | --trade | --work | --families | --social | --village | --pauses | --audio-flow | --wakeups | --rest | --streets | --peers | --soak | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
+    *) echo "Usage: bash Mac/test-live.sh [--resident | --motion-pixels | --cycles | --economy | --seasons | --trade | --work | --families | --social | --village | --pauses | --audio-flow | --wakeups | --rest | --streets | --peers | --soak | --continuity | --projection | --queues | --remote [--sound]]" >&2; exit 2 ;;
 esac
-"$tmp/StillwickLive" "$PWD/Build/Stillwick.saver" "$@"
+saver="$PWD/Build/Stillwick.saver"
+case "$*" in
+    --remote|--cycles)
+        # Silent probes must also work when the installed module has sound
+        # enabled. Give this process a private copy with a fresh domain.
+        cp -cR "$saver" "$tmp/Probe.saver"
+        saver="$tmp/Probe.saver"
+        plutil -replace CFBundleIdentifier -string "com.rob-linton.stillwick.probe.$(uuidgen)" "$saver/Contents/Info.plist"
+        codesign --force --sign - --timestamp=none "$saver"
+        codesign --verify --strict "$saver"
+        ;;
+esac
+"$tmp/StillwickLive" "$saver" "$@"

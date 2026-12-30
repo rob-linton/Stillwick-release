@@ -1,4 +1,8 @@
-# Stage 09 · Seasons and the village journal
+# Stage 10 · A living economy
+
+Follow [one delayed order](Trade.md) and [one offer of bread](Help.md). The [market ledger](../App/Journal.md) connects events by repair number. The [checks](../Tests/Economy.md) cover supply, memory, playback, recovery and the upgrade to schema 5.
+
+## Stage 09 · Seasons and the village journal
 
 [Seasons](Seasons.md) describes the seasonal market, the saved workshop wait and winter gifts. [Village Journal](../App/Journal.md) opens the companion's record of the same year. The [Stage 09 checks](../Tests/Seasons.md) include an interrupted year, an isolated upgrade and a comparison that changes a single personal memory.
 

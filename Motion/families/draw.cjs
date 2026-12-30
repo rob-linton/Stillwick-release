@@ -10,9 +10,9 @@ const cradle=require('./cradle.cjs');
 const trades=require('./trades.cjs');
 const demonstrate=require('./lessons/index.cjs');
 
-function draw(c,r,action,i) {
+function draw(c,r,action,i,craft) {
   const p=performance(r,action,i);
-  const lesson=action==='teach'&&demonstrate(p,i);
+  const lesson=craft?craft(p,action,i):action==='teach'&&demonstrate(p,i);
   const {far,near,show,base,tool}=r.carrier?cradle(p,action,i):lesson||{near:arm(p,1),far:arm(p,-1)};
   const face=r.face?{...p,r:{...r,key:r.face}}:p;
   c.save(); c.lineCap=c.lineJoin='round';

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The request carries a three-bit display set. Renewal messages use
-/// pulse numbers. Only an owner confirmation can carry a tea label.
+/// pulse numbers. Only an owner confirmation can carry a decision label.
 struct SceneSignal: Equatable {
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke }
 
@@ -19,7 +19,7 @@ struct SceneSignal: Equatable {
         guard let suffix = parts.first else { return nil }
         if parts.count == 2 {
             guard kind == .ack, let code = Int(parts[1]), String(code) == parts[1],
-                  Invitation.read(code) != nil else { return nil }
+                  Invitation.read(code) != nil || HelpChoice.read(code) != nil else { return nil }
             invitation = code
         } else {
             guard parts.count == 1 else { return nil }

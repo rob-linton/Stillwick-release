@@ -52,7 +52,12 @@ struct FamilyMarch {
         let stop: Pavement
         switch panel {
         case .market:
-            if occupied.contains(.square) {
+            if occupied.contains(.square) && occupied.contains(.bank) && !occupied.contains(.bridge) {
+                // The cart repair can coincide with both the afternoon
+                // cast and a delivery. Walk along the stone rail above.
+                site = .bridge
+                stop = Pavement(935, 581, 86)
+            } else if occupied.contains(.square) {
                 site = .bank
                 stop = Pavement(802, 852, 143)
             } else {
@@ -60,7 +65,12 @@ struct FamilyMarch {
                 stop = Pavement(1020, 947, 167)
             }
         case .west:
-            if occupied.contains(.quay) {
+            if occupied.contains(.quay) && occupied.contains(.postOffice) {
+                // The angler and the post carrier can both be working at
+                // noon. Keep the family clear of the passing loaf.
+                site = .clock
+                stop = Pavement(746, 1140, 205)
+            } else if occupied.contains(.quay) {
                 site = .postOffice
                 stop = Pavement(1300, 1212, 226)
             } else {

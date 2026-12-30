@@ -16,6 +16,17 @@ extension LivePlayback {
     static func measureRest(_ views: [SkygardenView], seconds: Int) async throws {
         let session = VillageSession.shared
         let frozen = session.runtime.state
+        // The apprentice remains on duty during an outing. The market
+        // drawing disappears between leaving the gate and returning.
+        let span = frozen.schedule.activity(at: frozen.phase)
+        var away = frozen.onDuty(.apprentice) == nil
+        if !away, span.action == .east || span.action == .west {
+            let plan = span.action == .east ? EastWalk.plan : WestWalk.plan
+            let rate = Double(StreetJourney.fps)
+            let leave = span.begin + Int((plan.leave.duration * rate).rounded())
+            let back = span.end - Int((plan.returnHome.duration * rate).rounded())
+            away = (leave..<back).contains(frozen.phase)
+        }
         // Let any outstanding AVFoundation work drain before the measurement.
         try await Task.sleep(for: .seconds(1))
         func inspect() throws -> [CMTime] {
@@ -23,7 +34,7 @@ extension LivePlayback {
                 throw Failure("Paused world advanced or retained a deadline")
             }
             return try views.map { view in
-                try checkRest(view.video, offDuty: frozen.onDuty(.apprentice) == nil)
+                try checkRest(view.video, offDuty: away)
                 guard let player = view.video.player, player.rate == 0, player.isMuted,
                       player.currentTime().isNumeric else { throw Failure("Resting film still active") }
                 for root in view.layer?.sublayers ?? [] where root.name?.hasPrefix("Stillwick.") == true {

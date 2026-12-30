@@ -2,9 +2,9 @@ import SwiftUI
 import ImageIO
 
 extension JournalTests {
-    /// Provide a built app and destination to inspect all three pages.
+    /// Provide a built app and destination to inspect the journal pages.
     /// Use an unordered window in an accessory process, with no menu.
-    static func preview(book: JournalBook) throws {
+    static func preview(book: JournalBook, prefix: String = "") throws {
         let args = CommandLine.arguments
         let path = URL(fileURLWithPath: args[1])
         let output = URL(fileURLWithPath: args[2], isDirectory: true)
@@ -15,6 +15,7 @@ extension JournalTests {
         let application = NSApplication.shared
         application.setActivationPolicy(.prohibited)
         for tab in JournalTab.allCases {
+            if !prefix.isEmpty && tab != .trade && tab != .research { continue }
             autoreleasepool {
                 let page = JournalView(book: book, panorama: panorama, aiEnabled: true, refresh: {},
                                        bundle: bundle, tab: tab)
@@ -29,7 +30,7 @@ extension JournalTests {
                 host.layoutSubtreeIfNeeded()
                 let pixels = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
                 host.cacheDisplay(in: host.bounds, to: pixels)
-                let url = output.appendingPathComponent(tab.rawValue.replacingOccurrences(of: " ", with: "")+".png")
+                let url = output.appendingPathComponent(prefix + tab.rawValue.replacingOccurrences(of: " ", with: "")+".png")
                 let image = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil)!
                 CGImageDestinationAddImage(image, pixels.cgImage!, nil)
                 precondition(CGImageDestinationFinalize(image))

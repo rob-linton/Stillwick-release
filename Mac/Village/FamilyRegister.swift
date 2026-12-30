@@ -19,7 +19,7 @@ extension VillageLedger {
             """)
     }
 
-    private func insert(_ sql: String, entry: some Encodable) throws {
+    func insert(_ sql: String, entry: some Encodable) throws {
         var statement: OpaquePointer?
         try check(sqlite3_prepare_v2(db, sql, -1, &statement, nil))
         defer { sqlite3_finalize(statement) }

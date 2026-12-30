@@ -12,7 +12,7 @@ struct JournalResearch: View {
                     JournalLabel("Field notes")
                     Text("How does memory shape behaviour?").font(JournalInk.title(24))
                         .fixedSize(horizontal: false, vertical: true)
-                    JournalNote("The local model can rank five possible tea guests and compare evening visits.")
+                    JournalNote("Local models can guide the baker’s offer of bread, rank tea guests and compare evening visits.")
                     JournalNote("The baker follows a rule. In winter, a lesson remembered for up to three market days can prompt a gift of bread.")
                     JournalRule()
                     Label(aiEnabled ? "Local AI allowed" : "Local AI off", systemImage: "cpu")
@@ -23,6 +23,7 @@ struct JournalResearch: View {
         } page: {
             ScrollView {
                 VStack(alignment: .leading, spacing: 15) {
+                    JournalHelp(book: book)
                     JournalLabel("Latest tea invitation")
                     if let choice = book.invitation, let outcome = book.teaOutcome {
                         Text(outcome).font(JournalInk.title(25)).fixedSize(horizontal: false, vertical: true)

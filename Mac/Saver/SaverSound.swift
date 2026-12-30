@@ -5,7 +5,10 @@ import ScreenSaver
 @MainActor
 final class SaverSound: NSObject {
     private static var defaults: ScreenSaverDefaults? {
-        ScreenSaverDefaults(forModuleWithName: "com.rob-linton.stillwick.saver")
+        // The module owns the setting, even inside a shared macOS host.
+        // An isolated test copy has its own identifier and preferences.
+        guard let module = Bundle(for: SaverSound.self).bundleIdentifier else { return nil }
+        return ScreenSaverDefaults(forModuleWithName: module)
     }
     static var enabled: Bool { defaults?.bool(forKey: "sound") ?? false }
 

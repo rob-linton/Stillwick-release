@@ -19,10 +19,11 @@ struct SeasonRecord: Codable, Equatable {
     /// Capture only the stalls and pantry being counted. Retaining the
     /// market itself would copy household arrays during a sale.
     struct Stock {
-        let fruit, fish, portions: Int
+        let fruit, fish, portions, loaves: Int
         init(_ market: Market) {
             fruit = market.fruit
             fish = market.fish
+            loaves = market.loaves
             portions = market.homes.portions(.cottage)
         }
     }

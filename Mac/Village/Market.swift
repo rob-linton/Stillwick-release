@@ -14,14 +14,25 @@ struct Market: Codable, Equatable {
         letterDelivered = false
     }
 
-    mutating func supper() {
-        homes.supper()
+    mutating func supper(spare: Int = 0) {
+        homes.supper(spare: spare)
         fish = 0
         catchBox = 0
     }
 
     mutating func feedForge() {
         homes.serve(.forge, 1)
+    }
+
+    mutating func spareBlank() {
+        precondition(iron == 0)
+        iron = 1
+        imports += 1
+    }
+
+    mutating func forgePin() {
+        precondition(iron == 1)
+        iron -= 1
     }
 
     /// The apprentice's standing order has priority. An outside order is
@@ -47,6 +58,7 @@ struct Market: Codable, Equatable {
         case .fish: return fish > 0
         case .bread: return loaves > 0
         case .giftLoaf: return loaves >= 5 && homes.portions(.cottage) <= Household.cottage.places
+        case let .provision(recipient): return loaves >= 3 && homes.needs(recipient)
         default: return true
         }
     }
@@ -103,6 +115,7 @@ struct Market: Codable, Equatable {
             homes.serve(call.traveller.home, 1)
             sales += 1
         case .giftLoaf: homes.serve(.cottage, 1)
+        case let .provision(recipient): homes.serve(recipient.home, 1)
         default: break
         }
     }

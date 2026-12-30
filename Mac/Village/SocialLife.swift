@@ -3,6 +3,7 @@
 struct SocialLife: Codable, Equatable {
     private(set) var memories = Recollections()
     private(set) var invitation: Invitation?
+    var help: HelpChoice?
     let firstHour: Int
 
     init(firstHour: Int = 0) { self.firstHour = firstHour }
@@ -11,6 +12,9 @@ struct SocialLife: Codable, Equatable {
 
     mutating func vacate(_ former: Set<Person>) {
         memories.vacate(former)
+        if former.contains(.baker) || help?.recipient.map({ former.contains(Person($0)) }) == true {
+            help = nil
+        }
         if let invitation, former.contains(.tea) || former.contains(Person(invitation.guest)) {
             self.invitation = nil
         }

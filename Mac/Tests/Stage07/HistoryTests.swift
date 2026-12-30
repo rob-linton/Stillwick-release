@@ -180,11 +180,13 @@ enum HistoryTests {
             var old = try object(state), town = old["neighbourhood"] as! Object
             town.removeValue(forKey: "history")
             town.removeValue(forKey: "seasons")
+            town.removeValue(forKey: "trade")
+            old.removeValue(forKey: "tradeOpening")
             old["neighbourhood"] = town
             old["schema"] = 2
             old.removeValue(forKey: "life")
             var migrated = try decode(old)
-            precondition(migrated.valid && migrated.schema == 4 && migrated.village == state.village)
+            precondition(migrated.valid && migrated.schema == VillageState.currentSchema && migrated.village == state.village)
             precondition(migrated.elapsed == state.elapsed && migrated.job == state.job && migrated.goods == state.goods)
             let local = migrated.neighbourhood
             precondition(local.seasonalRecords.isEmpty)

@@ -12,6 +12,8 @@ for name in Stillwick.app Stillwick.saver; do
         Motion/seasons/plates/Season-{Skygarden,West,East}-{spring,summer,autumn,winter}.png \
         Motion/seasons/Night{Crickets,Cicadas,Water}.wav \
         Motion/families/Neck.json \
+        Motion/cart/{Family-mender,Cart}.{json,png} \
+        Motion/production/Family-{sower,reaper,miller,tailor,embroiderer,apron,joiner}.{json,png} \
         Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png} \
         Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png} \
         Motion/neighbours/Neighbour-fisher-river.{json,png} \
@@ -105,7 +107,7 @@ done
 "${swift[@]}" "${engine[@]}" Mac/Tests/Stage08/Register*.swift -o "$tmp/register"
 "$tmp/register"
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
-    Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/ReviewTarget.swift Mac/Tests/Stage08/FamilyVisual*.swift -o "$tmp/families"
+    Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage08/FamilyVisual*.swift -o "$tmp/families"
 "$tmp/families" "$PWD/Build/Stillwick.app"
 
 "${swift[@]}" "${engine[@]}" Mac/Tests/Stage09/SeasonLife*.swift -o "$tmp/seasons"
@@ -119,3 +121,14 @@ done
 "$tmp/journal"
 "${swift[@]}" -D NIGHT_TEST Mac/Playback/Night*.swift Mac/Tests/Stage09/Night*.swift -o "$tmp/night"
 "$tmp/night" "$PWD/Motion"
+
+"${swift[@]}" "${engine[@]}" Mac/Tests/Stage10/Supply*.swift -o "$tmp/supply"
+"$tmp/supply"
+"${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+    Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage10/Help*.swift -o "$tmp/help"
+"$tmp/help"
+for suite in Cart Production; do
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+        Mac/Tests/Stage06/ReviewTarget.swift Mac/Tests/Stage10/ProvisionVisual.swift Mac/Tests/Stage10/"$suite"*.swift -o "$tmp/$suite"
+    "$tmp/$suite" "$PWD/Build/Stillwick.app"
+done
