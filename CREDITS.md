@@ -9,6 +9,8 @@ Rob’s [design brief](DESIGN.md#robs-brief) sets out the visual, sound and simu
 - The [motion renderer](Motion/README.md) turns the street layers into loops. The Mac app draws residents separately. The drawing and movement notes cover the [apprentice](Motion/residents/README.md), [smith](Motion/villagers/smith/README.md), [calico](Motion/villagers/calico/README.md), [neighbours](Motion/neighbours/README.md) and [families](Motion/families/README.md).
 - **Stage 09** adds twelve [seasonal paintings](Motion/seasons/README.md) to the three existing films. The [registration pass](Motion/seasons/register.cjs) compares each film with its poster. [Landmarks](Motion/seasons/landmarks.cjs) and [pigments](Motion/seasons/pigments.cjs) shape the translucent washes. Stillwick draws the [ornaments](Mac/Scenes/SeasonOrnaments.swift), [petals, butterflies, leaves and snow](Mac/Scenes/SeasonInk.swift) separately in the native app and saver.
 
+The [social drawings](Motion/stories/README.md) use Stillwick’s neighbour and family rigs. The [window details](Mac/Scenes/DomesticInk.swift), [passenger cabin](Mac/Scenes/PassengerCabin.swift) and [seasonal venues](Mac/Scenes/StoryFestival.swift) use original Core Graphics drawings. The [social model](Mac/Tools/StoryTraining/train.py) learns from synthetic examples generated locally.
+
 ## Sound
 
 The two [ambience recordings](ASSETS/README.md) and the fish splash were generated with Sound. Each ambience recording was crossfaded into a 45-second loop. The [mix notes](Motion/README.md) describe the workshop’s mechanical and air sounds, the glass bell resonances and the three splash cues. The [mix source](Motion/audio/mix.cjs) records the layers and levels.

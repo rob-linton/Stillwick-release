@@ -3,7 +3,7 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 5
+    static let currentSchema = 6
     static let firstFamilySchema = 4
     let schema: Int
     // A saved pre-upgrade booking can finish before the first trade hour.
@@ -18,6 +18,8 @@ struct VillageState: Codable, Equatable {
     private(set) var goods = Inventory()
     private(set) var neighbourhood: Neighbourhood
     private(set) var life: VillageLife
+    private(set) var homes: HouseholdEconomy
+    private(set) var stories: VillageStories
     var date: VillageDate { VillageDate(ticks: elapsed) }
     var schedule: Schedule { Schedule(job) }
 
@@ -29,6 +31,8 @@ struct VillageState: Codable, Equatable {
         job = Errand(number: 0, previous: .market, available: streets, seed: seed)
         neighbourhood = Neighbourhood(seed: seed, streets: streets)
         life = VillageLife(seed: seed, starting: 1)
+        homes = HouseholdEconomy(lineage: life.lineage, tick: 0, marketMeals: neighbourhood.market.homes.meals)
+        stories = VillageStories()
         life.plan(neighbourhood, at: date)
         neighbourhood.planTrade(life)
     }
@@ -48,7 +52,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, Self.currentSchema:
+        case 2, 3, 4, 5, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -57,7 +61,7 @@ struct VillageState: Codable, Equatable {
         default:
             throw DecodingError.dataCorruptedError(forKey: .schema, in: values, debugDescription: "Invalid village version")
         }
-        if version == Self.currentSchema {
+        if version >= 5 {
             tradeOpening = try values.decode(Int.self, forKey: .tradeOpening)
         } else {
             tradeOpening = neighbourhood.trade == nil ? elapsed / NeighbourShift.duration + 1 : 0
@@ -71,6 +75,16 @@ struct VillageState: Codable, Equatable {
             // Start ageing here. Never invent years, deaths or meetings for an old village.
             life = VillageLife(seed: seed, starting: VillageDate(ticks: elapsed).day)
         }
+        if version >= 6 {
+            homes = try values.decode(HouseholdEconomy.self, forKey: .homes)
+            stories = try values.decode(VillageStories.self, forKey: .stories)
+        } else {
+            guard (0...1_000_000_000_000).contains(elapsed), life.lineage.valid else {
+                throw DecodingError.dataCorruptedError(forKey: .life, in: values, debugDescription: "Invalid household register")
+            }
+            homes = HouseholdEconomy(lineage: life.lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals)
+            stories = VillageStories()
+        }
     }
 
     var valid: Bool {
@@ -83,7 +97,8 @@ struct VillageState: Codable, Equatable {
               neighbourhood.revision == elapsed / NeighbourShift.midpoint,
               life.valid(neighbourhood, at: date),
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
-              neighbourhood.trade?.valid(in: self) != false else { return false }
+              homes.valid(lineage: lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals),
+              stories.valid(in: self), neighbourhood.trade?.valid(in: self) != false else { return false }
         let plan = schedule
         return (0..<plan.end).contains(phase)
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
@@ -91,6 +106,7 @@ struct VillageState: Codable, Equatable {
             && goods.forge == (round + (phase >= plan.take ? 1 : 0)) * 4
     }
 
+    mutating func record(_ choice: StoryChoice) { stories.pending = choice }
     mutating func record(_ choice: Invitation) { neighbourhood.accept(choice) }
     mutating func record(_ choice: HelpChoice) { neighbourhood.accept(choice) }
 
@@ -116,11 +132,14 @@ struct VillageState: Codable, Equatable {
             let smithPresent = onDuty(.smith, at: time) != nil
             neighbourhood.advance(through: time, seed: seed, streets: streets,
                                   leave: life.leave(at: date.hour), smithPresent: smithPresent, familyDay: lineage.day)
+            homes.advance(lineage: life.lineage, street: neighbourhood, tick: time, smithPresent: smithPresent)
             if revision.isMultiple(of: 2) {
                 life.plan(neighbourhood, at: date)
+                stories.open(at: time, life: &life, town: neighbourhood, homes: homes)
                 neighbourhood.planTrade(life)
             } else {
-                life.meet(neighbourhood.bookings, smithPresent: smithPresent)
+                stories.complete(at: time, homes: &homes)
+                life.meet(neighbourhood.bookings, smithPresent: smithPresent, story: stories.current?.kind)
             }
         }
     }

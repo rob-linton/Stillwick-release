@@ -109,7 +109,7 @@ final class StreetFigure {
         if ribbon != nil, neck != nil || clip == "walk" {
             play(pin.layer, "position", frames.map { NSValue(point: lapel($0)) }, discrete: true)
         }
-        if clip == "walk" {
+        if clip == "walk" || clip == "linked" {
             let marks = frames + [frame(timing.upperBound)]
             play(sprite, "position", marks.map { NSValue(point: foot($0)) })
             play(sprite, "bounds", marks.map { NSValue(rect: box($0)) })

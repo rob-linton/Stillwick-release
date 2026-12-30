@@ -94,16 +94,22 @@ struct SceneTests {
     private static func earlyPause(_ images: CastArt, state: VillageState) {
         var retained = 0
         var props = 0
-        func inspectProp(_ layer: CALayer) {
+        var scenery = 0
+        func inspectProp(_ layer: CALayer, scaled: Bool = false) {
             precondition(layer.animationKeys()?.isEmpty ?? true)
             if let contents = layer.contents {
                 let image = contents as! CGImage
                 precondition(layer.contentsRect == CGRect(x: 0, y: 0, width: 1, height: 1))
-                precondition(image.width == Int(layer.bounds.width * 2))
-                precondition(image.height == Int(layer.bounds.height * 2))
-                props += image.bytesPerRow * image.height
+                if scaled {
+                    scenery += image.bytesPerRow * image.height
+                } else {
+                    precondition(image.width == Int(layer.bounds.width * 2))
+                    precondition(image.height == Int(layer.bounds.height * 2))
+                    props += image.bytesPerRow * image.height
+                }
             }
-            for child in layer.sublayers ?? [] { inspectProp(child) }
+            if let mask = layer.mask { inspectProp(mask, scaled: scaled) }
+            for child in layer.sublayers ?? [] { inspectProp(child, scaled: scaled) }
         }
         for panel in StreetPanel.allCases {
             let stage = VillageStage(panel: panel, images: images)
@@ -121,6 +127,12 @@ struct SceneTests {
                     inspectProp(layer)
                     continue
                 }
+                // A room or passenger rig groups full images under empty
+                // positioning layers. Measure the actual leaves and masks.
+                if ["Stillwick.Homes", "Stillwick.Passenger", "Stillwick.Festival"].contains(layer.name ?? "") {
+                    inspectProp(layer, scaled: true)
+                    continue
+                }
                 for child in layer.sublayers ?? [] {
                     if layer.isHidden || child.isHidden {
                         precondition(child.contents == nil, "Hidden sprite still holds an atlas")
@@ -134,7 +146,8 @@ struct SceneTests {
         }
         precondition((1...4 * 1024 * 1024).contains(retained), "Oversized resting sprite storage")
         precondition((1...6 * 1024 * 1024).contains(props), "Oversized resting prop storage")
-        print("Early pause keeps", retained, "sprite bytes and", props, "prop bytes across three panels")
+        precondition((1...4 * 1024 * 1024).contains(scenery), "Oversized resting scene storage")
+        print("Early pause keeps", retained, "sprite bytes,", props, "prop bytes and", scenery, "scenery bytes across three panels")
     }
 
     /// Dimensions alone cannot distinguish a crop that keeps its source

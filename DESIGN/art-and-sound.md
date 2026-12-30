@@ -6,7 +6,7 @@
 
 | Reference | What to carry forward |
 | --- | --- |
-| [Skygarden](https://github.com/rob-linton/Stillwick/blob/863022e3b72cbc2c0885f088a2bb0ef66a1143e3/Motion/sky.jpg) | Lead reference for the Japanese rooflines, copper steam works, elevated railway, treehouse station and floating garden. Keep the market street clear below. |
+| [Skygarden](../Motion/sky.jpg) | Lead reference for the Japanese rooflines, copper steam works, elevated railway, treehouse station and floating garden. Keep the market street clear below. |
 | [Ink study](../ASSETS/market-study.png) | Fine pen lines, delicate washes, balconies, roof tiles and tiny workshop fittings reward a closer look. |
 | [The Morning Post](../ASSETS/market.png) | Place customers and workers so a glance, a gesture and an exchange of goods are readable across the square. |
 | [The Last Delivery](../ASSETS/market-dusk.png) | Keep landmarks recognisable as the hills cool, lamps come on and shopkeepers go home. |
@@ -39,6 +39,8 @@ Set the [workplace](../Motion/neighbours/README.md#at-work) on open paving befor
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
 
+**Stage 11 encounters.** Follow a single parcel between two hands. Look for a companion matching a child’s stride and a visitor waiting for a bereaved neighbour to lean in. Frame the same street with a spring picnic, summer lanterns, a harvest supper or a winter fire. Let a passenger skiff accompany a real journey. Inside, a silhouette passes behind the lit panes. Keep the existing soundscape and give the [separate layers](../Motion/stories/README.md) time to settle.
+
 **Stage 10 trades.** Keep wheel rotation tied to the distance travelled. Let the load settle on its springs and the red flag mark a stalled cart. Watch the [carpenter](../Motion/cart/README.md) kneel and bring the hammer to the pin. Hold the sack, sickle, cloth and plank in the [worker’s hands](../Motion/production/README.md). Move the shutters only at opening and closing. Preserve the seasonal soundtrack and the quiet nights.
 
 **Stage 09 seasons.** Change the year on all three streets together. Keep the river, bird and tram paths clear of the [seasonal washes](../Motion/seasons/README.md). Let petals tumble, leaves turn and snowflakes drift at different depths. In summer the last butterflies give way to fireflies. Crossfade from the morning birds and forge to the quieter water at dusk. Cicadas recede before the crickets. Leave winter nights to water, bells and the fish.
@@ -53,6 +55,6 @@ Each [new resident](../Motion/neighbours/README.md) has a travel book and a shop
 
 **Stage 05 gestures.** The smith sets down the hammer, lifts the paper tray and can disappear behind the forge. Leave the anvil on screen. Match each boot to the paving and let posts, flowers and railings cover the right part of a passing figure. Keep the calico in front on the wall. Borrow the existing splash cue so another screen adds no audio stream.
 
-**Working decisions.** The [animated study](https://github.com/rob-linton/Stillwick/tree/863022e3b72cbc2c0885f088a2bb0ef66a1143e3/Motion) sets quiet machinery, steam and occasional glass wind bells behind [morning birds and water](../ASSETS/Stillwick-Morning.mp3). By [dusk](../ASSETS/Stillwick-Dusk.mp3), let the water dominate. This mix uses neither voices nor music.
+**Working decisions.** The [animated study](../Motion/) sets quiet machinery, steam and occasional glass wind bells behind [morning birds and water](../ASSETS/Stillwick-Morning.mp3). By [dusk](../ASSETS/Stillwick-Dusk.mp3), let the water dominate. This mix uses neither voices nor music.
 
 **Review.** Watch twice at desktop size. Can you trace a route into the distance, tell what the machinery does and hear breathing room between calls? Listen across the loop boundary for clicks or an obvious restart.

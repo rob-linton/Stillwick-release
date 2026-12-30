@@ -3,6 +3,7 @@ import SwiftUI
 struct JournalResearch: View {
     let book: JournalBook
     let aiEnabled: Bool
+    @Binding var encounter: Int?
     @State private var witness = Person.tea
 
     var body: some View {
@@ -12,8 +13,8 @@ struct JournalResearch: View {
                     JournalLabel("Field notes")
                     Text("How does memory shape behaviour?").font(JournalInk.title(24))
                         .fixedSize(horizontal: false, vertical: true)
-                    JournalNote("Local models can guide the baker’s offer of bread, rank tea guests and compare evening visits.")
-                    JournalNote("The baker follows a rule. In winter, a lesson remembered for up to three market days can prompt a gift of bread.")
+                    JournalNote("Local models can guide a gift of bread, a tea invitation or a choice between visits and favours.")
+                    JournalNote("A separate rule lets the baker share bread in winter after remembering a lesson from the last three market days.")
                     JournalRule()
                     Label(aiEnabled ? "Local AI allowed" : "Local AI off", systemImage: "cpu")
                         .font(.system(size: 14, weight: .semibold)).foregroundStyle(JournalInk.pine)
@@ -23,6 +24,7 @@ struct JournalResearch: View {
         } page: {
             ScrollView {
                 VStack(alignment: .leading, spacing: 15) {
+                    JournalChoice(book: book, selected: $encounter)
                     JournalHelp(book: book)
                     JournalLabel("Latest tea invitation")
                     if let choice = book.invitation, let outcome = book.teaOutcome {

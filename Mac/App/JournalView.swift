@@ -20,8 +20,11 @@ struct JournalView: View {
     let refresh: () -> Void
     var bundle: Bundle = .main
     @State var tab: JournalTab = .chronicle
-    @State private var selection: Int?
+    @State var selection: Int?
+    @State var filter = JournalFilter.all
+    @State var chapter = JournalChapter.home
     @State private var quarter: Int?
+    @State private var encounter: Int?
     private var day: Int { book.state.lineage.day }
 
     var body: some View {
@@ -30,21 +33,22 @@ struct JournalView: View {
             navigation
             JournalRule()
             if !book.complete {
-                Text("The archive is unavailable. Showing current residents and recent milestones only.")
+                Text("The archive is unavailable. Showing current residents and recent events only.")
                     .font(.callout).padding(8).foregroundStyle(JournalInk.lacquer)
             }
             switch tab {
             case .chronicle:
-                JournalChronicle(book: book, quarter: $quarter) { id in
+                JournalChronicle(book: book, quarter: $quarter, filter: $filter, inspect: inspect) { id in
                     selection = id
+                    chapter = .home
                     tab = .families
                 }
             case .families:
-                JournalFamilies(book: book, selection: $selection, bundle: bundle)
+                JournalFamilies(book: book, selection: $selection, bundle: bundle, chapter: $chapter, inspect: inspect)
             case .trade:
                 JournalMarket(book: book)
             case .research:
-                JournalResearch(book: book, aiEnabled: aiEnabled)
+                JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -52,6 +56,11 @@ struct JournalView: View {
         .background(JournalInk.paper)
         .tint(JournalInk.pine)
         .environment(\.colorScheme, .light)
+    }
+
+    private func inspect(_ id: Int) {
+        encounter = id
+        tab = .research
     }
 
     private var masthead: some View {
