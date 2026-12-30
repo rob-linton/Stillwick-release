@@ -40,7 +40,7 @@ final class SaverOptions: NSObject {
         note.frame = NSRect(x: 39, y: 134, width: 301, height: 42)
         journal.frame = NSRect(x: 20, y: 104, width: 320, height: 22)
         let detail = NSTextField(wrappingLabelWithString:
-            "A short entry appears on one display as village life unfolds, then fades away.")
+            "Show brief entries and the latest local AI decision time on one display.")
         detail.font = note.font
         detail.textColor = note.textColor
         detail.frame = NSRect(x: 39, y: 60, width: 301, height: 42)

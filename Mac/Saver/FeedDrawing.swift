@@ -5,17 +5,21 @@ import CoreText
 /// border and flower, is baked into the same image once per appearance.
 enum FeedDrawing {
     static let size = CGSize(width: 458, height: 96)
-    private static let gold = CGColor(red: 1, green: 0.83, blue: 0.51, alpha: 1)
-    private static let cream = CGColor(red: 1, green: 0.962, blue: 0.86, alpha: 1)
+    static let gold = CGColor(red: 1, green: 0.83, blue: 0.51, alpha: 1)
+    static let cream = CGColor(red: 1, green: 0.962, blue: 0.86, alpha: 1)
 
-    static func image(_ entry: Bulletin) -> CGImage? {
+    static func paper(_ size: CGSize) -> CGContext? {
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let pen = CGContext(data: nil, width: Int(size.width * 2), height: Int(size.height * 2),
                                   bitsPerComponent: 8, bytesPerRow: 0, space: space,
                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         pen.scaleBy(x: 2, y: 2)
-        let paper = CGRect(origin: .zero, size: size).insetBy(dx: 3, dy: 3)
-        border(paper, pen)
+        border(CGRect(origin: .zero, size: size).insetBy(dx: 3, dy: 3), pen)
+        return pen
+    }
+
+    static func image(_ entry: Bulletin) -> CGImage? {
+        guard let pen = paper(size) else { return nil }
         blossom(pen)
         let time = VillageDate(ticks: entry.tick)
         let stamp = String(format: "%02d:%02d", time.hour, time.minute)
@@ -34,8 +38,8 @@ enum FeedDrawing {
         return pen.makeImage()
     }
 
-    private static func ink(_ words: String, _ face: String, _ size: CGFloat, _ colour: CGColor,
-                            tracking: CGFloat = 0) -> NSAttributedString {
+    static func ink(_ words: String, _ face: String, _ size: CGFloat, _ colour: CGColor,
+                    tracking: CGFloat = 0) -> NSAttributedString {
         NSAttributedString(string: words, attributes: [
             .font: CTFontCreateWithName(face as CFString, size, nil),
             .foregroundColor: colour,

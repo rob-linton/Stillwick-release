@@ -6,6 +6,8 @@ The [saver view](StillwickSaverView.swift) offers the most recent entry on its e
 
 The [drawing](FeedDrawing.swift) combines the seal, border and type in one small image. Core Animation lifts and fades it once. Reduce Motion keeps it still during the fades. Expiry, suspension and dismissal release the layer. The desktop and the settings preview draw neither entry nor animation.
 
+When the companion reports a local AI decision, a small [tab](FeedPerformance.swift) tucked beneath the scroll shows how long the last accepted ranking took. The value stays still between decisions and updates on the existing callback. It stays hidden until a measurement arrives, when local AI is off, or when the two drawings would overlap. **Show live journal entries** controls both the entries and this reading.
+
 ## Replay offscreen
 
 From the repository root on Apple silicon, supply a built saver bundle and an output directory to the [replay](../Tests/Stage13/FeedChecks.swift).
@@ -14,7 +16,7 @@ From the repository root on Apple silicon, supply a built saver bundle and an ou
 d=Build/Stage13/Feed
 mkdir -p "$d"
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 \
-    -whole-module-optimization -parse-as-library -Onone \
+    -whole-module-optimization -parse-as-library -O \
     Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
     Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Transport/*.swift \

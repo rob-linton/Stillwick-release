@@ -36,7 +36,9 @@ Open the leaf menu’s date and resident count to choose a calendar. **Village L
 
 Choose **Village Journal…** in the leaf menu. [Chronicle](Mac/App/Journal.md) covers earlier events and the four most recent seasons of recorded trade. Follow a name into **Families**. In **Market**, choose a cart repair to follow the delays, the new pin and the next delivery. Look up the baker’s most recent offer or the tea keeper’s invitation in **Field Notes**. Use **Refresh** to take another snapshot.
 
-Choose **Live** to follow the last twelve entries. Scroll back or choose **Hold page** to read, then **Follow latest** to catch up. **Places** opens the village map index. **Projects** shows who contributed and **Legacy** follows changes of care and shared memories. Open [Stage 13 checks](Mac/Tests/Places.md) for the replay and preview commands.
+Choose **Live** to follow the last twelve entries. Scroll back or choose **Hold page** to read, then **Follow latest** to catch up. Hover over [**Local AI**](Mac/App/Journal.md#local-ai) to see how many decisions the village accepted this session and how long they took on average. After the first decision the full saver can show the latest timing under its scroll. **Show live journal entries** controls both saver readouts.
+
+**Places** opens the village map index. **Projects** shows who contributed and **Legacy** follows changes of care and shared memories. Open [Stage 13 checks](Mac/Tests/Places.md) for the replay and preview commands.
 
 In **Stories**, select a resident’s plan. **Ambitions** shows the choice, price, delays and outcome. **Post Office** follows the letter and any reply. The first plan can start at 07:00. The [street review](Motion/post/README.md) shows the hand movements up close. After building, run `bash Mac/review-post.sh` with FFmpeg installed to make a private sample.
 
@@ -94,13 +96,13 @@ cd "$HOME/src/stillwick"
 
 If that folder already contains this repository, check `git status` for local work first. Use `main` for Stage 13. The earlier Morning Post checkpoint is tagged `stage-12-checkpoint`. The [asset guide](CREDITS.md) covers the original painting and insect sound masters for anyone rebuilding the artwork or night recordings.
 
-In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
+Read the [repository instructions](AGENTS.md) and [design guide](DESIGN.md) before making changes.
 
 ## What has been checked
 
-The [Mac workflow](.github/workflows/mac-playback.yml) runs `bash Mac/build.sh` followed by `bash Mac/test.sh` on Apple silicon for pushes to `main` and stage branches and for pull requests into `main`. It checks signatures, bundled resources, playback, village replays, [guest ranking and invitations](Mac/Tests/Memory.md), [family succession and the calendar](Mac/Tests/Generations.md), and the [seasonal simulation, scene layers, journal and night samples](Mac/Tests/Seasons.md#reproduce). The Stage 10 checks also cover [trading, repairs and the lunch decision](Mac/Tests/Economy.md). Stage 11 adds [households, linked stories, room and passenger animation, and journal checks](Mac/Tests/Stories.md). Stage 12 covers [morning plans, dispatches, the journal and stereo cues](Mac/Tests/MorningPost.md). The workflow loads the saver in a test host. Installed playback, power measurements, live display and audio checks and the optional FFmpeg reviews remain separate tests.
+The [Mac workflow](.github/workflows/mac-playback.yml), when enabled, runs `bash Mac/build.sh` followed by `bash Mac/test.sh` on Apple silicon for pushes to `main` and stage branches and for pull requests into `main`. It checks signatures, bundled resources, playback, village replays, [guest ranking and invitations](Mac/Tests/Memory.md), [family succession and the calendar](Mac/Tests/Generations.md), and the [seasonal simulation, scene layers, journal and night samples](Mac/Tests/Seasons.md#reproduce). The Stage 10 checks also cover [trading, repairs and the lunch decision](Mac/Tests/Economy.md). Stage 11 adds [households, linked stories, room and passenger animation, and journal checks](Mac/Tests/Stories.md). Stage 12 covers [morning plans, dispatches, the journal and stereo cues](Mac/Tests/MorningPost.md). The workflow loads the saver in a test host. Installed playback, power measurements, live display and audio checks and the optional FFmpeg reviews remain separate tests.
 
-An earlier Apple silicon build (original workflow run 52415446570, private) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
+An earlier Apple silicon build compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
 
 After the normal checks, run `bash Mac/test-live.sh` on AC power with the desktops visible. It opens temporary click-through windows, requests the desktop preview and loads the saver bundle in a separate AppKit host. Avoid input during the short saver check. It checks for advancing frames, silent playback, display sleep permission, independent pauses and teardown. It does not install the saver or change preferences. Test the installed saver separately.
 

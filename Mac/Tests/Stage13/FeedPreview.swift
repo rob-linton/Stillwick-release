@@ -6,6 +6,7 @@ import ImageIO
 extension FeedChecks {
     static func render(_ empty: JournalBook, _ snapshot: JournalBook) throws {
         let bundle = Bundle(path: CommandLine.arguments[1])!
+        let measured = FeedTiming.replay(days: 30)
         let output = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         NSApplication.shared.setActivationPolicy(.prohibited)
@@ -22,7 +23,10 @@ extension FeedChecks {
                 let picture = JournalArt.panorama(book.state.season, bundle: bundle)!
                 var receiver: JournalReaderUpdate?
                 let page = JournalView(book: book, panorama: picture, aiEnabled: true, refresh: {},
-                                       connect: { receiver = $0 },
+                                       connect: {
+                                           receiver = $0
+                                           receiver?.performance(book.state.bulletins.isEmpty ? AIPerformance() : measured)
+                                       },
                                        bundle: bundle, tab: tab)
                 let host = NSHostingView(rootView: page)
                 host.sizingOptions = []
@@ -42,7 +46,11 @@ extension FeedChecks {
                 if tab == .places { precondition(receiver == nil) }
                 if tab == .live && book.state.bulletins.isEmpty {
                     precondition(receiver != nil, "Live page missing subscription")
-                    receiver?(snapshot.state.bulletins, snapshot.state.lineage.day)
+                    receiver?.performance(AIPerformance(enabled: false))
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+                    capture("Disabled")
+                    receiver?.performance(measured)
+                    receiver?.entries(snapshot.state.bulletins, snapshot.state.lineage.day)
                     RunLoop.main.run(until: Date().addingTimeInterval(0.7))
                     capture("CatchUp")
                 }
@@ -63,6 +71,9 @@ extension FeedChecks {
             let w = CGFloat(image.width) * scale, h = CGFloat(image.height) * scale
             canvas.interpolationQuality = .high
             canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
+            if let duration = measured.reading.lastText {
+                canvas.draw(FeedPerformance.image(duration)!, in: FeedPerformance.frame(in: bounds)!)
+            }
             canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             let entry = snapshot.state.bulletins.last!
             canvas.draw(FeedDrawing.image(entry)!, in: FeedLayer.frame(in: bounds)!)

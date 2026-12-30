@@ -2,7 +2,10 @@ import SwiftUI
 
 /// Passing nil releases the listener. The owner hands over its current
 /// tail when the reader arrives, even if the other pages are hours old.
-typealias JournalReaderUpdate = ([Bulletin], Int) -> Void
+struct JournalReaderUpdate {
+    let entries: ([Bulletin], Int) -> Void
+    let performance: (AIPerformance?) -> Void
+}
 typealias JournalConnection = @MainActor (JournalReaderUpdate?) -> Void
 
 /// Keep the visible list stable while reading, including when a new entry
@@ -34,6 +37,7 @@ struct JournalLivePage: View {
     @Binding var day: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var history: JournalLiveHistory
+    @State private var performance: AIPerformance?
 
     init(book: JournalBook, connect: @escaping JournalConnection, day: Binding<Int?>) {
         self.connect = connect
@@ -48,6 +52,8 @@ struct JournalLivePage: View {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     Text("Around the village").font(JournalInk.title(27))
+                    JournalPerformance(reading: $performance)
+                        .padding(.leading, 12)
                     Spacer()
                     if history.waiting { JournalLabel("New entries") }
                     Button {
@@ -92,10 +98,10 @@ struct JournalLivePage: View {
             }
         }
         .onAppear {
-            connect { lines, today in
+            connect(JournalReaderUpdate(entries: { lines, today in
                 day = today
                 withAnimation(motion) { history.receive(lines) }
-            }
+            }, performance: { performance = $0 }))
         }
         .onDisappear { connect(nil) }
     }

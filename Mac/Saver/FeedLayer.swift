@@ -7,6 +7,7 @@ import AppKit
 final class FeedLayer {
     static let lifetime = 8
     static let spacing = 13
+    private let performance = FeedPerformance()
     private var layer: CALayer?
     private var began: Int?
     private var last: Int?
@@ -25,7 +26,8 @@ final class FeedLayer {
         return rect
     }
 
-    func update(_ entry: Bulletin?, at tick: Int, on parent: CALayer) {
+    func update(_ entry: Bulletin?, at tick: Int, reading: AIReading? = nil, on parent: CALayer) {
+        performance.update(reading, on: parent)
         let rate = VillageClock.rate
         if let began {
             if tick - began >= rate * Self.lifetime { dismiss() }
@@ -75,6 +77,7 @@ final class FeedLayer {
     }
 
     func remove() {
+        performance.remove()
         dismiss()
         began = nil
         last = nil
