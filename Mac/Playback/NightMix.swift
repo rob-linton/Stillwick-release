@@ -8,6 +8,7 @@ final class NightMix: Sendable {
     private let layers = AtomicLazyReference<NightLoops>()
     private let target = Atomic<UInt64>(0)
     private let previous = Atomic<UInt64>(0)
+    let post = PostMixer()
     let supported = Atomic(false)
     @MainActor private var loading: Task<Void, Never>?
 
@@ -33,6 +34,7 @@ final class NightMix: Sendable {
     }
 
     func silence() {
+        post.silence()
         guard target.load(ordering: .relaxed) != 0 || previous.load(ordering: .relaxed) != 0 else { return }
         target.store(0, ordering: .relaxed)
         previous.store(0, ordering: .relaxed)
@@ -41,10 +43,13 @@ final class NightMix: Sendable {
     @MainActor
     func stop() {
         silence()
+        post.stop()
         loading?.cancel()
     }
 
     func process(_ buffers: UnsafeMutablePointer<AudioBufferList>, frames: Int, at time: CMTime) {
+        guard supported.load(ordering: .relaxed) else { return }
+        post.mix(buffers,frames:frames,at:time)
         let next = target.load(ordering: .relaxed)
         guard (next != 0 || previous.load(ordering: .relaxed) != 0),
               supported.load(ordering: .relaxed), frames > 0, frames <= NightLoops.frames,

@@ -7,6 +7,7 @@ import QuartzCore
 final class VillageStage {
     private let panel: StreetPanel
     let images: CastArt
+    private let postal: PostalStage
     private let passenger: PassengerStage
     private let homes: DomesticStage
     private let day: DayStage
@@ -27,6 +28,7 @@ final class VillageStage {
     init(panel: StreetPanel, images: CastArt) {
         self.panel = panel
         self.images = images
+        postal = PostalStage(panel: panel)
         passenger = PassengerStage(panel: panel)
         homes = DomesticStage(panel: panel, bundle: images.bundle)
         day = DayStage(panel: panel)
@@ -43,7 +45,7 @@ final class VillageStage {
 
     var layers: [CALayer] {
         let players = [smith?.stage, walker.stage, cat?.stage, visitor?.stage].compactMap { $0 }
-        return [seasons.painting] + players + neighbours.layers + family.layers + cart.layers + [passenger.stage, seasons.air, day.stage, homes.stage]
+        return [seasons.painting] + players + neighbours.layers + family.layers + cart.layers + [passenger.stage, postal.stage, seasons.air, day.stage, homes.stage]
     }
 
     func place(above video: CALayer) {
@@ -76,6 +78,7 @@ final class VillageStage {
         seasons.update(state, moving: moving)
         day.update(state, moving: moving)
         passenger.update(state, moving: moving)
+        postal.update(state, moving: moving)
         homes.update(state, moving: moving)
         var delay = min(next - local, neighbours.update(state, moving: moving))
         let sites = Set(neighbours.bookings.map(\.site))

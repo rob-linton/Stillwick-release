@@ -16,7 +16,7 @@ import AppKit
 
     func show(_ march: FamilyMarch, at tick: Int, moving: Bool, actors: [StreetFigure],
               books: [Int: SpriteBook]) {
-        guard let story = march.scene.story, [.share, .repay, .flowers, .traveller].contains(story),
+        guard let story = march.scene.post == .visit ? StoryKind.share : march.scene.story, [.share, .repay, .flowers, .traveller].contains(story),
               march.tracks.count >= 2 else { return }
         let exchange = story != .traveller, half = march.scene.start + NeighbourShift.midpoint
         let id = exchange && tick < half ? 0 : 1
@@ -26,7 +26,13 @@ import AppKit
         active = moving ? cue : nil
         item.removeAllAnimations()
         item.name = "Stillwick.Parcel"
-        if item.contents == nil { item.contents = StoryInk.parcel(story) }
+        if item.contents == nil {
+            if march.scene.post == .visit, let goal = march.scene.ambition {
+                item.contents = StoryInk.package(goal)
+            } else {
+                item.contents = StoryInk.parcel(story)
+            }
+        }
         if item.superlayer !== actors[id].stage { actors[id].stage.addSublayer(item) }
         item.anchorPoint = CGPoint(x: 0.5, y: story == .flowers ? 0.27 : 0.84)
         let ground = StreetJourney.size(for: march.scene.panel).height

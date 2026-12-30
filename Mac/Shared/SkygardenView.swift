@@ -91,6 +91,7 @@ final class SkygardenView: NSView {
         }
         if let nightMix {
             let gains = MarketAmbience.night(at: tick, season: session.runtime.state.season)
+            nightMix.post.set(PostAmbience.cue(session.runtime.state), folder: assets.resourceURL)
             nightMix.set(gains, folder: assets.resourceURL)
         }
     }
