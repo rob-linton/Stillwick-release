@@ -30,10 +30,19 @@ extension NightMix {
                 else { frames.pointee = 0; return }
                 NightMix.source(tap).process(buffers, frames: frames.pointee, at: range.start)
             })
-        var tap: MTAudioProcessingTap?
-        guard MTAudioProcessingTapCreate(nil, &hooks, kMTAudioProcessingTapCreationFlag_PreEffects, &tap) == noErr
-        else { return nil }
-        return tap
+        // SDKs import the Create function's retained result in two ways.
+        // Infer the output type from the imported signature and take ownership once.
+        func create<T>(_ factory: (UnsafeMutablePointer<T?>) -> OSStatus) -> T? {
+            var value: T?
+            guard factory(&value) == noErr else { return nil }
+            return value
+        }
+        func owned(_ tap: MTAudioProcessingTap?) -> MTAudioProcessingTap? { tap }
+        func owned(_ tap: Unmanaged<MTAudioProcessingTap>?) -> MTAudioProcessingTap? {
+            tap?.takeRetainedValue()
+        }
+        let tap = create { MTAudioProcessingTapCreate(nil, &hooks, kMTAudioProcessingTapCreationFlag_PreEffects, $0) }
+        return owned(tap)
     }
 
     /// Install before AVPlayerLooper copies the template. The player's own
