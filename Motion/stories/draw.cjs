@@ -22,8 +22,8 @@ function leg(c,p,side) {
 
 // Work equipment stays at the shop. Keep the scarf, haircut, hat and
 // occupational details so a person is recognisable away from the counter.
-module.exports=function draw(c,r,action,i) {
-  const body=acting(r,action,i),{p,near,far}=body;
+module.exports=function draw(c,r,action,i,body=acting(r,action,i)) {
+  const {p,near,far}=body;
   const face=r.face?{...p,r:{...r,key:r.face}}:p;
   c.save();
   c.lineCap=c.lineJoin='round';
@@ -40,6 +40,7 @@ module.exports=function draw(c,r,action,i) {
   headpiece(c,p);
   mouth(c,face);
   if(p.cup) cup(c,{...p,r:{...p.r,key:p.glaze}});
+  body.tool?.(c);
   arms.sleeve(c,p,near);
   arms.forearm(c,p,near);
   if(p.open) palm(c,near.hand,p.open);
