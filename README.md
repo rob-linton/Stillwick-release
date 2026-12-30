@@ -8,6 +8,10 @@ The village runs on Apple silicon Macs. A day takes twelve minutes of active vie
 
 [Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
 
+## What does the village remember in winter?
+
+[Stage 09](Mac/Village/Seasons.md) follows the same family calendar across every display. Look for petals in spring, butterflies and fireflies in summer, a second picking in autumn and a quieter riverbank in the snow. The baker may still remember a lesson from an earlier market day and bring bread to the pupil’s cottage. Open **Village Journal…** from the leaf menu to follow a family, compare recent harvests or read the tea keeper’s surviving memories. The [local checks](Mac/Tests/Seasons.md) compare the winter gift with and without one memory.
+
 ## Who will run the bakery?
 
 In [Stage 08](Mac/Village/Generations/README.md), Pip learns from Otto, grows up and can take over the bakery. Follow the ribbon from the oven lesson to the handover. The leaf menu lists residents and families. **Village Life** follows one day at a time. **Generations** advances to the next season or an earlier milestone at midnight. Both calendars stop when the village rests. [Simulation and playback checks](Mac/Tests/Generations.md)

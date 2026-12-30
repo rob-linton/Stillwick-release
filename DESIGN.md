@@ -17,6 +17,10 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
 
+## Stage 09 · Seasons and the village journal
+
+Give each street a recognisable year. Pink petals drift across the canal, summer fireflies gather near the water, the fruit seller picks twice on a good autumn day, and snow settles on the roofs. Let the last neighbours finish their visits and go home. Listen for cicadas at dusk and crickets overnight. Keep [seasonal routines](Mac/Village/Seasons.md), [paint and sound](Motion/seasons/README.md) and the [journal](Mac/App/Journal.md) independently editable. Use [the same experiment](Mac/Tests/Seasons.md) to check what the baker does with one remembered lesson.
+
 ## Stage 08 · Families and generations
 
 Follow Pip from a first lesson to a working shift at the same oven. Carry a family colour through changes in age and occupation. Give the two partners and their witnesses time away from work for a wedding. Keep [family decisions](Mac/Village/Generations/README.md), [street appointments](Mac/Village/FamilySchedule.swift) and [drawings](Motion/families/README.md) independent. Compare [calendar and playback evidence](Mac/Tests/Generations.md) when changing the pace.

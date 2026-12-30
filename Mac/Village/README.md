@@ -1,4 +1,8 @@
-# Stage 08 · Families and generations
+# Stage 09 · Seasons and the village journal
+
+[Seasons](Seasons.md) describes the seasonal market, the saved workshop wait and winter gifts. [Village Journal](../App/Journal.md) opens the companion's record of the same year. The [Stage 09 checks](../Tests/Seasons.md) include an interrupted year, an isolated upgrade and a comparison that changes a single personal memory.
+
+## Stage 08 · Families and generations
 
 The [living population](Generations/README.md) starts at 18 and can change over the years. [VillageLife](VillageLife.swift) joins the market to the calendar. [FamilySchedule](FamilySchedule.swift) reserves street time, [EveningVisits](EveningVisits.swift) supplies social options and [FamilyRegister](FamilyRegister.swift) records identities and life events. The [native check](../Tests/Generations.md) exercises both the saver and the companion sources.
 
@@ -63,13 +67,13 @@ The oven uses a sack of flour for each bake. It sets aside rolls for the forge, 
 
 On a fresh two-screen morning with seed 71, look for the post and fruit harvest around 06:30, baking around 07:30, tea and the kite around 08:30, the scales around 15:30 and sparrows around 17:30. Supplies and available streets can change the appointments. After building, `bash Mac/review-jobs.sh` finds each first booking in a private village and cuts twelve seconds per resident into `Build/Stage06/Jobs/VillageJobs.mp4`.
 
-The [fishing trip](../Scenes/FishingTrip.swift) follows the booked order. At dawn he can test the water and reel in an empty hook. The 07:00 and noon orders reserve tackle for real catches. At half past a fish comes out of the water as the market adds it to his catch box. At 09:30 and 14:30 he can deliver one to the fruit seller. A failed reservation leaves the rod folded. The saved booking and clock determine the pose on both sides of a pause.
+The [fishing trip](../Scenes/FishingTrip.swift) follows the booked order. At dawn he can test the water and reel in an empty hook. In spring and autumn the 07:00 and noon orders reserve tackle for real catches. The morning cast moves to 05:00 in summer and drops out in winter. At half past a fish comes out of the water as the market adds it to his catch box. At 09:30 and 14:30 he can deliver one to the fruit seller. A failed reservation leaves the rod folded. The saved booking and clock determine the pose on both sides of a pause.
 
 Run `bash Mac/review-neighbourhood.sh --fishing` after building to see the morning trip in `Build/Stage06/Fishing.mp4`. This 14-second crop uses the moving East film and market ambience. The three accompanying stills show the banks on Skygarden, West and East.
 
 Each of eight households has a purse and room for two days of food. The apprentice eats with the baker and the child with the elder. At 19:30 the households share any spare portions before counting missed meals. At dawn the village distributes coins from shops holding more than eight to neighbours with fewer than five. The 64 coins include money currently set aside. These quantities are prototype tuning choices.
 
-Each pair records at most one meeting per village day. Receiving a delivery builds affection faster on the recipient's side. After two days of meetings, neighbours can give a longer greeting. The usual evening invitation weighs affection, recent meetings and a seeded draw. A validated local choice can select a different guest. Overnight the new residents stay indoors from midnight through 03:59, with an occasional late post round or early fisher outside those hours.
+Each pair records at most one meeting per village day. Receiving a delivery builds affection faster on the recipient's side. After two days of meetings, neighbours can give a longer greeting. The usual evening invitation weighs affection, recent meetings and a seeded draw. A validated local choice can select a different guest. New appointments keep the streets quiet from 22:00 through 04:59. The baker opens at 05:00 and the workshop at 06:00. The [last departure](WorkshopHours.swift) varies with the season.
 
 ## Choosing a street
 
