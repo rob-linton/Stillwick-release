@@ -1,0 +1,22 @@
+import Foundation
+
+/// Actual time inside the serial ranking calls that finished in the last
+/// minute, including rejected work. Retain only monotonic times and durations.
+/// A decision window can open at most once per 15 seconds of playback.
+struct AIWorkload {
+    private var samples: [(end: TimeInterval, duration: TimeInterval)] = []
+
+    mutating func record(seconds: TimeInterval, finished: TimeInterval) {
+        guard finished.isFinite, seconds.isFinite, seconds > 0 else { return }
+        samples.removeAll { finished - $0.end >= 60 }
+        samples.append((finished, min(60, seconds)))
+    }
+
+    func microseconds(at now: TimeInterval) -> Int {
+        var seconds = 0.0
+        for sample in samples where (0..<60).contains(now - sample.end) {
+            seconds += sample.duration
+        }
+        return Int((min(60, seconds) * 1_000_000).rounded())
+    }
+}

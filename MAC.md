@@ -36,7 +36,9 @@ Open the leaf menu’s date and resident count to choose a calendar. **Village L
 
 Choose **Village Journal…** in the leaf menu. [Chronicle](Mac/App/Journal.md) covers earlier events and the four most recent seasons of recorded trade. Follow a name into **Families**. In **Market**, choose a cart repair to follow the delays, the new pin and the next delivery. Look up the baker’s most recent offer or the tea keeper’s invitation in **Field Notes**. Use **Refresh** to take another snapshot.
 
-Choose **Live** to follow the last twelve entries. Scroll back or choose **Hold page** to read, then **Follow latest** to catch up. Hover over [**Local AI**](Mac/App/Journal.md#local-ai) to see how many decisions the village accepted this session and how long they took on average. After the first decision the full saver can show the latest timing under its scroll. **Show live journal entries** controls both saver readouts.
+Choose **Live** to follow the last twelve entries. Scroll back or choose **Hold page** to read, then **Follow latest** to catch up. Hover over [**Local AI**](Mac/App/Journal.md#local-ai) to see how many decisions the village accepted this session and how long they took on average.
+
+In the leaf menu, open **Screen Saver Overlays**. Switch **Welcome Scroll**, **Live Journal Banners** and **Local AI Meter** on or off separately, or use **Hide All Overlays** for an uninterrupted view. Clear **Show on Every Display** to keep the banners and meter on the leftmost street. Choices take effect when the saver next starts. The [dial](Mac/Saver/Feed.md) shows how much time Stillwick spent ranking local choices in the past minute. Hiding it leaves the AI and sound settings alone.
 
 **Places** opens the village map index. **Projects** shows who contributed and **Legacy** follows changes of care and shared memories. Open [Stage 13 checks](Mac/Tests/Places.md) for the replay and preview commands.
 

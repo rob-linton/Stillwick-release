@@ -22,6 +22,7 @@ extension CivicTests {
         let owner = VillageRuntime(source: { nil })
         try owner.activate(support: root, channel: channel, streets: streets,
                            decisionWorker: TeaWorker(permitted: { true })) { $0 == streets }
+        owner.saverOverlays = SaverOverlays(welcome: false, everyDisplay: false)
         precondition(owner.performance == AIPerformance())
         var updates = [AIPerformance?]()
         owner.performanceChanged = { updates.append($0) }
@@ -40,7 +41,7 @@ extension CivicTests {
         precondition(shown.valid && shown.places.pending == decision && decision != nil)
         let timing = try String(contentsOf: root.appendingPathComponent("timing"), encoding: .utf8)
         precondition(updates == [owner.performance] && owner.performance?.count == 1)
-        precondition(timing == owner.performance?.lastText)
+        precondition(timing == "\(owner.performance!.lastText!) \(owner.performance!.reading.busyMicroseconds)")
         let measured = owner.performance
         owner.localInvitations = false
         precondition(owner.performance == AIPerformance(enabled: false))
@@ -69,10 +70,11 @@ extension CivicTests {
             if view.state.places.pending != nil && view.reading?.lastText != nil { break }
         }
         precondition(view.playing && view.projection && view.state.places.pending != nil)
+        precondition(view.saverOverlays == SaverOverlays(welcome: false, everyDisplay: false))
         let snapshot = view.state
-        let timing = view.reading!.lastText!
+        let timing = "\(view.reading!.lastText!) \(view.reading!.busyMicroseconds)"
         view.rest(now)
-        precondition(view.reading == nil && view.performance == nil)
+        precondition(view.reading == nil && view.performance == nil && view.saverOverlays == nil)
         try timing.write(to: root.appendingPathComponent("timing"), atomically: true, encoding: .utf8)
         try JSONEncoder().encode(snapshot).write(to: root.appendingPathComponent("projection.json"))
     }

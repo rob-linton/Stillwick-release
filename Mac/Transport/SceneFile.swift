@@ -11,14 +11,16 @@ struct SceneEnvelope: Codable, Equatable {
     let issued: TimeInterval
     let streets: District
     let state: VillageState
+    let overlays: SaverOverlays?
 
-    init(ticket: UUID, issued: TimeInterval, streets: District, state: VillageState) {
+    init(ticket: UUID, issued: TimeInterval, streets: District, state: VillageState, overlays: SaverOverlays? = nil) {
         schema = Self.currentSchema
         artwork = Self.currentArtwork
         self.ticket = ticket
         self.issued = issued
         self.streets = streets
         self.state = state
+        self.overlays = overlays
     }
 
     fileprivate var valid: Bool {

@@ -31,7 +31,7 @@ The [journal replay](Stage13/FeedTiming.swift) advances a temporary two-street v
 
 One optimized replay on an M3 Pro with 36 GB of memory, macOS 27.3.1, accepted 132 decisions. The median was 3 µs, the mean was 4 µs and the 95th percentile was 10 µs. Percentiles use the rounded readings. The interval covers the ranking call, including a second comparison when one applies. It excludes building the menu, waiting for a worker, committing a choice, saving the village and drawing the frame. These numbers describe one replay. They do not measure energy or predict the time until a villager acts.
 
-The [morning tests](Stage12/MorningWorker.swift) check that only accepted work contributes. The [two-process test](Stage13/CivicRelay.swift) compares the displayed reading with the owner’s value and reopens the village after dismissal. [Renewal tests](Stage05/RenewalTests.swift) check that timing messages cannot grant playback, replace newer measurements or renew a presentation. Only the last rounded value and its availability travel on the optional local channel. A lost timing message can leave the prior reading until the next change or launch.
+The [morning tests](Stage12/MorningWorker.swift) check that only accepted work contributes. The [two-process test](Stage13/CivicRelay.swift) compares the displayed reading with the owner’s value and reopens the village after dismissal. [Renewal tests](Stage05/RenewalTests.swift) check that timing messages cannot grant playback, replace newer measurements or renew a presentation. The optional local message carries the rounded last duration, the rolling minute of ranking work and availability. A lost timing message can leave the prior reading until the next change or launch.
 
 ## Two-display offscreen trial
 

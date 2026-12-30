@@ -59,7 +59,8 @@ extension FeedChecks {
             }
         }
 
-        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int) {
+        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, besideScroll: Bool = true,
+                   waiting: Bool = false) {
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
             let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
@@ -71,13 +72,15 @@ extension FeedChecks {
             let w = CGFloat(image.width) * scale, h = CGFloat(image.height) * scale
             canvas.interpolationQuality = .high
             canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
-            if let duration = measured.reading.lastText {
-                canvas.draw(FeedPerformance.image(duration)!, in: FeedPerformance.frame(in: bounds)!)
+            let reading = waiting ? AIReading(enabled: true, microseconds: nil) : measured.reading
+            canvas.draw(FeedPerformance.image(reading, besideScroll: besideScroll)!,
+                        in: FeedPerformance.frame(in: bounds, besideScroll: besideScroll)!)
+            if besideScroll {
+                canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             }
-            canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             let entry = snapshot.state.bulletins.last!
             canvas.draw(FeedDrawing.image(entry)!, in: FeedLayer.frame(in: bounds)!)
-            save(canvas.makeImage()!, panel.rawValue + String(width))
+            save(canvas.makeImage()!, panel.rawValue + String(width) + (waiting ? "Waiting" : ""))
         }
         journal(empty, "Before", small: true)
         journal(snapshot, "Live")
@@ -86,7 +89,9 @@ extension FeedChecks {
         journal(places, "Places", tab: .places)
         journal(places, "PlacesCompact", tab: .places, small: true)
         saver(.market, 1470, 956)
+        saver(.market, 1470, 956, waiting: true)
         saver(.west, 3440, 1440)
+        saver(.east, 3440, 1440, besideScroll: false)
     }
 
     private static func builtPlaces(_ opening: VillageState) throws -> JournalBook {

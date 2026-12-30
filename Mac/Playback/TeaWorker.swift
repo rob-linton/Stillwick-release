@@ -70,7 +70,11 @@ final class TeaWorker {
     private var lastAttempt: Int?
     private var submitted: TimeInterval?
     private var result: (Intent, Int, Int?, TimeInterval, TimeInterval)?
-    private(set) var performance = AIPerformance()
+    private var accepted = AIPerformance()
+    private var workload = AIWorkload()
+    var performance: AIPerformance {
+        accepted.snapshot(busyMicroseconds: workload.microseconds(at: ProcessInfo.processInfo.systemUptime))
+    }
     var working: Bool { task != nil }
 
     init(permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
@@ -108,7 +112,7 @@ final class TeaWorker {
             result = nil
             guard (0...1.25).contains(now-start), permitted(),
                   intent.apply(to: &agent, label: label, visit: visit) else { return false }
-            performance.record(seconds: seconds)
+            accepted.record(seconds: seconds)
             return true
         }
         if let start = submitted, now - start > 1 || !permitted() { stop() }
@@ -121,12 +125,13 @@ final class TeaWorker {
             let start = ProcessInfo.processInfo.systemUptime
             let (label, visit) = intent.decide(judge)
             let end = ProcessInfo.processInfo.systemUptime
-            await self?.receive(intent, label: label, visit: visit, seconds: end-start)
+            await self?.receive(intent, label: label, visit: visit, seconds: end-start, finished: end)
         }
         return false
     }
 
-    private func receive(_ intent: Intent, label: Int?, visit: Int?, seconds: TimeInterval) {
+    private func receive(_ intent: Intent, label: Int?, visit: Int?, seconds: TimeInterval, finished: TimeInterval) {
+        workload.record(seconds: seconds, finished: finished)
         let start = submitted
         let active = task?.isCancelled == false
         task = nil

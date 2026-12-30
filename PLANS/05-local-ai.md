@@ -8,7 +8,7 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 Compare [eligible destinations](../Mac/Village/PlaceChoice.swift) at dawn. For each menu use a second score with familiarity, childhood, shared company and family connections removed. Report unique winners separately from ties and fallback appointments. [These tests](../Mac/Tests/Places.md) cannot show whether someone watching recognises the reason for a visit.
 
-Show the [latest local ranking duration](../Mac/App/Journal.md#local-ai) on the Live page and with the full saver’s optional journal. Count only accepted decisions. Use the worker’s existing monotonic timing and keep measurements outside the village save. Never initiate a choice for the display. Evaluate playback, total CPU usage and energy separately.
+Show the [latest local ranking duration](../Mac/App/Journal.md#local-ai) on the Live page and with the full saver’s optional journal. Count only accepted decisions in the last-decision reading and session average. For the [activity dial](../Mac/Saver/Feed.md), also include time spent ranking options that the village declined. Use the worker’s existing monotonic timing and keep measurements outside the village save. Never initiate a choice for the display. Evaluate playback, total CPU usage and energy separately.
 
 ## Stage 12 trial
 

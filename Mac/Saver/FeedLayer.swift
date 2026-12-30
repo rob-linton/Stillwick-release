@@ -11,6 +11,8 @@ final class FeedLayer {
     private var layer: CALayer?
     private var began: Int?
     private var last: Int?
+    var hasTiming: Bool { performance.visible }
+    var hasEntry: Bool { layer?.superlayer != nil }
 
     static func frame(in bounds: CGRect) -> CGRect? {
         let scroll = VillageScroll.frame(in: bounds)
@@ -20,14 +22,15 @@ final class FeedLayer {
         let beside = room >= 336
         let width = min(max(scroll.width * 1.1, 385), 544, beside ? room : bounds.width - 2 * margin)
         let height = (width * FeedDrawing.size.height / FeedDrawing.size.width).rounded()
-        let top = beside ? scroll.maxY : scroll.minY - margin
+        let top = beside ? scroll.maxY : scroll.minY - margin - (scroll.width * 0.12).rounded()
         let rect = CGRect(x: right - width, y: top - height, width: width, height: height).integral
         guard width >= 336, rect.minY > bounds.minY + bounds.height * 0.58 else { return nil }
         return rect
     }
 
-    func update(_ entry: Bulletin?, at tick: Int, reading: AIReading? = nil, on parent: CALayer) {
-        performance.update(reading, on: parent)
+    func update(_ entry: Bulletin?, at tick: Int, reading: AIReading? = nil,
+                besideScroll: Bool = true, on parent: CALayer) {
+        performance.update(reading, besideScroll: besideScroll, on: parent)
         let rate = VillageClock.rate
         if let began {
             if tick - began >= rate * Self.lifetime { dismiss() }

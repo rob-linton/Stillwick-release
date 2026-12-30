@@ -39,6 +39,21 @@ enum FeedTiming {
     }
 
     static func checks() {
+        var window = AIWorkload()
+        window.record(seconds: 0.000005, finished: 12)
+        window.record(seconds: 0.000010, finished: 23)
+        window.record(seconds: .infinity, finished: 24)
+        precondition(window.microseconds(at: 24) == 15)
+        precondition(window.microseconds(at: 72) == 10)
+        precondition(window.microseconds(at: 83) == 0)
+        window.record(seconds: 0.13, finished: 100)
+        precondition(window.microseconds(at: 101) == 130_000)
+        let scoped = SaverOverlays(journal: false, everyDisplay: false)
+        precondition(scoped.onStreet(first: true) == scoped)
+        let neighbour = scoped.onStreet(first: false)
+        precondition(!neighbour.welcome && !neighbour.journal && !neighbour.meter)
+        let shared = SaverOverlays().onStreet(first: false)
+        precondition(!shared.welcome && shared.journal && shared.meter)
         var off = AIPerformance(enabled: false)
         off.record(seconds: 0.001)
         precondition(off.lastText == nil && off.meanText == nil && off.count == 0)
@@ -57,7 +72,10 @@ enum FeedTiming {
             let packet = SceneSignal(.performance, object: token + "1.\(value)")!
             precondition(packet.reading?.signal == value && packet.invitation == nil)
         }
-        for value in ["0.1", "1", "01.2", "1.-1", "1.03", "1.100003", "1.2.0"] {
+        let full = SceneSignal(.performance, object: token + "\(UInt64.max).100002.60000000")
+        precondition(full?.reading?.busyMicroseconds == 60_000_000)
+        for value in ["0.1", "1", "01.2", "1.-1", "1.03", "1.100003", "1.2.0", "1.0.1",
+                      "1.1.60000001", "1.1.01", "1.2.3.4", "1.2.-1"] {
             precondition(SceneSignal(.performance, object: token + value) == nil)
         }
     }

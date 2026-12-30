@@ -5,6 +5,15 @@ import Foundation
 struct AIReading: Equatable, Sendable {
     let enabled: Bool
     let microseconds: Int?
+    var busyMicroseconds = 0
+
+    var busyText: String {
+        switch busyMicroseconds {
+        case 0..<1_000: return "\(busyMicroseconds) µs"
+        case 1_000..<1_000_000: return String(format: "%.2f ms", Double(busyMicroseconds) / 1_000)
+        default: return String(format: "%.2f s", Double(busyMicroseconds) / 1_000_000)
+        }
+    }
 
     var lastText: String? {
         guard enabled, let microseconds else { return nil }
@@ -31,6 +40,12 @@ struct AIPerformance: Equatable, Sendable {
     var enabled: Bool { reading.enabled }
     var lastText: String? { reading.lastText }
     var meanText: String? { count == 0 ? nil : Self.measurement(total / Double(count)).lastText }
+
+    func snapshot(busyMicroseconds: Int) -> Self {
+        var copy = self
+        copy.reading.busyMicroseconds = busyMicroseconds
+        return copy
+    }
 
     mutating func record(seconds: TimeInterval) {
         guard enabled, (0...Self.limit).contains(seconds) else { return }

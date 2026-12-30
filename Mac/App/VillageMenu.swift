@@ -12,6 +12,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let continuous = NSMenuItem()
     private let sound = NSMenuItem()
     private let calendar = VillageCalendarMenu()
+    private let overlays = VillageOverlayMenu { VillageSession.shared.runtime.saverOverlays = $0 }
     private let journal = JournalWindow()
     private let invitations = NSMenuItem()
     private let trial = NSMenuItem()
@@ -19,6 +20,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         settings.register(defaults: ["localInvitations": true])
         VillageSession.shared.runtime.localInvitations = settings.bool(forKey: "localInvitations")
+        overlays.restorePreferences()
         VillageSession.shared.runtime.activate()
         journal.connect = { receive in
             let owner = VillageSession.shared.runtime
@@ -76,6 +78,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(invitations, "On-Device AI for Plans, Visits and Mutual Aid", #selector(toggleInvitations))
         invitations.toolTip = "Use memories to guide plans, gifts, tea invitations and visits when the Mac is idle. Turn off to use village rules."
         menu.addItem(.separator())
+        menu.addItem(overlays.item)
         add(NSMenuItem(), "Install Screen Saver…", #selector(openSaver))
         menu.addItem(.separator())
         add(NSMenuItem(), "Quit Stillwick", #selector(quit), key: "q")

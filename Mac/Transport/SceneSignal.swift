@@ -3,6 +3,7 @@ import Foundation
 /// The request carries a three-bit display set. Renewal messages use
 /// pulse numbers. Only an owner confirmation can carry a decision label.
 struct SceneSignal: Equatable {
+    static let byteCount = 38...73
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke, performance }
 
     let kind: Kind
@@ -13,14 +14,19 @@ struct SceneSignal: Equatable {
     private(set) var reading: AIReading?
 
     init?(_ kind: Kind, object: String) {
-        guard (38...69).contains(object.utf8.count),
+        guard Self.byteCount.contains(object.utf8.count),
               let ticket = UUID(uuidString: String(object.prefix(36))),
               object.dropFirst(36).first == "." else { return nil }
         let parts = object.dropFirst(37).split(separator: ".", omittingEmptySubsequences: false)
         guard let suffix = parts.first else { return nil }
         if kind == .performance {
-            guard parts.count == 2, let code = Int(parts[1]), String(code) == parts[1],
-                  let reading = AIReading(signal: code) else { return nil }
+            guard (2...3).contains(parts.count), let code = Int(parts[1]), String(code) == parts[1],
+                  var reading = AIReading(signal: code) else { return nil }
+            if parts.count == 3 {
+                guard reading.enabled, let busy = Int(parts[2]), (1...60_000_000).contains(busy),
+                      String(busy) == parts[2] else { return nil }
+                reading.busyMicroseconds = busy
+            }
             self.reading = reading
             invitation = nil
         } else if parts.count == 2 {

@@ -51,23 +51,47 @@ enum FeedChecks {
     static func checkPerformance(_ entry: Bulletin) {
         let feed = FeedLayer()
         let parent = CALayer()
-        let timing = AIReading(enabled: true, microseconds: 25)
+        let waiting = AIReading(enabled: true, microseconds: nil)
+        let timing = AIReading(enabled: true, microseconds: 25, busyMicroseconds: 42)
+        for (index, work) in [0, 1, 10, 100, 1_000, 10_000, 100_000].enumerated() {
+            precondition(abs(FeedGauge.fraction(work) - CGFloat(index) / 6) < 0.0001)
+        }
+        precondition(FeedGauge.fraction(200_000) == 1)
         for (w, h) in [(1728, 1117), (3440, 1440), (1024, 768), (1080, 1920), (640, 1280)] {
             let bounds = CGRect(x: 19, y: 30, width: w, height: h)
             parent.bounds = bounds
             let tab = FeedPerformance.frame(in: bounds)!
-            precondition(bounds.contains(tab) && !FeedLayer.frame(in: bounds)!.intersects(tab))
+            let badge = FeedPerformance.frame(in: bounds, besideScroll: false)!
+            let strip = FeedLayer.frame(in: bounds)!
+            precondition(bounds.contains(tab) && !strip.intersects(tab))
+            precondition(bounds.contains(badge) && !strip.intersects(badge))
+            precondition(badge.minX < bounds.midX && badge.maxY > tab.maxY)
             precondition(tab.midX == VillageScroll.frame(in: bounds).midX)
-            feed.update(nil, at: entry.tick, reading: AIReading(enabled: true, microseconds: nil), on: parent)
-            precondition(parent.sublayers?.isEmpty != false)
+            feed.update(nil, at: entry.tick, reading: waiting, on: parent)
+            precondition(feed.hasTiming && !feed.hasEntry && parent.sublayers?.first?.frame == tab)
+            let idle = parent.sublayers!.first!.contents as AnyObject?
+            feed.update(nil, at: entry.tick, reading: waiting, on: parent)
+            precondition(parent.sublayers!.first!.contents as AnyObject? === idle)
             feed.update(entry, at: entry.tick, reading: timing, on: parent)
             let layer = parent.sublayers!.first!
+            precondition(layer.contents as AnyObject? !== idle)
+            precondition(feed.hasEntry && feed.hasTiming)
             precondition(parent.sublayers?.count == 2 && layer.frame == tab && layer.contents != nil)
+            // A neighbouring display takes the scroll without a new
+            // measurement. Moving the badge must leave the entry in place.
+            let event = parent.sublayers!.last!
+            feed.update(entry, at: entry.tick, reading: timing, besideScroll: false, on: parent)
+            precondition(parent.sublayers?.count == 2 && event.superlayer === parent && event.frame == strip)
+            precondition(layer.frame == badge && layer.contents != nil)
+            feed.update(entry, at: entry.tick, reading: timing, besideScroll: true, on: parent)
+            precondition(layer.frame == tab && event.superlayer === parent)
             let image = layer.contents as AnyObject?
             feed.update(nil, at: entry.tick + FeedLayer.lifetime * VillageClock.rate, reading: timing, on: parent)
+            precondition(!feed.hasEntry && feed.hasTiming)
             precondition(parent.sublayers?.count == 1 && parent.sublayers?.first === layer)
             precondition(layer.contents as AnyObject? === image && layer.animationKeys()?.isEmpty != false)
-            let next = AIReading(enabled: true, microseconds: 100_000)
+            // Expiring the 60 s window changes the dial even when the last decision stays the same.
+            let next = AIReading(enabled: true, microseconds: 25)
             feed.update(nil, at: entry.tick, reading: next, on: parent)
             precondition(parent.sublayers?.first === layer && layer.contents as AnyObject? !== image)
             feed.update(nil, at: entry.tick, reading: AIReading(enabled: false, microseconds: nil), on: parent)
@@ -77,6 +101,7 @@ enum FeedChecks {
             precondition(parent.sublayers?.isEmpty != false)
             feed.update(nil, at: entry.tick, reading: timing, on: parent)
             feed.remove()
+            precondition(!feed.hasTiming && !feed.hasEntry)
             precondition(parent.sublayers?.isEmpty != false)
         }
         precondition(FeedPerformance.frame(in: CGRect(x: 0, y: 0, width: 320, height: 480)) == nil)

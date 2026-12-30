@@ -202,3 +202,6 @@ for suite in Landmark Craft; do
         Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage13/"$suite"*.swift -o "$tmp/$suite"
     if [[ "$suite" == Landmark ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
 done
+"${swift[@]}" Mac/Transport/SaverOverlays.swift Mac/App/VillageOverlayMenu.swift \
+    Mac/Tests/Stage13/OverlayMenuTests.swift -o "$tmp/overlay-menu"
+"$tmp/overlay-menu"

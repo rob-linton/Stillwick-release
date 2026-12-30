@@ -16,6 +16,9 @@ final class StillwickSaverView: ScreenSaverView {
     private let scene = SkygardenView(frame: .zero)
     private let scroll = VillageScroll()
     private var feed: FeedLayer?
+    private var fallback = SaverOverlays()
+    private var reportedEntry = false
+    private var reportedTiming = false
     private var previewOnly = true
     private var startedAt: TimeInterval?
     private var startup: Task<Void, Never>?
@@ -133,7 +136,8 @@ final class StillwickSaverView: ScreenSaverView {
             Self.owners.setObject(self, forKey: name as NSString)
             presenting = true
             let audible = scene.panel == .market && SaverOptions.playSounds
-            if SaverOptions.showJournal { feed = FeedLayer() }
+            fallback = SaverOverlays(journal: SaverOptions.showJournal, everyDisplay: SaverOptions.everyDisplay)
+            feed = FeedLayer()
             let visible = window.occlusionState.contains(.visible)
             Self.log.notice("Start \(name, privacy: .public) \(Int(self.bounds.width))x\(Int(self.bounds.height)) sound=\(audible) localVisible=\(visible)")
             scene.play(sound: audible)
@@ -153,25 +157,48 @@ final class StillwickSaverView: ScreenSaverView {
     // Use street order because the remote windows can report the same screen.
     private func updateInk() {
         guard scene.video.player != nil, VillageSession.shared.runtime.playing,
-              let parent = scene.video.superlayer,
-              StreetPanel.allCases.first(where: {
-                  Self.owners.object(forKey: $0.rawValue as NSString) != nil
-              }) == scene.panel else {
+              let parent = scene.video.superlayer else {
             clearInk()
             return
         }
-        // A western neighbour can arrive between callbacks. Hand over
-        // together, before either display paints the next entry.
-        if Self.inkOwner !== self {
-            Self.inkOwner?.clearInk()
-            Self.inkOwner = self
+        let first = StreetPanel.allCases.first {
+            Self.owners.object(forKey: $0.rawValue as NSString) != nil
+        } == scene.panel
+        let runtime = VillageSession.shared.runtime
+        let settings = (runtime.saverOverlays ?? fallback).onStreet(first: first)
+        if settings.welcome {
+            if Self.inkOwner !== self {
+                Self.inkOwner?.relinquishScroll()
+                Self.inkOwner = self
+            }
+            scroll.place(on: parent, bundle: scene.assets)
+        } else if Self.inkOwner === self {
+            relinquishScroll()
         }
-        scroll.place(on: parent, bundle: scene.assets)
-        if let feed {
-            let runtime = VillageSession.shared.runtime
+        if let feed, settings.journal || settings.meter {
             let state = runtime.state
-            feed.update(state.bulletins.last, at: state.elapsed, reading: runtime.reading, on: parent)
+            feed.update(settings.journal ? state.bulletins.last : nil, at: state.elapsed,
+                        reading: settings.meter ? runtime.reading : nil,
+                        besideScroll: settings.welcome, on: parent)
+            // Confirm placement once per launch without logging village history.
+            if !reportedEntry, feed.hasEntry {
+                reportedEntry = true
+                Self.log.notice("Journal visible on \(self.scene.panel.rawValue, privacy: .public)")
+            }
+            if !reportedTiming, feed.hasTiming {
+                reportedTiming = true
+                Self.log.notice("Local AI meter visible on \(self.scene.panel.rawValue, privacy: .public)")
+            }
+        } else {
+            feed?.remove()
         }
+    }
+
+    // Preserve the secondary street's current entry during a handoff.
+    private func relinquishScroll() {
+        Self.inkOwner = nil
+        scroll.remove()
+        if !(VillageSession.shared.runtime.saverOverlays ?? fallback).everyDisplay { feed?.remove() }
     }
 
     private func clearInk() {
@@ -210,6 +237,8 @@ final class StillwickSaverView: ScreenSaverView {
         assignedSize = nil
         clearInk()
         feed = nil
+        reportedEntry = false
+        reportedTiming = false
         scene.stop()
     }
 
