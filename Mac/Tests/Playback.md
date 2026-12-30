@@ -629,6 +629,12 @@ A separate [three-street run](LiveStreets.swift) reopened at tick 1,440 during a
 
 The [offline preview](Stage05/Review.swift) sampled 408 market frames and 192 frames on each outer street. All 792 snapshots matched the existing 33-second edit after accounting for the absolute directory of 432 mask references. Each reference resolved to the same filename and all five masks matched byte for byte. FFmpeg decoded the complete silent movie and the exchange still. The edit shows the choreography and does not measure the live presentation rate.
 
+### Installed pair with numbered confirmations
+
+On 30 December 2026 the Stage 05 app and saver from `6f5aa67` ran in the logged-in session on the same M3 Pro. The first attempt ended before admission. On the next launch the 1728 × 1117 market and 3440 × 1440 East street joined one shared request. The initial projection matched the saved village at tick 36,576. The market had sound enabled, East stayed muted and the system output included birdsong. Both Core Media queues reported displayed frames. Dismissal saved tick 38,350.
+
+The next launch at 11:06 AEDT restored that exact tick, job and stock. The two starts were 31 ms apart. Both video queues showed frames, the market produced sound and input stopped both views. The next saved checkpoint was 39,136. Some frame samples were more than 16 ms late, particularly on East, even though the sampled drop counters were zero. This checks two real launches on this setup. It does not establish steady frame cadence or qualify other hardware.
+
 ## Remaining checks
 
 Check side-by-side placement on identical monitors, a physical third monitor, Finder dragging and context menus, Spaces, hot-plug, display sleep, battery and heat. The [release gates](../../PLANS/07-delivery.md) still require the baseline Air and Mac mini.

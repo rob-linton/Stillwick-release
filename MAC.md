@@ -24,9 +24,9 @@ The local build packs full-resolution drawings for each visible movement and ver
 
 A new village opens with the apprentice on her way to the forge. The rolls arrive about ten seconds in. The smith picks them up, and the cat watches from the bakery wall. A single 30-second preview shows only part of a round. Watch a little longer to see trips along the outer streets.
 
-Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), the earlier installed pair resumed the same errand on both displays. Other systems still need verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
+Keep the menu app open for saved progress, even if **Show Desktop Background** is off. The app owns the village in `~/Library/Application Support/Stillwick`. The shared saver requests the current scene from it. On the [tested M3 Pro](Mac/Tests/Playback.md), both the earlier and updated Stage 05 pairs resumed the same errand on both displays. Other systems still need verification. A failed shared request leaves a still scene. Starting the full saver with the app closed gives an unsaved demonstration. Stage 04 walking bookmarks stay untouched.
 
-**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. The saved village uses the same database format. This revision still needs a trial in Apple's installed host.
+**Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. The saved village uses the same database format. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
 
 ## Arrange the street
 
