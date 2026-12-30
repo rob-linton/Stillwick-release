@@ -13,6 +13,8 @@ The [social drawings](Motion/stories/README.md) use Stillwick’s neighbour and 
 
 Stage 12 uses [procedural drawings](Motion/post/README.md) built from the existing Stillwick cast and [native artwork](Mac/Scenes/Postal.md) for boats, piers and occasional sightings. The [morning weights](Mac/Village/GoalWeights.swift) come from [synthetic comparisons](Mac/Tools/GoalTraining/train.py).
 
+Stage 13 uses [new poses and tools](Motion/places/README.md) painted with the village drawing sources. [Landmarks and wildlife](Mac/Scenes/Places.md) are native Core Graphics illustrations. [Additional effects](Motion/foley/places.cjs) use the project’s procedural sound sources. The [place model](Mac/Tools/PlaceTraining/train.py) fits locally generated synthetic comparisons.
+
 ## Sound
 
 The two [ambience recordings](ASSETS/README.md) and the fish splash were generated with Sound. Each ambience recording was crossfaded into a 45-second loop. The [mix notes](Motion/README.md) describe the workshop’s mechanical and air sounds, the glass bell resonances and the three splash cues. The [mix source](Motion/audio/mix.cjs) records the layers and levels.

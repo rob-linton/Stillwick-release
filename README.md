@@ -12,6 +12,12 @@ The village runs on Apple silicon Macs. A day takes twelve minutes of active vie
 
 For a quick look, open the [Skygarden player](Motion/index.html) in a local checkout. The film shows the street and its soundscape. The [Mac app](MAC.md#first-build) adds the residents and keeps their memories. That’s where the tea keeper makes the choice.
 
+## Can a village remember its people?
+
+Two neighbours sit on a bench. Come back a generation later and the same bench may have a different keeper. In [Stage 13](Mac/Village/Places.md), villagers contribute to projects, build them in stages and keep them in repair. A familiar place can influence a morning walk.
+
+In the leaf menu choose **Village Journal… → Live**. Scroll back to hold a page and choose **Follow latest** to catch up. Under **Places**, follow a project from its first contributors to the people who remember it. The [screen saver](Mac/Saver/Feed.md) can show an occasional line on the display with the welcome scroll. The desktop stays clear.
+
 ## Can a plan last until tomorrow?
 
 In [The Morning Post](Mac/Village/MorningPost.md) a fisher can ask a carpenter for new tackle. Follow the bag up from the pier, then watch for a crate flying back. The family still has to afford it when they meet. Open **Village Journal… → Stories** to follow the plan. **Ambitions** shows what happened to it and **Post Office** connects the two journeys. The [review](Motion/post/README.md) shows the small exchanges up close.
@@ -106,6 +112,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 [![The Last Delivery. The market winds down as the tea shop and workshop light up beside the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
 
 ## Where the project stands
+
+**Stage 13** adds [eight permanent projects](Mac/Scenes/Places.md), [construction and visits](Motion/places/README.md), an on-device comparison of morning destinations and the [live journal](Mac/App/Journal.md). See the [replay and review instructions](Mac/Tests/Places.md).
 
 **Stage 12** adds [eight kinds of plans](Mac/Village/MorningPost.md), a [mail and cargo service](Mac/Scenes/Postal.md) and [fourteen street activities](Motion/post/README.md). A local model can compare available plans. The [checks](Mac/Tests/MorningPost.md) distinguish simulated, offscreen and installed behaviour.
 

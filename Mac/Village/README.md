@@ -1,4 +1,8 @@
-# Stage 12 · The Morning Post
+# Stage 13 · A village that remembers
+
+[Places](Places.md) explains community projects, care, memories and the morning walk. The [Live journal](../App/Journal.md) receives the twelve most recent entries. Format 8 reads the existing register and post, and records new projects from the first daylight shift after upgrade. See the [checks](../Tests/Places.md).
+
+## Stage 12 · The Morning Post
 
 Follow [morning plans and deliveries](MorningPost.md) across watched days. [The postal service](../Scenes/Postal.md) uses the existing village clock and reports its journey to the [journal](../App/Journal.md). Format 7 starts with empty mail and retains old balances and bookings. See the [upgrade and replay checks](../Tests/MorningPost.md).
 

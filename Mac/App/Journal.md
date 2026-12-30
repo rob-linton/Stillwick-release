@@ -10,6 +10,10 @@ Scroll back or choose **Hold page** to keep reading without losing your place. *
 
 The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/VillageRuntime.swift) only while visible. It receives the recent entries and family date when you return, then changes as they arrive. A paused village stays still. The [full saver](../Saver/Feed.md) can show one short entry at a time. The desktop stays clear.
 
+## Follow a place
+
+Choose **Places** and select a landmark by name and street. The illustration uses the saved state, season and clock. **Projects** shows progress, the initial contributors, the latest parcel if one was used, and any remaining materials. **Legacy** follows the keeper, previous keeper and surviving memories. Each [entry](JournalPlaceEntry.swift) reads the same snapshot as the other reference pages. Use **Refresh** to bring them up to date.
+
 ## Follow the morning post
 
 Choose **Stories** and open a plan. Pick a person from **All residents** to see just the plans they made or helped with. **Families** links back to the same stories. Each [timeline](JournalStoryPage.swift) follows one plan from its first surviving entry. Steps at the same time appear together. Select a letter or parcel to follow it across the streets.

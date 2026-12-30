@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 13 trial
+
+Compare [eligible destinations](../Mac/Village/PlaceChoice.swift) at dawn. For each menu use a second score with familiarity, childhood, shared company and family connections removed. Report unique winners separately from ties and fallback appointments. [These tests](../Mac/Tests/Places.md) cannot show whether someone watching recognises the reason for a visit.
+
 ## Stage 12 trial
 
 Compare two to four possible [morning plans](../Mac/Village/MorningPost.md) for the same person. Disable the gift, previous completion and previous abandonment inputs in a paired replay. Keep the people, balances, affinity and menus fixed. Count changes only between unique winners. [The results](../Mac/Tests/MorningPost.md) show sensitivity to those inputs. Whether observers recognise a plan after several visits remains an open question.
