@@ -6,7 +6,9 @@ Start with 8–12 people, a baker, a smith and a market stall in the square. Gro
 
 The [Stage 05 trial](../Mac/Village/README.md) is smaller. It exercises the apprentice, smith and calico, the twelve-minute date clock, task choices, occluded crossings, real bread stock and interruption recovery. The films still show daylight. The bakery automatically replaces an exhausted batch. Money, household demand, inheritance and generations remain on this plan.
 
-The [Stage 06 prototype](../Mac/Village/README.md#the-market-day) now reaches ten people in eight households. Visits start on the hour and goods change hands at half past. The merchant supplies flour and iron, the smith’s tools affect the catch, the fruit seller handles produce and fish, and a few meetings influence the next invitation. The baker produces batches for the standing order. An outside batch covers a shortfall and is counted. Windows, lamps and sound follow the same calendar. Inheritance, generations and autonomous local decisions remain open.
+The [Stage 06 prototype](../Mac/Village/README.md#the-market-day) now reaches ten people in eight households. Visits start on the hour and goods change hands at half past. The merchant supplies flour and iron, the smith’s tools affect the catch, the fruit seller handles produce and fish, and a few meetings influence the next invitation. The baker produces batches for the standing order. An outside batch covers a shortfall and is counted. Windows, lamps and sound follow the same calendar. Inheritance and generations remain open.
+
+[Stage 07](../Mac/Village/Memory.md) adds fixed dispositions and a bounded account of each person's own encounters. The child can learn at the oven, the baker can give a loaf and the tea keeper can choose a guest locally. Keep the calendar, trade and social effects together at settlement. Derive the next gestures from that state across all views.
 
 ## One calendar
 

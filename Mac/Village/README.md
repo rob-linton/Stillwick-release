@@ -1,4 +1,6 @@
-# Stage 06 · The living neighbourhood
+# Stage 07 · Memory and personality
+
+Read [how encounters become memories](Memory.md) for the ten dispositions, decisions, gestures and save format. The [Stage 07 checks](../Tests/Memory.md) include a comparison of two ways to choose a guest.
 
 Follow a tray of four rolls from the bakery to the forge. The apprentice waits for a response. The smith lowers the hammer, greets her, picks up the tray and eventually goes out. The calico has its own business on the bakery wall. Watch its ears after a splash.
 
@@ -7,6 +9,8 @@ Eight neighbours join them. On the first morning the merchant brings flour, the 
 ## How to run it
 
 Build with `bash Mac/build.sh` and run `bash Mac/test.sh` at the repository root. Open `Build/Stillwick.app` on external power and choose **Try Motion for 30 Seconds**. Leave the leaf menu app open to keep the saved village available. See [Mac setup](../../MAC.md) for the full screensaver and [measurements](../Tests/Neighbourhood.md) for the limits of the current tests.
+
+Run `bash Mac/review-social.sh` for the walk, oven lesson, tea and bread gift. It writes four close-ups with sound and a pair of stills comparing guests in `Build/Stage07/Review`. Pass the path to a separate app as the first argument when checking an isolated build.
 
 Run `bash Mac/review-neighbourhood.sh` with FFmpeg after building. It writes `Build/Stage06/Neighbourhood.mp4` and five stills. The 45-second review uses a private village and the same native layers as the app. It cuts ahead between errands, uses a 30 fps recording clock and fades the market sound at cuts. It never changes the desktop or the saved village. Pass an absolute path to a different app bundle as the first argument to check an isolated build.
 
@@ -22,6 +26,10 @@ To review just the Stage 05 choreography without changing a desktop, install the
 | Choose visits and pair a caller with a host | [DailyRounds](DailyRounds.swift), [Neighbour](Neighbour.swift) and [Neighbourhood](Neighbourhood.swift) |
 | Reserve an order, change stock or set prices | [MarketCall](MarketCall.swift) and [Market](Market.swift) |
 | Food, money, meetings and invitations | [Households](Households.swift) and [Friendships](Friendships.swift) |
+| Dispositions, first-hand memories and relationships | [Personality](Personality.swift), [Recollections](Recollections.swift), [SocialLife](SocialLife.swift) and [Acquaintance](Acquaintance.swift) |
+| Household visits and workshop choices | [DailyRounds](DailyRounds.swift) and [WorkshopHabits](WorkshopHabits.swift) |
+| A local invitation | [Invitation](Invitation.swift), [TeaRanker](TeaRanker.swift), [TeaWorker](../Playback/TeaWorker.swift) and [TeaSelection](TeaSelection.swift) |
+| Shared encounters | [SocialMeeting](../Scenes/SocialMeeting.swift), [TeaTable](../Scenes/TeaTable.swift) and [TeaTableInk](../Scenes/TeaTableInk.swift) |
 | Hammer, handover and cat behaviour | [Workshop](Workshop.swift) and [Calico](Calico.swift) |
 | Geometry, connectivity, planted feet and foreground silhouettes | [Routes](../Routes) |
 | Apprentice body parts, drawing sheets and reference walk | [Resident](../Resident) |
@@ -57,7 +65,7 @@ Run `bash Mac/review-neighbourhood.sh --fishing` after building to see the morni
 
 Each of eight households has a purse and room for two days of food. The apprentice eats with the baker and the child with the elder. At 19:30 the households share any spare portions before counting missed meals. At dawn the village distributes coins from shops holding more than eight to neighbours with fewer than five. The 64 coins include money currently set aside. These quantities are prototype tuning choices.
 
-Each pair records at most one meeting per village day. Receiving a delivery builds affection faster on the recipient's side. After two days of meetings, neighbours can give a longer greeting. The tea host's evening choice weighs affection, recent meetings and a seeded draw. Overnight the new residents stay indoors from midnight through 03:59, with an occasional late post round or early fisher outside those hours.
+Each pair records at most one meeting per village day. Receiving a delivery builds affection faster on the recipient's side. After two days of meetings, neighbours can give a longer greeting. The usual evening invitation weighs affection, recent meetings and a seeded draw. A validated local choice can select a different guest. Overnight the new residents stay indoors from midnight through 03:59, with an occasional late post round or early fisher outside those hours.
 
 ## Choosing a street
 
@@ -73,7 +81,9 @@ Each pair records at most one meeting per village day. Receiving a delivery buil
 
 The menu app owns the exclusive writer lock in `~/Library/Application Support/Stillwick`. It saves one versioned snapshot and the matching delivery events in a SQLite transaction. Receipts are keyed by round and action and trimmed to recent rounds. Save at each market deadline, on bread transfers, after ten seconds of progress between saves and on pause. Closing the owner ends any projection, stops listening for new requests, drains queued writes and releases the writer lock. A crash can lose progress since the last successful commit. Restart uses a fresh monotonic origin. No simulation runs to repay the gap.
 
-Version 2 adds household balances, bounded pair histories, the current appointments, their district and a revision for each half hour. A Stage 05 save keeps its identity, clock, route, bread stock and receipts. New households begin at that instant without replaying earlier days. If the exchange for that hour would already have passed, they start on the next hour. The next save writes version 2. [EconomyTests](../Tests/Stage06/EconomyTests.swift) checks the market and [EconomyLedger](../Tests/Stage06/EconomyLedger.swift) reopens temporary databases around each handover and during migration.
+Version 3 saves bounded personal memories and the latest invitation. A Stage 06 village retains its active appointments. History begins with events witnessed after migration. An old snapshot claiming version 2 while already carrying memories fails validation. Back up the support folder with the app quit before trying the new pair. See [memory and recovery](Memory.md).
+
+Version 2 added household balances, bounded pair histories, the current appointments, their district and a revision for each half hour. A Stage 05 save keeps its identity, clock, route, bread stock and receipts. New households begin at that instant without replaying earlier days. If the exchange for that hour would already have passed, they start on the next hour. The next save writes version 3. [EconomyTests](../Tests/Stage06/EconomyTests.swift) checks the market and [EconomyLedger](../Tests/Stage06/EconomyLedger.swift) reopens temporary databases around each handover and during migration.
 
 The writer checks the previous state inside its transaction. The [checkpoint checks](DeliveryCheckpoint.swift) verify stock and retained receipts on restore. An outing can change while it is still pending. It cannot change an already recorded transfer time. Even after an earlier schedule has been discarded, its offer and pickup must allow the smith time to reach the tray. A failed restore or save pauses the app and leaves the previous checkpoint intact. A successful explicit restore is required before the writer can continue.
 
@@ -105,7 +115,7 @@ The [smith](../Scenes/SmithPage.swift) uses four groups of drawings. Work and wa
 
 The [calico](../Scenes/CalicoPage.swift) has three sets of drawings. Watchful pauses, movement and sleep each have their own sheet. The startle after a splash shares the movement sheet with the following turn. The cat follows its own 90-second cycle. A two-second lookahead crosses the end of that cycle and never needs more than two sheets. When the market is absent the cat requests none.
 
-Each [new neighbour](../Scenes/NeighbourStage.swift) requests a road or shop page. The fisherman switches to his river page at the bank. [FishingLine](../Scenes/FishingLine.swift) uses the grip stored with each drawing and the water coordinates for the current street. [FishingStage](../Scenes/FishingStage.swift) plays finite Core Animation sequences and holds one pose at rest. The loader looks ahead 90 ticks along the current errand and can prepare the next hour during the final second. It discards pages that fall outside visible demand. If one neighbour page is missing, hide that pose and skip the visible handover when both participants cannot be drawn. The underlying booking still completes.
+Each [new neighbour](../Scenes/NeighbourStage.swift) requests road, shop, work, social or seated pages as needed. The fisherman switches to his river page at the bank. [FishingLine](../Scenes/FishingLine.swift) uses the grip stored with each drawing and the water coordinates for the current street. [FishingStage](../Scenes/FishingStage.swift) plays finite Core Animation sequences and holds one pose at rest. The loader looks ahead 90 ticks along the current errand and can prepare the next hour during the final second. It discards pages that fall outside visible demand. If one neighbour page is missing, hide that pose and skip the visible handover when both participants cannot be drawn. The underlying booking still completes.
 
 [Workstation](../Scenes/Workstation.swift) holds a small drawing behind a walking resident on approach and departure. Each two-second [work page](../../Motion/neighbours/README.md#at-work) includes both the hands and their equipment. One layer transaction swaps between the two arrangements. The extra cells use the same 90-tick lookahead and packed resting poses as the road drawings.
 

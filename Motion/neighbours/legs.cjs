@@ -77,13 +77,16 @@ function calf(c,p,a,b) {
     if(top===17) pen(c,'M-6 21L5 28L-6 34L5 39M5 21L-6 28L5 34','#cc8654',.99);
   });
 }
-function draw(c,p,side) {
-  const a={x:side*p.front*9,y:0}, sole=step(p,side), b={...sole,y:sole.y-p.hip};
+function kneeAt(p,a,b) {
   const dx=b.x-a.x,dy=b.y,d=Math.hypot(dx,dy);
   // Bent two-link leg. Let the hip foreshorten under the fabric at full reach.
   const allowance=44.1**2-(d/2)**2;
   const bend=Math.sqrt(10+14*Math.log1p(Math.exp(allowance/14)))*p.side;
-  const knee={x:(a.x+b.x)/2+dy*bend/d,y:dy/2-dx*bend/d};
+  return {x:(a.x+b.x)/2+dy*bend/d,y:dy/2-dx*bend/d};
+}
+function draw(c,p,side) {
+  const a={x:side*p.front*9,y:0}, sole=step(p,side), b={...sole,y:sole.y-p.hip};
+  const knee=kneeAt(p,a,b);
   if(p.r.skirt) {
     // Only the shin emerging below the skirt is visible. Its top remains
     // under the hem as the knee lifts inside the pleats.
@@ -94,4 +97,4 @@ function draw(c,p,side) {
   }
   shoe(c,p,b);
 }
-module.exports={draw,step};
+module.exports={draw,step,kneeAt,shoe,calf,trousers};

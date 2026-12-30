@@ -10,6 +10,8 @@ for name in Stillwick.app Stillwick.saver; do
     done
     for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
         Motion/neighbours/Neighbour-fisher-river.{json,png} \
+        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-social.{json,png} \
+        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,tea}-salon.{json,png} \
         Motion/neighbours/Neighbour-{baker,fruit,post,elder,child,merchant,tea}-{prepare,action,finish}.{json,png} \
         Motion/neighbours/Neighbour-{baker,fruit,post,merchant,tea}-station.{json,png} \
         Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-{road,shop}.{json,png}; do
@@ -51,11 +53,11 @@ for suite in File Handoff Owner Recovery Renewal Repeat; do
     "$tmp/$suite"
 done
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopEvents.swift \
-    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,SaverHost,VillageRuntime}.swift \
+    Mac/Shared/InputAge.swift Mac/Playback/{PanelBatch,SaverHost,TeaWorker,VillageRuntime}.swift \
     Mac/Tests/Stage05/PanelBatchTests.swift -o "$tmp/panels"
 "$tmp/panels"
 "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
-    Mac/Playback/{SaverHost,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
+    Mac/Playback/{SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/LiveReplyRelay.swift Mac/Tests/Stage05/ReplyTests.swift -o "$tmp/replies"
 "$tmp/replies"
 "${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
     Mac/Tests/RouteTests.swift -o "$tmp/routes"
@@ -76,4 +78,15 @@ for suite in Day Neighbour; do
     "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
         Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/"$suite"*.swift -o "$tmp/$suite"
     if [[ "$suite" == Day ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
+done
+
+"${swift[@]}" -O Mac/Village/Tea{Ranker,Weights}.swift Mac/Tests/Stage07/Ranker*.swift -o "$tmp/ranker"
+"$tmp/ranker"
+"${swift[@]}" "${engine[@]}" Mac/Tests/Stage07/HistoryTests.swift -o "$tmp/history"
+"$tmp/history"
+for suite in Decision InvitationRelay; do
+    "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
+        Mac/Playback/{SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage07/GuestComparison.swift \
+        "Mac/Tests/Stage07/${suite}Tests.swift" -o "$tmp/$suite"
+    "$tmp/$suite"
 done

@@ -41,7 +41,7 @@ function peplum(c,p) {
 }
 module.exports=function coat(c,p) {
   const {r}=p;
-  if(r.skirt) skirt(c,p,r.skirt,r.bottom);
+  if(r.skirt) (p.drape||skirt)(c,p,r.skirt,r.bottom);
   if(!r.skirt||r.key==='elder') peplum(c,p);
   c.save();
   c.transform((r.width+3*p.front)/16,0,-p.lean/52,(r.chin-9+p.breath)/51,0,0);

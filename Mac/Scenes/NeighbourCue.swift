@@ -18,6 +18,13 @@ struct NeighbourCue: Equatable {
         return .job(job.person, .station)
     }
     var page: NeighbourPage {
+        if booking.meeting != nil {
+            switch clip {
+            case "talk", "watch", "wave", "offer": return .social(booking.person)
+            case "sit", "sip", "listen", "rise": return .salon(booking.person)
+            default: return .road(booking.person)
+            }
+        }
         if let job = booking.job {
             if let part = WorkRoutine.Part(rawValue: clip) { return .job(job.person, part) }
             return .road(job.person)
@@ -45,16 +52,17 @@ struct NeighbourCue: Equatable {
                 t > 1-ramp ? 1-ramp-(1-t)*(1-t)/(2*ramp) : t-ramp/2
             let phase = min(1, max(0, u / (1-ramp)))
             let p = reversed ? 1-phase : phase
-            let slope = log(target.height / lane.gate.height)
+            let gate = booking.meeting?.gate(for: booking) ?? lane.gate
+            let slope = log(target.height / gate.height)
             let distance = abs(slope) < 0.0001 ? p : expm1(p*slope) / expm1(slope)
-            mark = lane.gate.between(target, distance)
+            mark = gate.between(target, distance)
             if let job = booking.job {
                 mark = job.passing(mark, on: booking)
             } else if booking.site == .bridge {
                 mark = Pavement(mark.x, mark.y - 4*25*distance*(1-distance), mark.height)
             }
             index = Int(phase * CGFloat(strides * 24)) % 24
-        } else if clip == "work" || clip == "idle" || clip == "greet" || clip == "watch" {
+        } else if clip == "work" || clip == "idle" || clip == "greet" || (clip == "watch" && booking.fishing != nil) {
             let cells = clip == "greet" ? 24 : 48
             let cycles = max(1, Int((Double(end-start)*24 / Double(cells * VillageClock.rate)).rounded()))
             index = min(cycles*cells - 1, offset * cycles*cells / (end-start))
@@ -69,6 +77,7 @@ struct NeighbourCue: Equatable {
 
 extension NeighbourPlan.Booking {
     var target: Pavement {
+        if let meeting { return meeting.mark(for: self) }
         let lane = site.lane
         guard !keeper else { return lane.counter }
         guard let partner = shift.partner, shift.task != .visit else { return lane.stop }
@@ -78,7 +87,8 @@ extension NeighbourPlan.Booking {
         return Pavement(c.x - lane.approach * gap, c.y + 0.025*c.height, c.height)
     }
 
-    var scale: CGFloat { Self.scale(of: person) }
+    // Each salon drawing has the same saucer and seat registration.
+    var scale: CGFloat { meeting == .supper ? 1 : Self.scale(of: person) }
     static func scale(of person: Neighbour) -> CGFloat {
         switch person {
         case .child: return 0.69
@@ -102,7 +112,9 @@ extension NeighbourPlan.Booking {
     func cue(at tick: Int) -> NeighbourCue {
         let lane = site.lane
         let stride = (lane.gate.height + target.height) * 0.2 * scale
-        let steps = max(1, Int((abs(target.x - lane.gate.x) / stride).rounded()))
+        let gate = meeting?.gate(for: self) ?? lane.gate
+        let steps = max(1, Int((abs(target.x - gate.x) / stride).rounded()))
+        if let meeting { return meeting.cue(self, strides: steps, at: tick) }
         if let fishing { return fishing.cue(self, strides: steps, at: tick) }
         if let job { return job.cue(self, strides: steps, pace: pace, at: tick) }
         let visit = shift.partner != nil && !shift.host

@@ -21,6 +21,8 @@ fi
 media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-{road,shop}.{png,json}
        Motion/neighbours/Neighbour-fisher-river.{png,json}
+       Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-social.{png,json}
+       Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,tea}-salon.{png,json}
        Motion/neighbours/Neighbour-{baker,fruit,post,elder,child,merchant,tea}-{prepare,action,finish}.{png,json}
        Motion/neighbours/Neighbour-{baker,fruit,post,merchant,tea}-station.{png,json}
        Motion/villagers/{smith/Smith,calico/Calico}.{png,json}

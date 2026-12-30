@@ -9,8 +9,10 @@ struct NeighbourPlan {
         let site: NeighbourSite
         var fishing: FishingTrip?
         var job: WorkRoutine?
+        var meeting: SocialMeeting?
         var keeper: Bool {
-            shift.partner != nil ? shift.host : shift.task == .work
+            if meeting == .pupil { return false }
+            return shift.partner != nil ? shift.host : shift.task == .work
         }
     }
     let bookings: [Booking]
@@ -32,6 +34,13 @@ struct NeighbourPlan {
                 if person == angler?.person { continue }
                 guard let shift = state.shift(person), (shift.partner != nil) == paired,
                       !paired || shift.host else { continue }
+                if person == .child, state.neighbourhood.bookings.contains(where: { $0.call == .watchOven }) {
+                    if let oven = result.first(where: { $0.person == .baker && $0.job != nil }) {
+                        result.append(Booking(person: person, shift: shift, site: oven.site, meeting: .pupil))
+                    }
+                    continue
+                }
+                let meeting = SocialMeeting.encounter(person, shift: shift)
                 let order = NeighbourSite.choices(for: person)
                 let choices = (order + available).filter { available.contains($0) }
                 guard let site = choices.first(where: { !occupied.contains($0.lane.panel) }) ?? choices.first
@@ -43,10 +52,10 @@ struct NeighbourPlan {
                 let job = paired ? nil : WorkRoutine(person, in: state)
                 // The bridge shares a slot with the work pitch below it.
                 // A press or oven must stand on paving clear of the rails.
-                let pitch: NeighbourSite = job != nil && site == .bridge ? .square : site
-                result.append(Booking(person: person, shift: shift, site: pitch, job: job))
+                let pitch: NeighbourSite = (job != nil || meeting != nil) && site == .bridge ? .square : site
+                result.append(Booking(person: person, shift: shift, site: pitch, job: job, meeting: meeting))
                 if let guest = shift.partner, let visit = state.shift(guest) {
-                    result.append(Booking(person: guest, shift: visit, site: site))
+                    result.append(Booking(person: guest, shift: visit, site: pitch, meeting: meeting))
                 }
             }
         }
@@ -83,9 +92,11 @@ struct NeighbourPlan {
 enum NeighbourPage: Hashable {
     case road(Neighbour), shop(Neighbour), river
     case job(Neighbour, WorkRoutine.Part)
+    case social(Neighbour), salon(Neighbour)
     var person: Neighbour {
         switch self {
         case let .road(person), let .shop(person), let .job(person, _): return person
+        case let .social(person), let .salon(person): return person
         case .river: return .fisher
         }
     }
@@ -95,6 +106,8 @@ enum NeighbourPage: Hashable {
         case .shop: return prefix + "-shop"
         case .road: return prefix + "-road"
         case .river: return prefix + "-river"
+        case .social: return prefix + "-social"
+        case .salon: return prefix + "-salon"
         case let .job(_, part): return prefix + "-" + part.rawValue
         }
     }
@@ -103,6 +116,8 @@ enum NeighbourPage: Hashable {
         case .shop: return ["work", "idle", "greet", "stand", "pass"]
         case .road: return ["walk", "turn", "greet", "stand", "pass"]
         case .river: return ["cast", "watch", "haul"]
+        case .social: return ["watch", "talk", "wave", "offer"]
+        case .salon: return ["sit", "sip", "listen", "rise"]
         case let .job(_, part): return [part.rawValue]
         }
     }

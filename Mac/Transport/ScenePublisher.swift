@@ -18,6 +18,8 @@ final class ScenePublisher {
     private var closed = false
     private var published = false
     private var confirmed: UInt64 = 0
+    var invitation: (() -> Int?)?
+    private var label: Int?
     private var repeated = false
     private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
     private lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .repeatAck, .finish, .abandon]) {
@@ -88,7 +90,7 @@ final class ScenePublisher {
             guard signal.number == confirmed, !repeated else { return }
             guard deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
             repeated = true
-            signals.send(.ack, ticket, number: confirmed)
+            signals.send(.ack, ticket, number: confirmed, invitation: label)
             return
         }
         guard kind == .pulse, signal.number - 1 == confirmed else { return }
@@ -97,7 +99,10 @@ final class ScenePublisher {
         repeated = false
         deadline.arm(now)
         advance(scene, now, false)
-        if lease?.ticket == ticket { signals.send(.ack, ticket, number: confirmed) }
+        if lease?.ticket == ticket {
+            label = invitation?()
+            signals.send(.ack, ticket, number: confirmed, invitation: label)
+        }
     }
 
     /// Only at shutdown, while the companion still holds the writer lock.
@@ -121,6 +126,7 @@ final class ScenePublisher {
         signals.send(.revoke, scene.ticket)
         let active = confirmed > 0
         confirmed = 0
+        label = nil
         if active { advance(scene, end, true) }
         NotificationCenter.default.post(name: Self.reservationChanged, object: self)
     }

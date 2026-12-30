@@ -17,9 +17,13 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the village come naturally to rest when work resumes. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
 
+## Stage 07 · Memory and personality
+
+Let a small kindness be visible twice. Watch the child learn by the oven, then see the baker bring a loaf to the cottage on a lean evening. Give the people at the tea table time to settle, listen and take a sip. Keep [personal history](Mac/Village/Memory.md), decisions and drawing separate. Compare the same evening with and without the local model and [measure the cost](Mac/Tests/Memory.md).
+
 ## Stage 06 · A living neighbourhood
 
-The [current prototype](Mac/Village/README.md) follows ten people and the calico through a twelve-minute village day. Watch a sack of flour change hands, follow the post carrier, then find the same shop by its lit windows. The cast, trading rules, daylight and playback remain separately editable. The [test record](Mac/Tests/Neighbourhood.md) distinguishes local checks from the hardware trials still to come.
+The [neighbourhood](Mac/Village/README.md) follows ten people and the calico through a twelve-minute village day. Watch a sack of flour change hands, follow the post carrier, then find the same shop by its lit windows. The cast, trading rules, daylight and playback remain separately editable. The [test record](Mac/Tests/Neighbourhood.md) distinguishes local checks from the hardware trials still to come.
 
 ## How to use this guide
 

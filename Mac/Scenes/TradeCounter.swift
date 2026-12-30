@@ -44,7 +44,7 @@ final class TradeCounter {
             }
         }
         let shop = state.neighbourhood
-        guard let keeper, case .shop = keeper.cue(at: tick).page else {
+        guard let keeper, keeper.meeting == .gift || keeper.cue(at: tick).page == .shop(keeper.person) else {
             restock(nil)
             clear()
             return hour
@@ -67,7 +67,7 @@ final class TradeCounter {
         transfer = moving ? midpoint : nil
         let lane = site.lane, height = stage.bounds.height
         let span = lane.counter.height
-        let caller = NeighbourPlan.Booking(person: call.traveller, shift: visit, site: site)
+        let caller = NeighbourPlan.Booking(person: call.traveller, shift: visit, site: site, meeting: keeper.meeting)
         func smooth(_ x: CGFloat) -> CGFloat {
             let u = min(1, max(0, x))
             return u*u*(3-2*u)

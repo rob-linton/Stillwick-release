@@ -6,6 +6,7 @@ import AppKit
 struct NeighbourReview {
     static func main() async throws {
         let args = CommandLine.arguments
+        if args[1] == "--social-shots" { socialShots(District(rawValue: Int(args[2])!)); return }
         if args[1] == "--shots" { shots(District(rawValue: Int(args[2])!)); return }
         let bundle = Bundle(path: args[1])!
         let panel = StreetPanel(rawValue: args[2])!
@@ -15,8 +16,7 @@ struct NeighbourReview {
         let job = args.firstIndex(of: "--job")
         let district = job.map { District(rawValue: Int(args[$0+1])!) }
             ?? (bank ? District([.market, panel]) : [.east, .west])
-        var state = VillageState(seed: 71, streets: district)
-        state.advance(first, streets: district)
+        var state = socialVillage(first, district, ranked: args.contains("--ranked"))
         let images = CastArt.prepared(bundle: bundle, state: state, panels: [panel])!
         let stage = VillageStage(panel: panel, images: images)
         let library = images.motion!

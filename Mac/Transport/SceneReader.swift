@@ -10,6 +10,7 @@ final class SceneReader {
     private var ticket: UUID?
     private var pending = false
     private var prepared: SceneEnvelope?
+    var invitation: ((Int) -> Void)?
     private lazy var deadline = SceneDeadline { [weak self] in self?.fail() }
     private var requested = District()
     private var lastPulse = 0.0
@@ -49,6 +50,7 @@ final class SceneReader {
                 self.prepared = nil
                 receive(prepared)
             }
+            if let code = signal.invitation { invitation?(code) }
         } else if kind == .ready && pending {
             pending = false
             Task { [weak self, file] in

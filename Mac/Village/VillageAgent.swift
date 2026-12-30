@@ -26,3 +26,15 @@ struct VillageAgent {
         return state.advance(ticks, streets: streets)
     }
 }
+extension VillageAgent {
+    mutating func accept(_ request: TeaRequest, label: Int) -> Bool {
+        guard clock.living, TeaRequest(state) == request, let invite = request.invitation(label: label) else { return false }
+        state.record(invite)
+        return true
+    }
+
+    mutating func project(_ token: Int) {
+        guard token / 10 == state.date.day, let request = TeaRequest(state) else { return }
+        _ = accept(request, label: token % 10)
+    }
+}

@@ -35,7 +35,7 @@ extension EconomyTests {
         old["schema"] = 1
         try rewrite(root, object: old)
         var migrated = try VillageLedger(directory: root).restore()!
-        precondition(migrated.village == before.village && migrated.seed == before.seed && migrated.schema == 2)
+        precondition(migrated.village == before.village && migrated.seed == before.seed && migrated.schema == 3)
         precondition(migrated.elapsed == before.elapsed && migrated.phase == before.phase && migrated.job == before.job)
         precondition(migrated.goods == before.goods && migrated.neighbourhood.market.sales == 0)
         precondition(migrated.neighbourhood.revision == before.elapsed / half)

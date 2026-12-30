@@ -1,4 +1,4 @@
-# Stage 06 neighbours
+# Neighbours at work and in company
 
 Eight original residents share the same pavement mark. Each keeps a separate costume, face, gesture and tools. The artwork is drawn offline with the Canvas dependency already used by the apprentice and the smith. The native player reads only transparent PNG sheets and SpriteBook schedules.
 
@@ -9,6 +9,10 @@ Run these commands at the repository root after installing the dependencies in `
 ```sh
 node Motion/neighbours/bake.cjs
 node Motion/neighbours/check.cjs
+node Motion/neighbours/social/bake.cjs
+node Motion/neighbours/social/check.cjs
+node Motion/neighbours/teaTime/bake.cjs
+node Motion/neighbours/teaTime/check.cjs
 node Motion/neighbours/proof.cjs --video
 ```
 
@@ -36,14 +40,24 @@ The filenames are `Neighbour-KEY-road` and `Neighbour-KEY-shop`, each with a `.j
 | shop | stand, work, idle, greet, pass | 113 | 2184 × 2916 | 24.29 MiB |
 | river (fisher only) | cast, watch, haul | 117 | 2184 × 2916 | 24.29 MiB |
 | prepare, action or finish | one per page | 48 | 2112 × 1944 | 15.66 MiB |
+| social | wave, talk, watch, offer | 120 | 2016 × 3240 | 24.92 MiB |
+| salon (tea keeper and five guests) | sit, sip, listen, rise | 116 | 2016 × 3240 | 24.92 MiB |
 | station | equipment before and after | 2 | 528 × 324 | 0.65 MiB |
 
-Travel, work and fishing load independently. Sizes describe a single decoded pixel buffer. They exclude driver, cache and process overhead.
+Travel, work, fishing, social and seated pages load independently. Sizes describe a single decoded pixel buffer. They exclude driver, cache and process overhead.
 
 - Unmirrored drawings face right. A 24-frame walking cycle travels 80 horizontal design units. Sample its phase from distance, including any ease at the ends. Phase zero uses double support.
 - A 12-frame turn starts in stand and finishes with the mirrored stand drawing. Retain the original facing for the entire clip and reverse at the following cue.
 - Work and idle each take 48 frames. Greeting and passing each take 24. Each starts and finishes in the same standing pose. The held glance reuses a cell.
 - During a pass, a free palm reaches toward the other resident as the carried article settles into the other hand. Frames 10 through 13 hold the fingertips about 48 units ahead and 104 units above the sole. The renderer supplies a single parcel across both palms.
+
+### In company
+
+The [standing sequences](social/acting.cjs) animate eight residents at 24 fps. A wave takes 36 frames, conversation 48, watching 36 and passing a gift 24. The [hands](social/hands.cjs) meet the same contact point as a sale. Keep the bread in the native trade layer. The [checker](social/check.cjs) reconstructs 1,152 scheduled frames.
+
+The [tea sequence](teaTime/motion.cjs) gives the host and each of five guests 36 frames to sit, 48 to sip, 36 to listen and 36 to rise. Standing up reuses the sitting motion in reverse. The [drape](teaTime/drape.cjs) and [furniture](teaTime/furniture.cjs) belong to the seated drawing. The shared [tea table](../../Mac/Scenes/TeaTableInk.swift) sits behind the hands on a separate layer. The [checker](teaTime/check.cjs) reconstructs 936 scheduled frames.
+
+Use `bash Mac/review-social.sh` after a native build to see the gestures with their partners and props. The [playback checks](../../Mac/Tests/Memory.md) cover pauses and changing street geometry.
 
 ### At work
 

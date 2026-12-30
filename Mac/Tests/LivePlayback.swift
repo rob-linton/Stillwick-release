@@ -25,6 +25,10 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--social") {
+                    try await withPanels(testSocial)
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--work") {
                     try await withPanels(testWork)
                     exit(EXIT_SUCCESS)
