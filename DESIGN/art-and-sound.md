@@ -25,6 +25,8 @@ Draw the route before adding buildings. Follow the paving from a foreground stal
 
 ## Give the scene a rhythm
 
+**The village scroll.** Place one small parchment at the upper left of the full saver, on the first visible street from the left. Keep the paths clear. Let the indigo rollers, gilding and cherry blossom echo the market. Keep its [words](../Mac/Tools/ScrollText.swift) separate from the [paper](../Mac/Resources/ScrollPaper.png). Connect daily village life to the research question behind the current simulation. Update the wording as the experiment evolves. Keep the desktop and quiet preview clear.
+
 Link the engine’s piston to its crank and mesh the gears. Space out chimney breaths, flights of birds and gusts that catch cloth or petals. Leave moments when only the wheel and water move. Keep these effects independently adjustable and inexpensive to play.
 
 Let the river carry light and fallen petals downstream. Make the current easy to follow past the boat and beneath the bridge. A fish occasionally breaks the surface, then disappears under the reflections. Time a small splash to its return and let the rings drift away.

@@ -43,15 +43,22 @@ struct SaverSmoke {
             precondition(scene.layer?.contentsGravity == .resizeAspectFill)
             precondition(video.videoGravity == .resizeAspectFill)
             // Neither a settings preview nor a detached full saver may play.
+            func checkPoster() {
+                precondition(video.player == nil && scene.layer?.contents != nil)
+                precondition(scene.layer?.sublayers?.contains { $0.name == "Stillwick.VillageScroll" } != true,
+                             "Unexpected welcome scroll on a static poster")
+            }
+            checkPoster()
             for _ in 0..<3 {
                 view.startAnimation()
                 view.startAnimation()
                 view.animateOneFrame()
-                precondition(video.player == nil)
+                checkPoster()
                 view.stopAnimation()
                 view.stopAnimation()
                 view.animateOneFrame()
-                precondition(!view.isAnimating && video.player == nil)
+                precondition(!view.isAnimating)
+                checkPoster()
             }
         }
         print("Stillwick saver loading, poster, preview, detach and late callbacks passed.")

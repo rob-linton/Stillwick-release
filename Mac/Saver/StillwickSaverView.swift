@@ -13,6 +13,7 @@ final class StillwickSaverView: ScreenSaverView {
     override var hasConfigureSheet: Bool { true }
     override var configureSheet: NSWindow? { sound.sheet }
     private let scene = SkygardenView(frame: .zero)
+    private let scroll = VillageScroll()
     private var previewOnly = true
     private var startedAt: TimeInterval?
     private var startup: Task<Void, Never>?
@@ -141,7 +142,22 @@ final class StillwickSaverView: ScreenSaverView {
             RunLoop.main.add(timer, forMode: .common)
         }
         if SaverHost.remote { VillageSession.shared.runtime.renew() }
+        updateScroll()
         expiry?.fireDate = Date(timeIntervalSinceNow: 2)
+    }
+
+    // Only a live projection or standalone movie gets the welcome scroll.
+    // Use street order because the remote windows can report the same screen.
+    private func updateScroll() {
+        guard scene.video.player != nil, VillageSession.shared.runtime.playing,
+              let parent = scene.video.superlayer,
+              StreetPanel.allCases.first(where: {
+                  Self.owners.object(forKey: $0.rawValue as NSString) != nil
+              }) == scene.panel else {
+            scroll.remove()
+            return
+        }
+        scroll.place(on: parent, bundle: scene.assets)
     }
 
     @objc private func expire(_ timer: Timer) {
@@ -172,6 +188,7 @@ final class StillwickSaverView: ScreenSaverView {
         }
         presenting = false
         assignedSize = nil
+        scroll.remove()
         scene.stop()
     }
 

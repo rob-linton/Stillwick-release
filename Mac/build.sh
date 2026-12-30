@@ -52,6 +52,10 @@ package() {
     mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
     cp "Mac/Resources/$module.plist" "$bundle/Contents/Info.plist"
     plutil -lint "$bundle/Contents/Info.plist"
+    if [[ "$module" == StillwickSaver ]]; then
+        "${compiler[@]}" Mac/Tools/{ScrollText,PackScroll}.swift -o "$work/PackScroll"
+        "$work/PackScroll" Mac/Resources/ScrollPaper.png "$bundle/Contents/Resources/VillageScroll.png"
+    fi
     cp "${media[@]}" "$bundle/Contents/Resources/"
     if [[ ! -e "$work/Resting.poses" ]]; then
         "$work/PackPoses" "$bundle/Contents/Resources" "$work/Resting.poses"

@@ -32,6 +32,20 @@ Keep the menu app open for saved progress, even if **Show Desktop Background** i
 
 **Upgrade the app and saver together.** The current build numbers each request to keep playing. Earlier builds used a different notification channel. If one component still uses the older channel, the shared saver stays on its silent painting. Stage 07 reads Stage 05 and 06 saves and writes version 3 at the next save. Quit the app and back up the Stillwick support folder before upgrading if you may want to go back. Older apps cannot read the new snapshots. The [installed retest](Mac/Tests/Playback.md#installed-pair-with-numbered-confirmations) covers two launches on one M3 Pro.
 
+## The village scroll
+
+The full saver shows one introduction in the upper left. It follows the leftmost street if the displays change sides. The desktop and System Settings thumbnails stay clear. [ScrollText](Mac/Tools/ScrollText.swift) holds the words, [PackScroll](Mac/Tools/PackScroll.swift) typesets them on the [paper](Mac/Resources/ScrollPaper.png) during the build and [VillageScroll](Mac/Saver/VillageScroll.swift) places the image above the changing light. The scroll adds no timer, network request or model call.
+
+Review the wording as the village logic evolves. Explain what the current experiment explores in everyday language. The present build can use memories to invite someone to tea. Daily routines follow the village rules. Later life stages remain planned.
+
+After building, preview the scroll over the two possible leftmost streets without starting a screen saver. The dimensions are display points rendered at one pixel per point.
+
+```sh
+xcrun --sdk macosx swiftc -parse-as-library Mac/{Saver/VillageScroll,Tools/PreviewScroll}.swift -o Build/PreviewScroll
+Build/PreviewScroll Motion/sky.jpg Build/ScrollMarket.png 1728 1117 "$PWD/Build/Stillwick.saver"
+Build/PreviewScroll Motion/West.jpg Build/ScrollWest.png 3440 1440 "$PWD/Build/Stillwick.saver"
+```
+
 ## Arrange the street
 
 Both hosts use the display arrangement in macOS. Mirrored screens share one view. Each movie and its resting picture fill their screen with a proportional crop. The paintings share landmarks across their edges. Different display shapes, offsets and pixel densities can change where those edges meet.

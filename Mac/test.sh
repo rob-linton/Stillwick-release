@@ -39,6 +39,8 @@ swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5
 "${swift[@]}" -framework ScreenSaver -framework AppKit -framework AVFoundation \
     Mac/Tests/SaverSmoke.swift -o "$tmp/smoke"
 "$tmp/smoke" "$PWD/Build/Stillwick.saver"
+"${swift[@]}" Mac/Saver/VillageScroll.swift Mac/Tests/Stage07/ScrollTests.swift -o "$tmp/scroll"
+"$tmp/scroll" "$PWD/Build/Stillwick.saver"
 
 engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/*.swift)
 "${swift[@]}" Mac/Village/VillageClock.swift Mac/Playback/MovieProgress.swift \
