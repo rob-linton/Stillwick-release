@@ -59,7 +59,7 @@ extension FeedChecks {
             }
         }
 
-        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, besideScroll: Bool = true,
+        func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true,
                    waiting: Bool = false) {
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
@@ -73,13 +73,23 @@ extension FeedChecks {
             canvas.interpolationQuality = .high
             canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
             let reading = waiting ? AIReading(enabled: true, microseconds: nil) : measured.reading
-            canvas.draw(FeedPerformance.image(reading, besideScroll: besideScroll)!,
-                        in: FeedPerformance.frame(in: bounds, besideScroll: besideScroll)!)
-            if besideScroll {
+            let overlays = SaverOverlays().onStreet(first: first)
+            if overlays.meter {
+                canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome)!,
+                            in: FeedPerformance.frame(in: bounds, besideScroll: overlays.welcome)!)
+            }
+            if overlays.welcome {
                 canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             }
-            let entry = snapshot.state.bulletins.last!
-            canvas.draw(FeedDrawing.image(entry)!, in: FeedLayer.frame(in: bounds)!)
+            if overlays.journal {
+                let entry = snapshot.state.bulletins.last!
+                let rect = FeedLayer.frame(in: bounds, besideScroll: overlays.welcome, hasMeter: overlays.meter)!
+                canvas.draw(FeedDrawing.image(entry)!, in: rect)
+                if let previous = snapshot.state.bulletins.dropLast().last,
+                   let lower = FeedLayer.lowerFrame(below: rect, in: bounds) {
+                    canvas.draw(FeedDrawing.image(previous)!, in: lower)
+                }
+            }
             save(canvas.makeImage()!, panel.rawValue + String(width) + (waiting ? "Waiting" : ""))
         }
         journal(empty, "Before", small: true)
@@ -90,8 +100,9 @@ extension FeedChecks {
         journal(places, "PlacesCompact", tab: .places, small: true)
         saver(.market, 1470, 956)
         saver(.market, 1470, 956, waiting: true)
+        saver(.market, 1728, 1117)
         saver(.west, 3440, 1440)
-        saver(.east, 3440, 1440, besideScroll: false)
+        saver(.east, 3440, 1440, first: false)
     }
 
     private static func builtPlaces(_ opening: VillageState) throws -> JournalBook {

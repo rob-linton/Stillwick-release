@@ -38,7 +38,7 @@ Choose **Village Journal…** in the leaf menu. [Chronicle](Mac/App/Journal.md) 
 
 Choose **Live** to follow the last twelve entries. Scroll back or choose **Hold page** to read, then **Follow latest** to catch up. Hover over [**Local AI**](Mac/App/Journal.md#local-ai) to see how many decisions the village accepted this session and how long they took on average.
 
-In the leaf menu, open **Screen Saver Overlays**. Switch **Welcome Scroll**, **Live Journal Banners** and **Local AI Meter** on or off separately, or use **Hide All Overlays** for an uninterrupted view. Clear **Show on Every Display** to keep the banners and meter on the leftmost street. Choices take effect when the saver next starts. The [dial](Mac/Saver/Feed.md) shows how much time Stillwick spent ranking local choices in the past minute. Hiding it leaves the AI and sound settings alone.
+In the leaf menu, open **Screen Saver Overlays**. Switch **Welcome Scroll**, **Live Journal Banners** and **Local AI Meter** on or off separately, or use **Hide All Overlays** for an uninterrupted view. One meter sits beneath the welcome scroll. The two latest journal entries stay underneath it, newest first. To repeat just the entries on other streets, choose **Banners on Every Display**. Choices take effect when the saver next starts. The [dial](Mac/Saver/Feed.md) shows how much time Stillwick spent ranking local choices in the past minute. Hiding it leaves the AI and sound settings alone.
 
 **Places** opens the village map index. **Projects** shows who contributed and **Legacy** follows changes of care and shared memories. Open [Stage 13 checks](Mac/Tests/Places.md) for the replay and preview commands.
 
@@ -60,7 +60,7 @@ Keep the menu app open for saved progress, even if **Show Desktop Background** i
 
 The full saver shows one introduction in the upper left. It follows the leftmost street if the displays change sides. The desktop and System Settings thumbnails stay clear. [ScrollText](Mac/Tools/ScrollText.swift) holds the words, [PackScroll](Mac/Tools/PackScroll.swift) typesets them on the [paper](Mac/Resources/ScrollPaper.png) during the build and [VillageScroll](Mac/Saver/VillageScroll.swift) places the image above the changing light. The scroll adds no timer, network request or model call.
 
-One short [live entry](Mac/Saver/Feed.md) can appear on the same display for eight seconds. Turn off **Show live journal entries** in the saver options to hide it. This leaves sound, the introduction and the companion journal unchanged.
+The two latest [journal entries](Mac/Saver/Feed.md) stay under the AI meter. When a new entry arrives, the previous one moves down a row. Turn off **Live Journal Banners** in the companion’s **Screen Saver Overlays** menu to hide both. This leaves sound, the introduction and the companion journal unchanged.
 
 Review the wording as the village logic evolves. Explain what the current experiment explores in everyday language. The local models can compare morning destinations, plans, possible offers of bread, guests, evening visits and social opportunities including returned favours. Families, ageing, succession and the movement of goods follow village rules.
 

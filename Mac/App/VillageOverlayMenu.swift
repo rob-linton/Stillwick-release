@@ -10,9 +10,9 @@ final class VillageOverlayMenu: NSObject {
     private var choices = SaverOverlays()
     private let fields: [(title: String, key: String, path: WritableKeyPath<SaverOverlays, Bool>, hint: String)] = [
         ("Welcome Scroll", "saverWelcomeScroll", \.welcome, "Show the introduction on the leftmost street."),
-        ("Live Journal Banners", "saverJournalBanners", \.journal, "Show brief entries from the village journal."),
+        ("Live Journal Banners", "saverJournalBanners", \.journal, "Keep the latest journal entry beneath the AI meter."),
         ("Local AI Meter", "saverAIMeter", \.meter, "Show local AI performance without changing how villagers make decisions."),
-        ("Show on Every Display", "saverEveryDisplay", \.everyDisplay, "Show banners and the meter on every street. Turn off to use only the leftmost street.")
+        ("Banners on Every Display", "saverEveryDisplay", \.everyDisplay, "Repeat journal banners on other streets. The AI meter stays beneath the welcome scroll.")
     ]
 
     init(settings: UserDefaults = .standard, publish: @escaping (SaverOverlays) -> Void) {

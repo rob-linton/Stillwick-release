@@ -4,11 +4,11 @@ struct SaverOverlays: Codable, Equatable, Sendable {
     var welcome = true
     var journal = true
     var meter = true
-    var everyDisplay = true
+    var everyDisplay = false
 
     func onStreet(first: Bool) -> Self {
         let visible = first || everyDisplay
         return Self(welcome: welcome && first, journal: journal && visible,
-                    meter: meter && visible, everyDisplay: everyDisplay)
+                    meter: meter && first, everyDisplay: everyDisplay)
     }
 }

@@ -166,18 +166,19 @@ final class StillwickSaverView: ScreenSaverView {
         } == scene.panel
         let runtime = VillageSession.shared.runtime
         let settings = (runtime.saverOverlays ?? fallback).onStreet(first: first)
-        if settings.welcome {
+        if first {
             if Self.inkOwner !== self {
                 Self.inkOwner?.relinquishScroll()
                 Self.inkOwner = self
             }
-            scroll.place(on: parent, bundle: scene.assets)
+            if settings.welcome { scroll.place(on: parent, bundle: scene.assets) }
+            else { scroll.remove() }
         } else if Self.inkOwner === self {
             relinquishScroll()
         }
         if let feed, settings.journal || settings.meter {
             let state = runtime.state
-            feed.update(settings.journal ? state.bulletins.last : nil, at: state.elapsed,
+            feed.update(settings.journal ? state.bulletins : [], at: state.elapsed,
                         reading: settings.meter ? runtime.reading : nil,
                         besideScroll: settings.welcome, on: parent)
             // Confirm placement once per launch without logging village history.
@@ -198,6 +199,7 @@ final class StillwickSaverView: ScreenSaverView {
     private func relinquishScroll() {
         Self.inkOwner = nil
         scroll.remove()
+        feed?.removeMeter()
         if !(VillageSession.shared.runtime.saverOverlays ?? fallback).everyDisplay { feed?.remove() }
     }
 

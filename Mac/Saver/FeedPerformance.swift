@@ -1,7 +1,7 @@
 import AppKit
 
-/// A stationary instrument beneath the scroll or at the top of a
-/// neighbouring street. Repaint only when a measurement or layout changes.
+/// A stationary instrument beneath the scroll or at the top of the
+/// leftmost street. Repaint only when a measurement or layout changes.
 @MainActor
 final class FeedPerformance {
     private static let size = CGSize(width: 300, height: 88)
@@ -24,7 +24,7 @@ final class FeedPerformance {
         let frame = CGRect(x: besideScroll ? scroll.midX - width / 2 : scroll.minX,
                            y: besideScroll ? seam - 67 * scale : scroll.maxY - height,
                            width: width, height: height).integral
-        guard bounds.contains(frame), FeedLayer.frame(in: bounds)?.intersects(frame) != true else { return nil }
+        guard bounds.contains(frame) else { return nil }
         return frame
     }
 

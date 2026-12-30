@@ -11,7 +11,7 @@ enum OverlayMenuTests {
         var results = [SaverOverlays]()
         let controls = VillageOverlayMenu(settings: settings) { results.append($0) }
         let menu = controls.item.submenu!
-        let titles = ["Welcome Scroll", "Live Journal Banners", "Local AI Meter", "Show on Every Display"]
+        let titles = ["Welcome Scroll", "Live Journal Banners", "Local AI Meter", "Banners on Every Display"]
         func verify(_ menu: NSMenu, _ expected: SaverOverlays) {
             precondition(results.last == expected)
             let values = [expected.welcome, expected.journal, expected.meter, expected.everyDisplay]
@@ -28,18 +28,18 @@ enum OverlayMenuTests {
         controls.restorePreferences()
         precondition(results.count == 1)
         verify(menu, SaverOverlays())
-        click(titles[3], SaverOverlays(everyDisplay: false))
-        click(titles[0], SaverOverlays(welcome: false, everyDisplay: false))
-        click(titles[2], SaverOverlays(welcome: false, meter: false, everyDisplay: false))
-        click(titles[2], SaverOverlays(welcome: false, everyDisplay: false))
-        click(titles[1], SaverOverlays(welcome: false, journal: false, everyDisplay: false))
-        let hidden = SaverOverlays(welcome: false, journal: false, meter: false, everyDisplay: false)
+        click(titles[3], SaverOverlays(everyDisplay: true))
+        click(titles[0], SaverOverlays(welcome: false, everyDisplay: true))
+        click(titles[2], SaverOverlays(welcome: false, meter: false, everyDisplay: true))
+        click(titles[2], SaverOverlays(welcome: false, everyDisplay: true))
+        click(titles[1], SaverOverlays(welcome: false, journal: false, everyDisplay: true))
+        let hidden = SaverOverlays(welcome: false, journal: false, meter: false, everyDisplay: true)
         click("Hide All Overlays", hidden)
         results.removeAll()
         let reopened = VillageOverlayMenu(settings: settings) { results.append($0) }
         reopened.restorePreferences()
         verify(reopened.item.submenu!, hidden)
-        click("Show All Overlays", SaverOverlays(everyDisplay: false))
+        click("Show All Overlays", SaverOverlays(everyDisplay: true))
         print("Saver menu checkmarks, independent toggles, display scope and preference restoration passed")
     }
 }

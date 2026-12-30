@@ -53,7 +53,18 @@ enum FeedTiming {
         let neighbour = scoped.onStreet(first: false)
         precondition(!neighbour.welcome && !neighbour.journal && !neighbour.meter)
         let shared = SaverOverlays().onStreet(first: false)
-        precondition(!shared.welcome && shared.journal && shared.meter)
+        precondition(!shared.welcome && !shared.journal && !shared.meter)
+        for count in 1...3 {
+            for everywhere in [false, true] {
+                for welcome in [false, true] {
+                    let options = SaverOverlays(welcome: welcome, everyDisplay: everywhere)
+                    let streets = (0..<count).map { options.onStreet(first: $0 == 0) }
+                    precondition(streets.first!.meter && streets.filter(\.meter).count == 1)
+                    precondition(streets.filter(\.journal).count == (everywhere ? count : 1))
+                    precondition(streets.filter(\.welcome).count == (welcome ? 1 : 0))
+                }
+            }
+        }
         var off = AIPerformance(enabled: false)
         off.record(seconds: 0.001)
         precondition(off.lastText == nil && off.meanText == nil && off.count == 0)

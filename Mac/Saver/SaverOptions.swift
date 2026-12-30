@@ -12,11 +12,11 @@ final class SaverOptions: NSObject {
     }
     static var playSounds: Bool { defaults?.bool(forKey: "sound") ?? false }
     static var showJournal: Bool { defaults?.object(forKey: "liveJournal") as? Bool ?? true }
-    static var everyDisplay: Bool { defaults?.object(forKey: "journalEveryDisplay") as? Bool ?? true }
+    static var everyDisplay: Bool { defaults?.object(forKey: "journalEveryDisplay") as? Bool ?? false }
 
     private let sound = NSButton(checkboxWithTitle: "Play screen saver sounds", target: nil, action: nil)
     private let journal = NSButton(checkboxWithTitle: "Show journal when the companion is closed", target: nil, action: nil)
-    private let every = NSButton(checkboxWithTitle: "Show on every display", target: nil, action: nil)
+    private let every = NSButton(checkboxWithTitle: "Banners on every display", target: nil, action: nil)
     private lazy var panel = makePanel()
 
     var sheet: NSWindow {
