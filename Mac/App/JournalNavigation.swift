@@ -1,13 +1,15 @@
 import SwiftUI
 
 enum JournalTab: String, CaseIterable {
-    case chronicle = "Chronicle", families = "Families", trade = "Market"
+    case live = "Live", chronicle = "Chronicle", families = "Families", trade = "Market", places = "Places"
     case stories = "Stories", ambitions = "Ambitions", post = "Post Office"
     case research = "Field Notes"
 
     var icon: String {
         switch self {
+        case .live: return "pencil.line"
         case .chronicle: return "book"
+        case .places: return "map"
         case .families: return "person.2"
         case .trade: return "basket"
         case .stories: return "text.book.closed"
@@ -25,7 +27,7 @@ struct JournalNavigation: View {
     let refresh: () -> Void
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
                 tabs(icons: true).fixedSize()
                 tabs(icons: false).fixedSize()
@@ -35,12 +37,12 @@ struct JournalNavigation: View {
                 Label("Refresh", systemImage: "arrow.clockwise").font(.system(size: 13, weight: .medium))
                     .foregroundStyle(JournalInk.pine).padding(.vertical, 6)
             }.fixedSize().buttonStyle(.plain).keyboardShortcut("r")
-                .help("Read the village again. This page stays still until refreshed.")
+                .help("Refresh the journal. Only the Live page updates automatically.")
         }.padding(.horizontal, 24).background(JournalInk.paper)
     }
 
     private func tabs(icons: Bool) -> some View {
-        HStack(spacing: 21) {
+        HStack(spacing: icons ? 13 : 16) {
             ForEach(JournalTab.allCases, id: \.self) { item in
                 Button { tab = item } label: {
                     HStack(spacing: 6) {

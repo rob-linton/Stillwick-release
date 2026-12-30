@@ -1,0 +1,37 @@
+# Stage 13 checks
+
+Run `bash Mac/build.sh` and `bash Mac/test.sh` from the checkout on Apple silicon. The ordinary checks use private registers and the built bundles. For the optional migration replay, point `STILLWICK_STAGE12_SNAPSHOT` at a directory containing a **standalone** Stage 12 backup named `Village.sqlite`. The test copies the file into a private temporary directory before opening a writer. Keep a matching backup before running a new companion on a real village.
+
+## Watch without installing
+
+After building, run `bash Mac/review-stage13.sh` with FFmpeg installed. Open `Build/Stage13/Review.html` for both films and the journal and saver layouts. The gallery works offline. Choosing a film does not start playback until you press play.
+
+| Review | What to look for |
+| --- | --- |
+| [Live, Places and saver strip](../Saver/Feed.md#replay-offscreen) | The page follows new entries. Hold it and let a whole page go by. Follow again. The compact page after catch-up matches a fresh opening. The saver examples use poster art to check margins on different screen sizes. |
+| `bash Mac/review-places.sh` | The [replay](Stage13/CraftShots.swift) chooses fourteen six-second excerpts and emits stills and `Build/Stage13/Review/Workshop.mp4`. The film isolates the hand sounds and any passing postal ship. It needs FFmpeg. |
+| [Landmarks and wildlife](../Scenes/Places.md) | Inspect each street with all eight sites. The short silent film isolates the moving details, clock, growth and dusk light. |
+| `bash Mac/test-live.sh --places` | On mains power, muted offscreen players at the connected display sizes cross one real work settlement after a pause. The test uses an isolated owner, checks both queues and reopens its ledger after dismissal. |
+| `bash Mac/test-live.sh --cycles` | Exercise 100 full starts and dismissals, early interruption, previews, display changes and late callbacks. The test waits for two input-free seconds with players detached before launching. Input dismisses the real saver even in an offscreen host. Only complete launches count. |
+
+## Replay evidence
+
+These observations are from a development Mac with Apple silicon. They describe fixed trials, not resource targets.
+
+- [Project tests](Stage13/CivicTests.swift) ran seed 71 for 250 watched days in Generations for one, two and three streets. Each run included all eight completed, visited and maintained places, 17 shared bench visits and 29 paid parcel deliveries used at sites. Duplicate settlement attempts preserved state. The matching [migration replay](Stage13/CivicRecovery.swift) reopened a copy of a Stage 12 village once a day for 365 days across seven layouts. All eight places were built. The source bytes matched afterwards.
+- Each of those three seed 71 runs had the same 80 unique ranked choices. Removing the four attachment features gave 76 unique alternatives and four ties. Of the 76 comparable menus, 32 winners changed. These are repeated layouts of one seed. The comparison retains the recent-visit penalty and does not measure players’ perception. The [two-process check](Stage13/CivicRelay.swift) also passed the choice through the real worker, projection and saved register.
+- The [calendar test](Stage08/CalendarTests.swift) followed 100 simulated villages for 200 family years each. It covered 99,655 watched dates and 1,393,724 appointments. Populations ranged from 16 to 23. The peak sampled JSON was 37,274 bytes against the 65,536-byte transfer limit.
+- [Live delivery](Stage13/FeedOwner.swift) reported 16 changes across 1,440 half-second owner samples in the first day and no callbacks after detaching. [Layout checks](Stage13/FeedChecks.swift) cover placement, re-offered entries, stale entries and expiry.
+- [Drawings](../../Motion/places/README.md) cover 10,850 cells. The [native check](Stage13/CraftChecks.swift) covers 41 appointment combinations including a seated pair and the lantern handoff. The [landmark check](Stage13/LandmarkTests.swift) exercises all seasons and street geometries. [Sound checks](Stage13/SoundChecks.swift) exercise 13 work and visit cues through the real tap, with matching planar and interleaved samples, stereo panning and immediate silence.
+- The largest new character page holds about 48.4 MiB of RGBA pixels. At ten sampled village hours on a summer street with all eight sites, the distinct decoded landmark images occupied 5.25–5.56 MiB. Neither figure includes the compositor or total process memory. The resting cell files are indexed on disk. Their file size is not a measurement of active memory.
+
+## Two-display offscreen trial
+
+The host used a 1728 × 1117 Skygarden view and a 3440 × 1440 East view on mains power. A private saver copy used its own preference domain. An initial launch stopped on input. A later launch advanced both queues, displayed a single welcome scroll and dismissed cleanly. All of these checks used muted players.
+
+- [Construction](LivePlaces.swift) paused the village clock at tick 130,184 with two of three steps complete on East. Across 8.11 seconds both players and the village clock stayed still, with 0.0045 CPU seconds in the host and zero package idle wakeups attributed to that process. After resume one completion was saved. The host’s lifetime physical footprint peaked at 328.3 MiB.
+- [Cargo](LivePost.swift) held a flight from East to Skygarden at tick 56,659 for 21.33 seconds and recorded one arrival after resuming. Its host peaked at 513.3 MiB. These are individual samples with different active artwork. CPU time during a hold is not a battery-life estimate.
+
+## Hardware follow-up
+
+Use a backed-up village with a matching installed pair to check a full saver launch, hot-corner re-entry, speaker balance, and the transition back to desktop playback. Check legibility with one, two and three physical displays and a changed primary display. Compare battery, thermal behaviour and package power on target hardware, including an 8 GB Air. Offscreen window tests and PCM checks cannot measure these.

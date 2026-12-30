@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 13 engineering checkpoint
+
+Use [the migration and replay checks](../Mac/Tests/Places.md) on a copy of the prior register. Verify the handoff, project settlement, subscriptions, project sounds, recovery and resting layers. Record the difference between offscreen checks and an installed session on physical displays.
+
 ## Stage 12 engineering checkpoint
 
 [The Morning Post checks](../Mac/Tests/MorningPost.md) cover daily decisions, old saves, interruptions, display changes, people and cargo, journal links and event sounds. Test the installed pair separately, including hot-corner starts with the desktop running. A test host cannot certify loginwindow behaviour or the 8 GB Air power target.

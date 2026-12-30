@@ -1,6 +1,6 @@
 // A single immutable, mono sample bank, indexed in whole seconds by NightPost.
 const fs=require('fs'), path=require('path'), {voices,air}=require('./effects.cjs');
-const rate=48000, bank=new Float32Array(rate*44);
+const rate=48000, bank=new Float32Array(rate*49);
 let seed=487;
 const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648)-1;
 function add(at,duration,sample) {
@@ -19,6 +19,7 @@ for(let i=0;i<3;i++) wash(38+i*.6,.455,.072,.32,.29);
 wash(40,.52,.12,.22,.3); splash(40.24);
 paper(41.05); tap(41.55,221,.088);
 tap(42,368,.11); tap(42.054,780,.054); wash(42,.186,.124,.5);
+require('./places.cjs')({tap,wash},noise,add);
 let energy=0,peak=0;
 const bytes=Buffer.alloc(44+bank.length*2);
 bytes.write('RIFF');bytes.writeUInt32LE(bytes.length-8,4);bytes.write('WAVEfmt ',8);
@@ -33,4 +34,4 @@ const file=path.join(__dirname,'PostOffice.wav');
 if(process.argv.includes('--check')) {
   if(!bytes.equals(fs.readFileSync(file))) throw Error('Rebake PostOffice.wav');
 } else fs.writeFileSync(file,bytes);
-console.log('44 seconds of mono event samples. Peak',peak,'RMS',Math.sqrt(energy/bank.length));
+console.log('49 seconds of mono event samples. Peak',peak,'RMS',Math.sqrt(energy/bank.length));

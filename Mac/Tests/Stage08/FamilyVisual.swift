@@ -56,7 +56,7 @@ import AppKit
         var result = [String: VillageState]()
         for _ in 0..<(24 * 135) {
             defer { state.advance(hour, streets: streets) }
-            guard let scene = state.familyScene.first, scene.post == nil, let person = scene.people.first else { continue }
+            guard let scene = state.familyScene.first, scene.post == nil, scene.place == nil, let person = scene.people.first else { continue }
             var name = scene.occasion.rawValue
             if scene.occasion == .work { name = person.trade!.rawValue }
             if result[name] == nil { result[name] = state }

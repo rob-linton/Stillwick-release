@@ -129,7 +129,7 @@ struct SceneTests {
                 }
                 // A room or passenger rig groups full images under empty
                 // positioning layers. Measure the actual leaves and masks.
-                if ["Stillwick.Homes", "Stillwick.AirMail", "Stillwick.Passenger", "Stillwick.Festival"].contains(layer.name ?? "") {
+                if ["Stillwick.Places", "Stillwick.Glimmers", "Stillwick.Homes", "Stillwick.AirMail", "Stillwick.Passenger", "Stillwick.Festival"].contains(layer.name ?? "") {
                     inspectProp(layer, scaled: true)
                     continue
                 }

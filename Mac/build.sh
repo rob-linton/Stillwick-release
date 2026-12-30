@@ -25,6 +25,7 @@ media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
        Motion/families/Neck.json
        Motion/cart/{Family-mender,Cart}.{json,png}
        Motion/post/Family-post-*.{json,png}
+       Motion/places/Family-place-*.{json,png}
        Motion/stories/Hall.png Motion/stories/Family-story-*.{json,png}
        Motion/production/Family-{sower,reaper,miller,tailor,embroiderer,apron,joiner}.{json,png}
        Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png}

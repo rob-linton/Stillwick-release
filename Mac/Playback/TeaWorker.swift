@@ -23,13 +23,15 @@ final class TeaWorker {
 
     typealias Judge = @Sendable ([TeaFeatures]) -> Int?
     private enum Intent {
+        case place(PlaceRequest)
         case morning(GoalRequest)
         case neighbours(StoryRequest)
         case lunch(HelpRequest)
         case tea(TeaRequest)
 
         init?(_ state: VillageState) {
-            if let goal = GoalRequest(state) { self = .morning(goal) }
+            if let place = PlaceRequest(state) { self = .place(place) }
+            else if let goal = GoalRequest(state) { self = .morning(goal) }
             else if let lunch = HelpRequest(state) { self = .lunch(lunch) }
             else if let story = StoryRequest(state) { self = .neighbours(story) }
             else if let tea = TeaRequest(state) { self = .tea(tea) }
@@ -39,6 +41,7 @@ final class TeaWorker {
         func decide(_ judge: Judge) -> (Int?, Int?) {
             guard !Task.isCancelled else { return (nil, nil) }
             switch self {
+            case let .place(request): return (PlaceFeatures.rank(request.options), nil)
             case let .morning(request): return (GoalFeatures.rank(request.options), nil)
             case let .neighbours(request): return (PersonalGoals.rank(request.goals), nil)
             case let .lunch(request):
@@ -52,6 +55,7 @@ final class TeaWorker {
 
         func apply(to agent: inout VillageAgent, label: Int, visit: Int?) -> Bool {
             switch self {
+            case let .place(request): return agent.accept(request, label: label)
             case let .morning(request): return agent.accept(request, label: label)
             case let .neighbours(request): return agent.accept(request, label: label)
             case let .lunch(request): return agent.accept(request, label: label)
@@ -93,7 +97,7 @@ final class TeaWorker {
     /// leaving several renewals to share it with a running projection.
     func sample(_ agent: inout VillageAgent, now: TimeInterval) -> Bool {
         let date = agent.state.date
-        guard agent.clock.living, date.hour == 6 || date.hour == 18 || date.hour == HelpRequest.hour ||
+        guard agent.clock.living, date.hour == 5 || date.hour == 6 || date.hour == 18 || date.hour == HelpRequest.hour ||
               StoryPlan.hours.contains(date.hour + 1),
               (30..<50).contains(date.minute) else {
             if submitted != nil || result != nil { stop() }

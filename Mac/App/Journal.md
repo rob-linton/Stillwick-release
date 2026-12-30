@@ -1,6 +1,18 @@
 # Village Journal
 
-Open **Village Journal…** from the companion’s leaf menu. The page stays still until you refresh or close it. Browsing never advances the clock, starts a player, calls the local model or changes a resident’s memory.
+Open **Village Journal…** from the companion’s leaf menu. **Live** follows the running village. The other pages stay still until you refresh or close the journal. Browsing never advances the clock, starts a player, calls the local model or changes a resident’s memory.
+
+## Watch the village
+
+Choose **Live** to follow the last twelve recorded events in order. The newest line sits at the foot of the page in indigo. Each entry gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
+
+Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current twelve. The running village can replace older entries while you read.
+
+The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/VillageRuntime.swift) only while visible. It receives the recent entries and family date when you return, then changes as they arrive. A paused village stays still. The [full saver](../Saver/Feed.md) can show one short entry at a time. The desktop stays clear.
+
+## Follow a place
+
+Choose **Places** and select a landmark by name and street. The illustration uses the saved state, season and clock. **Projects** shows progress, the initial contributors, the latest parcel if one was used, and any remaining materials. **Legacy** follows the keeper, previous keeper and surviving memories. Each [entry](JournalPlaceEntry.swift) reads the same snapshot as the other reference pages. Use **Refresh** to bring them up to date.
 
 ## Follow the morning post
 

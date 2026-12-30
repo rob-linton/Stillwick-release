@@ -20,7 +20,7 @@ struct SceneSignal: Equatable {
         if parts.count == 2 {
             guard kind == .ack, let code = Int(parts[1]), String(code) == parts[1],
                   Invitation.read(code) != nil || HelpChoice.read(code) != nil ||
-                    StoryChoice.read(code) != nil || GoalChoice.read(code) != nil else { return nil }
+                    StoryChoice.read(code) != nil || GoalChoice.read(code) != nil || PlaceChoice.read(code) != nil else { return nil }
             invitation = code
         } else {
             guard parts.count == 1 else { return nil }

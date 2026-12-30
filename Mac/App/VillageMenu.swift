@@ -20,6 +20,11 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings.register(defaults: ["localInvitations": true])
         VillageSession.shared.runtime.localInvitations = settings.bool(forKey: "localInvitations")
         VillageSession.shared.runtime.activate()
+        journal.connect = { receive in
+            let owner = VillageSession.shared.runtime
+            owner.liveJournal = receive
+            if let receive, owner.failure == nil { receive(owner.state.bulletins, owner.state.lineage.day) }
+        }
         calendar.restorePreference()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status = item

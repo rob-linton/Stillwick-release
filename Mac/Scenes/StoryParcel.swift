@@ -16,8 +16,10 @@ import AppKit
 
     func show(_ march: FamilyMarch, at tick: Int, moving: Bool, actors: [StreetFigure],
               books: [Int: SpriteBook]) {
-        guard let story = march.scene.post == .visit ? StoryKind.share : march.scene.story, [.share, .repay, .flowers, .traveller].contains(story),
-              march.tracks.count >= 2 else { return }
+        let lantern = march.scene.place?.action == .celebrate
+        let story = march.scene.post == .visit ? StoryKind.share : march.scene.story
+        let carries = story.map { [.share, .repay, .flowers, .traveller].contains($0) } ?? false
+        guard lantern || carries, march.tracks.count >= 2 else { return }
         let exchange = story != .traveller, half = march.scene.start + NeighbourShift.midpoint
         let id = exchange && tick < half ? 0 : 1
         let track = march.tracks[id], cue = march.cue(track, at: tick)
@@ -27,9 +29,11 @@ import AppKit
         item.removeAllAnimations()
         item.name = "Stillwick.Parcel"
         if item.contents == nil {
-            if march.scene.post == .visit, let goal = march.scene.ambition {
+            if lantern {
+                item.contents = StoryInk.lantern()
+            } else if march.scene.post == .visit, let goal = march.scene.ambition {
                 item.contents = StoryInk.package(goal)
-            } else {
+            } else if let story {
                 item.contents = StoryInk.parcel(story)
             }
         }

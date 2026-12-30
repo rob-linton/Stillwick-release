@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{margin:0;background:#faf5e9;color:#192f41;font:17px/1.54 Georgia,serif}
+main,header div{width:min(1120px,92vw);margin:auto}
+
+header{background:linear-gradient(90deg,#112535fa 0%,#132d42d9 35%,#12274224 90%),url('Landmarks/East-landmarks.png') center 47%/cover;color:#fff9e7;border-bottom:4px solid #d6aa5e}
+
+header div{padding:38px 0 43px}
+ small,button,figcaption,.action{font:600 13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+
+small{color:#93411e;text-transform:uppercase;letter-spacing:.16em}
+header small{color:#ffe4a5}
+h1,h2{font-family:Baskerville,Georgia,serif;font-weight:500;line-height:1.15}
+h1{font-size:clamp(32px,5vw,59px);margin:12px 0 0}
+h2{font-size:34px;margin:8px 0}
+p{margin:12px 0}
+button{border:1px solid #cbb992;background:#fffdf7;color:#163748;border-radius:20px;padding:9px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#1c5150;color:white;border-color:#1c5150}
+button:hover{box-shadow:0 0 0 2px #cca558}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 20px}
+
+section{padding:28px 0;border-bottom:1px solid #d0b988}
+section:first-of-type{padding-top:0}
+article,.spread{display:grid;grid-template-columns:2.17fr 1fr;align-items:center;gap:34px}
+.spread{grid-template-columns:1fr 1fr;gap:25px;margin:20px 0 0;align-items:start}
+figure{margin:0}
+figcaption{font-weight:500;margin:12px 0}
+a{color:#1c5150;text-underline-offset:.2em}
+video,img{width:100%;display:block;border-radius:10px;box-shadow:0 5px 16px #2012031a}
+video{background:#172d45;aspect-ratio:16/9}
+.action{display:flex;gap:18px;align-items:center;margin-top:18px}
+.watch{color:white;background:#9b442b;border-color:#9b442b}
+footer{font-size:14px;padding:24px 0 48px;color:#475763}
+
+@media(max-width:760px){
+article,.spread{grid-template-columns:1fr;gap:19px}
+nav{margin-bottom:18px}
+header div{padding:26px 0}
+}

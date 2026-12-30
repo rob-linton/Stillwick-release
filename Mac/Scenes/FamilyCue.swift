@@ -34,6 +34,7 @@ struct FamilyCue: Equatable {
 
 extension FamilyMarch {
     func cue(_ track: FamilyTrack, at tick: Int) -> FamilyCue {
+        if let place = scene.place { return placeCue(place, track, at: tick) }
         if let post = scene.post { return postCue(post, track, at: tick) }
         if let kind = scene.story { return storyCue(kind, track, at: tick) }
         let index = track.index, lead = index.isMultiple(of: 2), principal = index < 2

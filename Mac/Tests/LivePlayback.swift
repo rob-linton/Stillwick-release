@@ -25,6 +25,10 @@ struct LivePlayback {
                     try await testCycles()
                     exit(EXIT_SUCCESS)
                 }
+                if CommandLine.arguments.contains("--places") {
+                    try await withPanels(testPlaces)
+                    exit(EXIT_SUCCESS)
+                }
                 if CommandLine.arguments.contains("--post") {
                     try await withPanels(testPost)
                     exit(EXIT_SUCCESS)

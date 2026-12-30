@@ -12,6 +12,8 @@ final class JournalWindow: NSObject, NSWindowDelegate {
 
     private var window: NSWindow?
     private var read: Task<Void, Never>?
+    private var reader: JournalReaderUpdate?
+    var connect: JournalConnection = { _ in }
 
     func show(_ snapshot: @escaping @MainActor () -> Snapshot?) {
         if window == nil {
@@ -31,9 +33,21 @@ final class JournalWindow: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        reader = nil
+        connect(nil)
         read?.cancel()
         read = nil
         window = nil
+    }
+
+    /// A miniaturised window or a page covered by the full saver has
+    /// nothing to draw. On return the owner supplies its latest tail.
+    func windowDidChangeOcclusionState(_ notification: Notification) {
+        updateReader()
+    }
+
+    private func updateReader() {
+        connect(window?.occlusionState.contains(.visible) == true ? reader : nil)
     }
 
     private func update(_ snapshot: @escaping @MainActor () -> Snapshot?) {
@@ -55,7 +69,11 @@ final class JournalWindow: NSObject, NSWindowDelegate {
             } onCancel: { job.cancel() }
             guard !Task.isCancelled, let self, let window else { return }
             let page = JournalView(book: book, panorama: picture, aiEnabled: sample.aiEnabled,
-                                   refresh: { [weak self] in self?.update(snapshot) })
+                                   refresh: { [weak self] in self?.update(snapshot) },
+                                   connect: { [weak self] reader in
+                                       self?.reader = reader
+                                       self?.updateReader()
+                                   })
             if let host = window.contentView as? NSHostingView<JournalView> {
                 host.rootView = page
             } else {

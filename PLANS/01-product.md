@@ -10,6 +10,8 @@ The pilot has a job. Collect a sack from the workshop hoist, take letters to the
 
 By the afternoon the cart is back at work. A bread basket appears on a neighbour's step. The smith leaves the door open to sit and rest. That evening a lamp comes on upstairs before the shutters close below. The audience learns who lives there by watching.
 
+In [Stage 13](../Mac/Village/Places.md), follow a landmark across a generation. The full saver may show a single optional entry as events happen. The companion’s **Live** page can hold a page while the village continues. Check that a viewer can follow the work with the captions off.
+
 In the [Stage 12 implementation](../Mac/Village/MorningPost.md), watch which letter becomes a parcel and which leads directly to a visit. The boat can take the return trip on a later date. The design scene above remains a reference for the wider village. The [journal](../Mac/App/Journal.md) provides a way to check what the viewer inferred.
 
 ## A little everyday magic

@@ -5,6 +5,7 @@ struct JournalView: View {
     let panorama: CGImage?
     let aiEnabled: Bool
     let refresh: () -> Void
+    var connect: JournalConnection = { _ in }
     var bundle: Bundle = .main
     @State var tab: JournalTab = .chronicle
     @State var selection: Int?
@@ -13,7 +14,10 @@ struct JournalView: View {
     @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
-    private var day: Int { book.state.lineage.day }
+    @State private var liveDay: Int?
+    @State private var livePicture: CGImage?
+    private var day: Int { (tab == .live ? liveDay : nil) ?? book.state.lineage.day }
+    private var season: VillageSeason { VillageSeason(day: day) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,6 +29,10 @@ struct JournalView: View {
                     .font(.callout).padding(8).foregroundStyle(JournalInk.lacquer)
             }
             switch tab {
+            case .live:
+                JournalLivePage(book: book, connect: connect, day: $liveDay)
+            case .places:
+                JournalPlacesPage(book: book)
             case .chronicle:
                 JournalChronicle(book: book, quarter: $quarter, filter: $filter, inspect: inspect) { id in
                     selection = id
@@ -66,7 +74,7 @@ struct JournalView: View {
     private var masthead: some View {
         ZStack(alignment: .leading) {
             JournalInk.indigo
-            if let panorama {
+            if let panorama = (season == book.state.season ? nil : livePicture) ?? panorama {
                 GeometryReader { box in
                     Image(decorative: panorama, scale: 1)
                         .resizable().scaledToFill()
@@ -84,7 +92,7 @@ struct JournalView: View {
                 HStack(spacing: 10) {
                     JournalLabel("Stillwick", JournalInk.silk)
                     Rectangle().fill(JournalInk.gold).frame(width: 42, height: 1)
-                    Image(systemName: book.state.season.emblem)
+                    Image(systemName: season.emblem)
                         .font(.system(size: 14, weight: .medium)).foregroundStyle(JournalInk.silk)
                 }
                 Text("Village Journal").font(.custom("Baskerville-SemiBoldItalic", size: 47))
@@ -93,6 +101,12 @@ struct JournalView: View {
             }.padding(.leading, 32)
         }.frame(height: 158).clipped().overlay(alignment: .bottom) {
             Rectangle().fill(JournalInk.gold).frame(height: 2)
+        }.task(id: season) {
+            guard season != book.state.season else { livePicture = nil; return }
+            let art = await Task.detached(priority: .utility) { [season, bundle] in
+                JournalArt.panorama(season, bundle: bundle)
+            }.value
+            if !Task.isCancelled { livePicture = art }
         }
     }
 
