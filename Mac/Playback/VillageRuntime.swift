@@ -4,7 +4,7 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage8.scene"
+    static let channel = "com.rob-linton.stillwick.stage9.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
@@ -23,6 +23,7 @@ final class VillageRuntime {
     var changed: (() -> Void)?
     var suspend: (() -> Void)?
     var state: VillageState { agent.state }
+    var archive: VillageStore.Archive? { store?.archive }
     var reserved: Bool { publisher?.busy == true || failure != nil }
     var playing: Bool { !reserved && !waiting && agent.clock.living }
 
