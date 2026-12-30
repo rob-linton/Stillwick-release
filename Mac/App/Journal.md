@@ -2,6 +2,16 @@
 
 Open **Village Journal…** from the companion’s leaf menu. The page stays still until you refresh or close it. Browsing never advances the clock, starts a player, calls the local model or changes a resident’s memory.
 
+## Follow the morning post
+
+Choose **Stories** and open a plan. Pick a person from **All residents** to see just the plans they made or helped with. **Families** links back to the same stories. Each [timeline](JournalStoryPage.swift) follows one plan from its first surviving entry. Steps at the same time appear together. Select a letter or parcel to follow it across the streets.
+
+**Post Office** shows who sent each item, who should receive it and how far it got. The [envelope](JournalEnvelope.swift) carries the writing or packing date. The stamp uses the current season’s picture. The [route](../Village/MailDispatch.swift) appears at takeoff. Delivery and opening are separate entries. Links between letters require a [recorded reply](JournalPostFacts.swift) with the same plan and reversed correspondents. The journal keeps no invented dialogue.
+
+**Ambitions** puts open plans first. The [account](JournalAmbitionPage.swift) shows the quoted price until the visit settles the purchase. A family with enough saved when they write can still need that money for a meal later. Delays count recorded overnight deferrals. The log cannot explain every wait. **Field Notes** links to the latest plan. Its source describes the [morning choice](../Village/MorningPlans.swift) alone. Rules handle the post and visits.
+
+The village keeps ten plans, including up to three underway, with their letters and replies. The [post log](../Village/PostOffice.swift) holds up to 60 steps shared across all ten. The journal flags missing beginnings. When an old plan leaves, its letters leave too. A [bookmark](JournalPostLinks.swift) for a missing entry leads to a notice and a way back to recent entries.
+
 ## Follow a favour
 
 Choose **Chronicle → Favours**. Pick an entry with a return gift or a gift passed on to a third neighbour. The prose links the two dates only when the earlier transfer survives in the record. Select **On-device model** or **Village rules** beside the entry to open its [Field Notes](JournalChoice.swift). A longer sequence appears in gift order, with the giver, recipient and source of each choice. A visit between the same two residents is insufficient evidence of a link.
@@ -19,22 +29,24 @@ Choose **Chronicle → Favours**. Pick an entry with a return gift or a gift pas
 
 [JournalWindow](JournalWindow.swift) takes a snapshot from the companion and asks a cancellable task to gather history and prepare the seasonal picture. [JournalArchive](JournalArchive.swift) uses the [owner’s storage queue](../Transport/VillageStore.swift) for at most 64 records per page. Decoding happens after the queue is released. There is no second SQLite connection. Current residents and recent events take precedence over the archive. A missing, invalid or unrelated archive leaves the current snapshot available with a warning.
 
-[JournalView](JournalView.swift) connects the [chronicle](JournalChronicle.swift), [family browser](JournalFamilies.swift), [market ledger](JournalMarket.swift) and [research notes](JournalResearch.swift). [JournalArt](JournalArt.swift) uses the bundled artwork. No journal page runs inside the screensaver.
+[JournalView](JournalView.swift) connects the [chronicle](JournalChronicle.swift), [family browser](JournalFamilies.swift), [market ledger](JournalMarket.swift), [morning post](JournalMorningPost.swift) and [research notes](JournalResearch.swift). [JournalArt](JournalArt.swift) uses the bundled artwork. No journal page runs inside the screensaver.
 
 ## Check the pages
 
-On Apple silicon, after building the companion, run the [private replay](../Tests/Stage11/JournalChecks.swift) from the repository root. It alternates eligible direct model calls with ordinary rules over 64 watched days. It checks that pending meetings are absent, cause links stay ordered, people keep the correct homes and accounts, and reopening the register gives the same snapshot. This comparison bypasses physical idle admission. It does not measure installed energy use.
+On Apple silicon, after building the companion, run the [post replay](../Tests/Stage12/JournalChecks.swift) from the repository root. Over 64 watched days it uses direct rankings on eligible even days and ordinary rules otherwise. It checks [links and attribution](../Tests/Stage12/JournalLinks.swift), in-flight mail, payments, expiry and reopening the register. This comparison bypasses physical idle admission. It does not measure installed energy use.
 
 ```sh
-d=Build/Stage11/Journal
+d=Build/Stage12/Journal
 mkdir -p "$d"
 xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 \
     -whole-module-optimization -parse-as-library -Onone \
     Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
     Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Playback/TeaWorker.swift Mac/Transport/VillageStore.swift \
-    Mac/App/Journal*.swift Mac/Tests/Stage11/Journal*.swift -o "$d/Check"
-"$d/Check" "$PWD/Build/Stillwick.app" "$PWD/$d"
+    Mac/App/Journal*.swift Mac/Tests/Stage12/Journal*.swift -o "$d/Check"
+"$d/Check" "$PWD/Build/Stillwick.app" "$PWD/$d/Proof"
 ```
 
-Review the PNGs in `Build/Stage11/Journal`. The [offscreen renderer](../Tests/Stage11/JournalPreview.swift) uses an unordered window and never opens the installed companion. See [the earlier verification record](../Tests/Seasons.md) for the temporary register, concurrent save and offscreen window checks.
+Review the PNGs in `Build/Stage12/Journal/Proof`. The [offscreen renderer](../Tests/Stage12/JournalPreview.swift) uses an unordered window and never opens the installed companion. Omit both arguments to run the checks alone.
+
+Replace `Stage12` with `Stage11` in both paths to check the [earlier replay](../Tests/Stage11/JournalChecks.swift). It checks that pending meetings are absent, cause links stay ordered, people keep the correct homes and accounts, and reopening the register gives the same snapshot. See [the earlier verification record](../Tests/Seasons.md) for the temporary register, concurrent save and offscreen window checks.

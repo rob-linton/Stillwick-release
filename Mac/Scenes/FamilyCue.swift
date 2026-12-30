@@ -7,6 +7,7 @@ struct FamilyCue: Equatable {
     let clip: String
     let returning: Bool
     var nod = false
+    var exposures = 24
 
     func frame(_ track: FamilyTrack, at tick: Int) -> NeighbourCue.Frame {
         let offset = min(end-start, max(0, tick-start))
@@ -25,7 +26,7 @@ struct FamilyCue: Equatable {
         case "mourn", "teach", "sit", "rise", "listen": count = 36
         case "sip": count = 48
         case "stand": count = 1
-        default: count = 24
+        default: count = exposures
         }
         return .init(foot: track.stop, index: min(count-1, count * offset / (end-start)))
     }
@@ -33,6 +34,7 @@ struct FamilyCue: Equatable {
 
 extension FamilyMarch {
     func cue(_ track: FamilyTrack, at tick: Int) -> FamilyCue {
+        if let post = scene.post { return postCue(post, track, at: tick) }
         if let kind = scene.story { return storyCue(kind, track, at: tick) }
         let index = track.index, lead = index.isMultiple(of: 2), principal = index < 2
         let entry = 630 - travel, exit = 1170 + travel

@@ -10,6 +10,8 @@ The pilot has a job. Collect a sack from the workshop hoist, take letters to the
 
 By the afternoon the cart is back at work. A bread basket appears on a neighbour's step. The smith leaves the door open to sit and rest. That evening a lamp comes on upstairs before the shutters close below. The audience learns who lives there by watching.
 
+In the [Stage 12 implementation](../Mac/Village/MorningPost.md), watch which letter becomes a parcel and which leads directly to a visit. The boat can take the return trip on a later date. The design scene above remains a reference for the wider village. The [journal](../Mac/App/Journal.md) provides a way to check what the viewer inferred.
+
 ## A little everyday magic
 
 Tie extraordinary sights to ordinary needs. The waterwheel powers the lift. A gardener uses the rooftop greenhouse. The flying post has a route and a last stop. Only residents who can see the boat and have a moment to spare glance up.

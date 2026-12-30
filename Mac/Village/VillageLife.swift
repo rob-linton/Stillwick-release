@@ -62,10 +62,19 @@ struct VillageLife: Codable, Equatable {
         }
     }
 
-    func valid(_ town: Neighbourhood, at date: VillageDate) -> Bool {
+    mutating func followThrough(_ goal: Ambition) {
+        switch goal.kind {
+        case .learn: lineage.lesson(goal.owner, from: goal.partner)
+        case .teach: lineage.meet(goal.owner, goal.partner, helped: goal.partner)
+        case .care: lineage.meet(goal.owner, goal.partner, helped: goal.partner)
+        default: lineage.meet(goal.owner, goal.partner, helped: goal.owner)
+        }
+    }
+
+    func valid(_ town: Neighbourhood, at date: VillageDate, priorShift: Bool = false) -> Bool {
         guard (1...date.day).contains(starting), lineage.valid,
               (date.day - starting...(date.day - starting) * 90).contains(lineage.day),
-              town.closed == closures, town.leave == leave(at: date.hour),
+              town.closed == closures, town.leave == (priorShift && date.hour == 18 ? nil : leave(at: date.hour, continuing: true)),
               recent.count == min(lineage.lastEvent, 32),
               shown.count <= 16, Set(shown).count == shown.count,
               shown.allSatisfy({ id in lineage.events.contains { $0.id == id } }) else { return false }

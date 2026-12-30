@@ -1,4 +1,8 @@
-# Stage 11 · A village of stories
+# Stage 12 · The Morning Post
+
+Follow [morning plans and deliveries](MorningPost.md) across watched days. [The postal service](../Scenes/Postal.md) uses the existing village clock and reports its journey to the [journal](../App/Journal.md). Format 7 starts with empty mail and retains old balances and bookings. See the [upgrade and replay checks](../Tests/MorningPost.md).
+
+## Stage 11 · A village of stories
 
 Follow a [gift through three streets](Stories.md). [Household credits and provisions](Households.md) follow real families through changes of home and trade. Check the [journal](../App/Journal.md) against the [saved meetings](../Tests/Stories.md). Format 6 adds these records at the upgrade tick and keeps the existing market and family register.
 

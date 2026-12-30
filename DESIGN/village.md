@@ -16,6 +16,8 @@ Give the other neighbours equally legible moments. Watch the baker draw a hot lo
 
 Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. Keep the [market rules](../Mac/Village/README.md#the-market-day) deterministic.
 
+**Stage 12 plans.** Give a person a reason to keep trying on a later date. A [plan](../Mac/Village/MorningPost.md) should survive a busy counter, an empty purse and a pause in playback. Give the letter a sender and recipient, let a sale wait for a meal and let an unfinished plan lapse if a participant leaves. Keep the facts behind fulfilment, delay and abandonment available in the journal.
+
 **Stage 11 households.** Give each person a place at a table. Watch the fisher’s family earn money from a catch. An adult can help a parent who lives elsewhere. A carer slows down for a child, a grieving neighbour receives a visitor and a remembered kindness can reach another door. Let the [journal](../Mac/App/Journal.md) show who helped whom and which decisions used the local model. Keep appointments with real people, food and time behind the [stories](../Mac/Village/Stories.md).
 
 **Stage 10 trade.** Let work depend on real supplies. When the cart fails, leave the load aboard. Wait for the smith to make a replacement and the carpenter to fit it. Let a later customer feel the delay. Reserve the grain before feeding the village and protect the baker’s remaining stock when a neighbour needs help. The [market ledger](../Mac/App/Journal.md) can show who waited and which order went through. Give the viewer no orders to place.

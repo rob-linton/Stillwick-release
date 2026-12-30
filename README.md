@@ -12,6 +12,10 @@ The village runs on Apple silicon Macs. A day takes twelve minutes of active vie
 
 For a quick look, open the [Skygarden player](Motion/index.html) in a local checkout. The film shows the street and its soundscape. The [Mac app](MAC.md#first-build) adds the residents and keeps their memories. That’s where the tea keeper makes the choice.
 
+## Can a plan last until tomorrow?
+
+In [The Morning Post](Mac/Village/MorningPost.md) a fisher can ask a carpenter for new tackle. Follow the bag up from the pier, then watch for a crate flying back. The family still has to afford it when they meet. Open **Village Journal… → Stories** to follow the plan. **Ambitions** shows what happened to it and **Post Office** connects the two journeys. The [review](Motion/post/README.md) shows the small exchanges up close.
+
 ## Can kindness spread through a village?
 
 Follow the red parcel that Jules takes to Flora. On another street, Flora brings Jules a portion from home. Later Jules visits Theo. In [Stage 11](Mac/Village/Stories.md), a meeting can change two households’ pantries and leave a memory that shapes another visit. Open **Village Journal… → Chronicle → Favours** to follow the gifts. **Families** shows who shares a home and **Field Notes** identifies the source of a choice. The [three-visit review](Motion/stories/README.md) takes about 21 seconds.
@@ -96,6 +100,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 [![The Last Delivery. The market winds down as the tea shop and workshop light up beside the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
 
 ## Where the project stands
+
+**Stage 12** adds [eight kinds of plans](Mac/Village/MorningPost.md), a [mail and cargo service](Mac/Scenes/Postal.md) and [fourteen street activities](Motion/post/README.md). A local model can compare available plans. The [checks](Mac/Tests/MorningPost.md) distinguish simulated, offscreen and installed behaviour.
 
 **Stage 11** connects [households](Mac/Village/Households.md) to the family calendar, adds [social encounters and seasonal gatherings](Motion/stories/README.md) and lets you [follow a favour](Mac/App/Journal.md) in the companion. The [checks](Mac/Tests/Stories.md) include a transfer interrupted between two displays.
 

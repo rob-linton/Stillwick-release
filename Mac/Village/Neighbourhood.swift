@@ -13,6 +13,8 @@ struct Neighbourhood: Codable, Equatable {
         friends.vacate(Set(roles.compactMap { Neighbour(rawValue: $0.rawValue) }))
         history?.vacate(Set(roles.compactMap { LifeTrade.allCases.firstIndex(of: $0).flatMap(Person.init(rawValue:)) }))
     }
+    mutating func replaceTackle() { market.fitRod() }
+
     private(set) var market = Market()
     // Stage 09 may already have taken the buyer's coins. Give that order
     // its original terms, then open the new books at the next full hour.

@@ -71,6 +71,10 @@ Listen for the distance between calls. Leave room for the viewer's own surroundi
 
 The preview offers two fixed 45-second mixes. For native playback, test separate continuous beds and a small set of individual bird calls. [Soundscape](https://github.com/ddanilov/soundscape) offers a precedent for crossfading continuous sound and spacing intermittent events. Start with 18–55 seconds between bird groups, avoid the last three variants and cancel pending sounds when their context expires. Never stack extra birds on the existing Morning mix.
 
+## Stage 12 implementation
+
+Watch the [fourteen actions](../Motion/post/README.md) and follow one [postal flight](../Mac/Scenes/Postal.md) through a screen cut. Check that the crate waits on its pier until the hook arrives, swings clear and remains at its destination. Compare [event sounds](../Motion/foley/README.md) with the hands and machinery before and after a pause. Keep ambient playback and the separate street films unchanged.
+
 ## Stage 11 implementation
 
 Trace a gift on three streets using the [encounter review](../Motion/stories/README.md). Follow the hand when the two walkers take different numbers of steps. Verify both people are holding the same object at the transfer. Check silhouettes against active duties, doorways against the timbers, the passenger skiff against the family register and all layers against the saved tick. Leave the existing one-source ambience intact.

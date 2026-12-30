@@ -3,7 +3,7 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 6
+    static let currentSchema = 7
     static let firstFamilySchema = 4
     let schema: Int
     // A saved pre-upgrade booking can finish before the first trade hour.
@@ -19,6 +19,7 @@ struct VillageState: Codable, Equatable {
     private(set) var neighbourhood: Neighbourhood
     private(set) var life: VillageLife
     private(set) var homes: HouseholdEconomy
+    private(set) var post = PostOffice()
     private(set) var stories: VillageStories
     var date: VillageDate { VillageDate(ticks: elapsed) }
     var schedule: Schedule { Schedule(job) }
@@ -52,7 +53,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, 5, Self.currentSchema:
+        case 2, 3, 4, 5, 6, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -75,6 +76,12 @@ struct VillageState: Codable, Equatable {
             // Start ageing here. Never invent years, deaths or meetings for an old village.
             life = VillageLife(seed: seed, starting: VillageDate(ticks: elapsed).day)
         }
+        if version >= 7 { post = try values.decode(PostOffice.self, forKey: .post) }
+        else if (0...1_000_000_000_000).contains(elapsed), VillageDate(ticks: elapsed).hour == 18,
+                neighbourhood.leave == nil, life.leave(at: 18, continuing: true) != nil {
+            // Permit an older 18:00 roster to finish on its own terms.
+            post.priorShift = elapsed / NeighbourShift.duration
+        }
         if version >= 6 {
             homes = try values.decode(HouseholdEconomy.self, forKey: .homes)
             stories = try values.decode(VillageStories.self, forKey: .stories)
@@ -95,10 +102,10 @@ struct VillageState: Codable, Equatable {
               (0...1_000_000_000_000).contains(elapsed), elapsed >= phase,
               phase >= 0, WorkshopHours.valid(job.overnight, from: elapsed - phase),
               neighbourhood.revision == elapsed / NeighbourShift.midpoint,
-              life.valid(neighbourhood, at: date),
+              life.valid(neighbourhood, at: date, priorShift: post.priorShift == hour),
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
               homes.valid(lineage: lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals),
-              stories.valid(in: self), neighbourhood.trade?.valid(in: self) != false else { return false }
+              stories.valid(in: self), post.valid(self), neighbourhood.trade?.valid(in: self) != false else { return false }
         let plan = schedule
         return (0..<plan.end).contains(phase)
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
@@ -106,6 +113,7 @@ struct VillageState: Codable, Equatable {
             && goods.forge == (round + (phase >= plan.take ? 1 : 0)) * 4
     }
 
+    mutating func record(_ choice: GoalChoice) { post.pending = choice }
     mutating func record(_ choice: StoryChoice) { stories.pending = choice }
     mutating func record(_ choice: Invitation) { neighbourhood.accept(choice) }
     mutating func record(_ choice: HelpChoice) { neighbourhood.accept(choice) }
@@ -136,9 +144,11 @@ struct VillageState: Codable, Equatable {
             if revision.isMultiple(of: 2) {
                 life.plan(neighbourhood, at: date)
                 stories.open(at: time, life: &life, town: neighbourhood, homes: homes)
+                post.open(time, life: &life, town: neighbourhood, homes: homes, stories: stories)
                 neighbourhood.planTrade(life)
             } else {
                 stories.complete(at: time, homes: &homes)
+                post.settle(time, life: &life, homes: &homes, street: &neighbourhood)
                 life.meet(neighbourhood.bookings, smithPresent: smithPresent, story: stories.current?.kind)
             }
         }

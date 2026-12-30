@@ -34,3 +34,6 @@ Masters/** filter=lfs diff=lfs merge=lfs -text
 /Motion/seasons/plates/*.png -filter -diff -merge -text
 /Motion/seasons/Night*.wav -filter -diff -merge -text
 /Backgrounds/Market/Street/*.png filter=lfs diff=lfs merge=lfs -text
+
+# Baked event sounds for the screen saver and companion.
+/Motion/foley/PostOffice.wav -filter -diff -merge -text

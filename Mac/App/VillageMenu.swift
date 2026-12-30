@@ -64,8 +64,8 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(sound, "Desktop Sounds", #selector(toggleSound))
         menu.addItem(calendar.item)
         add(NSMenuItem(), "Village Journal…", #selector(showJournal))
-        add(invitations, "On-Device AI for Visits and Mutual Aid", #selector(toggleInvitations))
-        invitations.toolTip = "Use memories to guide lunchtime help, tea invitations and evening visits when the Mac is idle. Turn off to use village rules."
+        add(invitations, "On-Device AI for Plans, Visits and Mutual Aid", #selector(toggleInvitations))
+        invitations.toolTip = "Use memories to guide plans, gifts, tea invitations and visits when the Mac is idle. Turn off to use village rules."
         menu.addItem(.separator())
         add(NSMenuItem(), "Install Screen Saver…", #selector(openSaver))
         menu.addItem(.separator())
