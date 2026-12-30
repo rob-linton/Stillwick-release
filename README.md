@@ -84,7 +84,7 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 | Planned experience | How it works |
 | --- | --- |
 | System screensaver | A macOS-hosted view presents the village. It disappears immediately on dismissal. |
-| Optional desktop | A click-through window behind desktop icons lets people finish small gestures, then holds a still. |
+| Optional desktop | Click through to Finder. Choose idle playback or **Animate While I Work** for immediate motion on visible desktops. Both modes hold a still on battery. |
 | Watch | A normal window lets you deliberately spend time in the square. |
 | One village | One local clock, one save and one sound mix across displays. Time pauses when nobody can see it. |
 | Local AI | Ordinary routines use schedules and needs. A small on-device model can choose between plausible actions using shared history. |

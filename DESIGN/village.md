@@ -40,7 +40,7 @@ Day and night change who is outside. Over many visits, let neighbours meet and f
 
 ## Let the Mac interrupt a moment
 
-While the Mac is idle, even a quiet market has birds and working machinery. When someone starts using the Mac, the visible desktop should settle. A porter plants both feet and rests the basket on a wall. An older customer takes a nap. The sound recedes and the picture holds. A dismissed screensaver yields immediately.
+While the Mac is idle, even a quiet market has birds and working machinery. By default the visible desktop settles when someone starts using the Mac. A porter plants both feet and rests the basket on a wall. An older customer takes a nap. The sound recedes and the picture holds. With **Animate While I Work** on, let the porter continue the delivery on an exposed street. A dismissed screensaver yields immediately.
 
 **Working decisions for the simulation.** Use local AI where memory can affect a choice, such as which neighbour the baker visits. Let ordinary rules handle routes, stock and promises even when the model is unavailable. Save the basket, destination and owner together. Pause village time at rest so a week away cannot skip a wedding or funeral.
 

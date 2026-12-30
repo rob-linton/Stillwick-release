@@ -9,6 +9,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let menu = NSMenu()
     private let state = NSMenuItem()
     private let background = NSMenuItem()
+    private let continuous = NSMenuItem()
     private let sound = NSMenuItem()
     private let calendar = VillageCalendarMenu()
     private let invitations = NSMenuItem()
@@ -26,6 +27,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         configureMenu()
         item.menu = menu
         desktop.soundEnabled = settings.bool(forKey: "sound")
+        desktop.animateWhileWorking = settings.bool(forKey: "animateWhileWorking")
         desktop.enabled = settings.bool(forKey: "desktop")
         if !desktop.enabled { showMenu() }
     }
@@ -55,6 +57,8 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(state)
         menu.addItem(.separator())
         add(background, "Show Desktop Background", #selector(toggleDesktop))
+        add(continuous, "Animate While I Work", #selector(toggleContinuous))
+        continuous.toolTip = "Play on visible desktops while plugged in. Turn off to wait for 60 idle seconds in Finder."
         add(trial, "Try Motion for 30 Seconds", #selector(preview))
         add(sound, "Desktop Sounds", #selector(toggleSound))
         menu.addItem(calendar.item)
@@ -79,6 +83,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         calendar.refresh()
         state.title = restriction ?? desktop.summary
         background.state = desktop.enabled ? .on : .off
+        continuous.state = desktop.animateWhileWorking ? .on : .off
         sound.state = desktop.soundEnabled ? .on : .off
         invitations.state = VillageSession.shared.runtime.localInvitations ? .on : .off
         trial.isEnabled = restriction == nil
@@ -93,6 +98,12 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleDesktop() {
         desktop.enabled.toggle()
         settings.set(desktop.enabled, forKey: "desktop")
+    }
+
+    @objc private func toggleContinuous() {
+        desktop.animateWhileWorking.toggle()
+        settings.set(desktop.animateWhileWorking, forKey: "animateWhileWorking")
+        if desktop.animateWhileWorking && !desktop.enabled { toggleDesktop() }
     }
 
     @objc private func preview() {

@@ -10,6 +10,8 @@ The red post boat descends between the orrery and the floating garden, flies abo
 
 The western windmill turns above the postal station. Across the market a smaller mill stands beside the old cherry shrine. Follow the water falling from the stone terraces to the point where it breaks into mist. The high eastern garden has two open arches and an observation beacon. A few smaller orchards drift in the distance.
 
+On [West](West.mp4), look to the right of the mill around 15 seconds. The teal postal airship passes behind the sails and climbs past the balloon tied to the tower. On [East](East.mp4), watch the red ship through the garden arches at 12 seconds. It clears the bathhouse dome, then comes back from the right on a higher route over the orchard. The flights are part of the scenery. They leave the village's mail records and the market soundtrack alone.
+
 The tram rounds the bend below the treehouse and passes behind the pillars on the far track. Above the baths the gold carriage makes one round trip every 90 seconds. It sets out uphill at 2.5 seconds and returns at 43.5 seconds, leaving 41 and 49 seconds between departures. In the west the green car waits under the station clock for three seconds on one visit and 5.4 seconds on the next.
 
 The [bakery apprentice](residents/README.md) is a separate animated layer in the native Mac builds. The browser player and the three street movies show the scenery on its own.
@@ -45,6 +47,8 @@ The renderer runs only at export. Video decoding and display still use energy. M
 | [Bakery](effects/village/bakery.cjs) and [pennants](effects/village/bunting.cjs) | Hanging sign, moving shadow and three spans of cloth |
 | [Post boat](effects/post/boat.cjs), [enamel](effects/post/enamel.cjs) and [drive](effects/post/drive.cjs) | Hull, fittings, wings and propeller |
 | [Flight](effects/post/flight.cjs) and [wind](effects/post/wind.cjs) | Flight path, tea house roof, pennant and vapour |
+| [Postal routes](effects/post/dispatch.cjs) and [path](effects/post/path.cjs) | Outer street schedules and the smooth interpolation shared with the market skiff |
+| [Airship](effects/post/airship.cjs), [envelope](effects/post/envelope.cjs) and [east canopy](build/street/east-canopy.cjs) | Rigging, swinging gondola, silk, ginkgo insignia and the leaves in front of the eastern approach |
 | [Sky](effects/aerial/sky.cjs), [islands](effects/aerial/gardens.cjs) and [shrine](effects/aerial/shrine.cjs) | Island positions, scale and drift in each painting. Cache the stationary part of each garden during export |
 | [Terraces](effects/aerial/terrace.cjs), [falls](effects/aerial/falls.cjs) and [mill](effects/aerial/mill.cjs) | Cistern, exposed bedrock, crystal light, streams, sails and pump |
 | [Arcade](effects/aerial/arcade.cjs), [tree](effects/aerial/tree.cjs), [vines](effects/aerial/arcade-garden.cjs) and [high walk](effects/aerial/walkway.cjs) | Eastern ruins, canopy, hanging gardens and swinging glass pendants |

@@ -1,4 +1,5 @@
 'use strict';
+const sample=require('./path.cjs');
 const boat=require('./boat.cjs');
 const {wings,propeller}=require('./drive.cjs');
 const {banner,vapour}=require('./wind.cjs');
@@ -11,21 +12,10 @@ const route=[
   [6,815,192,.44,.25],[8,848,231,.43,.109],[11,928,263,.49,-.02],
   [12.7,978,261,.47,-.055],[15,1035,222,.43,-.17],[17,1084,215,.39,-.03],[20,1194,222,.32,-.04]
 ];
-function sample(t){
-  const i=route.findIndex(p=>p[0]>t)-1;
-  const a=route[Math.max(0,i-1)], b=route[i], d=route[i+1], e=route[Math.min(i+2,route.length-1)];
-  const span=d[0]-b[0],u=(t-b[0])/span;
-  return b.slice(1).map((v,index)=>{
-    const k=index+1;
-    const m=(d[k]-a[k])*span/(d[0]-a[0]),n=(e[k]-b[k])*span/(e[0]-b[0]);
-    return v+(d[k]-v)*u*u*(3-2*u)+u*(1-u)*(m*(1-u)-n*u);
-  });
-}
-
 module.exports=function flight(c,time){
   const t=((time+8)%45+45)%45-8;
   if(t>=20)return;
-  const [x,y,size,pitch]=sample(t);
+  const [x,y,size,pitch]=sample(route,t);
   c.save();
   // The tea house roof and its swept finial pass in front on departure.
   if(t>12){

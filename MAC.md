@@ -18,8 +18,8 @@ The local build packs full-resolution drawings for each visible movement and ver
 
 ## See the animation
 
-1. Connect power. Expose the desktop on the primary display. Click the leaf in the menu bar and choose **Try Motion for 30 Seconds**. This enables the background and temporarily skips the normal idle delay. The desktop is silent unless you select **Desktop Sounds**.
-2. To see automatic motion, leave Finder frontmost and the desktop visible for 60 seconds without input. Returning to work pauses playback. **Show Desktop Background** toggles the whole overlay. Quitting restores the normal desktop immediately.
+1. Connect power and open the leaf menu. Choose **Animate While I Work** to enable the background and play immediately on every visible desktop. Typing and changing apps leave the village running. **Show Desktop Background** hides or restores it and remembers your motion preference. Sound is separate under **Desktop Sounds**.
+2. With **Animate While I Work** off, the default desktop waits for 60 seconds without input with Finder in front. Returning to work pauses playback. **Try Motion for 30 Seconds** enables the background and skips that wait for one preview. Quitting restores the normal desktop immediately.
 3. Choose **Install Screen Saver…** or double-click **Build/Stillwick.saver**. Follow the macOS installation prompt and select Stillwick in **System Settings → Screen Saver**. To hear the full saver, choose **Options… → Play screen saver sounds → OK**. The small settings thumbnail stays still and silent. The macOS inactivity delay is separate from the desktop app's timer.
 
 The village clock advances one hour in 30 seconds of living time. The full twelve-minute day starts at 06:00. Look for a flour delivery after 15 seconds and the letter at 45 seconds. The lights come on street by street towards the end of the afternoon. For an edited review without opening either host, run `bash Mac/review-neighbourhood.sh` after building. FFmpeg is needed only for the review.
@@ -60,7 +60,7 @@ Both hosts use the display arrangement in macOS. Mirrored screens share one view
 | Two | The primary display keeps the market. A neighbour on the left shows the [post office and tram](Motion/West.mp4). A neighbour on the right shows the [canal baths](Motion/East.mp4). |
 | Three | Post office, market and baths in order of horizontal centre. Ties go from top to bottom. |
 
-Destinations follow the windows that can play. A fully covered desktop panel releases its movie and actors. Uncovering it while working reveals the painting until motion resumes. Visible windows that settle together keep their poses from one shared instant. Both walkers use the visible extension. With two extensions they trade sides on successive rounds. A crossing already under way can finish off camera. If you make the ultrawide the primary display, the animated market keeps its pavement in view and crops more sky.
+Destinations follow the windows that can play. A fully covered desktop panel releases its movie and actors. With **Animate While I Work** on, revealing it restores full motion as soon as power and session checks allow. The shared calendar advances while any street plays. Visible windows that settle together keep their poses from one shared instant. Both walkers use the visible extension. With two extensions they trade sides on successive rounds. A crossing already under way can finish off camera. If you make the ultrawide the primary display, the animated market keeps its pavement in view and crops more sky.
 
 Only the market has an audio track. Both hosts keep a still image on battery, in Low Power Mode, under serious heat or with Reduce Motion enabled. The desktop waits for 60 healthy seconds after a memory or thermal warning, or 30 after another power or motion restriction clears. A preview refused during recovery is discarded. Additional decoders cost energy. The fanless Air baseline still needs measurement.
 

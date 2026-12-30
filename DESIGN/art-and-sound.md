@@ -19,6 +19,8 @@ Rob’s touchstones are the warmth of Studio Ghibli and the improbable machinery
 
 ## Compose from the street out
 
+Give each street its own postal flight. The market skiff keeps its hinged wings. A teal airship passes behind the western mill while the balloon at the post tower stays moored. Over the baths, a red airship glides behind the garden arches and returns higher above the orchard. Keep the ginkgo crest, working propeller and lantern legible in the laptop crop. Leave stretches of open sky between visits.
+
 Draw the route before adding buildings. Follow the paving from a foreground stall across the bridge, up steps and into narrow lanes. Reduce contrast, detail and scale in the distance. Fill the frame while leaving clear paths for workers and processions. A tree can shade a seat or support a shop. Keep the town visible through the branches.
 
 **Painting and depth.** Paint each background at twice the intended movie size in both dimensions. Keep important buildings, machinery and foreground objects independently editable. Let an entire roof or stairway cross underlying section joins. Draw a separate, sharp silhouette wherever a resident can pass behind an object. Keep the traveller visible through gaps between posts. [Assemble and reduce the painting](../Backgrounds/Market/Masters.md) once before drawing the moving layers. Review all streets at actual display size. Keep window frames and roof trim crisp, distant hills soft and edges free of visible seams.

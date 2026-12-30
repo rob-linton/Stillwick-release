@@ -15,18 +15,25 @@ const routes={
   East:[
     [643,161,.34,'orchard',.71,3,5,89],
     [1094,84,.32,'granary',.8,3,6,120],
+    'airship',
     [881,145,1.12,'stoneGarden',1,2,2,99]
   ],
   West:[
     [1452,125,.44,'stoneGarden',.79,3,7,103],
     [998,195,.31,'orchard',.72,1.9,5,83],
+    'airship',
     [1149,143,1.17,'granary',1,2,3,99]
   ]
 };
 
-module.exports=function sky(c,t,panel='Skygarden'){
+module.exports=function sky(c,t,panel='Skygarden',airship){
   const q=TAU*(t%45)/45;
-  for(const [x,y,s,kind,opacity,rise,drift,length] of routes[panel]){
+  for(const layer of routes[panel]){
+    if(layer==='airship'){
+      airship?.(c,t,panel);
+      continue;
+    }
+    const [x,y,s,kind,opacity,rise,drift,length]=layer;
     c.save();
     c.translate(x+drift*Math.sin(q+x),y+rise*Math.cos(3*q+y));
     c.scale(s,s);

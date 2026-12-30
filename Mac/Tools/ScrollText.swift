@@ -6,7 +6,7 @@ enum ScrollText {
     static let lines = [
         "Families grow and trades pass from one",
         "generation to the next. Local AI helps",
-        "us study how memory shapes visits."
+        "us study how memory shapes behaviour."
     ]
     static let imprint = "A LIVE SIMULATION   ✦   100% ON THIS MAC"
 }

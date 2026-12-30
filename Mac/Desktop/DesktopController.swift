@@ -18,6 +18,13 @@ final class DesktopController: NSObject {
             if playing && oldValue != soundEnabled { evaluate() }
         }
     }
+    var animateWhileWorking = false {
+        didSet {
+            guard oldValue != animateWhileWorking else { return }
+            trial = .init()
+            if enabled { evaluate() }
+        }
+    }
     private(set) var summary = "Desktop off"
 
     private let events = DesktopEvents()
@@ -25,7 +32,7 @@ final class DesktopController: NSObject {
     private var windows: [DesktopWindow] = []
     private var timer: Timer?
     private var playing: Bool { windows.contains { $0.isPlaying } }
-    private var previewUntil: TimeInterval = 0
+    private var trial = DesktopPolicy.Preview()
     private var idleSince = ProcessInfo.processInfo.systemUptime
     private var recovery = DesktopPolicy.Recovery()
 
@@ -35,7 +42,7 @@ final class DesktopController: NSObject {
             guard let self, self.enabled else { return }
             if resetIdle {
                 self.idleSince = ProcessInfo.processInfo.systemUptime
-                self.previewUntil = 0
+                self.trial = .init()
             }
             if rebuild {
                 self.removeWindows()
@@ -47,9 +54,10 @@ final class DesktopController: NSObject {
     }
 
     func preview() {
+        let opening = !enabled
         enabled = true
         guard !windows.isEmpty else { return }
-        previewUntil = ProcessInfo.processInfo.systemUptime + DesktopPolicy.previewLength
+        trial.request(at: ProcessInfo.processInfo.systemUptime, opening: opening)
         evaluate(retry: true)
     }
 
@@ -75,7 +83,7 @@ final class DesktopController: NSObject {
     private func removeWindows() {
         timer?.invalidate()
         timer = nil
-        previewUntil = 0
+        trial = .init()
         VillageSession.shared.settle(removing: windows.map(\.scene))
         for window in windows { window.close() }
         windows.removeAll()
@@ -88,19 +96,21 @@ final class DesktopController: NSObject {
 
         let now = ProcessInfo.processInfo.systemUptime
         let visible = windows.filter { $0.isVisible && $0.occlusionState.contains(.visible) }
-        let finder = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
-        let preview = now < previewUntil
+        let finder = !animateWhileWorking && NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
         let available = events.awake && !VillageSession.shared.runtime.reserved
         // An existing event can report pressure even while Finder is in
-        // the background. Covered and working desktops still get no timer.
+        // the background. Fully covered desktops still get no timer.
         let limit = available ? PowerPolicy.limit : nil
         let remaining = available ? recovery.observe(limit, at: now) : 0
-        let automatic = available && !visible.isEmpty && finder && (!preview || remaining > 0)
+        let preview = trial.active(at: now, allowed: available && limit == nil && remaining <= 0,
+                                   visible: !visible.isEmpty)
+        let automatic = available && !visible.isEmpty && finder && !preview
         let age = automatic ? InputAge.seconds : 0
         let decision = DesktopPolicy.decide(
             awake: available, visible: !visible.isEmpty, finderActive: finder, preview: preview,
             limit: limit, observesPower: events.observesPower,
-            idleSeconds: min(age, now - idleSince), recoveryRemaining: remaining
+            idleSeconds: min(age, now - idleSince), recoveryRemaining: remaining,
+            animateWhileWorking: animateWhileWorking
         )
 
         switch decision {
@@ -108,19 +118,17 @@ final class DesktopController: NSObject {
         case .covered: summary = "Resting · desktop covered"
         case .working: summary = "Resting · switch to Finder"
         case .powerLimited: summary = "Resting · power or motion settings"
-        case .waiting: summary = "Resting · waiting for idle"
+        case .waiting: summary = remaining > 0 ? "Resting · recovering" : "Resting · waiting for idle"
         case .playing: summary = "Village awake"
         case .previewing: summary = "Previewing for 30 seconds"
         }
 
-        // A refused trial must never start later when a restriction clears.
-        if decision != .previewing { previewUntil = 0 }
         let participating = VillageSession.shared.runtime.reserved ? [] : visible
         DesktopWindow.apply(windows, visible: participating, active: decision.runsMovie,
                             sound: soundEnabled, retry: retry)
         // No more 500 ms checks when the last decoder has fallen back.
         if decision.runsMovie && !playing {
-            previewUntil = 0
+            trial = .init()
             summary = "Resting · media unavailable"
             return
         }
