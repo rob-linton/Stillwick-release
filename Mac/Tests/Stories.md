@@ -70,3 +70,7 @@ bash Mac/test-live.sh --cycles
 ```
 
 The live tests use an AppKit host. Keep these separate from trying the installed pair. The companion and saver need matching scene versions, and a Stage 10 installation needs its own pre-upgrade backup to reopen the older village.
+
+## Installed pair on 30 December 2026
+
+The installed Stage 11 companion opened a copy of the existing village in place at the saved date in Generations. The 21 residents and 16 milestones carried over. The system saver presented Skygarden at 1728 × 1117 and East at 3440 × 1440. The first run ended after four seconds. On the second, the companion acknowledged the saver’s numbered requests and Core Audio assigned the built-in speakers to the saver. After a drop in one early interval, later samples showed 144 and 150 displayed frames with zero drops. A key press dismissed the saver and the desktop resumed. The first recorded afternoon encounter was a walk by Lina and Theo at the market after the handover. This is one installation and one display arrangement. Long power and other hardware trials remain open.
