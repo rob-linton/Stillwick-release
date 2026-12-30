@@ -8,6 +8,8 @@
 
 **Stillwick is an AI research project about real-time village life.** The tea keeper has one spare stool and five neighbours are free. Can you tell, just by watching who comes to tea, which encounters the tea keeper remembers?
 
+Stillwick’s [visual design and themes](DESIGN/art-and-sound.md#visual-references) draw on the warmth of Studio Ghibli’s films and the improbable machinery of *Howl’s Moving Castle*. In the market, a post boat with hinged wings banks over the rooftops to carry a fisher’s request for new tackle.
+
 A village day takes twelve minutes of active viewing. Follow a sack of flour to the bakery, watch the apprentice carry rolls to the forge and return to see who sits together. There are no quests, scores or chores.
 
 The [research question](DESIGN/village.md) is whether viewers can recognise a resident’s experiences in the choices a small on-device model makes for them. The engineering goal is to make those choices persist across days and displays while giving the Mac priority when its owner returns to work.
