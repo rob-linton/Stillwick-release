@@ -9,6 +9,8 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/$media" "Build/$name/Contents/Resources/$media"
     done
     for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
+        Motion/seasons/plates/Season-{Skygarden,West,East}-{spring,summer,autumn,winter}.png \
+        Motion/seasons/Night{Crickets,Cicadas,Water}.wav \
         Motion/families/Neck.json \
         Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png} \
         Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png} \
@@ -105,3 +107,15 @@ done
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/ReviewTarget.swift Mac/Tests/Stage08/FamilyVisual*.swift -o "$tmp/families"
 "$tmp/families" "$PWD/Build/Stillwick.app"
+
+"${swift[@]}" "${engine[@]}" Mac/Tests/Stage09/SeasonLife*.swift -o "$tmp/seasons"
+"$tmp/seasons"
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+    Mac/Playback/MarketAmbience.swift Mac/Tests/Stage09/SeasonScene*.swift -o "$tmp/weather"
+"$tmp/weather" "$PWD/Build/Stillwick.app"
+"${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
+    Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift \
+    Mac/Transport/VillageStore.swift Mac/App/Journal*.swift Mac/Tests/Stage09/Journal*.swift -o "$tmp/journal"
+"$tmp/journal"
+"${swift[@]}" -D NIGHT_TEST Mac/Playback/Night*.swift Mac/Tests/Stage09/Night*.swift -o "$tmp/night"
+"$tmp/night" "$PWD/Motion"

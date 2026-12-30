@@ -20,11 +20,11 @@ function splashFilters() {
 }
 
 // The three continuous beds run for 45 seconds after gapless decoding.
-function makeMix(target) {
+function makeMix(target, night = false) {
   const filters = [
     '[0:a]highpass=f=55,lowpass=f=12500,acompressor=threshold=0.065:ratio=2.7:attack=6:release=150:makeup=1.25[creek]',
-    '[1:a]volume=1.1[forge]',
-    '[2:a]volume=1.1[glass]',
+    night ? '[1:a]volume=0[forge]' : '[1:a]volume=1.1[forge]',
+    night ? '[2:a]volume=0.56[glass]' : '[2:a]volume=1.1[glass]',
     '[3:a]asplit=3[cut0][cut1][cut2]',
     ...splashFilters(),
     '[creek][forge][glass][fish0][fish1][fish2]amix=inputs=6:normalize=0:duration=first,volume=1.35,' +
@@ -32,14 +32,14 @@ function makeMix(target) {
   ];
   execFileSync('ffmpeg', [
     '-v','error','-n',
-    '-i',join(__dirname,'../../ASSETS/Stillwick-Morning.mp3'),
+    '-i',join(__dirname,night ? '../../ASSETS/Stillwick-Dusk.mp3' : '../../ASSETS/Stillwick-Morning.mp3'),
     '-i',join(__dirname,'workshop.mp3'),
     '-i',join(__dirname,'wind-bells.mp3'),
     '-i',join(__dirname,'splash.mp3'),
     '-filter_complex',filters.join(';'),'-map','[mix]',
-    '-ar','48000','-ac','2','-c:a','pcm_s16le',target
+    '-ar','48000','-ac','2','-c:a','pcm_s16le',...(night ? ['-bitexact'] : []),target
   ], {stdio:'inherit'});
   return target;
 }
-if (require.main === module) makeMix(process.argv[2] || 'Skygarden.wav');
+if (require.main === module) makeMix(process.argv[2] || 'Skygarden.wav', process.argv[3] === '--night');
 module.exports = { makeMix };

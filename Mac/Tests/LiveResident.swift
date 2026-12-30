@@ -45,9 +45,10 @@ extension LivePlayback {
         print("Moving hair, head, torso and independent steps verified on market")
     }
 
-    static func checkRest(_ video: AVPlayerLayer) throws {
+    static func checkRest(_ video: AVPlayerLayer, offDuty: Bool = false) throws {
         if let stage = walkStage(video) {
-            guard let figure = resident(video), figure.contents != nil,
+            guard let figure = resident(video),
+                  offDuty ? (figure.isHidden && figure.contents == nil) : figure.contents != nil,
                   stage.mask?.animationKeys()?.isEmpty ?? true,
                   stage.sublayers?.allSatisfy({ $0.animationKeys()?.isEmpty ?? true }) == true else {
                 throw Failure("Resident did not settle into a stationary pose")
