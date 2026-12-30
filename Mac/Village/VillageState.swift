@@ -12,21 +12,24 @@ struct VillageState: Codable, Equatable {
     private(set) var job: Errand
     private(set) var goods = Inventory()
     private(set) var neighbourhood: Neighbourhood
+    private(set) var life: VillageLife
     var date: VillageDate { VillageDate(ticks: elapsed) }
     var schedule: Schedule { Schedule(job) }
 
     init(seed: UInt64, streets: District, id: UUID = UUID()) {
-        schema = 3
+        schema = 4
         village = id
         self.seed = seed
         job = Errand(number: 0, previous: .market, available: streets, seed: seed)
         neighbourhood = Neighbourhood(seed: seed, streets: streets)
+        life = VillageLife(seed: seed, starting: 1)
+        life.plan(neighbourhood, at: date)
     }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let version = try values.decode(Int.self, forKey: .schema)
-        schema = 3
+        schema = 4
         village = try values.decode(UUID.self, forKey: .village)
         seed = try values.decode(UInt64.self, forKey: .seed)
         elapsed = try values.decode(Int.self, forKey: .elapsed)
@@ -38,21 +41,31 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods)
-        case 2, 3:
+        case 2, 3, 4:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
-            if version == 2 && !neighbourhood.migrateHistory() {
+            if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
                     debugDescription: "Version 2 cannot contain personal history")
             }
         default:
             throw DecodingError.dataCorruptedError(forKey: .schema, in: values, debugDescription: "Invalid village version")
         }
+        if version == schema {
+            life = try values.decode(VillageLife.self, forKey: .life)
+        } else {
+            guard !values.contains(.life) else {
+                throw DecodingError.dataCorruptedError(forKey: .life, in: values, debugDescription: "Unexpected family history")
+            }
+            // Start ageing here. Never invent years, deaths or meetings for an old village.
+            life = VillageLife(seed: seed, starting: VillageDate(ticks: elapsed).day)
+        }
     }
 
     var valid: Bool {
-        guard schema == 3, job.valid, goods.balanced, (0...100_000_000).contains(round),
+        guard schema == 4, job.valid, goods.balanced, (0...100_000_000).contains(round),
               (0...1_000_000_000_000).contains(elapsed), elapsed >= phase,
               neighbourhood.revision == elapsed / NeighbourShift.midpoint,
+              life.valid(neighbourhood, at: date),
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed) else { return false }
         let plan = schedule
         return (0..<plan.end).contains(phase)
@@ -65,7 +78,31 @@ struct VillageState: Codable, Equatable {
 
     mutating func redirect(_ streets: District) {
         job.redirect(streets, phase: phase)
-        if elapsed == 0 { neighbourhood.initialDistrict(streets) }
+        if elapsed == 0 {
+            neighbourhood.initialDistrict(streets)
+            life.plan(neighbourhood, at: date)
+        }
+    }
+
+    mutating func setPace(_ pace: VillagePace) { life.pace = pace }
+
+    private mutating func advanceTown(through tick: Int, streets: District) {
+        while neighbourhood.revision < tick / NeighbourShift.midpoint {
+            let revision = neighbourhood.revision + 1
+            let time = revision * NeighbourShift.midpoint
+            let date = VillageDate(ticks: time)
+            if revision.isMultiple(of: 2), date.hour == 0 {
+                life.midnight(in: &neighbourhood)
+            }
+            let smithPresent = onDuty(.smith) != nil
+            neighbourhood.advance(through: time, seed: seed, streets: streets,
+                                  leave: life.leave(at: date.hour), smithPresent: smithPresent)
+            if revision.isMultiple(of: 2) {
+                life.plan(neighbourhood, at: date)
+            } else {
+                life.meet(neighbourhood.bookings, smithPresent: smithPresent)
+            }
+        }
     }
 
     /// Work is proportional to decisions crossed, independent of frame rate.
@@ -81,8 +118,12 @@ struct VillageState: Codable, Equatable {
             for (time, event) in [(plan.offer, BreadEvent.offered), (plan.take, .received), (plan.refill, .packed)] {
                 if passed(time) {
                     let tick = elapsed - phase + time
-                    neighbourhood.advance(through: tick, seed: seed, streets: streets)
-                    neighbourhood.workshop(event, at: tick, inventory: &goods)
+                    advanceTown(through: tick, streets: streets)
+                    // A standing order can be left at the counter. Only two
+                    // present workers can remember a personal handover.
+                    let met = event == .received && onDuty(.apprentice) != nil && onDuty(.smith) != nil
+                    if met { life.meet(.apprentice, .smith, help: true) }
+                    neighbourhood.workshop(event, at: tick, inventory: &goods, witnessed: met)
                     events.append(Receipt(round: round, event: event, tick: tick))
                 }
             }
@@ -92,12 +133,12 @@ struct VillageState: Codable, Equatable {
             if phase == plan.end {
                 round += 1
                 phase = 0
-                neighbourhood.advance(through: elapsed, seed: seed, streets: streets)
+                advanceTown(through: elapsed, streets: streets)
                 let habits = WorkshopHabits(neighbourhood.society.memories, date: date, seed: job.seed)
                 job = Errand(number: round, previous: job.visit, available: streets, seed: job.seed, habits: habits)
             }
         }
-        neighbourhood.advance(through: elapsed, seed: seed, streets: streets)
+        advanceTown(through: elapsed, streets: streets)
         return events
     }
 }

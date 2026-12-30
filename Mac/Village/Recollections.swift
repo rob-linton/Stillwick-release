@@ -28,6 +28,10 @@ struct Recollections: Codable, Equatable {
 
     func known(to person: Person) -> [Recollection] { events.filter { $0.owner == person } }
 
+    mutating func vacate(_ former: Set<Person>) {
+        events.removeAll { former.contains($0.owner) || former.contains($0.other) }
+    }
+
     mutating func forget(on day: Int) {
         events.removeAll { day - $0.day > $0.kind.importance * 3 }
     }

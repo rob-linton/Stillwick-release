@@ -1,0 +1,100 @@
+import AppKit
+
+/// No independent playback loop. An hour pins the cast and the road,
+/// each change contributes a deadline to VillageStage's existing alarm.
+@MainActor
+final class FamilyStage {
+    private let panel: StreetPanel
+    private let images: CastArt
+    private let actors: [StreetFigure]
+    private let props = FamilyProps()
+    private var march: FamilyMarch?
+    private var active = [Int: FamilyCue]()
+    private var loose: LooseFamilyBooks?
+
+    init(panel: StreetPanel, images: CastArt) {
+        self.panel = panel
+        self.images = images
+        let size = StreetJourney.size(for: panel)
+        actors = (0..<FamilyMarch.capacity).map { StreetFigure("Stillwick.Family.\($0)", size: size) }
+    }
+
+    var layers: [CALayer] { actors.map(\.stage) + props.layers }
+
+    private func clear() {
+        actors.forEach { $0.hide() }
+        props.hide()
+        active.removeAll()
+        march = nil
+        loose = nil
+    }
+
+    func update(_ state: VillageState, occupied: Set<NeighbourSite>, moving: Bool) -> Int {
+        let tick = state.elapsed
+        guard let scene = state.familyScene.first(where: { $0.panel == panel && $0.start <= tick && tick < $0.end })
+        else {
+            if march != nil { clear() }
+            return NeighbourShift.duration - tick % NeighbourShift.duration
+        }
+        if march?.scene.start != scene.start || march?.scene.occasion != scene.occasion ||
+            march?.tracks.map(\.person.id) != scene.people.map(\.id) {
+            clear()
+            march = FamilyMarch(scene, day: state.lineage.day, avoiding: occupied)
+            if images.motion == nil && moving {
+                loose = LooseFamilyBooks(images.bundle, pages: march!.tracks.map(\.page))
+            }
+        }
+        let march = march!
+        var delay = scene.end - tick
+        var books: [Int: SpriteBook] = [:]
+        for track in march.tracks {
+            let id = track.index, actor = actors[id]
+            let cue = march.cue(track, at: tick)
+            delay = min(delay, cue.end - tick)
+            guard cue.clip != "outside" else {
+                actor.hide()
+                active[id] = nil
+                continue
+            }
+            guard let book = actor.last ?? images.motion?.costume(track.page) ?? loose?.books[track.page]
+            else { continue }
+            books[id] = book
+            if moving && active[id] == cue { continue }
+            active[id] = moving ? cue : nil
+            actor.stage.zPosition = march.lane.z - 0.001 * CGFloat(id)
+            actor.show(book, named: track.page.name, clip: cue.clip,
+                       timing: cue.start..<cue.end, at: tick, moving: moving,
+                       images: images, lane: march.lane,
+                       facing: march.lane.approach * (cue.returning ? -1 : 1),
+                       ribbon: track.person.accent, frame: { cue.frame(track, at: $0) })
+        }
+        props.show(march, at: tick, moving: moving, books: books)
+        if !moving { loose = nil }
+        return delay
+    }
+}
+
+/// Original-sheet review bundles have no MotionPages. Keep even this
+/// fallback asynchronous and bounded by the visible gathering.
+@MainActor
+private final class LooseFamilyBooks {
+    private(set) var books = [FamilyPage: SpriteBook]()
+    private var job: Task<Void, Never>?
+    init(_ bundle: Bundle, pages: [FamilyPage]) {
+        job = Task { [weak self] in
+            for page in Set(pages) {
+                guard !Task.isCancelled else { return }
+                let result = await Task.detached(priority: .utility) {
+                    let clips: Set<String>
+                    switch page {
+                    case .outfit: clips = FamilyPage.clips
+                    case let .road(role): clips = NeighbourPage.road(role).clips
+                    }
+                    return SpriteBook(page.name, in: bundle, requiring: clips)
+                }.value
+                self?.books[page] = result
+            }
+        }
+    }
+    deinit { job?.cancel() }
+}

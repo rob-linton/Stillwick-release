@@ -25,7 +25,7 @@ enum PackPoses {
         try add("Head", route.heads, Set(route.frames.map { $0.head.rest }))
         try add("Hair", route.hair, Set(route.frames.map { $0.hair.rest }))
         let neighbours = try FileManager.default.contentsOfDirectory(atPath: root.path)
-            .filter { $0.hasPrefix("Neighbour-") && $0.hasSuffix(".json") }
+            .filter { ($0.hasPrefix("Neighbour-") || $0.hasPrefix("Family-") || $0.hasPrefix("Successor-")) && $0.hasSuffix(".json") }
             .map { String($0.dropLast(5)) }.sorted()
         for actor in ["Smith", "Calico"] + neighbours {
             let json = try Data(contentsOf: root.appendingPathComponent(actor + ".json"))

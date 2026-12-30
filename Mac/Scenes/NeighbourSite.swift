@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// Foot marks in each painting's own grid. A visitor walks from the
 /// entrance to the near side of the table, leaving room for the keeper.
-struct Pavement {
+struct Pavement: Equatable {
     let x, y, height: CGFloat
     init(_ x: CGFloat, _ y: CGFloat, _ height: CGFloat) {
         self.x = x

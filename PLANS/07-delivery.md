@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 08 engineering checkpoint
+
+The [population trials](../Mac/Village/Generations/README.md) and [integrated checks](../Mac/Tests/Generations.md) cover the second generation, actual market reservations, durable family records and paired display playback. Keep observer recognition, broader production chains, installed upgrade checks and baseline power qualification open. The tested handover belongs to the bakery.
+
 ## Stage 07 engineering checkpoint
 
 The [memory prototype](../Mac/Village/Memory.md) uses a small trained CPU classifier for one evening invitation. The [evidence](../Mac/Tests/Memory.md) covers the change of guest, interruption, migration, ordinary schedules, the new social gestures and playback on this development Mac. The comparison with authored choices tests behaviour. Gate three still needs viewer judgement and the baseline hardware and energy trials.

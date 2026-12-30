@@ -34,6 +34,7 @@ final class SmithStage {
     private let panel: StreetPanel
     private let images: CastArt
     private var round: Int?
+    private let pin = FamilyPin()
 
     init(panel: StreetPanel, images: CastArt) {
         self.panel = panel
@@ -47,7 +48,8 @@ final class SmithStage {
 
     func update(_ state: VillageState, moving: Bool) -> Int {
         let plan = state.schedule, away = plan.smithAway
-        guard state.job.smith.panel == panel, away.contains(state.phase) else {
+        guard state.job.smith.panel == panel, away.contains(state.phase), let owner = state.onDuty(.smith) else {
+            pin.clear()
             stage.isHidden = true
             drawing.contents = nil
             drawing.removeAllAnimations()
@@ -81,6 +83,7 @@ final class SmithStage {
         drawing.contentsRect = rect(pose, elapsed)
         drawing.transform = CATransform3DMakeScale(pose.facing, 1, 1)
         if waiting { RestingScene.hold([drawing], images: images) }
+        defer { pin.workshop(owner, on: drawing, book: book.sheet, motion: "visit", moving: moving, smith: true) }
         guard moving && !waiting else { return remaining }
 
         let duration = Double(away.count)/60

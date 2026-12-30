@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 08 trial
+
+The companion can use the same worker and network for a second comparison of five feasible [evening calls](../Mac/Village/EveningVisits.swift). The activity depends on the host and guest, with a lesson, walk, visit or offer of help visible at 20:00. The second comparison reuses the original tea training. Its value for other social decisions is an [open research question](../Mac/Tests/Generations.md). Dates, permission to court, custody, inheritance and stock remain deterministic. One confirmation can carry both choices to the saver. The same idle and power checks apply.
+
 ## Stage 07 trial
 
 The [tea invitation](../Mac/Village/Memory.md) uses one small, purpose-trained network on the CPU. The host ranks five available guests using up to six personal memories and existing friendship scores. A fixed list permits one score per guest and a single validated label. Inputs contain no text. The [training record](../Mac/Tools/TeaTraining/README.md) and [playback checks](../Mac/Tests/Memory.md) separate synthetic preference tests from evidence about actual viewing.

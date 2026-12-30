@@ -37,6 +37,8 @@ Set the [workplace](../Motion/neighbours/README.md#at-work) on open paving befor
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
 
+**Stage 08 families.** Follow the same ribbon across outfits. Show pupils watching a demonstration, two witnesses stepping aside for the couple and the retiring baker passing a key to a familiar young adult. Give the new baker his own clothes and face even while he is working. Leave a quiet space around a memorial. The street soundtrack continues through these scenes.
+
 **Stage 07 company.** Let the elder and child share a pace by the river. Show who is listening through a pause, a head turn and an answering gesture. At tea keep the hands, seat and cup aligned as each person sits down and stands. Use [separate social drawings](../Motion/neighbours/README.md) at the same scale and cadence as the work. Let conversation stay silent.
 
 **Stage 06 light and gestures.** Share the [daylight](../Mac/Scenes/Daylight.md) across the three paintings and everyone in them. Let river mist drift in the early morning. At dusk light the windows one household at a time. Keep the reflections broken and let fireflies wander after dark. Leave the original daylight colours clear at noon.

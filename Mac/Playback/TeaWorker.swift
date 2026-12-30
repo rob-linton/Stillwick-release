@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 
-/// Run one small CPU classification in a quiet part of the evening. No
+/// Run one small batch of CPU comparisons in a quiet part of the evening. No
 /// timer, polling loop, model file, GPU work, network or per-view worker.
 @MainActor
 final class TeaWorker {
@@ -27,7 +27,7 @@ final class TeaWorker {
     private var task: Task<Void, Never>?
     private var lastAttempt: Int?
     private var submitted: TimeInterval?
-    private var result: (TeaRequest, Int, TimeInterval)?
+    private var result: (TeaRequest, Int, Int?, TimeInterval)?
     var working: Bool { task != nil }
 
     init(permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
@@ -59,10 +59,10 @@ final class TeaWorker {
             if submitted != nil || result != nil { stop() }
             return false
         }
-        if let (intent, label, start) = result {
+        if let (intent, label, visit, start) = result {
             result = nil
             guard (0...1.25).contains(now-start), permitted() else { return false }
-            return agent.accept(intent, label: label)
+            return agent.accept(intent, label: label, visit: visit)
         }
         if let start = submitted, now - start > 1 || !permitted() { stop() }
         guard date.minute < 45, lastAttempt != date.day, task == nil,
@@ -74,18 +74,19 @@ final class TeaWorker {
         task = Task.detached(priority: .utility) { [weak self, judge] in
             let start = ProcessInfo.processInfo.systemUptime
             let label = Task.isCancelled ? nil : judge(inputs)
+            let visit = label == nil ? nil : TeaWorker.rank(intent.visits.map(\.input))
             let end = ProcessInfo.processInfo.systemUptime
-            await self?.receive(intent, label: label, seconds: end-start)
+            await self?.receive(intent, label: label, visit: visit, seconds: end-start)
         }
         return false
     }
 
-    private func receive(_ intent: TeaRequest, label: Int?, seconds: TimeInterval) {
+    private func receive(_ intent: TeaRequest, label: Int?, visit: Int?, seconds: TimeInterval) {
         let start = submitted
         let active = task?.isCancelled == false
         task = nil
         submitted = nil
         guard let start, active, seconds <= 0.1, let label, permitted() else { return }
-        result = (intent, label, start)
+        result = (intent, label, visit, start)
     }
 }

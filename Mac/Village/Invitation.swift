@@ -9,9 +9,11 @@ struct Invitation: Codable, Equatable {
     let guest: Neighbour
     let provider: String
     let evidence: [Int]
+    var visitSlot: Int? = nil
 
     var valid: Bool {
-        Self.guests.contains(guest) && (1...24_000_000).contains(day) && (provider == Self.rules || provider == TeaRanker.version)
+        (visitSlot.map { (0..<5).contains($0) && provider == TeaRanker.version } ?? true)
+            && Self.guests.contains(guest) && (1...24_000_000).contains(day) && (provider == Self.rules || provider == TeaRanker.version)
             && evidence.count <= Recollections.capacity && Set(evidence).count == evidence.count
             && evidence.allSatisfy {
                 guard (0...16_000_000_000_015).contains($0) else { return false }
@@ -28,6 +30,7 @@ struct TeaRequest: Equatable {
     let day, revision: Int
     let options: [TeaFeatures]
     let facts: [Recollection]
+    let visits: [EveningVisit]
 
     init?(_ state: VillageState) {
         let town = state.neighbourhood, date = state.date
@@ -36,14 +39,15 @@ struct TeaRequest: Equatable {
         village = state.village
         day = date.day
         revision = town.revision
+        visits = state.lineage.eveningVisits(on: day)
         facts = town.society.memories.known(to: .tea)
         options = Invitation.guests.map { town.features(for: $0, on: date.day) }
     }
 
-    func invitation(label: Int) -> Invitation? {
-        guard Invitation.guests.indices.contains(label) else { return nil }
+    func invitation(label: Int, visit: Int? = nil) -> Invitation? {
+        guard visit.map({ visits.indices.contains($0) }) ?? true, Invitation.guests.indices.contains(label) else { return nil }
         let guest = Invitation.guests[label]
-        return Invitation(day: day, guest: guest, provider: TeaRanker.version, evidence: facts.map(\.mark))
+        return Invitation(day: day, guest: guest, provider: TeaRanker.version, evidence: facts.map(\.mark), visitSlot: visit)
     }
 }
 

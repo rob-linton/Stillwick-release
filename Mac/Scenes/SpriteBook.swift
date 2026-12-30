@@ -18,6 +18,7 @@ struct SpriteBook {
         let clips: [String: Clip]
         let x, y: CGFloat
         let grips: [FishingGrip]?
+        let neck, palm: [CGPoint]?
     }
 
     let sheet: Delivery.Sheet
@@ -25,6 +26,7 @@ struct SpriteBook {
     let origin: CGPoint
     let clips: [String: Clip]
     let grips: [FishingGrip]?
+    let neck, palm: [CGPoint]?
 
     init?(_ name: String, in bundle: Bundle, requiring clips: Set<String>, lazy: Bool = false) {
         let options = lazy ? [kCGImageSourceShouldCache: false] : [kCGImageSourceShouldCacheImmediately: true]
@@ -46,6 +48,13 @@ struct SpriteBook {
         self.sheet = sheet
         self.clips = index.clips
         grips = index.grips
+        for offsets in [index.neck, index.palm].compactMap({ $0 }) {
+            guard offsets.allSatisfy({ (0...sheet.width).contains($0.x) && (0...sheet.height).contains($0.y) }),
+                index.clips.values.allSatisfy({ $0.cells.allSatisfy(offsets.indices.contains) })
+            else { return nil }
+        }
+        neck = index.neck
+        palm = index.palm
         origin = CGPoint(x: index.x, y: index.y)
     }
 

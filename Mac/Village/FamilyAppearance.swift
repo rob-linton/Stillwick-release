@@ -1,0 +1,29 @@
+/// Just a view of the current appointment. Renderers never choose or
+/// advance a relationship, even when two hosts draw the same interval.
+enum FamilyOccasion: String, Codable, CaseIterable {
+    case work, visit, lesson, courtship, wedding, birth, adoption, funeral
+    case inheritance, retirement, succession, stroll, help, arrival
+}
+
+struct FamilyAppearance: Equatable {
+    let panel: StreetPanel
+    let start, end: Int
+    let occasion: FamilyOccasion
+    let people: [Villager]
+}
+
+extension VillageState {
+    var lineage: Lineage { life.lineage }
+
+    func onDuty(_ trade: LifeTrade) -> Villager? {
+        guard let owner = lineage.holder(trade), life.appointment?.cast.contains(owner.id) != true else { return nil }
+        return owner
+    }
+
+    var familyScene: [FamilyAppearance] {
+        guard let call = life.appointment else { return [] }
+        let start = elapsed / NeighbourShift.duration * NeighbourShift.duration
+        return [FamilyAppearance(panel: call.street.panel, start: start, end: start + NeighbourShift.duration,
+                                 occasion: call.occasion, people: call.cast.compactMap(lineage.person))]
+    }
+}

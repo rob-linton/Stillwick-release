@@ -4,9 +4,9 @@ enum ScrollText {
     static let title = "Stillwick"
     static let subtitle = "Experimental AI Project"
     static let lines = [
-        "Day by day, neighbours work, trade and",
-        "make friends. Local AI helps us explore",
-        "how memory shapes social behaviour."
+        "Families grow and trades pass from one",
+        "generation to the next. Local AI helps",
+        "us study how memory shapes visits."
     ]
     static let imprint = "A LIVE SIMULATION   ✦   100% ON THIS MAC"
 }

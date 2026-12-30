@@ -17,6 +17,10 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the village come naturally to rest when work resumes. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
 
+## Stage 08 · Families and generations
+
+Follow Pip from a first lesson to a working shift at the same oven. Carry a family colour through changes in age and occupation. Give the two partners and their witnesses time away from work for a wedding. Keep [family decisions](Mac/Village/Generations/README.md), [street appointments](Mac/Village/FamilySchedule.swift) and [drawings](Motion/families/README.md) independent. Compare [calendar and playback evidence](Mac/Tests/Generations.md) when changing the pace.
+
 ## Stage 07 · Memory and personality
 
 Let a small kindness be visible twice. Watch the child learn by the oven, then see the baker bring a loaf to the cottage on a lean evening. Give the people at the tea table time to settle, listen and take a sip. Keep [personal history](Mac/Village/Memory.md), decisions and drawing separate. Compare the same evening with and without the local model and [measure the cost](Mac/Tests/Memory.md).

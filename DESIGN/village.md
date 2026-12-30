@@ -16,6 +16,8 @@ Give the other neighbours equally legible moments. Watch the baker draw a hot lo
 
 Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. Keep the [market rules](../Mac/Village/README.md#the-market-day) deterministic. Life stages remain planned.
 
+**Stage 08 families.** Let a child grow into a trade. Give everyone a lasting identity, personal memories and a family colour that travels with them. Make weddings, new children, retirement and mourning visible in the street. Let the watcher choose the pace in the companion and keep the decisions with the residents. Both calendars stop when the village rests.
+
 **Stage 07 memories.** A child who watched the baker may fetch fruit to share. A missed delivery can cool a greeting. Give each person their own recollection of a meeting and let ordinary encounters fade first. Reserve the [local model](../Mac/Village/Memory.md) for one choice of guest at tea. When it cannot choose, let the invitation go ahead on time. Keep both views on the same visit through an interruption.
 
 **Stage 05 streets.** Give both walkers reasons to use every visible street. On three displays, alternate their assignments to the clockmaker, post office and quay. On two, keep them out of each other's way along the narrow path. Plan from the views actually showing the scene. Let a crossing finish naturally if the screen disappears. Keep the calico on the bakery wall where it can watch, wash, sleep or prick up its ears at a splash.

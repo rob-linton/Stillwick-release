@@ -7,7 +7,8 @@ import SQLite3
 final class VillageLedger {
     enum Failure: Error { case busy, sqlite(Int32), invalid, stale }
     private static let keepRounds = 128
-    private var db: OpaquePointer?
+    private(set) var db: OpaquePointer?
+    private var registered = 0
     private var lease: Int32 = -1
     private var previous: Checkpoint?
 
@@ -24,6 +25,7 @@ final class VillageLedger {
         try check(sqlite3_open_v2(file, &db, flags, nil))
         try run("CREATE TABLE IF NOT EXISTS village (id INTEGER PRIMARY KEY CHECK(id=1), state BLOB NOT NULL)")
         try run("CREATE TABLE IF NOT EXISTS deliveries (trip INTEGER, event TEXT, tick INTEGER, PRIMARY KEY(trip,event))")
+        try prepareRegister()
     }
 
     deinit {
@@ -31,11 +33,11 @@ final class VillageLedger {
         if lease >= 0 { close(lease) }
     }
 
-    private func check(_ status: Int32) throws {
+    func check(_ status: Int32) throws {
         if status != SQLITE_OK { throw Failure.sqlite(status) }
     }
 
-    private func run(_ sql: String) throws {
+    func run(_ sql: String) throws {
         try check(sqlite3_exec(db, sql, nil, nil, nil))
     }
 
@@ -88,6 +90,7 @@ final class VillageLedger {
         let status = sqlite3_step(query)
         if status == SQLITE_DONE {
             try verifyJournal(nil)
+            registered = try verifyRegister(nil)
             return nil
         }
         guard status == SQLITE_ROW, let bytes = sqlite3_column_blob(query, 0) else { throw Failure.invalid }
@@ -95,6 +98,8 @@ final class VillageLedger {
         let state = try JSONDecoder().decode(VillageState.self, from: data)
         let snapshot = try Checkpoint(state, bytes: data)
         try verifyJournal(snapshot)
+        let header = try JSONDecoder().decode(RegisterHeader.self, from: data)
+        registered = try verifyRegister(state, migrating: header.schema < state.schema)
         previous = snapshot
         return state
     }
@@ -125,8 +130,10 @@ final class VillageLedger {
             if state.round > Self.keepRounds && !events.isEmpty {
                 try run("DELETE FROM deliveries WHERE trip < \(state.round - Self.keepRounds)")
             }
+            try register(state, from: previous?.state, first: registered)
             try write(snapshot.bytes)
             try run("COMMIT")
+            registered = state.lineage.nextID
             previous = snapshot
         } catch {
             try? run("ROLLBACK")

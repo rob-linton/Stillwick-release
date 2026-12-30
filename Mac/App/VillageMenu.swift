@@ -10,6 +10,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let state = NSMenuItem()
     private let background = NSMenuItem()
     private let sound = NSMenuItem()
+    private let calendar = VillageCalendarMenu()
     private let invitations = NSMenuItem()
     private let trial = NSMenuItem()
 
@@ -17,6 +18,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings.register(defaults: ["localInvitations": true])
         VillageSession.shared.runtime.localInvitations = settings.bool(forKey: "localInvitations")
         VillageSession.shared.runtime.activate()
+        calendar.restorePreference()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status = item
         item.button?.image = NSImage(systemSymbolName: "leaf.fill", accessibilityDescription: "Stillwick")
@@ -55,8 +57,9 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(background, "Show Desktop Background", #selector(toggleDesktop))
         add(trial, "Try Motion for 30 Seconds", #selector(preview))
         add(sound, "Desktop Sounds", #selector(toggleSound))
-        add(invitations, "On-Device AI for Tea Invitations", #selector(toggleInvitations))
-        invitations.toolTip = "Use remembered visits to choose a guest when the Mac is idle. Turn off to use the regular village rules."
+        menu.addItem(calendar.item)
+        add(invitations, "On-Device AI for Social Visits", #selector(toggleInvitations))
+        invitations.toolTip = "Use social memories to choose tea guests and evening visits when the Mac is idle. Turn off to use village rules."
         menu.addItem(.separator())
         add(NSMenuItem(), "Install Screen Saver…", #selector(openSaver))
         menu.addItem(.separator())
@@ -73,6 +76,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         let restriction = VillageSession.shared.runtime.failure ?? PowerPolicy.reason
+        calendar.refresh()
         state.title = restriction ?? desktop.summary
         background.state = desktop.enabled ? .on : .off
         sound.state = desktop.soundEnabled ? .on : .off

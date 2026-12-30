@@ -10,6 +10,9 @@ struct NeighbourPlan {
         var fishing: FishingTrip?
         var job: WorkRoutine?
         var meeting: SocialMeeting?
+        var ribbon: Int?
+        var growth: CGFloat?
+        var pipAtOven = false
         var keeper: Bool {
             if meeting == .pupil { return false }
             return shift.partner != nil ? shift.host : shift.task == .work
@@ -59,7 +62,18 @@ struct NeighbourPlan {
                 }
             }
         }
-        bookings = result
+        let family = state.familyScene.flatMap(\.people)
+        bookings = result.compactMap { visit in
+            guard let actor = state.lineage.holder(visit.person.role),
+                  !family.contains(where: { $0.id == actor.id }) else { return nil }
+            var cast = visit
+            cast.ribbon = actor.accent
+            cast.pipAtOven = visit.person == .baker && actor.id == 7
+            if visit.person == .child {
+                cast.growth = FamilyPage.scale(actor, on: state.lineage.day)
+            }
+            return cast
+        }
     }
 
     /// Only the visible actors' upcoming poses and equipment. The next
@@ -71,7 +85,7 @@ struct NeighbourPlan {
                 var cursor = snapshot.elapsed
                 while cursor < visit.shift.end && cursor <= snapshot.elapsed + 90 {
                     let cue = visit.cue(at: cursor)
-                    if cue.clip != "outside", !result.contains(cue.page) { result.append(cue.page) }
+                    if cue.clip != "outside", !result.contains(cue.drawing) { result.append(cue.drawing) }
                     if let station = cue.station, !result.contains(station) { result.append(station) }
                     cursor = cue.end
                 }
@@ -90,11 +104,13 @@ struct NeighbourPlan {
 }
 
 enum NeighbourPage: Hashable {
+    indirect case successor(NeighbourPage)
     case road(Neighbour), shop(Neighbour), river
     case job(Neighbour, WorkRoutine.Part)
     case social(Neighbour), salon(Neighbour)
     var person: Neighbour {
         switch self {
+        case let .successor(base): return base.person
         case let .road(person), let .shop(person), let .job(person, _): return person
         case let .social(person), let .salon(person): return person
         case .river: return .fisher
@@ -103,6 +119,7 @@ enum NeighbourPage: Hashable {
     var name: String {
         let prefix = "Neighbour-" + person.rawValue
         switch self {
+        case let .successor(base): return base.name.replacingOccurrences(of: "Neighbour-", with: "Successor-")
         case .shop: return prefix + "-shop"
         case .road: return prefix + "-road"
         case .river: return prefix + "-river"
@@ -113,6 +130,7 @@ enum NeighbourPage: Hashable {
     }
     var clips: Set<String> {
         switch self {
+        case let .successor(base): return base.clips
         case .shop: return ["work", "idle", "greet", "stand", "pass"]
         case .road: return ["walk", "turn", "greet", "stand", "pass"]
         case .river: return ["cast", "watch", "haul"]

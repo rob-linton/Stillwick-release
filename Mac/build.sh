@@ -20,6 +20,9 @@ if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; t
 fi
 media=(Motion/{sky.jpg,Skygarden.mp4,East.jpg,East.mp4,West.jpg,West.mp4}
        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-{road,shop}.{png,json}
+       Motion/families/Neck.json
+       Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png}
+       Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png}
        Motion/neighbours/Neighbour-fisher-river.{png,json}
        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-social.{png,json}
        Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,tea}-salon.{png,json}
@@ -37,14 +40,14 @@ mkdir -p Build
 work="$(mktemp -d "$PWD/Build/.stillwick.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
-compiler=(xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -O
+compiler=(xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -whole-module-optimization -O
           -target arm64-apple-macosx15.0 -sdk "$sdk" -framework AppKit
           -framework QuartzCore -framework AVFoundation -framework IOKit
           -framework CoreMedia -framework CoreGraphics)
 echo "Preparing resting poses…"
 "${compiler[@]}" Mac/Resident/Delivery.swift Mac/Scenes/PoseBook.swift Mac/Tools/PackPoses.swift -o "$work/PackPoses"
 "${compiler[@]}" Mac/Shared/StreetPanel.swift Mac/Resident/Delivery{,Animation}.swift \
-    Mac/{Routes,Village}/*.swift Mac/Scenes/{WalkingPath,GesturePage,SmithPage,CalicoPage,MotionLayout}.swift Mac/Tools/{PackMotion,MotionBorders}.swift -o "$work/PackMotion"
+    Mac/{Routes,Village,Village/Generations}/*.swift Mac/Scenes/{WalkingPath,GesturePage,SmithPage,CalicoPage,MotionLayout}.swift Mac/Tools/{PackMotion,MotionBorders}.swift -o "$work/PackMotion"
 package() {
     local name="$1" module="$2"
     shift 2
@@ -65,7 +68,7 @@ package() {
         "$work/PackMotion" "$bundle/Contents/Resources" "$work/MotionPages"
     fi
     cp -R "$work/MotionPages" "$bundle/Contents/Resources/"
-    "${compiler[@]}" -module-name "$module" Mac/{Shared,Resident,Village,Routes,Scenes,Transport,Playback}/*.swift "$@" \
+    "${compiler[@]}" -module-name "$module" Mac/{Shared,Resident,Village,Village/Generations,Routes,Scenes,Transport,Playback}/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
     codesign --force --sign - --timestamp=none "$bundle"
     codesign --verify --strict "$bundle"

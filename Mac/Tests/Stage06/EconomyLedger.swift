@@ -18,6 +18,11 @@ extension EconomyTests {
         guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK,
               sqlite3_prepare_v2(db, "UPDATE village SET state=? WHERE id=1", -1, &query, nil) == SQLITE_OK
         else { throw Failure.write }
+        // The v1 fixture predates both the people and event tables.
+        if object["schema"] as? Int == 1 {
+            guard sqlite3_exec(db, "DROP TABLE milestones; DROP TABLE people", nil, nil, nil) == SQLITE_OK
+            else { throw Failure.write }
+        }
         try bytes.withUnsafeBytes { data in
             guard sqlite3_bind_blob(query, 1, data.baseAddress, Int32(data.count), nil) == SQLITE_OK,
                   sqlite3_step(query) == SQLITE_DONE else { throw Failure.write }
@@ -33,9 +38,10 @@ extension EconomyTests {
         var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(before)) as! [String: Any]
         old.removeValue(forKey: "neighbourhood")
         old["schema"] = 1
+        old.removeValue(forKey: "life")
         try rewrite(root, object: old)
         var migrated = try VillageLedger(directory: root).restore()!
-        precondition(migrated.village == before.village && migrated.seed == before.seed && migrated.schema == 3)
+        precondition(migrated.village == before.village && migrated.seed == before.seed && migrated.schema == 4)
         precondition(migrated.elapsed == before.elapsed && migrated.phase == before.phase && migrated.job == before.job)
         precondition(migrated.goods == before.goods && migrated.neighbourhood.market.sales == 0)
         precondition(migrated.neighbourhood.revision == before.elapsed / half)

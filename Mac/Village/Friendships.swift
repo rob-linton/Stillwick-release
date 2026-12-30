@@ -14,6 +14,10 @@ struct Friendships: Codable, Equatable {
 
     private var ties: [Tie] = []
 
+    mutating func vacate(_ former: Set<Neighbour>) {
+        ties.removeAll { former.contains($0.first) || former.contains($0.second) }
+    }
+
     func affection(_ a: Neighbour, for b: Neighbour) -> Int {
         guard let tie = ties.first(where: { $0.matches(a, b) }) else { return 0 }
         return tie.first == a ? tie.fromFirst : tie.fromSecond

@@ -9,6 +9,9 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/$media" "Build/$name/Contents/Resources/$media"
     done
     for source in Motion/villagers/{smith/Smith,calico/Calico}.{json,png} \
+        Motion/families/Neck.json \
+        Motion/families/Successor-baker-{road,shop,prepare,action,finish,social,salon}.{json,png} \
+        Motion/families/Family-{child,youth,successor,elder,adult,retired,girl,maiden,woman,grandad,florist,carpenter,doctor,teacher,clockmaker,musician,parent,father,bride,groom}.{json,png} \
         Motion/neighbours/Neighbour-fisher-river.{json,png} \
         Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,child,merchant,tea}-social.{json,png} \
         Motion/neighbours/Neighbour-{baker,fruit,post,fisher,elder,tea}-salon.{json,png} \
@@ -24,7 +27,7 @@ done
 cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.poses
 cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.cells
 diff -qr Build/Stillwick.{app,saver}/Contents/Resources/MotionPages
-swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library)
+swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -whole-module-optimization)
 "${swift[@]}" Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopPolicy.swift \
     Mac/Tests/DesktopPolicyTests.swift -o "$tmp/policy"
 "$tmp/policy"
@@ -42,7 +45,7 @@ swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5
 "${swift[@]}" Mac/Saver/VillageScroll.swift Mac/Tests/Stage07/ScrollTests.swift -o "$tmp/scroll"
 "$tmp/scroll" "$PWD/Build/Stillwick.saver"
 
-engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/*.swift)
+engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/{,Generations/}*.swift)
 "${swift[@]}" Mac/Village/VillageClock.swift Mac/Playback/MovieProgress.swift \
     Mac/Tests/Stage05/MovieProgressTests.swift -o "$tmp/movie-progress"
 "$tmp/movie-progress"
@@ -64,20 +67,20 @@ done
 "${swift[@]}" Mac/Resident/Delivery.swift Mac/Shared/StreetPanel.swift Mac/Routes/*.swift \
     Mac/Tests/RouteTests.swift -o "$tmp/routes"
 "$tmp/routes" "$PWD/Motion/residents/Delivery.json"
-"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Tests/Stage05/ContinuityTests.swift -o "$tmp/continuity"
 "$tmp/continuity" "$PWD/Motion/residents/Delivery.json"
-"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Tests/Stage05/{Atlas,Scene}Tests.swift -o "$tmp/scenes"
 "$tmp/scenes" "$PWD/Build/Stillwick.app"
-"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Tests/Stage05/{Motion,MotionPlan,SmithPage,SmithLoading,Margin,GestureSheet,CalicoPage}Tests.swift -o "$tmp/motion"
 "$tmp/motion" "$PWD/Build/Stillwick.app" "$PWD/Build/Stillwick.app/Contents/Resources/MotionPages"
 
 "${swift[@]}" "${engine[@]}" Mac/Tests/Stage06/Economy*.swift -o "$tmp/economy"
 "$tmp/economy"
 for suite in Day Neighbour; do
-    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Scenes}/*.swift \
+    "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
         Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/"$suite"*.swift -o "$tmp/$suite"
     if [[ "$suite" == Day ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
 done
@@ -89,6 +92,16 @@ done
 for suite in Decision InvitationRelay; do
     "${swift[@]}" "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
         Mac/Playback/{SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage07/GuestComparison.swift \
-        "Mac/Tests/Stage07/${suite}Tests.swift" -o "$tmp/$suite"
+        Mac/Tests/Stage08/VisitTests.swift "Mac/Tests/Stage07/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done
+
+"${swift[@]}" -O Mac/Village/Generations/*.swift Mac/Tests/Stage08/Lineage*.swift -o "$tmp/lineage"
+"$tmp/lineage"
+"${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage08/CalendarTests.swift -o "$tmp/calendar"
+"$tmp/calendar" --all
+"${swift[@]}" "${engine[@]}" Mac/Tests/Stage08/Register*.swift -o "$tmp/register"
+"$tmp/register"
+"${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
+    Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/ReviewTarget.swift Mac/Tests/Stage08/FamilyVisual*.swift -o "$tmp/families"
+"$tmp/families" "$PWD/Build/Stillwick.app"

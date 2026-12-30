@@ -12,6 +12,7 @@ enum DecisionTests {
         requests()
         signals()
         GuestComparison.fortnight()
+        try VisitTests.compare()
         try await fallback()
         try await cancellation()
         try await dinner()
@@ -246,7 +247,8 @@ enum DecisionTests {
 
     private static func dinner() async throws {
         let start = evening(), request = TeaRequest(start)!, slot = TeaWorker.rank(request.options)!
-        let expected = request.invitation(label: slot)!, code = expected.signal!
+        let expected = request.invitation(label: slot, visit: TeaWorker.rank(request.visits.map(\.input)))!
+        let code = expected.signal!
         var ordinary = start
         ordinary.advance(30 * minute, streets: streets)
         precondition(ordinary.neighbourhood.society.invitation?.guest != expected.guest)
