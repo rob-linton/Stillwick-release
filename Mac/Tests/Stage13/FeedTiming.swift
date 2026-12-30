@@ -5,7 +5,7 @@ import Foundation
 /// fast-forwarding the timetable both occur outside the timed interval.
 @MainActor
 enum FeedTiming {
-    static func replay(days: Int) -> AIPerformance {
+    static func replay(days: Int, observe: (VillageState) -> Void) -> AIPerformance {
         let streets = District([.market, .east])
         var town = VillageState(seed: 71, streets: streets)
         town.setPace(.generations)
@@ -13,6 +13,7 @@ enum FeedTiming {
         var samples = [Int]()
         for _ in 0..<(days * 48) {
             town.advance(NeighbourShift.midpoint, streets: streets)
+            observe(town)
             var agent = VillageAgent(town, streets: streets)
             agent.start(0, streets: streets)
             precondition(!worker.sample(&agent, now: 0))

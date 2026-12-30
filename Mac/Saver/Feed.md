@@ -3,7 +3,7 @@
 In Stillwick’s leaf menu, choose **Screen Saver Overlays**. Each switch applies on the next full saver launch. The [menu](../App/VillageOverlayMenu.swift) stores these choices in the companion’s preferences and the [handoff](../Transport/SceneFile.swift) carries them to every street. They stay outside the family register.
 
 - **Welcome Scroll** places the introduction on the leftmost street.
-- **Live Journal Banners** keeps the latest two entries from the [village record](../Village/Bulletin.swift). Each includes the village time, topic and street when known.
+- **Live Journal Banners** shows the latest two AI decisions or state changes, with the watched day and village time of each. The family calendar can advance faster than the watched days in Generations.
 - **Local AI Meter** shows one [brass dial](FeedGauge.swift) beneath the welcome scroll while the companion’s local AI is enabled. If you hide the scroll, the dial stays in the upper-left corner of the same street. Hiding the meter leaves the worker and [Live page](../App/Journal.md#local-ai) alone.
 - **Banners on Every Display** repeats journal entries across the village. By default they stay on the leftmost street. The meter always appears on one display. One clock, one worker and one soundtrack serve all displays.
 - **Hide All Overlays** clears the three visibility switches. **Show All Overlays** restores them. Neither changes which streets show the banners.
@@ -18,7 +18,13 @@ An idle worker begins with the needle at zero. The second line shows the most re
 
 ## Journal layout
 
-The [saver view](StillwickSaverView.swift) reads the latest two bulletins on its existing callback. The [column](FeedLayer.swift) uses the meter’s exact edges and the same gap below the meter and between entries. A short display can keep only the newest entry when needed.
+An **AI decision** appears when the village applies a [ranked choice](FeedDecision.swift). For example, the model can select Otto from five candidates for tea with Bea. A single reply can also select an evening visitor. A suggestion that expires, a rule choosing the same person and a timing sample are all insufficient evidence for a decision banner.
+
+A **State change** follows the effects of those decisions. The [comparison](FeedEffects.swift) can show Bea’s affinity for Otto rising from 7 to 14 after tea. The reverse relationship has its own value. Other changes include food in a recipient’s pantry, lessons and memories of a place. For [a goal the model selected](FeedPlan.swift), the rules can defer the plan, change its status or charge the household on completion. A banner describes the recorded outcome. It cannot say how a different guest or plan would have changed the village.
+
+The [saver view](StillwickSaverView.swift) shares one [comparison](FeedChange.swift) across the displays. It runs on the existing callback when the village crosses a half hour. It keeps a previous snapshot and two lines in memory. On launch or after a gap it recovers available decisions and plan records, leaving out numerical changes without consecutive observations. The [worker](../Playback/TeaWorker.swift) needs two minutes of input inactivity and suitable power, temperature and load. A short preview can show earlier decisions. A fresh demonstration without an AI history starts with no cards.
+
+The [column](FeedLayer.swift) uses the meter’s exact edges and the same gap below the meter and between entries. A short display can keep only the newest entry when needed.
 
 Both entries stay visible through quiet periods. A new event slides in at the top. The [stack](FeedStack.swift) moves the former top entry down a single row and clips the departing entry at the lower edge. The motion lasts 0.48 seconds. There is no opacity animation or expiry timer. Reduce Motion, a fresh launch or a jump past several entries brings the pair into place directly.
 

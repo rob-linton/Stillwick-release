@@ -19,7 +19,7 @@ These are the standing design requirements. Each section links to examples and r
 
 ## Stage 13 · A village that remembers
 
-A carpenter marks a plank, saws it to length and fits it to a bench. Two neighbours sit together. Years later, who looks after it and who still comes back? Let [each project](Mac/Village/Places.md) grow out of family contributions and visible work. Give its [tools](Motion/places/README.md), [surroundings](Mac/Scenes/Places.md) and history independent sources. Let someone watch without reading. For the curious, offer a [live journal](Mac/App/Journal.md#watch-the-village) and the [two latest entries on the saver](Mac/Saver/Feed.md). Compare [the same destinations with and without attachment](Mac/Tests/Places.md).
+A carpenter marks a plank, saws it to length and fits it to a bench. Two neighbours sit together. Years later, who looks after it and who still comes back? Let [each project](Mac/Village/Places.md) grow out of family contributions and visible work. Give its [tools](Motion/places/README.md), [surroundings](Mac/Scenes/Places.md) and history independent sources. Let someone watch without reading. For the curious, offer a [live journal](Mac/App/Journal.md#watch-the-village) and the [two saver banners that explain AI decisions and their effects](Mac/Saver/Feed.md). Compare [the same destinations with and without attachment](Mac/Tests/Places.md).
 
 ## Stage 12 · The Morning Post
 

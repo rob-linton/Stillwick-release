@@ -35,7 +35,7 @@ final class FeedLayer {
         return next
     }
 
-    func update(_ entries: [Bulletin], at tick: Int, reading: AIReading? = nil,
+    func update(_ entries: [FeedChange], at tick: Int, reading: AIReading? = nil,
                 besideScroll: Bool = true, on parent: CALayer) {
         performance.update(reading, besideScroll: besideScroll, on: parent)
         guard let newest = entries.last, newest.tick <= tick,

@@ -37,18 +37,19 @@ enum FeedChecks {
                 }
             }
         }
-        guard let snapshot, let entry = snapshot.state.bulletins.last else { fatalError("Missing events in replay") }
-        checkStrip(snapshot.state.bulletins)
+        guard let snapshot else { fatalError("Missing events in replay") }
+        let (changes, measured) = checkChanges()
+        checkStrip(changes)
         FeedTiming.checks()
-        checkPerformance(entry)
+        checkPerformance(changes.last!)
         try checkOwner()
         print("Live journal replay, hold, catch-up, persistent panel, AI timing and dismissal passed")
         if CommandLine.arguments.count == 3 {
-            try render(opening, snapshot)
+            try render(opening, snapshot, changes: changes, measured: measured)
         }
     }
 
-    static func checkPerformance(_ entry: Bulletin) {
+    static func checkPerformance(_ entry: FeedChange) {
         let feed = FeedLayer()
         let parent = CALayer()
         let waiting = AIReading(enabled: true, microseconds: nil)
@@ -131,7 +132,7 @@ enum FeedChecks {
         precondition(FeedPerformance.frame(in: CGRect(x: 0, y: 0, width: 320, height: 480)) == nil)
     }
 
-    static func checkStrip(_ history: [Bulletin]) {
+    static func checkStrip(_ history: [FeedChange]) {
         let primary = SaverOverlays().onStreet(first: true)
         let secondary = SaverOverlays().onStreet(first: false)
         precondition(primary.welcome && primary.meter && primary.journal)

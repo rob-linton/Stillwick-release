@@ -7,6 +7,7 @@ import OSLog
 @objc(StillwickSaverView)
 final class StillwickSaverView: ScreenSaverView {
     private static let owners = NSMapTable<NSString, StillwickSaverView>.strongToWeakObjects()
+    private static var trace = FeedTrace()
     private static weak var inkOwner: StillwickSaverView?
     private static let log = Logger(subsystem: "com.rob-linton.stillwick.saver", category: "Playback")
     private var host = SaverHost()
@@ -178,7 +179,7 @@ final class StillwickSaverView: ScreenSaverView {
         }
         if let feed, settings.journal || settings.meter {
             let state = runtime.state
-            feed.update(settings.journal ? state.bulletins : [], at: state.elapsed,
+            feed.update(settings.journal ? Self.trace.read(state) : [], at: state.elapsed,
                         reading: settings.meter ? runtime.reading : nil,
                         besideScroll: settings.welcome, on: parent)
             // Confirm placement once per launch without logging village history.
@@ -233,6 +234,7 @@ final class StillwickSaverView: ScreenSaverView {
         let name = scene.panel.rawValue
         if Self.owners.object(forKey: name as NSString) === self {
             Self.owners.removeObject(forKey: name as NSString)
+            if Self.owners.count == 0 { Self.trace = FeedTrace() }
             Self.log.notice("Stop \(name, privacy: .public)")
         }
         presenting = false

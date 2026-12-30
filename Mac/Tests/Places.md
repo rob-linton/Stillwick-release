@@ -27,6 +27,8 @@ These observations are from a development Mac with Apple silicon. They describe 
 
 ## Local decision timing
 
+The [banner checks](Stage13/FeedChangeChecks.swift) compare a tea choice and the directed affinity change with the underlying register. They exercise a delayed confirmation and a duplicate in a second projection, reject missing baselines and check that rules alone produce no AI cards across one, two and three streets. The gallery shows two consecutive cards from the replay.
+
 The [journal replay](Stage13/FeedTiming.swift) advances a temporary two-street village in Generations through 30 days. It admits scheduled work without waiting for the Mac to be idle. It still uses the real detached worker, validation and acceptance path. For a release comparison use the [offscreen command](../Saver/Feed.md#replay-offscreen) with `-O`. The gallery reads the final measurement from that run.
 
 One optimized replay on an M3 Pro with 36 GB of memory, macOS 27.3.1, accepted 132 decisions. The median was 3 µs, the mean was 4 µs and the 95th percentile was 10 µs. Percentiles use the rounded readings. The interval covers the ranking call, including a second comparison when one applies. It excludes building the menu, waiting for a worker, committing a choice, saving the village and drawing the frame. These numbers describe one replay. They do not measure energy or predict the time until a villager acts.

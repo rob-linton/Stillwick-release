@@ -19,13 +19,12 @@ enum FeedDrawing {
         return pen
     }
 
-    static func image(_ entry: Bulletin) -> CGImage? {
+    static func image(_ entry: FeedChange) -> CGImage? {
         guard let pen = paper(size) else { return nil }
         blossom(pen)
         let time = VillageDate(ticks: entry.tick)
         let stamp = String(format: "%02d:%02d", time.hour, time.minute)
-        let location = entry.street?.rawValue.uppercased() ?? "STILLWICK"
-        let caption = stamp + "   ·   " + location + "   ·   " + entry.kind.title.uppercased()
+        let caption = "DAY \(time.day)   ·   " + stamp + "   ·   " + entry.source.rawValue.uppercased()
         let header = CTLineCreateWithAttributedString(ink(caption, "AvenirNext-DemiBold", 11.5, gold, tracking: 0.85))
         pen.saveGState()
         pen.translateBy(x: 51, y: 72)

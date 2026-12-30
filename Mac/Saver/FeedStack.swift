@@ -5,10 +5,10 @@ import AppKit
 @MainActor
 final class FeedStack {
     private struct Card {
-        let entry: Bulletin
+        let entry: FeedChange
         let layer: CALayer
 
-        init?(_ entry: Bulletin) {
+        init?(_ entry: FeedChange) {
             guard let image = FeedDrawing.image(entry) else { return nil }
             self.entry = entry
             layer = CALayer()
@@ -28,10 +28,10 @@ final class FeedStack {
         clip.masksToBounds = true
     }
 
-    func show(_ newest: Bulletin, previous: Bulletin?, top: CGRect, bottom: CGRect?, on parent: CALayer) {
+    func show(_ newest: FeedChange, previous: FeedChange?, top: CGRect, bottom: CGRect?, on parent: CALayer) {
         let area = bottom.map { top.union($0) } ?? top
         if clip.superlayer === parent, clip.frame == area, first?.entry == newest, second?.entry == previous { return }
-        func card(_ entry: Bulletin) -> Card? {
+        func card(_ entry: FeedChange) -> Card? {
             if first?.entry == entry { return first }
             if second?.entry == entry { return second }
             return Card(entry)

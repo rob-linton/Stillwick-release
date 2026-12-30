@@ -4,9 +4,8 @@ import ImageIO
 /// Draw the real views in memory, with replayed local events and poster
 /// art from the supplied saver bundle. No desktop, owner, or saver host.
 extension FeedChecks {
-    static func render(_ empty: JournalBook, _ snapshot: JournalBook) throws {
+    static func render(_ empty: JournalBook, _ snapshot: JournalBook, changes: [FeedChange], measured: AIPerformance) throws {
         let bundle = Bundle(path: CommandLine.arguments[1])!
-        let measured = FeedTiming.replay(days: 30)
         let output = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         NSApplication.shared.setActivationPolicy(.prohibited)
@@ -82,10 +81,10 @@ extension FeedChecks {
                 canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             }
             if overlays.journal {
-                let entry = snapshot.state.bulletins.last!
+                let entry = changes.last!
                 let rect = FeedLayer.frame(in: bounds, besideScroll: overlays.welcome, hasMeter: overlays.meter)!
                 canvas.draw(FeedDrawing.image(entry)!, in: rect)
-                if let previous = snapshot.state.bulletins.dropLast().last,
+                if let previous = changes.dropLast().last,
                    let lower = FeedLayer.lowerFrame(below: rect, in: bounds) {
                     canvas.draw(FeedDrawing.image(previous)!, in: lower)
                 }

@@ -8,7 +8,7 @@ Choose **Live** to follow the last twelve recorded events in order. The newest l
 
 Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current twelve. The running village can replace older entries while you read.
 
-The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/VillageRuntime.swift) only while visible. It receives the recent entries and family date when you return, then changes as they arrive. A paused village stays still. The [full saver](../Saver/Feed.md) can show the two latest entries below the local AI meter. The desktop stays clear.
+The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/VillageRuntime.swift) only while visible. It receives the recent entries and family date when you return, then changes as they arrive. A paused village stays still. The [full saver](../Saver/Feed.md) uses the space below the meter for applied AI decisions and changes to relationships, supplies, memories and goals. The Live page keeps its broader view of village events. The desktop stays clear.
 
 ### Local AI
 

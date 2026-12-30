@@ -16,7 +16,7 @@ Give the other neighbours equally legible moments. Watch the baker draw a hot lo
 
 Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. Keep the [market rules](../Mac/Village/README.md#the-market-day) deterministic.
 
-**Stage 13 places.** Give the street a history of its own. Keep an address when its founder is gone or a display is unplugged. Reserve the family's next meal before buying supplies. A shared bench, a familiar garden or a tree dedicated to someone the village knew can draw a resident back. Only report [events the village recorded](../Mac/Village/Places.md).
+**Stage 13 places.** Give the street a history of its own. Keep an address when its founder is gone or a display is unplugged. Reserve the family's next meal before buying supplies. A shared bench, a familiar garden or a tree dedicated to someone the village knew can draw a resident back. Only report [events the village recorded](../Mac/Village/Places.md). In the saver banners, show which decisions the local AI made and how they changed the village. Distinguish a choice of guest from a later change in affection. Compare recorded values before and after a meeting, and leave the cause of a choice open unless the evidence establishes it.
 
 **Stage 12 plans.** Give a person a reason to keep trying on a later date. A [plan](../Mac/Village/MorningPost.md) should survive a busy counter, an empty purse and a pause in playback. Give the letter a sender and recipient, let a sale wait for a meal and let an unfinished plan lapse if a participant leaves. Keep the facts behind fulfilment, delay and abandonment available in the journal.
 
