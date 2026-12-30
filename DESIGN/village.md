@@ -4,6 +4,8 @@
 
 ## Let experience shape behaviour
 
+When [local language inference](../Mac/Language/README.md) is available, let one person recall their own experiences. Where several people are proposing different actions, give the model only the public choices. Keep [follow-up plans](../Mac/Village/Thought.md) with the person who made them. Show the viewer a proposal when it is adopted and an outcome only when it happens.
+
 Give each resident a [private account](../Mac/Village/Cognition.md) of a meeting. Keep what they believe about another household distinct from what the household owns. A person can remember a kindness and still misjudge a friend. Let a plan persist across seasons, make progress through actual events and lose priority when it stalls. Follow the same person through a change of work. A successor has their own history.
 
 Keep the street readable without the journal. On the saver put the latest two decisions or changes in one quiet stack beneath the AI meter by default. Use the [Mind pages](../Mac/App/Journal.md) for detail. When a prediction encourages someone to seek company, measure the outcome and acknowledge that the prediction itself may have influenced it.

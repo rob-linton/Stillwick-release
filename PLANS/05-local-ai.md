@@ -4,9 +4,13 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 16 trial
+
+Use [local MLX inference](../Mac/Language/README.md) with the [same legal actions](../Mac/Village/Thought.md) as the CPU planner. Offer Qwen3 14B and 8B in 4-bit form on Macs with adequate memory. Include the strongest compatible installed model by default on external power. Separate the effect of a new suggestion from an earlier intention and the [Metal comparison](../Mac/Village/MetalStrategy.md). Compare actual choices, preserved evidence, decode speed and memory under [controlled conditions](../Mac/Tests/Thinking.md). Revisit weights and thresholds after longer observations. The original small-model work below remains a separate research proposal for lower-memory hardware.
+
 ## Stage 15 trial
 
-Give each resident [private evidence](../Mac/Village/Cognition.md) and a [four-season decision](../Mac/Village/Strategy.md). Test personal preferences on identical menus and identical simulated outcomes. Then let the villages diverge. Measure gifts, repayments, provisions and delayed commitments as well as forecast accuracy. Compare with a simple policy and exclude meetings that predate the forecast. The current [CPU search](../Mac/Tests/Minds.md) uses the [Stage 15 power trial](03-idle-and-energy.md). The separate language model proposals below remain research plans.
+Give each resident [private evidence](../Mac/Village/Cognition.md) and a [four-season decision](../Mac/Village/Strategy.md). Test personal preferences on identical menus and identical simulated outcomes. Then let the villages diverge. Measure gifts, repayments, provisions and delayed commitments as well as forecast accuracy. Compare with a simple policy and exclude meetings that predate the forecast. The current [CPU search](../Mac/Tests/Minds.md) uses the [Stage 15 power trial](03-idle-and-energy.md). The Stage 15 trial predates the Stage 16 language worker.
 
 ### Live forecast on Metal
 
@@ -14,7 +18,7 @@ Use [a batched four-season model](../Mac/Village/GPU.md) to estimate how many cu
 
 ## Stage 14 trial
 
-Use the [local models and the village simulation](../Mac/Village/Foresight.md) together. On external power compare choices across multiple watched days. Spend spare CPU on complete comparisons. Compare one owner with one, two and three streets. Measure how often another option wins, meeting variety, relief and the evening food gap. Check the [handoff and replays](../Mac/Tests/Foresight.md) separately from rendering, energy and the future language model trial below.
+Use the [local models and the village simulation](../Mac/Village/Foresight.md) together. On external power compare choices across multiple watched days. Spend spare CPU on complete comparisons. Compare one owner with one, two and three streets. Measure how often another option wins, meeting variety, relief and the evening food gap. Check the [handoff and replays](../Mac/Tests/Foresight.md) separately from rendering, energy and the later language model trials.
 
 ## Stage 13 trial
 

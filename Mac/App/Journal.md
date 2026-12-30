@@ -16,16 +16,21 @@ The [reading](JournalPerformance.swift) beside **Around the village** shows how 
 
 **Awaiting first decision** is normal. The worker needs a scheduled choice, external power and enough spare capacity. It waits two seconds without input in the full saver and two minutes on the desktop. Turning off local decisions shows **Off**. Ordinary schedules, ties without a winner, cancellations and discarded results add no samples. The last measurement stays in place between choices. [Session totals](../Village/AIPerformance.swift) live in memory and clear when you quit the companion.
 
+When the companion reports a [local language model](JournalLanguage.swift), **Planner** stays beside the heading. During a search its count shows the CPU futures completed so far. The total elapsed time for a decision can include ranking, forecasting and language model work that overlap. A separate row below gives the model name and its status. **Thinking** means the model is processing a request. **Ready** can show the last measurement between requests. The row also reports loading, paused and unavailable states.
+
+**Speed** measures output tokens per second. **Prompt tokens** and **Output tokens** give the sizes of the request and response in the model’s own units. **Inference** counts time from the prompt to the current sample, excluding model loading. **Peak MLX** gives the peak memory allocated by MLX in MiB. A dash marks an unavailable reading. The journal requests no model work and stores no transcript.
+
 ## Explore one mind
 
 Open **Mind** and choose a current resident in the left column. The selection is shared with **Families**. Use **Refresh** to read a new snapshot. This [page](JournalMind.swift) runs no worker, clock or live subscription. A new resident has a separate mind even after taking over someone else’s trade.
 
 - **Outlook** shows the current intention, its start on the family calendar and the progress recorded so far. A night without progress counts once even when Generations advances the family calendar by a season. When available, the [overnight forecast](../Village/OutlookText.swift) shows an expectation of contact and the record of previous forecasts. Look below the six feelings for recent recorded changes.
+- **Plans** shows [choices recorded for this resident](JournalMindPlans.swift) from the local language model, newest first. A bookmark by a name marks a resident with a plan. Each entry gives the watched day and time, selected action, model, suggested follow-up and whether the model changed the planner’s choice. A follow-up may influence a later opportunity. A meeting or delivery can still fall through. Memory times identify experiences supplied to the model and cannot establish why it chose an option. Details can fade while the time remains on record.
 - **Beliefs** shows this resident’s [estimates](JournalMindBeliefs.swift) of other people. Choose a name to see that neighbour’s own estimates. The latest prediction error compares cooperation observed in an encounter with the previous expectation. The other person may remember the same event differently. An initial need score of 50 can simply mean no relevant evidence.
 - **Memories** lists up to 32 retained [personal experiences](JournalMindMemories.swift), newest first. A repeated encounter can strengthen an existing memory. Counts belong to the retained trace and can restart after a memory fades. [Lessons from experience](JournalMindPractice.swift) shows estimates for completed plans and finding company at a place. The effective counts halve after 64 trials when a new observation arrives.
 - **Character** separates six lasting tendencies from five values that can change during reflection. Trust, confidence, need, emotion and value scores each run from 0 to 100. They describe the state of the model. The progress ring and the estimates under Memories use percentages.
 
-The [offscreen checks](../Saver/Feed.md#replay-offscreen) render all four sections, including the smallest supported journal window for Outlook. These examples use a disposable village with personal observations and overnight reflection.
+The [offscreen checks](../Saver/Feed.md#replay-offscreen) render all five sections, including the smallest supported journal window for Outlook. A separate optional recording supplies a real local plan and performance samples for the language model previews.
 
 ## Follow a place
 

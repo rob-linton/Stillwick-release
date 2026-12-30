@@ -73,6 +73,7 @@ struct JournalLivePage: View {
                     }.buttonStyle(.plain).disabled(history.visible.isEmpty)
                 }.padding(.horizontal, 32).padding(.vertical, 16)
                 JournalRule()
+                JournalLanguage(reading: $performance)
                 if history.visible.isEmpty {
                     firstPage
                 } else {

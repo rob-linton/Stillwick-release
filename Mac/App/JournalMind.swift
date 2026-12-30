@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum JournalMindLens: String, CaseIterable {
-    case outlook = "Outlook", beliefs = "Beliefs", memories = "Memories", character = "Character"
+    case outlook = "Outlook", plans = "Plans", beliefs = "Beliefs", memories = "Memories", character = "Character"
 }
 
 /// Each page is a view of one saved mind. Share the selection with
@@ -19,6 +19,9 @@ struct JournalMind: View {
 
     private var focus: Villager? {
         if let selection, let person = book.state.lineage.person(selection) { return person }
+        for plan in book.state.thoughts.reversed() {
+            if let person = book.state.lineage.person(plan.actor) { return person }
+        }
         if let latest = book.state.minds.changes.last, let person = book.state.lineage.person(latest.person) {
             return person
         }
@@ -41,6 +44,7 @@ struct JournalMind: View {
                         }.pickerStyle(.segmented).labelsHidden()
                         switch lens {
                         case .outlook: JournalMindOutlook(book: book, mind: mind)
+                        case .plans: JournalMindPlans(book: book, mind: mind)
                         case .beliefs: JournalMindBeliefs(book: book, mind: mind, follow: choose)
                         case .memories: JournalMindMemories(book: book, mind: mind)
                         case .character: JournalMindCharacter(mind: mind)
@@ -60,6 +64,7 @@ struct JournalMind: View {
     }
 
     private func index(selected: Int?) -> some View {
+        let authors = Set(book.state.thoughts.map(\.actor))
         let matches = people.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
         return VStack(alignment: .leading, spacing: 12) {
             TextField("Find a resident", text: $query).textFieldStyle(.roundedBorder)
@@ -79,6 +84,12 @@ struct JournalMind: View {
                                             .foregroundStyle(active ? JournalInk.silk : JournalInk.faint)
                                     }
                                     Spacer(minLength: 0)
+                                    if authors.contains(person.id) {
+                                        Image(systemName: "bookmark.fill").font(.caption)
+                                            .foregroundStyle(active ? JournalInk.silk : JournalInk.lacquer)
+                                            .accessibilityLabel("Has a local plan")
+                                            .help("See Plans for this resident")
+                                    }
                                     if active {
                                         Image(systemName: "chevron.right").font(.caption.bold())
                                             .foregroundStyle(JournalInk.silk).accessibilityHidden(true)

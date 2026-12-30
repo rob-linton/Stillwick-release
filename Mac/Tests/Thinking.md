@@ -1,0 +1,45 @@
+# Stage 16 checks · The thinking village
+
+31 December 2026 on an Apple M3 Pro with 36 GiB unified memory, macOS 27.3.1, AC power. Local arm64 release builds, the [two pinned Qwen3 conversions](../Language/Models.json) and MLX 0.29.3. These are engineering checks on one machine. They do not establish better social outcomes or a sustainable power level.
+
+## What changed a decision
+
+The [language trial](Stage16/LanguageTrial.swift) uses the same completed CPU rounds, seasonal Metal values and earlier intention for each comparison. A change means that adding the fresh suggestion changed the winning primary label. When a different forecast wins, the model gets no plan record. The meeting itself still has to take place.
+
+| Trial | Completed inferences | Accepted plans | Changed winners | Decode rate | Peak MLX |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Seed 71, 8B | 4 | 2 | 0 | 20.6–24.5 tok/s | 4,851 MiB |
+| Seed 71, 14B | 4 | 2 | 1 | 12.2–14.0 tok/s | 8,363 MiB |
+| Private copy of a Stage 15 village, 14B | 4 | 1 | 1 | 13.9–15.2 tok/s | 8,434 MiB |
+
+The seed 71 trials began with the market and east street, Generations, at the first 06:00. They advanced the village between opportunities. The two histories diverged at the first action. The 14B suggestion changed the decision to a plan for Taro to check in on Flora. The 8B suggestion agreed with the planner’s request for fishing tackle. Each run abstained on tied tea scores. The first test harness assumed a winner for every menu and trapped on this tie. The corrected harness checks the ranker first. The production ranker continues to abstain.
+
+The mature copy supplied up to 463 input tokens. Its four exchanges took 3.565, 3.580, 3.938 and 5.517 seconds in ascending order, excluding a 2.91-second load. The change occurred on the tea invitation. These trials intentionally bypass the idle check and do not wait a real day between choices. Other local jobs ran during some trials. The sample is too small to rank the models. **Automatic** prefers 14B for capacity where supported. Choose 8B for a lower peak.
+
+[The separate Metal comparison](../Village/MetalStrategy.md) changed two of 139 eligible menus in a 30-day replay. A further menu had identical inputs. The GPU evaluated 24,018,944 paths. On 983,040 independently replayed paths across seven appointment hours and four seasons the maximum adjustment error was zero. A repeat recorded 81 µs median and 142 µs p95 command time. Other runs were slower. These path counts are distinct from both CPU futures and the meter’s intention estimates.
+
+## Handoff and display
+
+The [two-process relay](Stage14/PlanningRelay.swift) started a real MLX child on the owner side and sent the decision and readings to a separate projection with two visible streets. The 14B morning trial completed 4,122 futures in 5.90 s while the main run loop sampled 339 times. MLX reported 259 prompt tokens, 30 draft tokens, 13.4 tokens/s and 8,363 MiB peak allocation. Owner and projection agreed on the new intention, and after a reload they agreed on the following hour. The overnight trial completed 8,192 futures and settled the same forecast. Revoking eligibility during CPU search discarded the unfinished result.
+
+The [saver and journal gallery](Stage13/FeedLanguageProof.swift) can use an actual recording of these measurements. The test recording belongs to a disposable village. It includes the full simulation snapshot. Keep it outside Git. Inspect the live, last and paused readings, both journal sizes and the Mind plan. A receipt can arrive within a half hour. The [feed tests](Stage13/FeedLocalPlanChecks.swift) check immediate display, duplicate suppression, a cold start and rollover across 25 plans. The smooth needle represents the separate four-season GPU estimate. See [the display guide](../Saver/Feed.md).
+
+## Failure and migration checks
+
+- [ThoughtTests](Stage16/ThoughtTests.swift) ran 100 watched days. It checked 458 menus across five types, 211 public decisions, 728 linked memory references and 316 matching follow-ups. A shared prompt did not disclose private observations. An intention survived a reload and expired after seven watched days.
+- [PlanReplay](Stage16/PlanReplay.swift) round-tripped 2,160 combinations at the revision limits. It rejected stale, invalid or repeated responses. It distinguished a new suggestion from a previously saved intention tipping the result. A schema 9 backup retained all prior fields on upgrade. A disposable copy completed 365 daily commits and reloads with 1,607 synthetic plans and a peak 66,839-byte checkpoint. The source bytes stayed unchanged.
+- [LanguageFailures](Stage16/LanguageFailures.swift) ran a local stand-in for the child. Nine cases covered invalid startup, malformed JSON, partial and oversized rows, wrong request IDs, unknown choices and intentions, excessive tokens and a timeout. Each retained the CPU choice. Interrupting load and then generation also allowed a clean new session.
+- Both model folders passed offline SHA-256 checks for all 19 files. The dedicated arm64 environment matched the pinned dependencies. The one-time setup script was exercised offline against existing files. An empty-machine install remains to be checked.
+
+## Repeat
+
+After [model setup](../Language/README.md), use the normal build and tests. To include both physical GPU checks and a language run, set the desired model size on AC. The hardware tests deliberately bypass normal input and idle gates. The default tests require neither weights nor a network connection.
+
+```sh
+bash Mac/build.sh
+STILLWICK_TEST_GPU=1 STILLWICK_TEST_LLM=14 bash Mac/test.sh
+```
+
+For optional migration, set `STILLWICK_STAGE15_SNAPSHOT` to an offline backup directory containing `Village.sqlite`. For a separate MLX trial on a disposable copy, set `STILLWICK_TRIAL_COPY` to that directory. Never point these at the working database. Set `STILLWICK_LANGUAGE_PROOF` to an absolute path under Build to capture the relay, then use that file with the [gallery](../Saver/Feed.md).
+
+The engine, two-process tests, native bundle checks and offscreen gallery exercise separate parts of playback. Remaining checks include installed playback and repeated hot-corner entry on the physical displays, sustained energy, thermal and memory pressure, switching power during inference and testing the low-memory configuration on another Mac.

@@ -25,6 +25,21 @@ extension FeedChecks {
         reading.liveFutures = 0
         precondition(FeedGauge.cpuText(reading) == last)
 
+        // Layout fixtures only. Gallery readings come from a recorded model run.
+        func language(_ phase: String, _ rate: Int = 0) -> LanguageReading {
+            LanguageReading(model: "Qwen3 8B", phase: phase, input: 0, output: 0,
+                            tenthsPerSecond: rate, milliseconds: 0, memoryMB: 0)
+        }
+        precondition(FeedGauge.languageText(language("thinking", 135)).contains("live 13.5 tok/s"))
+        precondition(FeedGauge.languageText(language("ready", 135)).contains("last 13.5 tok/s"))
+        var combined = reading
+        combined.language = language("ready", 135)
+        precondition(FeedGauge.cpuText(combined) == "Plan  8120 futures  ·  5.50 s")
+        for phase in ["loading", "thinking", "unavailable", "paused"] {
+            let label = FeedGauge.languageText(language(phase))
+            precondition(label.contains(phase) && !label.contains("tok/s"))
+        }
+
         var trace = FeedGPUTrace()
         trace.receive(reading.gpu)
         trace.receive(reading.gpu)
@@ -61,6 +76,11 @@ extension FeedChecks {
             precondition(updated !== original && stack.sublayers?.first === row)
             feed.update(cards, at: 1, reading: search, besideScroll: attached, on: parent)
             precondition(updated === tab.contents as AnyObject?)
+            let place = stack.frame
+            search.language = language("thinking", 135)
+            feed.update(cards, at: 1, reading: search, besideScroll: attached, on: parent)
+            precondition(updated !== tab.contents as AnyObject?)
+            precondition(stack.frame == place && stack.sublayers?.first === row)
             feed.remove()
         }
     }

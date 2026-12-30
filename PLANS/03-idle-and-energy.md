@@ -55,13 +55,15 @@ Pause display links, sprite ticks, water, smoke, particles, cloth, shader time a
 
 ## Bound every worker
 
+**Stage 16 on external power.** Admit [the local language worker](../Mac/Language/README.md) on the same idle, thermal, memory and load checks as the simulation. Use an eight-second maximum for a warm daytime decision with up to 5.5 seconds of parallel CPU search. Retain the 16-second rolling minute allowance across the village. This is wall time for attempted decisions. Measure startup, total CPU, Metal command times, MLX memory and energy separately. Preload one model during eligible watched hours, release it at night or on interruption and test cancellation during both loading and generation. The earlier low-memory trial below is a distinct proposal.
+
 **Stage 15 on external power.** Extend the simulation trial to eight concurrent utility tasks at most, targeting 5.5 seconds per decision and 16 seconds of elapsed work per rolling minute. Keep the same inactivity requirements and vetoes. One batch covers every resident overnight. Never wake or catch up to do this work. The [accelerated replay](../Mac/Tests/Minds.md) tests compute capacity. Measure real playback energy, frame delivery, dismissal and thermal changes separately. These settings supersede the Stage 14 prototype for local simulation only.
 
 **Live GPU measurement.** In the full saver, use the confirmed renewal for the [four-season estimate](../Mac/Village/GPU.md). Share one command across all displays, send at most 30 batches per watched half hour and leave at least 400 ms between submissions. Start no new batch after 500 ms of measured GPU execution in the previous minute. This admission threshold can be exceeded by the last command. Stop on dismissal, lost eligibility or hidden meter. No additional wakeups for sampling. Measure physical power separately from command timing.
 
 **Stage 14 on external power.** Use one owner with up to four concurrent CPU tasks for [local simulation](../Mac/Village/Foresight.md). Admit a scheduled decision after 120 idle seconds on the desktop or two on a confirmed full saver renewal. Keep the load, thermal, accessibility, memory and power vetoes. The prototype targets 550 ms per search and two seconds of elapsed worker time per rolling minute, shared by all residents. Record CPU time separately in tests because multiple cores can run together.
 
-### Future language model trial
+### Original low-memory language model proposal
 
 Admit one serial model worker only in eligible Living time after **120 seconds without input**, on external power at nominal temperature. Measure cold load separately and allow one bounded attempt per eligible session. Require fresh sustained eligibility before reloading after cancellation. Charge each prefill or decode slice from submission through completion against **1–2 seconds per rolling 60 seconds** shared across all residents. Reserve the predicted upper bound before submission, record actual time, and stop on overrun. Retain at most one still-valid partial request while eligible.
 

@@ -19,7 +19,7 @@ extension AIReading {
               enabled || busyMicroseconds == 0, (0...Self.maxFutures).contains(futures),
               futures == 0 || microseconds != nil,
               (0...Self.maxFutures).contains(liveFutures), searching || liveFutures == 0,
-              enabled || (!searching && gpu == nil) else { return nil }
+              enabled || (!searching && gpu == nil && language == nil) else { return nil }
         var token = String(signal)
         if busyMicroseconds > 0 { token += ".\(busyMicroseconds)" }
         if futures > 0 { token += ".f\(futures)" }
@@ -30,14 +30,23 @@ extension AIReading {
                   (0...1_000_000_000_000 / NeighbourShift.midpoint).contains(gpu.revision) else { return nil }
             token += ".g\(gpu.microseconds)_\(gpu.goalPercent)_\(gpu.batch)_\(gpu.revision)"
         }
+        if let language {
+            guard let packet = language.packet else { return nil }
+            token += ".l" + packet
+        }
         return token
     }
 
     init?(performanceFields fields: ArraySlice<Substring>) {
-        guard (1...5).contains(fields.count), let first = fields.first,
+        guard (1...6).contains(fields.count), let first = fields.first,
               let code = Int(first), (0...(Self.maxLatency + 2)).contains(code) else { return nil }
         self.init(enabled: code != 0, microseconds: code < 2 ? nil : code - 2)
         var remaining = fields.dropFirst()
+        if let suffix = remaining.last, suffix.first == "l" {
+            guard let sample = LanguageReading.read(suffix.dropFirst()) else { return nil }
+            language = sample
+            remaining = remaining.dropLast()
+        }
         if let suffix = remaining.last, suffix.first == "g" {
             let values = suffix.dropFirst().split(separator: "_", omittingEmptySubsequences: false)
             guard values.count == 4, let us = Int(values[0]), let goal = Int(values[1]),

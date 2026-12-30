@@ -27,18 +27,40 @@ enum FeedGauge {
             return count == 1 ? "CPU  1 future so far" : "CPU  \(count) futures so far"
         }
         guard let time = reading.lastText else { return "CPU idle" }
+        if reading.language != nil {
+            guard let count = reading.futureCountText else { return "Last decision  ·  " + time }
+            return "Plan  " + count + "  ·  " + time
+        }
         return "CPU  " + (reading.futureCountText ?? "last decision") + "  ·  " + time
     }
 
+    static func languageText(_ reading: LanguageReading) -> String {
+        let active = reading.phase == "thinking"
+        let name = reading.model + "  ·  "
+        guard reading.tenthsPerSecond > 0, active || reading.phase == "ready" else {
+            return name + reading.phase
+        }
+        let rate = String(format: "%.1f", Double(reading.tenthsPerSecond) / 10)
+        return name + (active ? "live " : "last ") + rate + " tok/s"
+    }
+
     static func draw(_ reading: AIReading, trace: FeedGPUTrace, movingParts: Bool = true, in pen: CGContext) {
+        // Reserve a fourth baseline within the same brass surround. The
+        // meter, trace and both cards stay put when the model comes online.
+        let expanded = reading.language != nil
         let header = NSMutableAttributedString(attributedString: FeedDrawing.ink(
             "LOCAL AI  ·  ", "AvenirNext-DemiBold", 12, FeedDrawing.gold, tracking: 0.85))
         header.append(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", 14, jade))
-        line(header, at: 58, in: pen)
+        line(header, at: expanded ? 61 : 58, in: pen)
         let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No GPU forecast yet"
-        line(FeedDrawing.ink(goal, "Georgia", 14, FeedDrawing.cream), at: 38.5, in: pen)
-        line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", 13.5,
-                             reading.searching ? jade : FeedDrawing.cream), at: 19, in: pen)
+        line(FeedDrawing.ink(goal, "Georgia", expanded ? 13 : 14, FeedDrawing.cream),
+             at: expanded ? 45 : 38.5, in: pen)
+        line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", expanded ? 13 : 13.5,
+                             reading.searching ? jade : FeedDrawing.cream), at: expanded ? 29 : 19, in: pen)
+        if let language = reading.language {
+            let ink = language.phase == "thinking" ? jade : FeedDrawing.gold
+            line(FeedDrawing.ink(languageText(language), "AvenirNext-DemiBold", 13, ink), at: 13, in: pen)
+        }
         dial(movingParts ? fraction(reading.gpu?.microseconds ?? 0) : nil, in: pen)
         if let gpu = reading.gpu {
             line(FeedDrawing.ink("#\(gpu.batch)", "AvenirNext-DemiBold", 11, FeedDrawing.gold),

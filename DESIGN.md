@@ -17,6 +17,12 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
 
+## Stage 16 · The thinking village
+
+Let the same encounter mean different things to the people who were there. On a plugged-in Mac with room to spare, let an [on-device language model](Mac/Language/README.md) weigh a person's experiences and suggest a next step. Give a remembered intention a chance to matter again. Use the GPU to [compare the risks of acting and waiting](Mac/Village/MetalStrategy.md). Keep the village in charge of what can actually happen.
+
+Let someone follow a plan from the [live meter](Mac/Saver/Feed.md) to the [Mind journal](Mac/App/Journal.md) and see whether it changed a decision. Keep the paintings, motion and sound independent of the model. [Check the difference](Mac/Tests/Thinking.md) on the same opportunities before judging a change in behaviour.
+
 ## Stage 15 · A mind of their own
 
 A gift can make the giver worry about a neighbour and the recipient trust a friend. Follow the two people in the [Mind journal](Mac/App/Journal.md). Let each [remember and reconsider](Mac/Village/Cognition.md) what mattered, even after a change of trade. On external power, let them [weigh today's opportunity against waiting](Mac/Village/Strategy.md). Show a forecast as a forecast. Check [what actually changed](Mac/Tests/Minds.md), including who went short.

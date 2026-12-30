@@ -3,8 +3,8 @@ import Foundation
 /// The request carries a three-bit display set. Renewal messages use
 /// pulse numbers. Only an owner confirmation can carry a decision label.
 struct SceneSignal: Equatable {
-    // UUID.pulse.6500002.60000000.f8192.s8192.g1000000_100_30_1111111111
-    static let byteCount = 38...113
+    // UUID.pulse.9000002.60000000.f8192.s8192.g1000000_100_30_1111111111.l1_4_2048_96_9999_60000_99999
+    static let byteCount = 38...143
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke, performance }
 
     let kind: Kind
@@ -26,7 +26,7 @@ struct SceneSignal: Equatable {
             invitation = nil
         } else if parts.count == 2 {
             guard kind == .ack, let code = Int(parts[1]), String(code) == parts[1],
-                  Invitation.read(code) != nil || HelpChoice.read(code) != nil ||
+                  LanguageDecision.read(code) != nil || Invitation.read(code) != nil || HelpChoice.read(code) != nil ||
                     OutlookRequest.read(code) != nil || StoryChoice.read(code) != nil || GoalChoice.read(code) != nil || PlaceChoice.read(code) != nil else { return nil }
             invitation = code
         } else {

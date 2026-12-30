@@ -82,7 +82,7 @@ import Foundation
         try bytes.write(to: dir.appendingPathComponent("Village.sqlite"), options: .withoutOverwriting)
         var town = try VillageLedger(directory: dir).restore()!
         let start = town
-        precondition(town.valid && town.schema == 9 && town.minds.residents.allSatisfy {
+        precondition(town.valid && town.schema == VillageState.currentSchema && town.minds.residents.allSatisfy {
             $0.memories.isEmpty && $0.beliefs.isEmpty && $0.reflections == 0
         })
         var peak = 0, days = 0

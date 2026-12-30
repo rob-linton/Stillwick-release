@@ -12,6 +12,10 @@ The village runs on Apple silicon Macs. A day takes twelve minutes of active vie
 
 For a quick look, open the [Skygarden player](Motion/index.html) in a local checkout. The film shows the street and its soundscape. The [Mac app](MAC.md#first-build) adds the residents and keeps their memories. That’s where the tea keeper makes the choice.
 
+## Can a memory change a plan?
+
+On a compatible Mac, [Qwen3 running locally on the GPU](Mac/Language/README.md) can suggest who should receive a letter or an invitation and what the sender might do next. In **Village Journal → Mind → Plans**, a bookmark marks a resident with a recorded plan. Look for a choice the language model changed and see what follows. An appointment can still fall through.
+
 ## Can two people remember the same gift differently?
 
 The giver thinks the other household may need help again. The recipient has learned whom to trust. In [Stage 15](Mac/Village/Cognition.md), open **Village Journal → Mind** and follow each side of the exchange. The local planner can draw on those memories when an opportunity comes up again. Across [five pairs of villages followed for 1,000 days each](Mac/Tests/Minds.md), residents with personal priorities repaid more favours, gave fewer gifts and used more emergency provisions.
@@ -116,6 +120,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 [![The Last Delivery. The market winds down as the tea shop and workshop light up beside the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
 
 ## Where the project stands
+
+**Stage 16** adds [local language inference](Mac/Language/README.md), [follow-up intentions](Mac/Village/Thought.md) and [GPU comparisons](Mac/Village/MetalStrategy.md). The [hardware trials](Mac/Tests/Thinking.md) separate changed decisions from agreement and include a two-process replay. The optional weights are a separate download.
 
 **Stage 15** adds [private memories and expectations](Mac/Village/Cognition.md), [four-season choices](Mac/Village/Strategy.md) and an [overnight prediction](Mac/Village/Outlook.md). See the [tests and limitations](Mac/Tests/Minds.md).
 

@@ -1,4 +1,8 @@
-# Stage 15 · A mind of their own
+# Stage 16 · The thinking village
+
+The [local language worker](../Language/README.md) receives a [bounded brief](Thought.md). A separate [Metal comparison](MetalStrategy.md) weighs acting now against waiting. [StrategicPlanning](StrategicPlanning.swift) combines those results with the completed CPU rounds. The owner and saver must accept the same opportunity before displaying a saved plan. Format 10 keeps up to 24 records and reads earlier villages with an empty plan list. See the [tests](../Tests/Thinking.md).
+
+## Stage 15 · A mind of their own
 
 Follow [personal evidence and reflection](Cognition.md), [individual choices across seasons](Strategy.md) and [overnight forecasts](Outlook.md) into the [journal](../App/Journal.md). The [Stage 15 measurements](../Tests/Minds.md) compare fixed menus, two diverging villages and full search on external power. Format 9 starts past villages with new private profiles and preserves existing histories.
 

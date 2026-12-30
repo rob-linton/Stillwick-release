@@ -4,12 +4,20 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage15.scene"
+    static let channel = "com.rob-linton.stillwick.stage16.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
     private var store: VillageStore?
     private var tea: TeaWorker?
+    private var lastLanguage: LanguageReading?
+    var languageMode: LanguageMode = .automatic {
+        didSet {
+            guard oldValue != languageMode else { return }
+            tea?.configure(languageMode)
+            performanceChanged?(performance)
+        }
+    }
     var localInvitations = true {
         didSet {
             guard localInvitations != oldValue else { return }
@@ -90,7 +98,8 @@ final class VillageRuntime {
         let store = try VillageStore(support: support)
         let saved = try store.restore(streets: streets)
         self.store = store
-        tea = decisionWorker ?? TeaWorker(planning: true, meter: IntentionMeter(), permitted: { [weak self] in
+        let resources = StrategicPlanning(language: LanguageModel.installed(languageMode).map(LanguageEngine.init))
+        tea = decisionWorker ?? TeaWorker(planning: true, meter: IntentionMeter(), resources: resources, permitted: { [weak self] in
             guard let self else { return false }
             // Only a confirmed full saver lease qualifies for the shorter
             // idle threshold. Ordinary motion while working keeps its wait.
@@ -120,6 +129,7 @@ final class VillageRuntime {
         }
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
+            if let signal = self.agent.languageSignal { return signal }
             let date = self.state.date, society = self.state.neighbourhood.society
             if date.hour == 0, let signal = self.state.outlook.signal { return signal }
             if let place = self.state.places.pending { return place.signal }
@@ -219,7 +229,13 @@ final class VillageRuntime {
         }
         if pausing { tea?.stop() }
         let chosen = localInvitations && !pausing && state.elapsed > lastSave && tea?.sample(&agent, now: now) == true
-        if chosen { performanceChanged?(performance) }
+        if let performanceChanged, let performance {
+            let current = performance.reading.language
+            if chosen || lastLanguage != current {
+                lastLanguage = current
+                performanceChanged(performance)
+            }
+        }
         guard let store, state.elapsed > lastSave,
               chosen || pausing || !events.isEmpty || revision != state.neighbourhood.revision || state.elapsed - lastSave >= 600 else { return }
         lastSave = state.elapsed

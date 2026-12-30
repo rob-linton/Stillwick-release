@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 16 engineering checkpoint
+
+Check [language inference, conditional prompts, Metal scores and replay](../Mac/Tests/Thinking.md). Verify the two local models independently, the absence of model files, rejection of stale answers and recovery after losing power eligibility. Compare a CPU and Metal decision with the exact same scenarios plus the language suggestion. Keep a copy of the format 9 ledger and test migration on a duplicate. Installed displays, sustained playback and watts remain separate gates.
+
 ## Stage 15 engineering checkpoint
 
 Check the [migration, replays, Mind pages and overnight forecast](../Mac/Tests/Minds.md). Exercise both sides of a confirmed renewal, interrupted predictions and the first real meeting after a forecast. Verify that projections cannot modify the saved village. Review [CPU and Metal evidence](../Mac/Tests/RankBenchmark.md) before choosing a scoring backend. Keep the installed two-display, thermal and battery checks separate from engine throughput.

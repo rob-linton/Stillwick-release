@@ -19,14 +19,16 @@ extension FeedChecks {
         }
 
         func journal(_ book: JournalBook, _ title: String, tab: JournalTab = .live, small: Bool = false,
-                     resident: Int? = nil, lens: JournalMindLens = .outlook) {
+                     resident: Int? = nil, lens: JournalMindLens = .outlook, language: FeedLanguageProof.Moment? = nil) {
             autoreleasepool {
                 let picture = JournalArt.panorama(book.state.season, bundle: bundle)!
                 var receiver: JournalReaderUpdate?
+                let timing = book.state.bulletins.isEmpty ? AIPerformance() : measured
+                let performance = language?.performance ?? timing
                 let page = JournalView(book: book, panorama: picture, aiEnabled: true, refresh: {},
                                        connect: {
                                            receiver = $0
-                                           receiver?.performance(book.state.bulletins.isEmpty ? AIPerformance() : measured)
+                                           receiver?.performance(performance)
                                        },
                                        bundle: bundle, tab: tab, selection: resident, lens: lens)
                 let host = NSHostingView(rootView: page)
@@ -45,7 +47,7 @@ extension FeedChecks {
                 }
                 capture(title)
                 if tab == .places || tab == .mind { precondition(receiver == nil) }
-                if tab == .live && book.state.bulletins.isEmpty {
+                if tab == .live && book.state.bulletins.isEmpty && language == nil {
                     precondition(receiver != nil, "Live page missing subscription")
                     receiver?.performance(AIPerformance(enabled: false))
                     RunLoop.main.run(until: Date().addingTimeInterval(0.1))
@@ -62,8 +64,8 @@ extension FeedChecks {
 
         func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true, scroll: Bool = true,
                    waiting: Bool = false, night: (cards: [FeedChange], reading: AIReading)? = nil,
-                   search: MeterFrame? = nil) {
-            let entries = night?.cards ?? changes
+                   search: MeterFrame? = nil, language: FeedLanguageProof.Moment? = nil) {
+            let entries = language?.entries ?? night?.cards ?? changes
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
             let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
@@ -76,18 +78,18 @@ extension FeedChecks {
             canvas.interpolationQuality = .high
             canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
             let frame = search ?? frames.last!
-            let reading = waiting ? AIReading(enabled: true, microseconds: nil) : night?.reading ?? frame.reading
+            let reading = waiting ? AIReading(enabled: true, microseconds: nil) :
+                language?.performance.reading ?? night?.reading ?? frame.reading
             // During this first search the two later decisions have yet to occur.
             let overlays = SaverOverlays(welcome: scroll, journal: search == nil).onStreet(first: first)
             if overlays.meter {
-                canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome, trace: frame.trace)!,
+                canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome, trace: language?.trace ?? frame.trace)!,
                             in: FeedPerformance.frame(in: bounds, besideScroll: overlays.welcome)!)
             }
             if overlays.welcome {
                 canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             }
-            if overlays.journal {
-                let entry = entries.last!
+            if overlays.journal, let entry = entries.last {
                 let rect = FeedLayer.frame(in: bounds, besideScroll: overlays.welcome, hasMeter: overlays.meter)!
                 canvas.draw(FeedDrawing.image(entry)!, in: rect)
                 if let previous = entries.dropLast().last,
@@ -98,6 +100,7 @@ extension FeedChecks {
             var suffix = waiting ? "Waiting" : night == nil ? "" : "Overnight"
             if !scroll { suffix = "Detached" }
             if search != nil { suffix = "Searching" }
+            if let language = reading.language { suffix += language.phase == "thinking" ? "Thinking" : "Language" }
             save(canvas.makeImage()!, panel.rawValue + String(width) + suffix)
         }
         journal(empty, "Before", small: true)
@@ -120,6 +123,23 @@ extension FeedChecks {
         journal(places, "Beliefs", tab: .mind, resident: chosen.person, lens: .beliefs)
         journal(places, "Memories", tab: .mind, resident: chosen.person, lens: .memories)
         journal(places, "Character", tab: .mind, resident: chosen.person, lens: .character)
+        journal(places, "PlansEmpty", tab: .mind, resident: chosen.person, lens: .plans)
+        if let proof = try FeedLanguageProof.load() {
+            let plans = JournalBook(proof.village, archive: nil)
+            let resident = proof.village.thoughts.last(where: { proof.village.lineage.person($0.actor) != nil })!
+            journal(plans, "Plans", tab: .mind, resident: resident.actor, lens: .plans)
+            journal(plans, "PlansCompact", tab: .mind, small: true, resident: resident.actor, lens: .plans)
+            let complete = proof.moment(proof.sample)
+            journal(plans, "Language", language: complete)
+            journal(plans, "LanguageCompact", small: true, language: complete)
+            saver(.market, 1470, 956, language: complete)
+            saver(.market, 1470, 956, scroll: false, language: complete)
+            if let sample = proof.active {
+                let active = proof.moment(sample)
+                journal(plans, "Thinking", language: active)
+                saver(.west, 3440, 1440, language: active)
+            }
+        }
         saver(.market, 1470, 956)
         saver(.market, 1470, 956, scroll: false)
         if let search = frames.last(where: { $0.reading.searching && $0.reading.liveFutures > 0 }) {

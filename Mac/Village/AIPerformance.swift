@@ -18,6 +18,7 @@ struct AIReading: Equatable, Sendable {
     var busyMicroseconds = 0
     var futures = 0
     var gpu: AIGPUReading? = nil
+    var language: LanguageReading? = nil
     var searching = false
     var liveFutures = 0
 
@@ -48,7 +49,7 @@ struct AIReading: Equatable, Sendable {
 /// Session-only measurements of the worker's ranking and planning. Keep constant
 /// space and retain no decisions, candidate data or wall-clock timestamps.
 struct AIPerformance: Equatable, Sendable {
-    static let limit: TimeInterval = 6.5
+    static let limit: TimeInterval = 9
     private(set) var reading: AIReading
     private(set) var count = 0
     private var total: TimeInterval = 0
@@ -62,12 +63,13 @@ struct AIPerformance: Equatable, Sendable {
     var meanText: String? { count == 0 ? nil : Self.measurement(total / Double(count)).lastText }
 
     func snapshot(busyMicroseconds: Int, searching: Bool = false, liveFutures: Int = 0,
-                  gpu: AIGPUReading? = nil) -> Self {
+                  gpu: AIGPUReading? = nil, language: LanguageReading? = nil) -> Self {
         var copy = self
         copy.reading.busyMicroseconds = busyMicroseconds
         copy.reading.searching = searching
         copy.reading.liveFutures = liveFutures
         copy.reading.gpu = gpu
+        copy.reading.language = language
         return copy
     }
 

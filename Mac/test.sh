@@ -31,6 +31,13 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/residents/$media" "Build/$name/Contents/Resources/$media"
     done
 done
+cmp Mac/Language/infer.py Build/Stillwick.app/Contents/Resources/Language/infer.py
+[[ ! -e Build/Stillwick.saver/Contents/Resources/Language ]]
+case "${STILLWICK_TEST_LLM:-}" in
+    "") ;;
+    8|14) export STILLWICK_SCRIPT="$PWD/Build/Stillwick.app/Contents/Resources/Language/infer.py" ;;
+    *) echo "Set STILLWICK_TEST_LLM to 8 or 14" >&2; exit 2 ;;
+esac
 cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.poses
 cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.cells
 diff -qr Build/Stillwick.{app,saver}/Contents/Resources/MotionPages
@@ -233,4 +240,19 @@ fi
 if [[ "${STILLWICK_TEST_GPU:-}" == 1 ]]; then
     "${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage15/GPUIntentTests.swift -o "$tmp/gpu-intent"
     "$tmp/gpu-intent"
+fi
+
+# Stage 16. No weights, downloads or live data required for the normal run.
+for suite in ThoughtTests PlanReplay LanguageFailures; do
+    "${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift "Mac/Tests/Stage16/$suite.swift" -o "$tmp/$suite"
+    "$tmp/$suite"
+done
+if [[ "${STILLWICK_TEST_GPU:-}" == 1 ]]; then
+    "${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage16/MetalStrategyTests.swift -o "$tmp/metal-strategy"
+    "$tmp/metal-strategy"
+fi
+if [[ -n "${STILLWICK_TEST_LLM:-}" ]]; then
+    "${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage16/LanguageTrial.swift -o "$tmp/language"
+    # The two-process relay owns the gallery proof, including GPU packets.
+    env -u STILLWICK_LANGUAGE_PROOF "$tmp/language"
 fi

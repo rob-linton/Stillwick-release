@@ -73,8 +73,11 @@ import Foundation
         let prefix = UUID().uuidString + ".\(UInt64.max)."
         let gpu = AIGPUReading(microseconds: 1_000_000, goalPercent: 100, batch: 30,
                                revision: 1_000_000_000_000 / NeighbourShift.midpoint)
-        let max = AIReading(enabled: true, microseconds: 6_500_000, busyMicroseconds: 60_000_000,
-                            futures: 8192, gpu: gpu, searching: true, liveFutures: 8192)
+        let max = AIReading(enabled: true, microseconds: 9_000_000, busyMicroseconds: 60_000_000,
+                            futures: 8192, gpu: gpu,
+                            language: LanguageReading(model: "Qwen3 14B", phase: "ready", input: 2048,
+                                                      output: 96, tenthsPerSecond: 9999, milliseconds: 60000, memoryMB: 99999),
+                            searching: true, liveFutures: 8192)
         precondition((prefix + max.performanceToken!).utf8.count == SceneSignal.byteCount.upperBound)
         for reading in [max, AIReading(enabled: true, microseconds: nil, gpu: gpu),
                         AIReading(enabled: true, microseconds: nil, searching: true),
@@ -83,7 +86,12 @@ import Foundation
             precondition(SceneSignal(.performance, object: text)?.reading == reading)
             precondition(SceneSignal(.ack, object: text) == nil)
         }
-        for invalid in ["0.s0", "0.g1_1_1_0", "1.g1_1_1", "1.g0_0_1_0", "1.g1_101_1_0",
+        for invalid in ["0.l0_1_24_4_121_382_4170", "1.l2_1_24_4_121_382_4170",
+                        "1.l0_5_24_4_121_382_4170", "1.l0_1_2049_4_121_382_4170",
+                        "1.l0_1_24_97_121_382_4170", "1.l0_1_24_4_-1_382_4170",
+                        "1.l0_1_24_4_121_60001_4170", "1.l0_1_24_4_121_382_100000",
+                        "1.l0_1_24_4_121_382_04170", "1.l0_1_24__121_382_4170",
+                        "0.s0", "0.g1_1_1_0", "1.g1_1_1", "1.g0_0_1_0", "1.g1_101_1_0",
                         "1.g1_0_31_0", "1.g1_0_0_0", "1.g1_0_1_-1", "1.g1_0_1_000",
                         "1.g1_0_1_1.s0", "1.s1.s2", "1.s8193", "1.s-1", "1.s01", "1.f0.s0"] {
             precondition(SceneSignal(.performance, object: prefix + invalid) == nil)
