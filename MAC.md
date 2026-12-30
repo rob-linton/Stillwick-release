@@ -14,7 +14,13 @@ bash Build-Stillwick.command
 
 This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Quit any running copy before rebuilding.
 
-The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB in Stage 05. Stage 06 adds separate travel and work drawings for eight neighbours, plus compressed resting poses. Stage 07 adds separate social and seated drawings. Stage 08 adds [family outfits and Pip’s work shifts](Motion/families/README.md). See the [neighbourhood](Mac/Tests/Neighbourhood.md) and [memory](Mac/Tests/Memory.md) measurements.
+The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB in Stage 05. Stage 06 adds separate travel and work drawings for eight neighbours, plus compressed resting poses. Stage 07 adds separate social and seated drawings. Stage 08 adds [family outfits and Pip’s work shifts](Motion/families/README.md). Stage 09 includes [twelve seasonal paintings and three night recordings](Motion/seasons/README.md). See the [neighbourhood](Mac/Tests/Neighbourhood.md) and [memory](Mac/Tests/Memory.md) measurements.
+
+### Before trying a new build
+
+The build uses ad hoc signatures. Review the source before opening the app or installing the saver. The [idle check](Mac/Shared/InputAge.swift) asks Quartz how long ago input occurred. It reads neither key contents nor pointer locations.
+
+Use a separate macOS account for a disposable village. If you already play Stillwick, quit the menu app and back up `~/Library/Application Support/Stillwick` before launching a newer build. Stage 09 reads Stage 08 family registers. Keep the backup for the matching older build if you plan to revert. Remove saves, local paths and unrelated desktop content from public bug reports.
 
 ## See the animation
 
@@ -70,19 +76,21 @@ Only the market has an audio track. Both hosts keep a still image on battery, in
 
 ## Work locally
 
-For a fresh checkout, use an account with GitHub access.
+For the app and tests, clone just the files held in ordinary Git.
 
 ```sh
 mkdir -p "$HOME/src"
-git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
 cd "$HOME/src/stillwick"
 ```
 
-If that folder already contains this repository, check `git status` for local work first. For the seasons build, use `git switch stage-09/seasons-and-journal` in a clean checkout that has the branch. The bundled preview is ordinary Git content. Install Git LFS before adding full-resolution masters.
+If that folder already contains this repository, check `git status` for local work first. The `main` branch includes Stage 09. The [asset guide](CREDITS.md) covers the original painting and insect sound masters for anyone rebuilding the artwork or night recordings.
 
 In the desktop app, attach the checkout as the primary folder for a local project. Start a chat there so it can use the [repository instructions](AGENTS.md) and [design guide](DESIGN.md).
 
 ## What has been checked
+
+The [Mac workflow](.github/workflows/mac-playback.yml) runs `bash Mac/build.sh` followed by `bash Mac/test.sh` on Apple silicon for pushes to `main` and stage branches and for pull requests into `main`. It checks signatures, bundled resources, playback, village replays, [guest ranking and invitations](Mac/Tests/Memory.md), [family succession and the calendar](Mac/Tests/Generations.md), and the [seasonal simulation, scene layers, journal and night samples](Mac/Tests/Seasons.md#reproduce). It loads the saver in a test host. Installed playback, power measurements, live display and audio checks and the optional FFmpeg reviews remain separate tests.
 
 An earlier [Apple silicon build](https://github.com/rob-linton/Stillwick/actions/runs/52415446570) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
 
@@ -121,15 +129,17 @@ When replacing a development build, macOS can keep the earlier saver loaded even
 
 Test a second full-screen launch in the same session. Watch the mill, swallows and river on both runs and listen for the first splash. On this Mac, Core Media's `IQ-CA` log shows the count of frames displayed by each queue and its display size after about six seconds. A queue can decode the entire movie while the viewer sees a still. Check for positive displayed counts on both screens and for both queues to stop on dismissal.
 
+The [Stage 09 hot-corner check](Mac/Tests/Seasons.md#installed-hot-corner-restart) recorded two starts on one M3 Pro, including a restart without a separate saver engine. It did not measure the sound level on that restart or qualify a ten-minute idle launch.
+
 These development bundles use ad hoc signatures. They are not notarised for public distribution. [Local playback checks](Mac/Tests/Playback.md)
 
-The [village engine](Mac/Village/README.md) handles the calendar, households, work and goods. The local model ranks possible social visits. The [plans](PLANS/README.md) describe further trials.
+The [village engine](Mac/Village/README.md) handles the calendar, households, work and goods. The [local model](Mac/Village/Memory.md) ranks possible social visits. The [family register and calendar](Mac/Village/Generations/README.md) carry households and trade succession across seasons. The [plans](PLANS/README.md) describe further trials.
 
 ## Where to edit
 
 | Area | Source |
 | --- | --- |
-| Leaf menu and preferences | [App](Mac/App) |
+| Leaf menu, preferences and family history | [App](Mac/App) · [Village Journal](Mac/App/Journal.md) |
 | Visibility, idle rules and Finder window | [Desktop](Mac/Desktop) |
 | macOS saver lifecycle | [Saver](Mac/Saver) |
 | Poster, movie, power and idle time | [Shared](Mac/Shared) |
@@ -138,6 +148,6 @@ The [village engine](Mac/Village/README.md) handles the calendar, households, wo
 | Walk geometry, occlusion and native animation | [Routes](Mac/Routes) · [Scenes](Mac/Scenes) · [Resident](Mac/Resident) |
 | Drawings, props and route | [First delivery](Motion/residents/README.md) |
 | Build checks | [Tests](Mac/Tests) |
-| Editable art, motion and sound | [Motion](Motion/README.md) |
+| Editable art, motion and sound | [Motion](Motion/README.md) · [Seasonal paintings and night ambience](Motion/seasons/README.md) |
 
 To remove the background, quit Stillwick. To remove an installed saver, select another saver first and remove only the Stillwick bundle from the Screen Savers folder where you installed it. The saved village stays in Application Support.

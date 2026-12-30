@@ -1,6 +1,6 @@
 # Stage 09 · Seasons, the journal and quiet streets
 
-Local evidence, 30 December 2026. Branch `stage-09/seasons-and-journal`, code `e1851ee`, based on Stage 08 merge `dd026d6`. Mac15,7, Apple M3 Pro with 36 GiB, macOS 27.3.1 (26C91), external power. The two non-overlapping screens reported 1728 × 1117 points and 3440 × 1440 points, with the market on the left and East on the right. Tests used offscreen windows and private databases. The existing Stage 08 installation remained in place.
+Local evidence, 30 December 2026. Branch `stage-09/seasons-and-journal`, code `0298d4d`, based on Stage 08 merge `998b0e2`. Mac15,7, Apple M3 Pro with 36 GiB, macOS 27.3.1 (26C91), external power. The two non-overlapping screens reported 1728 × 1117 points and 3440 × 1440 points, with the market on the left and East on the right. Tests used offscreen windows and private databases. The existing Stage 08 installation remained in place.
 
 ## Reproduce
 

@@ -1,0 +1,24 @@
+# Stillwick asset credits
+
+Rob’s [design brief](DESIGN.md#robs-brief) sets out the visual, sound and simulation goals. The [source code licence](LICENSE) covers first-party code. This page records the origins of the project’s media. It grants no separate rights to reuse the illustrations, animation, sound, artwork masters, model weights or research documents.
+
+## From paintings to streets
+
+- **The Morning Post**, **The Last Delivery** and the early market study were generated with ChatGPT for Stillwick. The [asset notes](ASSETS/README.md) identify each painting and the lighting and staging it contributed.
+- The [street briefs](Backgrounds/Market/Street/Prompts.md) and [master assembly notes](Backgrounds/Market/Masters.md) describe the East and West streets, Skygarden and Morning. ImageGen redrew overlapping sections from the project’s own images. The notes explain how the sections were aligned.
+- The [motion renderer](Motion/README.md) turns the street layers into loops. The Mac app draws residents separately. The drawing and movement notes cover the [apprentice](Motion/residents/README.md), [smith](Motion/villagers/smith/README.md), [calico](Motion/villagers/calico/README.md), [neighbours](Motion/neighbours/README.md) and [families](Motion/families/README.md).
+- **Stage 09** adds twelve [seasonal paintings](Motion/seasons/README.md) to the three existing films. The [registration pass](Motion/seasons/register.cjs) compares each film with its poster. [Landmarks](Motion/seasons/landmarks.cjs) and [pigments](Motion/seasons/pigments.cjs) shape the translucent washes. Stillwick draws the [ornaments](Mac/Scenes/SeasonOrnaments.swift), [petals, butterflies, leaves and snow](Mac/Scenes/SeasonInk.swift) separately in the native app and saver.
+
+## Sound
+
+The two [ambience recordings](ASSETS/README.md) and the fish splash were generated with Sound. Each ambience recording was crossfaded into a 45-second loop. The [mix notes](Motion/README.md) describe the workshop’s mechanical and air sounds, the glass bell resonances and the three splash cues. The [mix source](Motion/audio/mix.cjs) records the layers and levels.
+
+Sound generated the [cicada and cricket recordings](Masters/Night/) separately. The cicada master is a trimmed excerpt. The [night edit](Motion/seasons/night.py) overlaps and pans the calls. The water layer uses the existing Dusk recording with quieter bells and the original fish splashes. The forge falls silent. In winter, only the water layer plays at night. The [sound notes](Motion/seasons/README.md#sounds-after-sunset) document the 45-second, 48 kHz stereo loops and the extra gain used only in review exports.
+
+## Reproducing the work
+
+The local HTML studies and the native app use previews and resources stored in ordinary Git. The prepared seasonal PNGs and three night WAVs are included in ordinary Git. Git LFS holds high-resolution artwork under `Masters/Street/` and `Backgrounds/Market/Street/` and insect recordings under `Masters/Night/`. For production work, install Git LFS and run `git lfs pull` from the checkout with access to the master files. The [renderer](Motion/package.json) uses `@napi-rs/canvas`. The [rendering guide](Motion/README.md) lists the Node.js and FFmpeg requirements. Rebuilding the insect layers also needs Python 3 and NumPy.
+
+The [tea model](Mac/Tools/TeaTraining/README.md) uses synthetic examples. Its training notes record the preference function, seed and evaluation. The [art and sound research](DESIGN/art-and-sound.md) identifies the references that informed the design. Those comparisons are research sources.
+
+For new assets, record the creator or tool, source, permission, changes, export settings and required credit alongside the file.

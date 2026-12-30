@@ -1,6 +1,6 @@
 # Stage 08 · Family and calendar checks
 
-30 December 2026. Apple M3 Pro MacBook Pro, 36 GB, macOS 27.3.1 (26C91), external power. This branch starts at the [Stage 07 merge](https://github.com/rob-linton/Stillwick/commit/e3a6bc38c81246451e39ed76730d551b9da73761). The runs used isolated bundles, temporary ledgers and muted offscreen windows. The installed pair stayed on Stage 07.
+30 December 2026. Apple M3 Pro MacBook Pro, 36 GB, macOS 27.3.1 (26C91), external power. This branch starts at the [Stage 07 merge](https://github.com/rob-linton/Stillwick/commit/2949173e78d7d89af8fa53da589d9f5e1c6d1958). The runs used isolated bundles, temporary ledgers and muted offscreen windows. The installed pair stayed on Stage 07.
 
 ## Follow one resident
 

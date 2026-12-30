@@ -1,16 +1,22 @@
 # Stillwick
 
+**Rob Linton** [Source licence](LICENSE) · [Art and sound](CREDITS.md)
+
 **Stillwick is an AI research project about real-time village life.** The tea keeper has one spare stool and five neighbours are free. Can you tell, just by watching who comes to tea, which encounters the tea keeper remembers?
 
 The village runs on Apple silicon Macs. A day takes twelve minutes of active viewing. The first ten neighbours and their calico now share the streets with eight more residents. You can follow a sack of flour to the bakery, watch the apprentice carry rolls to the forge and come back later to see who sits together. The research question is whether a small on-device model can make a resident’s choices reflect their own experiences in ways a viewer can recognise.
 
 *A village that wakes when your Mac rests.*
 
-[Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md)
+[Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md) · [Asset credits](CREDITS.md)
+
+For a quick look, open the [Skygarden player](Motion/index.html) in a local checkout. The film shows the street and its soundscape. The [Mac app](MAC.md#first-build) adds the residents and keeps their memories. That’s where the tea keeper makes the choice.
 
 ## What does the village remember in winter?
 
 [Stage 09](Mac/Village/Seasons.md) follows the same family calendar across every display. Look for petals in spring, butterflies and fireflies in summer, a second picking in autumn and a quieter riverbank in the snow. The baker may still remember a lesson from an earlier market day and bring bread to the pupil’s cottage. Open **Village Journal…** from the leaf menu to follow a family, compare recent harvests or read the tea keeper’s surviving memories. The [local checks](Mac/Tests/Seasons.md) compare the winter gift with and without one memory.
+
+In the [paired replay](Mac/Village/Seasons.md#checks), the cottage had three portions when the baker remembered yesterday’s lesson and two when that one memory was removed. Every purse agreed. This was one winter evening with a fixed seed. The baker’s gift follows an authored rule. The tea keeper’s guest choice below is the separate on-device model experiment.
 
 ## Who will run the bakery?
 
@@ -29,6 +35,8 @@ A separate Stage 07 experiment tested one decision. Given five available guests,
 *The same village at the same tick, with a different guest. The Stage 07 review called the model directly to reproduce the evening. It bypassed the normal desktop idle check.*
 
 In a [comparison of 32 villages over 14 evenings](#research-notes), the model and the usual rules chose different guests in **238 of 448 decisions**. They saw the same history at each decision. The model tied 62 times and the rules chose the guest. The experiment assumed the model could run every evening. Only the village using the model with its fallback continued to the next day.
+
+The [local model](Mac/Tools/TeaTraining/README.md) learned from 16,384 pairs of fictional guests. The training examples gave weight to returning a kindness, helping a neighbour in difficulty and remembering a lesson. The [replay notes](Mac/Tests/Memory.md#replays-and-decisions) explain how the comparison was made.
 
 A different guest is easy to count. Whether viewers can tell why the tea keeper chose that person, or prefer the result to a richer set of rules, remains an open question.
 
@@ -58,6 +66,8 @@ A little red boat with dragonfly wings comes over the ridge. The smith pauses mi
 
 Everyday magic belongs in the life of this street. Years from now, that same blue scarf might hang beside the forge while its owner teaches a new apprentice.
 
+### Original design intent
+
 Stillwick is a project to bring a hand-painted Japanese hillside town to life on Apple silicon Macs. In the planned simulation, people will open their shops, meet, marry, grow old and look after one another. When you return to work, the porter will set down his basket and the smith will lean against the door. The picture will hold until the Mac is quiet again.
 
 There are no quests, scores, chores or conversations to manage. You can simply watch.
@@ -79,11 +89,17 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 09** brings [four seasons](Mac/Village/Seasons.md) to all three streets. The [Village Journal](Mac/App/Journal.md) records family milestones, four seasons of trade and the memories still available to the tea keeper. The [art and sound notes](Motion/seasons/README.md) explain how the leaves turn and the night mix changes. The [local verification record](Mac/Tests/Seasons.md) covers replays, the journal and a two-display hot-corner restart. Long installed sessions and energy use on the baseline Air remain open.
+
+**Stage 08** adds a [family register and calendar](Mac/Village/Generations/README.md). A resident can change households, learn a trade and succeed a retiring baker. At this stage, seasons advanced the calendar while the painted streets kept the same light. The [test record](Mac/Tests/Generations.md#scope) lists the remaining hardware and energy checks.
+
 **Stage 07** gives each neighbour [a memory of their own](Mac/Village/Memory.md). Follow the elder and child along the river, stop at the oven for a lesson and watch the tea keeper sit with a guest. A small on-device model can choose who visits. The menu lets you switch back to the usual rules. Run `bash Mac/review-social.sh` after building to see a minute of [selected encounters](Mac/Tests/Memory.md) with sound.
 
 **Stage 06** brings the [neighbourhood](Mac/Village/README.md) to ten people and the calico. Watch the merchant bring flour, a letter reach the fruit seller and the tea shop light up at dusk. The saved clock runs through a village day in twelve minutes of active viewing. Build both native components together and [review the animation](Mac/review-neighbourhood.sh) offline. See the [local test results](Mac/Tests/Neighbourhood.md) for the scope of the measurements.
 
-**Stage 05** adds a shared village clock, visible street assignments, persistent bread deliveries, a working smith and a calico. The menu app keeps the save. The full saver also has an independent, unsaved mode. The [playback record](Mac/Tests/Playback.md) includes a two-screen resume through Apple’s installed saver host on an M3 Pro. Baseline energy trials and local AI remain separate milestones.
+**Stage 05** adds a shared village clock, visible street assignments, persistent bread deliveries, a working smith and a calico. The menu app keeps the save. The full saver also has an independent, unsaved mode. The [playback record](Mac/Tests/Playback.md) includes a two-screen resume through Apple’s installed saver host on an M3 Pro. At Stage 05, baseline energy trials and local AI were separate milestones.
+
+### Original design goals
 
 | Planned experience | How it works |
 | --- | --- |
@@ -96,7 +112,9 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Development
 
-Start with the [plan and research guide](PLANS/README.md). The first experiment uses two streets, one moving figure and a real installed saver. Show that the same person can hand off between views and that every expensive operation stops when the user returns.
+Start with the [plan and research guide](PLANS/README.md). The original brief below still provides a useful check on playback.
+
+> The first experiment uses two streets, one moving figure and a real installed saver. Show that the same person can hand off between views and that every expensive operation stops when the user returns.
 
 1. [The experience](PLANS/01-product.md)
 2. [macOS integration and distribution](PLANS/02-macos.md)
@@ -109,4 +127,6 @@ Start with the [plan and research guide](PLANS/README.md). The first experiment 
 
 ## Research notes
 
-The invitation results come from the local Stage 07 *Memory and playback checks*, recorded on 30 December 2026 on an Apple M3 Pro. The experiment used the `GuestComparison` test at revision `8be791c`. The [Stage 06 measurements](Mac/Tests/Neighbourhood.md) cover the earlier village. The [research guide](PLANS/08-research.md) records the design sources and open questions.
+The [winter comparison](Mac/Tests/Seasons.md#reproduce) used seed 1 on the tenth watched date in Generations. It tests the effect of one remembered lesson on the baker’s decision. It does not measure how often neighbours help each other.
+
+The invitation results come from the local Stage 07 *Memory and playback checks*, recorded on 30 December 2026 on an Apple M3 Pro. The experiment used the `GuestComparison` test at revision `ea62410`. The [Stage 06 measurements](Mac/Tests/Neighbourhood.md) cover the earlier village. The [research guide](PLANS/08-research.md) records the design sources and open questions.

@@ -2,7 +2,7 @@
 
 See [Stage 06 neighbourhood checks](Neighbourhood.md) for the ten-person cast, trading, lighting, migration and updated resource measurements. The installed tests below describe earlier builds.
 
-29 December 2026 · working tree based on `e72ad5d` · macOS 15.6.1 (24G90) · Xcode 26.0.1 · Swift 6.2.
+29 December 2026 · working tree based on `d76eb28` · macOS 15.6.1 (24G90) · Xcode 26.0.1 · Swift 6.2.
 
 M3 Pro with 36 GiB, AC power, Low Power Mode and Reduce Motion off. AppKit reported a built-in primary display at 1728 × 1117 points and a 3440 × 1440 external display to its right. The two screens were extended. These observations describe this setup only.
 
@@ -68,7 +68,7 @@ Layout tests placed the 3440 × 1440 display to the left of the primary MacBook,
 
 ## Stage 04 · The first delivery
 
-29 December 2026 · `stage-04/first-resident` based on `fb4f249` · same M3 Pro, macOS and two extended displays as above.
+29 December 2026 · `stage-04/first-resident` based on `a5d832b` · same M3 Pro, macOS and two extended displays as above.
 
 - Both local builds passed signature and resource checks. The existing street movies were unchanged. The four resident files added about 3 MiB to each bundle on disk. The native tests checked sprite orientation, foot placement, proportional crop, requested frame rate, duplicate callbacks and progress across pauses and relaunches.
 - The motion suite rebuilt 151 distinct drawings and compared the artwork and route to the bundled files. It checked one handoff per circuit, basket contents, bridge railings and a standing pose at rest. FFmpeg decoded the complete 1,686-frame review export with its stereo soundtrack.
@@ -77,7 +77,7 @@ Layout tests placed the 3440 × 1440 display to the left of the primary MacBook,
 
 ### Installed build at 18:40 AEDT
 
-The full-screen helper loaded the installed `b2588b1` executable and apprentice artwork. Two captured frames showed the apprentice in different positions and poses. At 18:40:30 the first six-second sample showed 150 displayed frames on East and 142 on Skygarden, with zero drops in that interval. Only Skygarden was audible. A system output sample contained the village ambience. Both queues stopped for input at 18:40:55. Rob observed sideways movement, sliding shoes and collisions with scenery despite the positive playback checks.
+The full-screen helper loaded the installed `6043bd5` executable and apprentice artwork. Two captured frames showed the apprentice in different positions and poses. At 18:40:30 the first six-second sample showed 150 displayed frames on East and 142 on Skygarden, with zero drops in that interval. Only Skygarden was audible. A system output sample contained the village ambience. Both queues stopped for input at 18:40:55. Rob observed sideways movement, sliding shoes and collisions with scenery despite the positive playback checks.
 
 ### Revised footwork on the Stage 04 branch
 
@@ -181,7 +181,7 @@ The corrected exporter copies a single torso drawing at a time. The successful e
 
 29 December 2026 · M3 Pro, 36 GiB, AC, macOS 27.3.1 (26C91). The installed chestnut version matched the signed bundle. In an isolated process its resident passed 22,445 presentation checks. The saver windows stopped on input, so a temporary two-window AppKit preview used the shared renderer with the same resources and muted players. After the preview passed, System Settings was set back to Stillwick with sound enabled. The system host then played the market and East together.
 
-For the jet-black revision based on `7bafb13`, the two replacement sheets have identical alpha coverage to the chestnut drawings. The timeline is unchanged. Both native bundles passed the tests. The offscreen probe verified all 4,442 frames and zero animation keys on pause. Image rows still occupied 927.11 MiB.
+For the jet-black revision based on `9a0e221`, the two replacement sheets have identical alpha coverage to the chestnut drawings. The timeline is unchanged. Both native bundles passed the tests. The offscreen probe verified all 4,442 frames and zero animation keys on pause. Image rows still occupied 927.11 MiB.
 
 Each windowed test ran 75.7 seconds from the first hair presentation and sampled 364 drawing changes. The market movie looped while the resident kept walking. Both queues emptied and the resident detached on stop. Values are process RSS in MiB. The peak comes from the process high-water mark. The two averages cover 8–23 seconds and 60 seconds to the end.
 
@@ -204,7 +204,7 @@ At 22:56 AEDT the system host opened the new East movie and jet-black drawings b
 
 The [four master paintings](../../Backgrounds/Market/Masters.md) rebuilt byte for byte from their source sections. Recombining the transparent layers from each OpenRaster export in a separate canvas gave a largest difference of two 8-bit channel levels. Checked the joins, the empty and occupied tracks, paving, bridge posts and the apprentice’s visits to both shops at playback scale.
 
-FFprobe decoded each frame and verified evenly spaced timestamps. East and West retain 3440 × 1440 with 2,250 and 1,080 frames respectively. Skygarden now has 1,080 frames at 3168 × 1984. Its AAC stream matched the checkpoint at `9a38cd7` byte for byte. The Motion tests, Mac build, signature and resource checks, saver smoke test, three queues and simulated remote views passed. One soundtrack was routed with test volume zero.
+FFprobe decoded each frame and verified evenly spaced timestamps. East and West retain 3440 × 1440 with 2,250 and 1,080 frames respectively. Skygarden now has 1,080 frames at 3168 × 1984. Its AAC stream matched the checkpoint at `abed80e` byte for byte. The Motion tests, Mac build, signature and resource checks, saver smoke test, three queues and simulated remote views passed. One soundtrack was routed with test volume zero.
 
 On 29 December 2026 a separate muted AppKit test process used the built saver resources in two offscreen views sized for the connected displays. Skygarden used 1728 × 1117 points and East used 3440 × 1440. The test ran for 75.7 seconds after the first hair presentation. Both movie clocks advanced, the market looped and 367 samples showed a change in the hair drawing. Peak sampled RSS was 1,132.6 MiB. The players, queues and resident detached on stop, with 53.8 MiB RSS remaining after 450 ms.
 
@@ -212,7 +212,7 @@ These measurements exclude WindowServer. The offline review movie was encoding c
 
 ## Stage 05 · Village engine
 
-30 December 2026 AEDT · branch `stage-05/living-village` through `b35e7de` · M3 Pro, 36 GiB, macOS 27.3.1 (26C91), external power. The older OS and build details at the top of this file belong to previous trials.
+30 December 2026 AEDT · branch `stage-05/living-village` through `0b16b3d` · M3 Pro, 36 GiB, macOS 27.3.1 (26C91), external power. The older OS and build details at the top of this file belong to previous trials.
 
 - Built both development bundles with `bash Mac/build.sh`. Verified ad hoc signatures and compared packaged resources with the working tree. The [test suite](../test.sh) passed. The [Motion suite](../../Motion/package.json) checked the three films, stereo headroom, original apprentice, all 279 smith frames and 299 cat drawings.
 - Simulated twenty minutes at seed 12 for the market, left pair, right pair and three screens. The engine completed 17, 12, 14 and 11 rounds respectively. Small updates and one uninterrupted advance produced equal state. The [visibility tests](Stage05/VisibilityTests.swift) also exercised all eight sets including no demand, a covered market, changing layouts, a delayed outing after unplug and roll counts across 24 rounds.
@@ -223,7 +223,7 @@ These measurements exclude WindowServer. The offline review movie was encoding c
 
 ### Two-screen process comparison
 
-One optimized, muted offscreen run per build. Both used the same two display sizes, media and 250 ms measurement cadence. The [Stage 05 probe](LiveVillage.swift) sampled Core Animation presentation layers. The comparison used the Stage 04 sources at `ca3dee4` with the same sampling and lifecycle, omitting Stage 05 actor checks. The Stage 05 trace preceded the final memory-warning observer and handoff hardening. Both bundles and the shorter live checks were rebuilt and rerun after those changes.
+One optimized, muted offscreen run per build. Both used the same two display sizes, media and 250 ms measurement cadence. The [Stage 05 probe](LiveVillage.swift) sampled Core Animation presentation layers. The comparison used the Stage 04 sources at `f2ef204` with the same sampling and lifecycle, omitting Stage 05 actor checks. The Stage 05 trace preceded the final memory-warning observer and handoff hardening. Both bundles and the shorter live checks were rebuilt and rerun after those changes.
 
 | Measurement | Stage 04 | Stage 05 |
 | --- | ---: | ---: |
@@ -241,7 +241,7 @@ These are single-process observations. They exclude WindowServer and other servi
 
 ### Installed Stage 05 and companion
 
-30 December 2026 AEDT · `d71652c` · M3 Pro with 36 GiB on external power · macOS 27.3.1 (26C91). The installed saver used the built-in market at 1728 × 1117 points and East on the right-hand 3440 × 1440 external display. The menu app stayed open. The system host logged a sound-enabled market and a silent East. A system output sample contained birds and bells. The installed run used the user's sound preference.
+30 December 2026 AEDT · `f94dea1` · M3 Pro with 36 GiB on external power · macOS 27.3.1 (26C91). The installed saver used the built-in market at 1728 × 1117 points and East on the right-hand 3440 × 1440 external display. The menu app stayed open. The system host logged a sound-enabled market and a silent East. A system output sample contained birds and bells. The installed run used the user's sound preference.
 
 After dismissal the first checkpoint held 3,966 ticks. The next shared scene held 3,968 ticks and the same errand with four rolls already delivered. A later check captured the stopped ledger and both startup messages independently. They had the same village, seeds, errand and inventory. Only elapsed time and the position within the errand advanced.
 
@@ -260,9 +260,9 @@ At 01:24:05 the macOS login service requested a lock as the saver faded. The OS 
 
 These runs used isolated test processes and unchanged artwork. The installed session above ran the earlier build.
 
-- At `c77a61f`, [100 launches](LiveCycles.swift) completed on two simulated panels in 262.9 seconds, including alternating start order, a 36 ms stagger and five size swaps. Four earlier starts were cancelled during preparation. A thumbnail stayed still. Sampled RSS peaked at 1,339.8 MiB in playback. At 380 ms after dismissal RSS rose from 111.2 MiB on cycle 1 to 124.6 MiB on cycle 100, with a peak of 124.9 MiB. Input interrupted an earlier trial after at least 80 cycles. This is a separate AppKit host. The installed 100-cycle release gate remains open.
-- At `7e47d55`, a repeat of the two-panel test completed 100 launches in 267.4 seconds. Peak sampled active RSS was 1,322.0 MiB and the peak after dismissal was 108.0 MiB. The session was locked and a separate offscreen rest check was asleep throughout the cycles. Treat the two memory runs as independent observations.
-- The isolated `c3d32cd` saver completed another 100 launches in 264.6 seconds with the same stagger, five size swaps and four early cancellations. The thumbnail stayed still. Active RSS peaked at 1,339.3 MiB. Sampled RSS 380 ms after dismissal rose from 111.4 to 124.9 MiB, with a peak of 125.2 MiB. The two-second check for sustained growth passed. This run used a separate test host with the Mac locked.
+- At `5517b92`, [100 launches](LiveCycles.swift) completed on two simulated panels in 262.9 seconds, including alternating start order, a 36 ms stagger and five size swaps. Four earlier starts were cancelled during preparation. A thumbnail stayed still. Sampled RSS peaked at 1,339.8 MiB in playback. At 380 ms after dismissal RSS rose from 111.2 MiB on cycle 1 to 124.6 MiB on cycle 100, with a peak of 124.9 MiB. Input interrupted an earlier trial after at least 80 cycles. This is a separate AppKit host. The installed 100-cycle release gate remains open.
+- At `8f82516`, a repeat of the two-panel test completed 100 launches in 267.4 seconds. Peak sampled active RSS was 1,322.0 MiB and the peak after dismissal was 108.0 MiB. The session was locked and a separate offscreen rest check was asleep throughout the cycles. Treat the two memory runs as independent observations.
+- The isolated `21b0dd2` saver completed another 100 launches in 264.6 seconds with the same stagger, five size swaps and four early cancellations. The thumbnail stayed still. Active RSS peaked at 1,339.3 MiB. Sampled RSS 380 ms after dismissal rose from 111.4 to 124.9 MiB, with a peak of 125.2 MiB. The two-second check for sustained growth passed. This run used a separate test host with the Mac locked.
 - [Route checks](Stage05/ContinuityTests.swift) covered 19 joins and six combinations of street and return route. At the river shortcut, the old transition shifted both supporting shoes by over 10 drawing pixels in a tick. The corrected turn keeps a shoe planted and the largest single change in head pitch fell from 8.64° to 0.61°. The tests check keyframes, contacts and estimated hip alignment. Individual profile drawings can still change discretely.
 - [Recovery](Stage05/RecoveryTests.swift) passed 13 cases with temporary data, including an interrupted pickup, conflicting writes, compaction and restart. A separate [handoff test](Stage05/HandoffTests.swift) checked late replies. A fraction left over at pause had put the owner one tick ahead of the reader at pickup. Both now start at the same whole tick. A delayed reply at 1.86 seconds could not revive an expired presentation.
 - [Three queues](LiveQueues.swift) exercised a stalled player, one repair at the current phase and a second stall. The affected wing reverted to the silent illustration and the market kept playing. [Desktop rest](LiveDesktopRest.swift) verified that a formerly covered panel did not show a stale actor when exposed. Three paused stages retained 1,255,680 bytes of copied sprite pixels in the early pause test. That figure excludes the films, backgrounds, masks and other process memory.
@@ -274,7 +274,7 @@ These runs used isolated test processes and unchanged artwork. The installed ses
 
 After the 70.2-second run above, [the test host](LiveRest.swift) paused both views together, allowed one second to drain and took a baseline. A single suspending wait let the process rest without periodic sampling. The two measurements 600.21 seconds apart showed the same movie positions, a frozen village at tick 4,206, muted players, no actor animation keys and no pending village deadline. Process CPU time increased by 0.0661 seconds, averaging 0.0110% of one core. Resident memory measured 100.0 MiB before the wait, 47.6 MiB after it and 47.1 MiB one second after detaching the views.
 
-This was a muted, offscreen process at `7e47d55` on the M3 Pro. The Mac was locked. An independent launch stress test ran during part of the interval. The two samples do not count intermediate callbacks, measure physical footprint, or establish an energy budget for the installed system or the baseline Air.
+This was a muted, offscreen process at `8f82516` on the M3 Pro. The Mac was locked. An independent launch stress test ran during part of the interval. The two samples do not count intermediate callbacks, measure physical footprint, or establish an energy budget for the installed system or the baseline Air.
 
 ### One day of accelerated playback
 
@@ -314,7 +314,7 @@ A separate 70.0-second trace with the packed poses saw 177 walking samples, both
 
 ### Ten minutes at rest with packed poses
 
-In an isolated run of `bash Mac/test-live.sh --rest` at `81571df`, the two muted views ran for 69.9 seconds on the locked M3 Pro. Median active footprint was 1,178.7 MiB and peak footprint was 1,194.0 MiB. Pausing both took 4.0 ms. After a one-second drain, the test host waited without periodic sampling. No other Stillwick tests ran during the wait.
+In an isolated run of `bash Mac/test-live.sh --rest` at `45aea8e`, the two muted views ran for 69.9 seconds on the locked M3 Pro. Median active footprint was 1,178.7 MiB and peak footprint was 1,194.0 MiB. Pausing both took 4.0 ms. After a one-second drain, the test host waited without periodic sampling. No other Stillwick tests ran during the wait.
 
 Across 600.31 seconds the village stayed at tick 4,188 and both movie positions matched. The players were silent and the actor layers had no animation keys at either check. CPU time rose by 0.1284 seconds, or 0.0214% of one core. The process counters recorded 1,214 interrupt wakeups and two package idle wakeups. These totals do not identify the source of a wakeup or count audio callbacks. The subsequent comparison below includes the same host with the queues detached.
 
@@ -399,7 +399,7 @@ Both traces showed the apprentice and smith on East and a frozen clock during th
 
 ### Packing the drawings for each movement
 
-An isolated experiment on 30 December 2026 used the source at `e3f012c` and a modified test host. It packed the apprentice's four sheets separately for each of 19 visible walks and waits. Each movement reused the original drawing IDs, poses and timing. The packer reopened all 76 PNGs and compared 27,315 cells including repeated drawings. All 427,877,154 pixels matched the original premultiplied RGBA rows. The extra files occupied about 244 MiB per bundle.
+An isolated experiment on 30 December 2026 used the source at `64a0782` and a modified test host. It packed the apprentice's four sheets separately for each of 19 visible walks and waits. Each movement reused the original drawing IDs, poses and timing. The packer reopened all 76 PNGs and compared 27,315 cells including repeated drawings. All 427,877,154 pixels matched the original premultiplied RGBA rows. The extra files occupied about 244 MiB per bundle.
 
 Two consecutive muted trials used the same executable, seed 71 and the offscreen market and East windows on the locked M3 Pro. The compact version ran first. The control used the full sheets. Each passed 7,200 ticks, including a delivery, the East trip, bridge, descent and start of the next round. Neither trial repeated a delivery. In the compact run, all 19 requested movements had their sheets ready when needed.
 
@@ -445,7 +445,7 @@ An earlier signed compact build also passed 100 paired offscreen launches, delay
 
 ### Ten minutes at rest with compact drawings
 
-The [muted offscreen trial](LiveRest.swift) on 30 December 2026 used the compact build at `9382a0c` on the locked M3 Pro. Over 70.6 seconds on the market and East, median physical footprint after warm-up was 366.5 MiB over 252 samples, peak sampled RSS was 463.3 MiB and CPU after warm-up was 7.75% of one core. Both people travelled on East. Holding the two views took 50.8 ms.
+The [muted offscreen trial](LiveRest.swift) on 30 December 2026 used the compact build at `aeb0320` on the locked M3 Pro. Over 70.6 seconds on the market and East, median physical footprint after warm-up was 366.5 MiB over 252 samples, peak sampled RSS was 463.3 MiB and CPU after warm-up was 7.75% of one core. Both people travelled on East. Holding the two views took 50.8 ms.
 
 The requested 600-second wait lasted 640.00 seconds. Both film positions and the village stayed at the same point, tick 4,226. The players were muted and paused and the layers had no animation keys at both checks. Physical footprint went from 90.4 to 88.2 MiB during the wait, then 73.5 MiB after detachment. Process CPU time increased by 0.0106 seconds, or 0.0017% of one core. The process registered 23 interrupt wakeups and one package idle wakeup. These counters exclude other processes and cannot establish battery usage.
 
@@ -579,7 +579,7 @@ Three projected streets matched the reference through tick 9,559 with eight roll
 
 ### Lost confirmation with both streets playing
 
-On 30 December 2026 at `032d663`, before the repeat request was added, the [paired playback test](LiveInterruptedPlayback.swift) used a temporary SQLite writer, two offscreen AppKit windows and a [private relay](LiveReplyRelay.swift) that withheld the third acknowledgement. The market player stayed at zero volume. Its playhead crossed a new nonzero PCM buffer at least 200 ms beyond the initial sample before the test requested the third pulse. East stayed muted.
+On 30 December 2026 at `e4a6220`, before the repeat request was added, the [paired playback test](LiveInterruptedPlayback.swift) used a temporary SQLite writer, two offscreen AppKit windows and a [private relay](LiveReplyRelay.swift) that withheld the third acknowledgement. The market player stayed at zero volume. Its playhead crossed a new nonzero PCM buffer at least 200 ms beyond the initial sample before the test requested the third pulse. East stayed muted.
 
 In three trials the writer stopped at tick 689, with four rolls on the stool. Both queues emptied and the reader abandoned the reservation 1,106, 1,054 and 1,109 ms after the relay received that reply. Sending the withheld reply after dismissal did not restart either player. After allowing 250 ms to drain, the market tap received no callbacks for two seconds. A replacement owner reopened the same state. Reversing the two starts and playing past the pickup left one delivery at the forge in all three saved villages, at ticks 767, 766 and 763. Each matched an uninterrupted replay up to the same tick.
 
@@ -599,7 +599,7 @@ The saver loaded in an offscreen host for 100 paired launches over 147.8 seconds
 
 ### Ten minutes at rest with the full cast
 
-On 30 December 2026 the [offscreen village trace](LiveVillage.swift) at `6f5aa67` ran on the locked M3 Pro on mains power. The muted market and East windows measured 1728 × 1117 and 3440 × 1440. In 70.5 seconds the apprentice moved on both streets and the smith visited East. The trace recorded 175 changes in the apprentice’s horizontal position greater than three points. It also saw 66 distinct drawing rectangles at the forge and 164 for the cat. These counts describe the sampled layers, since different sheets can reuse the same rectangle. After warm-up the process used 8.66% of one core. Median physical footprint was 233.3 MiB across 252 samples. Peak sampled RSS was 322.1 MiB. Holding both views took 51.2 ms synchronously.
+On 30 December 2026 the [offscreen village trace](LiveVillage.swift) at `faa9088` ran on the locked M3 Pro on mains power. The muted market and East windows measured 1728 × 1117 and 3440 × 1440. In 70.5 seconds the apprentice moved on both streets and the smith visited East. The trace recorded 175 changes in the apprentice’s horizontal position greater than three points. It also saw 66 distinct drawing rectangles at the forge and 164 for the cat. These counts describe the sampled layers, since different sheets can reuse the same rectangle. After warm-up the process used 8.66% of one core. Median physical footprint was 233.3 MiB across 252 samples. Peak sampled RSS was 322.1 MiB. Holding both views took 51.2 ms synchronously.
 
 The [rest check](LiveRest.swift) allowed one second for outstanding work to settle, then requested a single 600-second wait. It resumed after 639.99 seconds. At both checks the village was at tick 4,220 with no pending presentation, both movie positions were identical to their respective starting values and the players were muted and paused. No sampled village layer retained animation keys. Physical footprint fell from 90.7 to 88.5 MiB over the wait and reached 74.1 MiB one second after detachment. The process recorded 0.0132 CPU seconds over the wait, or 0.0021% of one core, with 22 interrupt wakeups and zero package idle wakeups.
 
@@ -607,7 +607,7 @@ The process CPU result was below the [initial resting target](../../PLANS/03-idl
 
 ### Thirty minutes across three paired presentations
 
-On 30 December 2026 the [paired test](LiveSoak.swift) used the playback code and resources from `6f5aa67` in one optimised AppKit process on the locked M3 Pro on mains power. A temporary companion writer and two muted offscreen views shared a private channel. The market measured 1728 × 1117 and East measured 3440 × 1440. Starts were 36 ms apart. Each interval used a new writer and a fresh request. Both reopens matched the exact saved village. Each of the three final ledger reads agreed with replay from the original seed of 71.
+On 30 December 2026 the [paired test](LiveSoak.swift) used the playback code and resources from `faa9088` in one optimised AppKit process on the locked M3 Pro on mains power. A temporary companion writer and two muted offscreen views shared a private channel. The market measured 1728 × 1117 and East measured 3440 × 1440. Starts were 36 ms apart. Each interval used a new writer and a fresh request. Both reopens matched the exact saved village. Each of the three final ledger reads agreed with replay from the original seed of 71.
 
 | First street | Start tick | Stop tick | Rolls at forge | Loops, market / East | Largest clock gap in ticks |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -633,7 +633,7 @@ The [offline preview](Stage05/Review.swift) sampled 408 market frames and 192 fr
 
 ### Installed pair with numbered confirmations
 
-On 30 December 2026 the Stage 05 app and saver from `6f5aa67` ran in the logged-in session on the same M3 Pro. The first attempt ended before admission. On the next launch the 1728 × 1117 market and 3440 × 1440 East street joined one shared request. The initial projection matched the saved village at tick 36,576. The market had sound enabled, East stayed muted and the system output included birdsong. Both Core Media queues reported displayed frames. Dismissal saved tick 38,350.
+On 30 December 2026 the Stage 05 app and saver from `faa9088` ran in the logged-in session on the same M3 Pro. The first attempt ended before admission. On the next launch the 1728 × 1117 market and 3440 × 1440 East street joined one shared request. The initial projection matched the saved village at tick 36,576. The market had sound enabled, East stayed muted and the system output included birdsong. Both Core Media queues reported displayed frames. Dismissal saved tick 38,350.
 
 The next launch at 11:06 AEDT restored that exact tick, job and stock. The two starts were 31 ms apart. Both video queues showed frames, the market produced sound and input stopped both views. The next saved checkpoint was 39,136. Some frame samples were more than 16 ms late, particularly on East, even though the sampled drop counters were zero. This checks two real launches on this setup. It does not establish steady frame cadence or qualify other hardware.
 

@@ -1,8 +1,9 @@
 name: Stillwick Mac playback
 on:
   push:
-    branches: [stage-03/mac-playback, stage-04/first-resident, stage-05/living-village, stage-06/living-neighbourhood]
-    paths: ['Mac/**', 'Motion/residents/**', 'Motion/villagers/**', 'Motion/neighbours/**', 'Build-Stillwick.command', '.github/workflows/mac-playback.yml']
+    branches: [main, 'stage-*/**']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,12 +12,16 @@ permissions:
 jobs:
   local-build:
     runs-on: macos-15
-    timeout-minutes: 12
+    timeout-minutes: 45
+    env:
+      GIT_LFS_SKIP_SMUDGE: '1'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          # The build uses bundled plates and night loops. Only production needs the LFS masters.
+          lfs: false
       - name: Build Apple silicon app and screen saver
         run: bash Mac/build.sh
-      - name: Verify signatures, playback policy and saver loading
+      - name: Test playback, village replays, guest decisions, generations, seasons, journal and night mix
         run: bash Mac/test.sh

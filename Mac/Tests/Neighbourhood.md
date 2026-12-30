@@ -1,6 +1,6 @@
 # Stage 06 neighbourhood checks
 
-30 December 2026 · native components at `83150bf`, review at `87b6d1d` · macOS 27.3.1 (26C91) · Apple Swift 6.2 · M3 Pro, 36 GiB on AC.
+30 December 2026 · native components at `02e345b`, review at `26f8918` · macOS 27.3.1 (26C91) · Apple Swift 6.2 · M3 Pro, 36 GiB on AC.
 
 The installed pair and real ledger stayed on [Stage 05](Playback.md). These checks used separate local builds, offscreen AppKit windows, private channels and disposable saves. The built-in screen supplied a 1728 × 1117 point market view and the external screen a 3440 × 1440 East view. The West view in the three-street run was simulated. No test changed the system's selected saver, idle delay or speaker volume.
 
@@ -12,7 +12,7 @@ From an isolated checkout with the bundled media, run `bash Mac/build.sh`, `bash
 | --- | --- |
 | Build and media | Ad hoc signatures verified for both components. Matching films, posters, artwork, compact motion pages and packed resting cells. About 648 MiB for the app and 649 MiB for the saver on disk. |
 | Saved work | Replayed 24 admitted hours with 144 reopens and 2,843 bread transfers. The neighbourhood tests covered 14 days of sliced and direct simulation, a missed delivery, repair and food shortages, familiar greetings, corruption and 24 interruptions at transfers. |
-| Migration | A separate probe used the actual Stage 05 engine from `94781a7` to write 48 temporary databases across seven display layouts. Each opened at its original tick, advanced one more village day and reopened successfully. Stage 06 writes version 2. Back up the old save before switching if a downgrade is likely. |
+| Migration | A separate probe used the actual Stage 05 engine from `7c204f7` to write 48 temporary databases across seven display layouts. Each opened at its original tick, advanced one more village day and reopened successfully. Stage 06 writes version 2. Back up the old save before switching if a downgrade is likely. |
 | Scheduling | With seed 71, 21 layout-days and 301 paired visits across seven nonempty display sets. Verified unique residents, no page requests on an empty display set, continuous foot positions at cue boundaries and shared sites for both participants. |
 | Drawing quality | The source suite verified 1,840 scheduled frames for eight neighbours, walking support, turns, clipping margins, contact and saved pixels. The native suite compared the packed cells against original rows. The original hair, route, tram, river and stereo tests also passed. |
 | Lighting | Sampling all three streets at ten-minute village intervals used 744,832 bytes of unique light stamps on West, 899,840 in the market and 766,464 on East. Excludes the compositor, render targets and caches. No active light layers at noon. A resumed night pose matched the original. |
