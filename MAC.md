@@ -80,7 +80,7 @@ For the app and tests, clone just the files held in ordinary Git.
 
 ```sh
 mkdir -p "$HOME/src"
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rob-linton/Stillwick.git "$HOME/src/stillwick"
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rob-linton/Stillwick-release.git "$HOME/src/stillwick"
 cd "$HOME/src/stillwick"
 ```
 
@@ -92,7 +92,7 @@ In the desktop app, attach the checkout as the primary folder for a local projec
 
 The [Mac workflow](.github/workflows/mac-playback.yml) runs `bash Mac/build.sh` followed by `bash Mac/test.sh` on Apple silicon for pushes to `main` and stage branches and for pull requests into `main`. It checks signatures, bundled resources, playback, village replays, [guest ranking and invitations](Mac/Tests/Memory.md), [family succession and the calendar](Mac/Tests/Generations.md), and the [seasonal simulation, scene layers, journal and night samples](Mac/Tests/Seasons.md#reproduce). The Stage 10 checks also cover [trading, repairs and the lunch decision](Mac/Tests/Economy.md). The workflow loads the saver in a test host. Installed playback, power measurements, live display and audio checks and the optional FFmpeg reviews remain separate tests.
 
-An earlier [Apple silicon build](https://github.com/rob-linton/Stillwick/actions/runs/52415446570) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
+An earlier Apple silicon build (original workflow run 52415446570, private) compiled the app and saver, verified local signatures and media copies, tested desktop admission rules and loaded the saver in a separate test process. It exercised preview, duplicate start, stop and late callbacks.
 
 After the normal checks, run `bash Mac/test-live.sh` on AC power with the desktops visible. It opens temporary click-through windows, requests the desktop preview and loads the saver bundle in a separate AppKit host. Avoid input during the short saver check. It checks for advancing frames, silent playback, display sleep permission, independent pauses and teardown. It does not install the saver or change preferences. Test the installed saver separately.
 

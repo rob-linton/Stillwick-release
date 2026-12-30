@@ -39,7 +39,7 @@ struct VillageLife: Codable, Equatable {
         if one == .child && two == .baker { lineage.lesson(a.id, from: b.id) }
     }
 
-    mutating func meet(_ bookings: [Booking], smithPresent: Bool) {
+    mutating func meet(_ bookings: [Booking], smithPresent: Bool, story: StoryKind? = nil) {
         for booking in bookings where !booking.waiting {
             let call = booking.call
             if let host = call.host {
@@ -51,8 +51,13 @@ struct VillageLife: Codable, Equatable {
             }
         }
         guard let appointment, let first = appointment.cast.first else { return }
+        // A missed greeting is no new friendly encounter. At a harvest
+        // table only the first guest actually received the host's food.
+        if story == .rivalry { return }
         for other in appointment.cast.dropFirst() {
-            lineage.meet(first, other, helped: appointment.occasion == .help ? other : nil)
+            let care = appointment.occasion == .help || story == .comfort ||
+                (story == .feast && other == appointment.cast[1])
+            lineage.meet(first, other, helped: care ? other : nil)
             if appointment.occasion == .lesson { lineage.lesson(first, from: other) }
         }
     }
@@ -80,7 +85,8 @@ struct VillageLife: Codable, Equatable {
         }
         switch call.occasion {
         case .work: guard call.cast.count == 1 else { return false }
-        case .visit, .lesson, .help, .stroll: guard call.cast.count == 2 else { return false }
+        case .visit: guard (2...4).contains(call.cast.count) else { return false }
+        case .lesson, .help, .stroll: guard call.cast.count == 2 else { return false }
         case .wedding:
             guard call.milestone != nil, call.cast.count == 4,
                   lineage.person(call.cast[0])?.partner == call.cast[1] else { return false }
