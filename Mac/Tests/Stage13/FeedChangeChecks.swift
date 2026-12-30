@@ -3,6 +3,7 @@ import Foundation
 extension FeedChecks {
     static func checkChanges() -> ([FeedChange], AIPerformance) {
         checkDelayedChoice()
+        checkOutlook()
         // Identical appointments can come from rules. None of those are
         // evidence that the on-device worker changed the village.
         var trace = FeedTrace()
@@ -10,10 +11,19 @@ extension FeedChecks {
             let district = District(panels)
             var rules = VillageState(seed: 71, streets: district)
             rules.setPace(.generations)
+            var observed = 0
             for _ in 0..<(48 * 4) {
                 rules.advance(NeighbourShift.midpoint, streets: district)
-                precondition(trace.read(rules).isEmpty)
+                let cards = trace.read(rules)
+                precondition(cards.allSatisfy { $0.source == .learning })
+                guard let row = cards.last, row.tick == rules.elapsed else { continue }
+                precondition(rules.minds.changes.contains {
+                    $0.tick == row.tick && $0.text(in: rules.lineage) == row.text
+                })
+                precondition(row.text.utf8.count <= 96 && !row.text.isEmpty)
+                observed += 1
             }
+            precondition(observed > 0)
         }
         var rows = [FeedChange](), sample = [FeedChange](), hours = Set<Int>()
         var prior: VillageState?
@@ -48,10 +58,44 @@ extension FeedChecks {
             }
         }
         let choices = rows.filter { $0.source == .choice }.count
-        print("AI decisions", choices, "state changes", rows.count - choices, "decision hours", hours.sorted())
+        let learning = rows.filter { $0.source == .learning }.count
+        precondition(learning > 0)
+        print("AI decisions", choices, "state changes", rows.filter { $0.source == .effect }.count,
+              "mind updates", learning, "decision hours", hours.sorted())
         precondition(hours.isSuperset(of: [6, 7, 10, 12, 15, 18, 19, 20]))
         precondition(sample.count == 3 && rows.count > choices)
         return (sample, performance)
+    }
+
+    // Supply a known mask to isolate the projection from the search.
+    // The prediction must be labelled and can appear only once, at 01:00.
+    private static func checkOutlook() {
+        let district = District([.market, .east])
+        var town = VillageState(seed: 71, streets: district)
+        let half = NeighbourShift.midpoint
+        town.advance(37 * half, streets: district)
+        for _ in 0..<6 {
+            if let request = OutlookRequest(town), request.contacts.contains(where: { $0.other != nil }) {
+                var trace = FeedTrace()
+                _ = trace.read(town)
+                var agent = VillageAgent(town, streets: district)
+                agent.start(0, streets: district)
+                precondition(agent.accept(request, mask: 0))
+                town = agent.state
+                precondition(trace.read(town).last?.source != .forecast)
+                town.advance(half, streets: district)
+                let card = trace.read(town).last
+                precondition(card?.source == .forecast && card?.tick == town.elapsed)
+                precondition(card?.text == town.outlook.headline(lineage: town.lineage))
+                town.advance(half, streets: district)
+                precondition(FeedChange.learning(town, at: town.elapsed)?.source != .forecast)
+                town.advance(45 * half, streets: district)
+                precondition(town.date.hour == 0 && town.outlook.headline(lineage: town.lineage) == nil)
+                return
+            }
+            town.advance(48 * half, streets: district)
+        }
+        preconditionFailure("No overnight forecast target in the replay")
     }
 
     // A label accepted by the owner arrives later in the saver. The

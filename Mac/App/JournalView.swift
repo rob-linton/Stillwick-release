@@ -11,6 +11,7 @@ struct JournalView: View {
     @State var selection: Int?
     @State var filter = JournalFilter.all
     @State var chapter = JournalChapter.home
+    @State var lens = JournalMindLens.outlook
     @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
@@ -47,6 +48,8 @@ struct JournalView: View {
                                    bookmark: $bookmark, follow: follow)
             case .trade:
                 JournalMarket(book: book)
+            case .mind:
+                JournalMind(book: book, bundle: bundle, selection: $selection, lens: $lens)
             case .research:
                 JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
             }

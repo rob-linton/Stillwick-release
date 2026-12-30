@@ -4,6 +4,8 @@ struct FeedChange: Equatable {
     enum Source: String {
         case choice = "AI decision"
         case effect = "State change"
+        case learning = "Mind update"
+        case forecast = "AI forecast"
     }
     let tick: Int
     let source: Source
@@ -32,6 +34,7 @@ struct FeedTrace {
                 let entry = FeedChange.decision(state, at: tick)
                     ?? FeedChange.effect(state, since: prior, at: tick)
                     ?? FeedChange.progress(state, at: tick)
+                    ?? FeedChange.learning(state, at: tick)
                 if let entry {
                     if cards.count == 2 { cards.removeFirst() }
                     cards.append(entry)

@@ -2,6 +2,8 @@
 
 [Planner](../Village/Foresight.md) · [Meter](../Saver/Feed.md) · [Mac instructions](../../MAC.md)
 
+These measurements describe the [Stage 14 checkpoint](https://github.com/rob-linton/Stillwick-release/commit/1d2f26abdcc17f21183a53fb2fe0ad7ab4b998e7). Use that revision to reproduce its search limits and decision policy. The [Stage 15 experiments](Minds.md) use a longer horizon and personal assessments.
+
 ## Reproduce the comparison
 
 On external power, from the repository root, run the short review with `bash Mac/review-stage14.sh`. To repeat the longer experiment use `bash Mac/review-stage14.sh 30`. The optional second argument is a standalone village JSON snapshot. Use a private copy. The review loads a value into memory and never opens the playing village, ledger or a display.

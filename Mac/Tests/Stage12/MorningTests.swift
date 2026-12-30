@@ -66,7 +66,7 @@ enum MorningTests {
         }
         let data = try JSONEncoder().encode(state)
         let copy = try JSONDecoder().decode(VillageState.self, from: data)
-        precondition(copy == state && data.count < 65536)
+        precondition(copy == state && data.count < VillageState.byteLimit)
         counts.peak = max(counts.peak, data.count)
         return receipts
     }

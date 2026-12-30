@@ -60,7 +60,18 @@ extension VillageAgent {
         return true
     }
 
+    mutating func accept(_ request: OutlookRequest, mask: Int) -> Bool {
+        guard clock.living, request == OutlookRequest(state), request.permits(mask) else { return false }
+        state.record(request, mask: mask)
+        return true
+    }
+
     mutating func project(_ token: Int) {
+        if let reply = OutlookRequest.read(token) {
+            guard reply.revision == state.neighbourhood.revision, let request = OutlookRequest(state) else { return }
+            _ = accept(request, mask: reply.mask)
+            return
+        }
         if let reply = PlaceChoice.read(token) {
             guard reply.revision == state.neighbourhood.revision, let request = PlaceRequest(state) else { return }
             _ = accept(request, label: reply.label)

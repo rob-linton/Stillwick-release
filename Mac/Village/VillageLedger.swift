@@ -83,7 +83,7 @@ final class VillageLedger {
         previous = nil
         var query: OpaquePointer?
         let sql = """
-            SELECT CASE WHEN typeof(state)='blob' AND length(state) BETWEEN 1 AND 65536
+            SELECT CASE WHEN typeof(state)='blob' AND length(state) BETWEEN 1 AND \(VillageState.byteLimit)
                 THEN state END FROM village WHERE id=1
             """
         try check(sqlite3_prepare_v2(db, sql, -1, &query, nil))

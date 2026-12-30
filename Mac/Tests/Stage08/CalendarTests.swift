@@ -35,7 +35,7 @@ enum CalendarTests {
                 largestTown = max(size, largestTown)
                 if days.isMultiple(of: 20) || !village.events.isEmpty {
                     let data = try JSONEncoder().encode(state)
-                    check(data.count < 65_536)
+                    check(data.count < VillageState.byteLimit)
                     largest = max(largest, data.count)
                 }
                 for event in village.events {

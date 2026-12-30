@@ -17,7 +17,8 @@ extension FeedChecks {
             precondition(CGImageDestinationFinalize(writer))
         }
 
-        func journal(_ book: JournalBook, _ title: String, tab: JournalTab = .live, small: Bool = false) {
+        func journal(_ book: JournalBook, _ title: String, tab: JournalTab = .live, small: Bool = false,
+                     resident: Int? = nil, lens: JournalMindLens = .outlook) {
             autoreleasepool {
                 let picture = JournalArt.panorama(book.state.season, bundle: bundle)!
                 var receiver: JournalReaderUpdate?
@@ -26,7 +27,7 @@ extension FeedChecks {
                                            receiver = $0
                                            receiver?.performance(book.state.bulletins.isEmpty ? AIPerformance() : measured)
                                        },
-                                       bundle: bundle, tab: tab)
+                                       bundle: bundle, tab: tab, selection: resident, lens: lens)
                 let host = NSHostingView(rootView: page)
                 host.sizingOptions = []
                 let rect = NSRect(x: 0, y: 0, width: small ? 820 : 976, height: small ? 560 : 708)
@@ -42,7 +43,7 @@ extension FeedChecks {
                     save(pixels.cgImage!, title)
                 }
                 capture(title)
-                if tab == .places { precondition(receiver == nil) }
+                if tab == .places || tab == .mind { precondition(receiver == nil) }
                 if tab == .live && book.state.bulletins.isEmpty {
                     precondition(receiver != nil, "Live page missing subscription")
                     receiver?.performance(AIPerformance(enabled: false))
@@ -59,7 +60,8 @@ extension FeedChecks {
         }
 
         func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true,
-                   waiting: Bool = false) {
+                   waiting: Bool = false, night: (cards: [FeedChange], reading: AIReading)? = nil) {
+            let entries = night?.cards ?? changes
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
             let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
@@ -71,7 +73,7 @@ extension FeedChecks {
             let w = CGFloat(image.width) * scale, h = CGFloat(image.height) * scale
             canvas.interpolationQuality = .high
             canvas.draw(image, in: CGRect(x: bounds.midX - w/2, y: bounds.midY - h/2, width: w, height: h))
-            let reading = waiting ? AIReading(enabled: true, microseconds: nil) : measured.reading
+            let reading = waiting ? AIReading(enabled: true, microseconds: nil) : night?.reading ?? measured.reading
             let overlays = SaverOverlays().onStreet(first: first)
             if overlays.meter {
                 canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome)!,
@@ -81,15 +83,16 @@ extension FeedChecks {
                 canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             }
             if overlays.journal {
-                let entry = changes.last!
+                let entry = entries.last!
                 let rect = FeedLayer.frame(in: bounds, besideScroll: overlays.welcome, hasMeter: overlays.meter)!
                 canvas.draw(FeedDrawing.image(entry)!, in: rect)
-                if let previous = changes.dropLast().last,
+                if let previous = entries.dropLast().last,
                    let lower = FeedLayer.lowerFrame(below: rect, in: bounds) {
                     canvas.draw(FeedDrawing.image(previous)!, in: lower)
                 }
             }
-            save(canvas.makeImage()!, panel.rawValue + String(width) + (waiting ? "Waiting" : ""))
+            let suffix = waiting ? "Waiting" : night == nil ? "" : "Overnight"
+            save(canvas.makeImage()!, panel.rawValue + String(width) + suffix)
         }
         journal(empty, "Before", small: true)
         journal(snapshot, "Live")
@@ -97,9 +100,24 @@ extension FeedChecks {
         let places = try builtPlaces(empty.state)
         journal(places, "Places", tab: .places)
         journal(places, "PlacesCompact", tab: .places, small: true)
+        let minds = places.state.minds
+        let studied = minds.residents.filter { $0.reflections > 0 && !$0.memories.isEmpty && !$0.beliefs.isEmpty }
+        func detail(_ mind: ResidentMind) -> Int {
+            let recent = minds.changes.contains { $0.person == mind.person }
+            return (recent ? 20 : 0) + (mind.intention.progress > 0 ? 10 : 0) + mind.beliefs.count
+        }
+        guard let chosen = studied.max(by: { detail($0) < detail($1) }) else {
+            preconditionFailure("Expected a living resident with memories and beliefs")
+        }
+        journal(places, "Mind", tab: .mind, resident: chosen.person)
+        journal(places, "MindCompact", tab: .mind, small: true, resident: chosen.person)
+        journal(places, "Beliefs", tab: .mind, resident: chosen.person, lens: .beliefs)
+        journal(places, "Memories", tab: .mind, resident: chosen.person, lens: .memories)
+        journal(places, "Character", tab: .mind, resident: chosen.person, lens: .character)
         saver(.market, 1470, 956)
         saver(.market, 1470, 956, waiting: true)
         saver(.market, 1728, 1117)
+        saver(.market, 1728, 1117, night: overnight(empty.state))
         saver(.west, 3440, 1440)
         saver(.east, 3440, 1440, first: false)
     }

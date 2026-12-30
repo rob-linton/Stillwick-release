@@ -3,8 +3,8 @@ import Foundation
 /// The request carries a three-bit display set. Renewal messages use
 /// pulse numbers. Only an owner confirmation can carry a decision label.
 struct SceneSignal: Equatable {
-    // Largest packet is UUID.pulse.750002.60000000.f4096.
-    static let byteCount = 38...79
+    // Largest packet is UUID.pulse.6500002.60000000.f8192.
+    static let byteCount = 38...80
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke, performance }
 
     let kind: Kind
@@ -27,7 +27,7 @@ struct SceneSignal: Equatable {
         } else if parts.count == 2 {
             guard kind == .ack, let code = Int(parts[1]), String(code) == parts[1],
                   Invitation.read(code) != nil || HelpChoice.read(code) != nil ||
-                    StoryChoice.read(code) != nil || GoalChoice.read(code) != nil || PlaceChoice.read(code) != nil else { return nil }
+                    OutlookRequest.read(code) != nil || StoryChoice.read(code) != nil || GoalChoice.read(code) != nil || PlaceChoice.read(code) != nil else { return nil }
             invitation = code
         } else {
             guard parts.count == 1 else { return nil }

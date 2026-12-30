@@ -2,9 +2,9 @@ import AppKit
 import CoreText
 
 /// A brass dial for the companion's last minute of ranking and planning.
-/// Each major mark after zero is a decade, from 1 µs to 1 second.
+/// Each major mark after zero is a decade, from 1 µs to 10 seconds.
 enum FeedGauge {
-    private static let divisions = 7
+    private static let divisions = 8
     private static let jade = CGColor(red: 0.57, green: 0.94, blue: 0.83, alpha: 1)
     private static let brass = CGColor(red: 0.70, green: 0.43, blue: 0.16, alpha: 1)
 

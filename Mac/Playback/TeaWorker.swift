@@ -33,12 +33,13 @@ final class TeaWorker {
     private var task: Task<Void, Never>?
     private var lastAttempt: Int?
     private var submitted: TimeInterval?
-    private var result: (VillageDecision, VillageForecast.Result, TimeInterval, TimeInterval)?
+    private var result: (LocalDeliberation, VillageForecast.Result, TimeInterval, TimeInterval)?
     private var accepted = AIPerformance()
     private var workload = AIWorkload()
     var performance: AIPerformance {
         accepted.snapshot(busyMicroseconds: workload.microseconds(at: ProcessInfo.processInfo.systemUptime))
     }
+    private var expiry: TimeInterval { planning ? 7 : 1.25 }
     var working: Bool { task != nil }
 
     init(planning: Bool = false, permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
@@ -63,7 +64,7 @@ final class TeaWorker {
     /// leaving several renewals to share it with a running projection.
     func sample(_ agent: inout VillageAgent, now: TimeInterval) -> Bool {
         let date = agent.state.date
-        guard agent.clock.living, date.hour == 5 || date.hour == 6 || date.hour == 18 || date.hour == HelpRequest.hour ||
+        guard agent.clock.living, (planning && date.hour == 0) || date.hour == 5 || date.hour == 6 || date.hour == 18 || date.hour == HelpRequest.hour ||
               StoryPlan.hours.contains(date.hour + 1),
               (30..<50).contains(date.minute) else {
             if submitted != nil || result != nil { stop() }
@@ -71,44 +72,38 @@ final class TeaWorker {
         }
         if let (intent, decision, start, seconds) = result {
             result = nil
-            guard (0...1.25).contains(now-start), permitted(),
-                  intent.apply(to: &agent, label: decision.label, visit: decision.visit) else { return false }
+            guard (0...expiry).contains(now-start), permitted(),
+                  intent.apply(decision, to: &agent) else { return false }
             accepted.record(seconds: seconds, futures: decision.futures)
             return true
         }
-        if let start = submitted, now - start > 1 || !permitted() { stop() }
+        if let start = submitted, now - start > (planning ? 6.5 : 1) || !permitted() { stop() }
         let slot = agent.state.neighbourhood.revision
         guard date.minute < 45, lastAttempt != slot, task == nil else { return false }
         lastAttempt = slot
-        guard permitted(), let intent = VillageDecision(agent.state) else { return false }
+        guard permitted(), let intent = LocalDeliberation(agent.state, planning: planning) else { return false }
         // Only this owner can search. All displays get the same accepted
         // label. A new decision may spend only the remaining rolling budget.
-        let remaining = 2.0 - Double(workload.microseconds(at: ProcessInfo.processInfo.systemUptime)) / 1_000_000
-        guard remaining > 0 else { return false }
+        let remaining = VillageForecast.minuteAllowance - Double(workload.microseconds(at: ProcessInfo.processInfo.systemUptime)) / 1_000_000
+        // Leave at least a renewal between the end of a late search and
+        // the closing minute. Reserve the entire next interval up front.
+        let window = Double(49 - date.minute) / 2 - 0.5
+        let allowance = min(remaining, window, VillageForecast.budget)
+        guard allowance > 0 else { return false }
         let snapshot = planning ? agent.state : nil
         let streets = agent.streets
         submitted = now
         task = Task.detached(priority: .utility) { [weak self, judge] in
             let start = ProcessInfo.processInfo.systemUptime
-            let (label, visit) = intent.decide(judge)
-            var decision: VillageForecast.Result?
-            if let label {
-                let original = VillageForecast.Result(label: label, visit: visit, futures: 0)
-                if let snapshot {
-                    let deadline = start + min(remaining, VillageForecast.budget)
-                    decision = await VillageForecast.search(intent, in: snapshot, streets: streets,
-                                                            original: original, deadline: deadline)
-                } else {
-                    decision = original
-                }
-            }
+            let decision = await intent.evaluate(snapshot: snapshot, streets: streets,
+                                                 deadline: start + allowance, judge: judge)
             let end = ProcessInfo.processInfo.systemUptime
             await self?.receive(intent, decision, seconds: end-start, finished: end)
         }
         return false
     }
 
-    private func receive(_ intent: VillageDecision, _ decision: VillageForecast.Result?,
+    private func receive(_ intent: LocalDeliberation, _ decision: VillageForecast.Result?,
                          seconds: TimeInterval, finished: TimeInterval) {
         workload.record(seconds: seconds, finished: finished)
         let start = submitted

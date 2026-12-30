@@ -1,4 +1,8 @@
-# Stage 14 · A village that plans ahead
+# Stage 15 · A mind of their own
+
+Follow [personal evidence and reflection](Cognition.md), [individual choices across seasons](Strategy.md) and [overnight forecasts](Outlook.md) into the [journal](../App/Journal.md). The [Stage 15 measurements](../Tests/Minds.md) compare fixed menus, two diverging villages and full search on external power. Format 9 starts past villages with new private profiles and preserves existing histories.
+
+## Stage 14 · A village that plans ahead
 
 [Local planning](Foresight.md) compares several days of possible consequences on this Mac. Only the validated choice reaches the village. The [checks](../Tests/Foresight.md) compare the result with direct model rankings and follow an accepted decision into the saver.
 
@@ -115,7 +119,7 @@ Version 2 added household balances, bounded pair histories, the current appointm
 
 The writer checks the previous state inside its transaction. The [checkpoint checks](DeliveryCheckpoint.swift) verify stock and retained receipts on restore. An outing can change while it is still pending. It cannot change an already recorded transfer time. Even after an earlier schedule has been discarded, its offer and pickup must allow the smith time to reach the tray. A failed restore or save pauses the app and leaves the previous checkpoint intact. A successful explicit restore is required before the writer can continue.
 
-While the app is open, the system saver requests a projection for its active display set. The request and replies carry a generation identifier. The agent checks the full-screen session, input age, screen layout and power separately. The [reader](../Transport/SceneReader.swift) validates a single private scene file of at most 64 KiB and signals that the read succeeded. The app checks eligibility again. Only after its acknowledgement can the saver start the films and sound and derive the same deterministic poses without a database connection.
+While the app is open, the system saver requests a projection for its active display set. The request and replies carry a generation identifier. The agent checks the full-screen session, input age, screen layout and power separately. The [reader](../Transport/SceneReader.swift) validates a single private scene file of at most 260 KiB and signals that the read succeeded. The app checks eligibility again. Only after its acknowledgement can the saver start the films and sound and derive the same deterministic poses without a database connection.
 
 Host callbacks renew the request for the entire display set. The reader sends one numbered [pulse](../Transport/SceneSignal.swift) at a time. Each ticket starts at one. The app accepts only the next number and echoes it in its acknowledgement. Repeated and skipped numbers earn no time. The reader accepts only the reply to the outstanding pulse. The [versioned notification names](../Transport/SceneSignals.swift) keep older peers from reserving a scene. Install a matching pair to resume playback.
 

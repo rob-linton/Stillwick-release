@@ -82,7 +82,7 @@ struct EconomyTests {
         var direct = original
         direct.advance(state.elapsed, streets: streets)
         let market = state.neighbourhood.market
-        precondition(state == direct && state.valid && participants.count == 8 && largest < 32_768)
+        precondition(state == direct && state.valid && participants.count == 8 && largest < VillageState.byteLimit)
         precondition(quiet == 56 && late == 0 && waits > 0 && market.shortages > 0)
         precondition(market.repairs > 10 && market.imports > 14 && market.letters == 28 && market.sales > 80)
         precondition(errands > 0 && market.homes.meals == 140 && market.homes.missed == 0)

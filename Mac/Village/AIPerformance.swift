@@ -3,7 +3,7 @@ import Foundation
 /// One display value for both processes. Zero denotes a measured interval
 /// shorter than one microsecond. No sample yet is a distinct state.
 struct AIReading: Equatable, Sendable {
-    static let maxFutures = 4096
+    static let maxFutures = 8192
     let enabled: Bool
     let microseconds: Int?
     var busyMicroseconds = 0
@@ -27,7 +27,8 @@ struct AIReading: Equatable, Sendable {
         switch microseconds {
         case 0: return "<1 µs"
         case 1..<1000: return "\(microseconds) µs"
-        default: return String(format: "%.2f ms", Double(microseconds) / 1_000)
+        case 1_000..<1_000_000: return String(format: "%.2f ms", Double(microseconds) / 1_000)
+        default: return String(format: "%.2f s", Double(microseconds) / 1_000_000)
         }
     }
 }
@@ -35,7 +36,7 @@ struct AIReading: Equatable, Sendable {
 /// Session-only measurements of the worker's ranking and planning. Keep constant
 /// space and retain no decisions, candidate data or wall-clock timestamps.
 struct AIPerformance: Equatable, Sendable {
-    static let limit: TimeInterval = 0.75
+    static let limit: TimeInterval = 6.5
     private(set) var reading: AIReading
     private(set) var count = 0
     private var total: TimeInterval = 0

@@ -12,6 +12,10 @@ The village runs on Apple silicon Macs. A day takes twelve minutes of active vie
 
 For a quick look, open the [Skygarden player](Motion/index.html) in a local checkout. The film shows the street and its soundscape. The [Mac app](MAC.md#first-build) adds the residents and keeps their memories. That’s where the tea keeper makes the choice.
 
+## Can two people remember the same gift differently?
+
+The giver thinks the other household may need help again. The recipient has learned whom to trust. In [Stage 15](Mac/Village/Cognition.md), open **Village Journal → Mind** and follow each side of the exchange. The local planner can draw on those memories when an opportunity comes up again. Across [five pairs of villages followed for 1,000 days each](Mac/Tests/Minds.md), residents with personal priorities repaid more favours, gave fewer gifts and used more emergency provisions.
+
 ## Can a village remember its people?
 
 Two neighbours sit on a bench. Come back a generation later and the same bench may have a different keeper. In [Stage 13](Mac/Village/Places.md), villagers contribute to projects, build them in stages and keep them in repair. A familiar place can influence a morning walk.
@@ -112,6 +116,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 [![The Last Delivery. The market winds down as the tea shop and workshop light up beside the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
 
 ## Where the project stands
+
+**Stage 15** adds [private memories and expectations](Mac/Village/Cognition.md), [four-season choices](Mac/Village/Strategy.md) and an [overnight prediction](Mac/Village/Outlook.md). See the [tests and limitations](Mac/Tests/Minds.md).
 
 **Stage 14** lets [local AI compare possible futures](Mac/Village/Foresight.md) on external power. A resident can change a plan after the model simulates several days of village life. The meter shows the number of futures compared and how long it took. See the [paired replays](Mac/Tests/Foresight.md).
 

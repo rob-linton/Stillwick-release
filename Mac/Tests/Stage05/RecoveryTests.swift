@@ -233,7 +233,7 @@ struct RecoveryTests {
             ("corrupt pickup after compaction", retainedPickup),
             ("orphan receipts", { try corrupt($0, "DELETE FROM village") }),
             ("orphan snapshot", { try corrupt($0, "DELETE FROM deliveries") }),
-            ("corrupt snapshot", { try corrupt($0, "UPDATE village SET state=zeroblob(65537)") }),
+            ("corrupt snapshot", { try corrupt($0, "UPDATE village SET state=zeroblob(\(VillageState.byteLimit + 1))") }),
             ("extra batch with balanced totals", { try corrupt($0, """
                 UPDATE village SET state=CAST(replace(replace(CAST(state AS TEXT),
                 '"baked":24','"baked":48'),'"bakery":20','"bakery":44') AS BLOB)

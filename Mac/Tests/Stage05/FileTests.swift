@@ -66,7 +66,7 @@ struct FileTests {
             rejected(try read())
         }
         // Valid JSON at both lengths ensures that the size cap is what rejects it.
-        var padded = encoded + Data(repeating: 32, count: 65_536 - encoded.count)
+        var padded = encoded + Data(repeating: 32, count: VillageState.byteLimit + 4096 - encoded.count)
         try replaceBytes(padded)
         let exact = try read()
         precondition(exact == scene)

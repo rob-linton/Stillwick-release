@@ -25,7 +25,7 @@ extension FeedChecks {
         var agent = VillageAgent(state, streets: streets)
         agent.start(0, streets: streets)
         func wait(_ worker: TeaWorker) {
-            let end = Date(timeIntervalSinceNow: 4)
+            let end = Date(timeIntervalSinceNow: 10)
             while worker.working && Date() < end {
                 RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.002))
             }

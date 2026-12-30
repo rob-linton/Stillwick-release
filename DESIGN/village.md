@@ -2,6 +2,12 @@
 
 [Design guide](../DESIGN.md) · [Village simulation](../PLANS/04-village-life.md) · [Local AI](../PLANS/05-local-ai.md)
 
+## Let experience shape behaviour
+
+Give each resident a [private account](../Mac/Village/Cognition.md) of a meeting. Keep what they believe about another household distinct from what the household owns. A person can remember a kindness and still misjudge a friend. Let a plan persist across seasons, make progress through actual events and lose priority when it stalls. Follow the same person through a change of work. A successor has their own history.
+
+Keep the street readable without the journal. On the saver put the latest two decisions or changes in one quiet stack beneath the AI meter by default. Use the [Mind pages](../Mac/App/Journal.md) for detail. When a prediction encourages someone to seek company, measure the outcome and acknowledge that the prediction itself may have influenced it.
+
 ## Make work visible
 
 The butcher wraps a parcel, a market trader weighs fruit, a baker opens the shutters and a blacksmith repairs a cart. Follow the goods to the next person. Add growers, carriers, carpenters, tailors, cobblers and other shopkeepers as the town grows. Give people places to meet, sit down and do nothing.

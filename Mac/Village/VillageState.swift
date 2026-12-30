@@ -3,7 +3,8 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 8
+    static let currentSchema = 9
+    static let byteLimit = 256 * 1024
     static let firstFamilySchema = 4
     let schema: Int
     // A saved pre-upgrade booking can finish before the first trade hour.
@@ -23,6 +24,8 @@ struct VillageState: Codable, Equatable {
     private(set) var places = VillagePlaces()
     private(set) var bulletins = [Bulletin]()
     private(set) var stories: VillageStories
+    private(set) var minds = VillageMinds()
+    private(set) var outlook = SocialOutlook()
     var date: VillageDate { VillageDate(ticks: elapsed) }
     var schedule: Schedule { Schedule(job) }
 
@@ -36,6 +39,7 @@ struct VillageState: Codable, Equatable {
         life = VillageLife(seed: seed, starting: 1)
         homes = HouseholdEconomy(lineage: life.lineage, tick: 0, marketMeals: neighbourhood.market.homes.meals)
         stories = VillageStories()
+        minds = VillageMinds(lineage: life.lineage, seed: seed)
         life.plan(neighbourhood, at: date)
         neighbourhood.planTrade(life)
     }
@@ -55,7 +59,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, 5, 6, 7, Self.currentSchema:
+        case 2, 3, 4, 5, 6, 7, 8, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -77,6 +81,17 @@ struct VillageState: Codable, Equatable {
             }
             // Start ageing here. Never invent years, deaths or meetings for an old village.
             life = VillageLife(seed: seed, starting: VillageDate(ticks: elapsed).day)
+        }
+        if version >= 9 {
+            minds = try values.decode(VillageMinds.self, forKey: .minds)
+            outlook = try values.decode(SocialOutlook.self, forKey: .outlook)
+        } else {
+            // Old saves establish traits from permanent identities. No
+            // private experiences or prior predictions are inferred.
+            guard life.lineage.valid else {
+                throw DecodingError.dataCorruptedError(forKey: .life, in: values, debugDescription: "Invalid resident register")
+            }
+            minds = VillageMinds(lineage: life.lineage, seed: seed)
         }
         if version >= 8 {
             places = try values.decode(VillagePlaces.self, forKey: .places)
@@ -111,6 +126,8 @@ struct VillageState: Codable, Equatable {
               life.valid(neighbourhood, at: date, priorShift: post.priorShift == hour),
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
               homes.valid(lineage: lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals),
+              minds.valid(lineage: life.lineage, tick: elapsed, seed: seed),
+              outlook.valid(in: self),
               stories.valid(in: self), post.valid(self), places.valid(self),
               Bulletin.valid(bulletins, through: elapsed, day: lineage.day), neighbourhood.trade?.valid(in: self) != false else { return false }
         let plan = schedule
@@ -118,6 +135,10 @@ struct VillageState: Codable, Equatable {
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
             && goods.basket == ((plan.offer..<plan.refill).contains(phase) ? 0 : 4)
             && goods.forge == (round + (phase >= plan.take ? 1 : 0)) * 4
+    }
+
+    mutating func record(_ forecast: OutlookRequest, mask: Int) {
+        outlook.accept(forecast, mask: mask)
     }
 
     mutating func record(_ choice: PlaceChoice) { places.pending = choice }
@@ -137,7 +158,7 @@ struct VillageState: Codable, Equatable {
 
     mutating func setPace(_ pace: VillagePace) { life.pace = pace }
 
-    private mutating func advanceTown(through tick: Int, streets: District) {
+    private mutating func advanceTown(through tick: Int, streets: District, projecting: Bool) {
         while neighbourhood.revision < tick / NeighbourShift.midpoint {
             let revision = neighbourhood.revision + 1
             let time = revision * NeighbourShift.midpoint
@@ -161,6 +182,12 @@ struct VillageState: Codable, Equatable {
                 places.settle(time, life: life, post: post)
                 life.meet(neighbourhood.bookings, smithPresent: smithPresent, story: stories.current?.kind)
             }
+            // Forecasts need the consequences of actions, but must never
+            // learn from an imagined event or issue an imaginary bulletin.
+            if projecting { continue }
+            minds.advance(at: time, life: life, town: neighbourhood, homes: homes,
+                          stories: stories, post: post, places: places, seed: seed)
+            outlook.settle(date, lineage: life.lineage)
             if let entry = Bulletin.report(time, life: life, town: neighbourhood, post: post, places: places, stories: stories) {
                 if bulletins.count == Bulletin.limit { bulletins.removeFirst() }
                 bulletins.append(entry)
@@ -171,7 +198,7 @@ struct VillageState: Codable, Equatable {
     /// Work is proportional to decisions crossed, independent of frame rate.
     /// The caller commits both the new state and any receipts together.
     @discardableResult
-    mutating func advance(_ ticks: Int, streets: District) -> [Receipt] {
+    mutating func advance(_ ticks: Int, streets: District, projecting: Bool = false) -> [Receipt] {
         var left = ticks
         var events = [Receipt]()
         while left > 0 {
@@ -181,7 +208,7 @@ struct VillageState: Codable, Equatable {
             for (time, event) in [(plan.offer, BreadEvent.offered), (plan.take, .received), (plan.refill, .packed)] {
                 if passed(time) {
                     let tick = elapsed - phase + time
-                    advanceTown(through: tick, streets: streets)
+                    advanceTown(through: tick, streets: streets, projecting: projecting)
                     // A standing order can be left at the counter. Only two
                     // present workers can remember a personal handover.
                     let met = event == .received && onDuty(.apprentice, at: tick) != nil && onDuty(.smith, at: tick) != nil
@@ -196,7 +223,7 @@ struct VillageState: Codable, Equatable {
             if phase == plan.end {
                 // Settle appointments against the departing shift's opening
                 // tick, even if a single replay step crossed the entire round.
-                advanceTown(through: elapsed, streets: streets)
+                advanceTown(through: elapsed, streets: streets, projecting: projecting)
                 round += 1
                 phase = 0
                 let habits = WorkshopHabits(neighbourhood.society.memories, date: date, seed: job.seed)
@@ -204,7 +231,7 @@ struct VillageState: Codable, Equatable {
                              habits: habits, overnight: WorkshopHours.atHome(from: elapsed, season: season))
             }
         }
-        advanceTown(through: elapsed, streets: streets)
+        advanceTown(through: elapsed, streets: streets, projecting: projecting)
         return events
     }
 }
