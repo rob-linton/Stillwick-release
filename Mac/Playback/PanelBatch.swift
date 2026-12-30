@@ -4,8 +4,15 @@ import Foundation
 /// callbacks. Sample the final set once per burst, never after the last stop.
 @MainActor
 final class PanelBatch {
+    private let schedule: (Timer) -> Void
     private var timer: Timer?
     var pending: Bool { timer != nil }
+
+    // Keep timer creation and cancellation here. Tests can control delivery
+    // without running the display host or racing its real-time deadline.
+    init(schedule: @escaping (Timer) -> Void = { RunLoop.main.add($0, forMode: .common) }) {
+        self.schedule = schedule
+    }
 
     func collect(_ apply: @escaping @MainActor () -> Void) {
         guard !pending else { return }
@@ -19,7 +26,7 @@ final class PanelBatch {
             }
         }
         timer = next
-        RunLoop.main.add(next, forMode: .common)
+        schedule(next)
     }
 
     func cancel() {

@@ -8,6 +8,12 @@
 
 On an Apple silicon Mac running macOS 15 or later, double-click **Build-Stillwick.command**. Choose **Try Motion for 30 Seconds** from the leaf menu while connected to power. Open **Build/Stillwick.saver** to install the separate screen saver. [Setup, local development and checks](MAC.md)
 
+## How the two Mac hosts share a village
+
+The desktop and screen saver run in separate processes. When the companion app is open, it owns the saved village and clock. A [display session](Mac/Playback/VillageSession.swift) groups changes to visible streets, the [publisher](Mac/Transport/ScenePublisher.swift) offers a short-lived scene and the [reader](Mac/Transport/SceneReader.swift) waits for acknowledgement before starting playback. This keeps the same delivery in progress when another screen joins.
+
+See the [panel batching regression](Mac/Tests/Playback.md#panel-batching-regression--30-december-2026) for the window ordering checks and the [neighbourhood test record](Mac/Tests/Neighbourhood.md) for the limits of the current hardware measurements.
+
 ## The first delivery
 
 Look for the red scarf on the market towpath. The apprentice carries four rolls from the bakery to the forge. The smith finishes a stroke, greets her and takes the tray from the stool. A calico watches from the wall. On a larger street, look for both walkers near the canal baths and the post office. [How the village works](Mac/Village/README.md) · [Edit the apprentice](Motion/residents/README.md)

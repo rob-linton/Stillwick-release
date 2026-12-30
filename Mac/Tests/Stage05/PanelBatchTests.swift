@@ -50,7 +50,21 @@ struct PanelBatchTests {
         print("Returning market froze both wings after pickup at tick", held.elapsed)
     }
 
+    // Exercise the real run loop separately from the ordering checks.
+    // A busy machine may deliver this late. The callback must still run once.
+    static func scheduledDelivery() {
+        let batch = PanelBatch()
+        var deliveries = 0
+        batch.collect {
+            deliveries += 1
+        }
+        batch.collect { preconditionFailure("Replaced the initial callback") }
+        wait { !batch.pending }
+        precondition(deliveries == 1)
+    }
+
     static func main() throws {
+        scheduledDelivery()
         returningMarket()
         // Simulate a late lock-screen start, then two successive full
         // savers. Old callbacks cannot borrow the second host's lifetime.
@@ -88,7 +102,10 @@ struct PanelBatchTests {
         let channel = "Stillwick.Test." + UUID().uuidString
         var state = VillageState(seed: 97, streets: .east)
         state.advance(state.schedule.offer, streets: .east)
-        let batch = PanelBatch()
+        // Hold each timer off the run loop until both display callbacks
+        // have arrived. The notification transport and file I/O remain real.
+        var scheduled = [Timer]()
+        let batch = PanelBatch { scheduled.append($0) }
         var requests = [District](), replies = [SceneEnvelope]()
         var releases = 0, renewals = 0
         var pulseTime = 0.0, stopTime = 0.0
@@ -126,28 +143,39 @@ struct PanelBatchTests {
             changed()
         }
         precondition(!batch.pending && !owner.busy)
+        precondition(scheduled.count == 100 && scheduled.allSatisfy { !$0.isValid })
+        scheduled.removeAll()
         for first in [StreetPanel.market, .east] {
             let startCount = requests.count
             panels = [first]
+            let earliest = Date(timeIntervalSinceNow: 0.12)
             changed()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.036))
-            precondition(batch.pending && !owner.busy)
+            precondition(batch.pending && !owner.busy && scheduled.count == 1)
+            let firstTimer = scheduled[0]
+            precondition(firstTimer.fireDate >= earliest && firstTimer.fireDate <= Date(timeIntervalSinceNow: 0.12))
             panels = [first, first == .east ? .market : .east]
             changed()
+            precondition(scheduled.count == 1 && scheduled[0] === firstTimer && firstTimer.isValid)
+            scheduled.removeFirst().fire()
             wait { renewals == startCount + 1 && replies.count == renewals && transitions.last == true }
             precondition(requests.count == startCount + 1 && requests.last == .east)
             precondition(replies.last?.state == state && !batch.pending)
             panels.removeLast()
             changed()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.024))
+            precondition(batch.pending && scheduled.count == 1)
+            let withdrawn = scheduled.removeFirst()
             panels = []
             changed()
+            precondition(!withdrawn.isValid)
+            withdrawn.fire()
             wait { releases == startCount + 1 && transitions.last == false }
             precondition(!owner.busy && !batch.pending)
         }
         // A genuine change in demand must still propagate.
         panels = [.market]
         changed()
+        precondition(scheduled.count == 1 && scheduled[0].isValid)
+        scheduled.removeFirst().fire()
         wait { renewals == 3 && replies.count == 3 }
         precondition(requests == [.east, .east, []])
         // Simulate a delayed finish racing an expired timer, without
