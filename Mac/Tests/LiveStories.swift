@@ -42,7 +42,9 @@ extension LivePlayback {
         }
         let load = 100 * Double(clock() - cpu) / Double(CLOCKS_PER_SEC) / (CACurrentMediaTime() - start)
         print("Offer", event.cast, event.street, LiveResources(), "CPU % of one core", load)
-        try await traceRest(views, seconds: 5)
+        // Remain paused across two whole street hours, including the point
+        // where both the visit and its ledger entry would have completed.
+        try await traceRest(views, seconds: 64)
         let paused = session.runtime.state
         expected.advance(paused.elapsed-expected.elapsed, streets: streets)
         guard paused == expected, paused.elapsed < event.tick, carrier()?.name == "Stillwick.Family.0"

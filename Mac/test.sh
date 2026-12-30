@@ -141,6 +141,9 @@ done
 "${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
     Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage11/Social*.swift -o "$tmp/stories"
 "$tmp/stories"
+if [[ -n "${STILLWICK_STAGE10_SNAPSHOT:-}" ]]; then
+    "$tmp/stories" "$STILLWICK_STAGE10_SNAPSHOT"
+fi
 "${swift[@]}" Mac/Shared/{StreetPanel,PowerPolicy,InputAge}.swift \
     Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift \
     Mac/Transport/VillageStore.swift Mac/App/Journal*.swift Mac/Tests/Stage11/Journal*.swift -o "$tmp/profiles"
