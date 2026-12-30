@@ -17,6 +17,10 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
 
+## Stage 11 · A village of stories
+
+A gift can travel further than the first doorstep. Watch Jules give Flora a portion, Flora return the favour and Jules later take food to Theo. Can a viewer recognise that sequence across three streets? Keep [family finances](Mac/Village/Households.md), [social decisions](Mac/Village/Stories.md), [performances](Motion/stories/README.md) and the [journal](Mac/App/Journal.md) separate. Compare what happened with [the same choices without the prior gift feature](Mac/Tests/Stories.md).
+
 ## Stage 10 · A living economy
 
 Watch the grain cart lose a pin. Let the fruit seller wait while the smith works, then see the carpenter fit the part and the grain reach the mill. The baker has one loaf to spare. Can a remembered favour change who receives it? Keep [trade](Mac/Village/Trade.md), [the baker’s choice](Mac/Village/Help.md), [the cart](Motion/cart/README.md) and [work gestures](Motion/production/README.md) independent. Compare what the street shows with [what the village recorded](Mac/Tests/Economy.md).
