@@ -6,6 +6,17 @@ struct Neighbourhood: Codable, Equatable {
     private let openingBatches: Int
     private(set) var market = Market()
     private(set) var friends = Friendships()
+    // Absent only when reading a version 2 settlement. Keep the existing
+    // bookings intact until the next hour, even in the middle of a gift.
+    private var history: SocialLife? = SocialLife()
+    var society: SocialLife { history ?? SocialLife() }
+    mutating func migrateHistory() -> Bool {
+        // A genuine Stage 06 snapshot cannot contain a committed invitation.
+        guard history == nil else { return false }
+        history = SocialLife(firstHour: revision / 2 + 1)
+        return true
+    }
+    mutating func accept(_ choice: Invitation) { history?.invite(choice) }
     private(set) var bookings = [Booking]()
     private var start: Int { revision / 2 * NeighbourShift.duration }
     private var pending: Bool { revision.isMultiple(of: 2) }
@@ -43,25 +54,44 @@ struct Neighbourhood: Codable, Equatable {
         if date.hour == 5 {
             market.dawn()
             friends.fade(day: date.day)
+            history?.dawn(date.day)
         }
         reserve(date, seed: seed)
+        if date.hour == 19, society.invitation?.day != date.day,
+           case let .visit(guest, .tea)? = bookings.first?.call {
+            let support = society.memories.known(to: .tea).filter { $0.other == Person(guest) }
+            history?.invite(Invitation(day: date.day, guest: guest, provider: Invitation.rules,
+                                       evidence: support.map(\.mark)))
+        }
     }
 
     private mutating func reserve(_ date: VillageDate, seed: UInt64) {
         bookings.removeAll(keepingCapacity: true)
-        for call in DailyRounds.calls(date, seed: seed, market: market, friends: friends) {
+        let active = revision / 2 >= society.firstHour
+        for call in DailyRounds.calls(date, seed: seed, market: market, friends: friends,
+                                      society: active ? history : nil) {
             let available = market.possible(call, day: date.day)
             if available { market.reserve(call) }
-            let friendly = call.host.map { friends.friendly(call.traveller, $0) } ?? false
+            let friendly = call.host.map { host in
+                guard friends.friendly(call.traveller, host) else { return false }
+                guard active else { return true }
+                let bond = relationship(host, toward: call.traveller)
+                return bond.rivalry <= bond.trust
+            } ?? false
             bookings.append(Booking(call: call, waiting: !available, friendly: friendly))
         }
     }
 
     private mutating func complete() {
         let date = VillageDate(ticks: start)
-        for booking in bookings {
+        let settlement = start + NeighbourShift.midpoint
+        for (i, booking) in bookings.enumerated() {
             market.settle(booking)
+            history?.settle(booking, at: settlement, slot: i)
             let call = booking.call
+            if call == .watchOven && !booking.waiting {
+                friends.meet(.child, .baker, day: date.day, helped: .child)
+            }
             if let host = call.host, !booking.waiting {
                 let helped = call.task == .deliver ? host : nil
                 friends.meet(call.traveller, host, day: date.day, helped: helped)
@@ -83,8 +113,11 @@ struct Neighbourhood: Codable, Equatable {
         }
     }
 
-    mutating func workshop(_ event: BreadEvent, inventory: inout Inventory) {
-        if event == .received { market.feedForge() }
+    mutating func workshop(_ event: BreadEvent, at tick: Int, inventory: inout Inventory) {
+        if event == .received {
+            market.feedForge()
+            history?.delivery(at: tick)
+        }
         if event == .packed && inventory.bakery == 0 {
             market.openTray()
             inventory.openBatch()
@@ -92,8 +125,24 @@ struct Neighbourhood: Codable, Equatable {
         inventory.transfer(event)
     }
 
-    func valid(seed: UInt64, inventory: Inventory) -> Bool {
+    func valid(seed: UInt64, inventory: Inventory, tick: Int) -> Bool {
         let date = VillageDate(ticks: start)
+        guard let history, (0...revision / 2 + 1).contains(history.firstHour),
+              history.memories.valid(at: tick) else { return false }
+        if let invitation = history.invitation {
+            guard invitation.valid, invitation.day <= date.day,
+                  invitation.evidence.allSatisfy({ $0 / 16 <= tick }) else { return false }
+            if invitation.day == date.day {
+                guard date.hour >= 19 || (date.hour == 18 && !pending && invitation.provider == TeaRanker.version) else { return false }
+                if date.hour == 18 || (date.hour == 19 && pending) {
+                    let witnesses = history.memories.known(to: .tea).filter {
+                        invitation.provider == TeaRanker.version || $0.other == Person(invitation.guest)
+                    }
+                    guard witnesses.map(\.mark) == invitation.evidence else { return false }
+                }
+                if date.hour == 19 && !bookings.contains(where: { $0.call == .visit(invitation.guest, .tea) }) { return false }
+            }
+        }
         guard (0...7).contains(district.rawValue), district != .marketHidden,
               (1...100_000_000).contains(openingBatches), bookings.count <= 4,
               friends.valid(day: date.day) else { return false }

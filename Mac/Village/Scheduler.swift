@@ -9,7 +9,7 @@ struct Errand: Codable, Equatable {
     let waiting, water, lookout, counter, pickup: Int
     let seed: UInt64
 
-    init(number: Int, previous: Visit, available: District, seed: UInt64) {
+    init(number: Int, previous: Visit, available: District, seed: UInt64, habits: WorkshopHabits? = nil) {
         var draw = VillageRandom(seed: seed)
         let wings = available.visible.filter { $0 != .market }
         let next = wings.filter { $0 != previous }
@@ -23,10 +23,12 @@ struct Errand: Codable, Equatable {
             visit = .market
         }
         smith = wings.first { [visit] in $0 != visit } ?? wings.first ?? .market
-        bridge = number == 0 || (number % 3 != 1 && draw.choose(5) != 0)
+        let scenic = number == 0 || (number % 3 != 1 && draw.choose(5) != 0)
+        bridge = scenic || habits?.detour == true
         // Work strokes end on whole 90-tick boundaries. Let the smith
         // finish the interrupted job before reaching for the bread.
-        waiting = (number == 0 ? 0 : draw.choose(4)) * 90
+        let strokes = number == 0 ? 0 : draw.choose(4)
+        waiting = max(0, strokes - (habits?.expectingDelivery == true ? 1 : 0)) * 90
         water = 140 + draw.choose(240)
         lookout = 238 + draw.choose(235)
         counter = 83 + draw.choose(200)

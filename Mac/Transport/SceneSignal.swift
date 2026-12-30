@@ -1,7 +1,7 @@
 import Foundation
 
 /// The request carries a three-bit display set. Renewal messages use
-/// pulse numbers. No notification conveys stock, time or poses.
+/// pulse numbers. Only an owner confirmation can carry a tea label.
 struct SceneSignal: Equatable {
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke }
 
@@ -9,12 +9,22 @@ struct SceneSignal: Equatable {
     let ticket: UUID
     let streets: District
     let number: UInt64
+    let invitation: Int?
 
     init?(_ kind: Kind, object: String) {
-        guard (38...57).contains(object.utf8.count),
+        guard (38...67).contains(object.utf8.count),
               let ticket = UUID(uuidString: String(object.prefix(36))),
               object.dropFirst(36).first == "." else { return nil }
-        let suffix = object.dropFirst(37)
+        let parts = object.dropFirst(37).split(separator: ".", omittingEmptySubsequences: false)
+        guard let suffix = parts.first else { return nil }
+        if parts.count == 2 {
+            guard kind == .ack, let code = Int(parts[1]), String(code) == parts[1],
+                  (1...24_000_000).contains(code / 10), Invitation.guests.indices.contains(code % 10) else { return nil }
+            invitation = code
+        } else {
+            guard parts.count == 1 else { return nil }
+            invitation = nil
+        }
         guard let value = UInt64(suffix), String(value) == suffix else { return nil }
         switch kind {
         case .request: guard value <= 7 && value != 4 else { return nil }

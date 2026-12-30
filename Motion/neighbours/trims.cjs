@@ -13,6 +13,11 @@ function apron(c,p) {
       oval(c,1+n*1.5,-21-n*2,1,2.4,'#ffce69',.92);
     }
   }
+  if(p.apron) {
+    c.restore();
+    p.apron(c,p,base);
+    return;
+  }
   shape(c,'M-12 -11L12 -11Q13 8 22 38Q4 43 -18 39Z',wash(c,base,17,0,20));
   pen(c,'M-16 34Q-4 37 20 33M-15 37Q1 40 19 36',dye[base][0],1.27);
   shape(c,'M-11 8Q-2 11 8 7L9 20Q-3 28 -11 21Z',wash(c,base,12,9),ink,.94);

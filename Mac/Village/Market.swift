@@ -46,6 +46,7 @@ struct Market: Codable, Equatable {
         case .fruit: return fruit > 0
         case .fish: return fish > 0
         case .bread: return loaves > 0
+        case .giftLoaf: return loaves >= 5 && homes.portions(.cottage) <= Household.cottage.places
         default: return true
         }
     }
@@ -101,6 +102,7 @@ struct Market: Codable, Equatable {
         case .fruit, .fish, .bread:
             homes.serve(call.traveller.home, 1)
             sales += 1
+        case .giftLoaf: homes.serve(.cottage, 1)
         default: break
         }
     }

@@ -11,6 +11,40 @@ import ScreenSaver
 }
 
 extension LivePlayback {
+    private static func scrolls(_ scene: CALayer?) -> [CALayer] {
+        scene?.sublayers?.filter { $0.name == "Stillwick.VillageScroll" } ?? []
+    }
+
+    private static func checkScroll(_ video: AVPlayerLayer, expected: Bool) throws {
+        guard let scene = video.superlayer else { throw Failure("Detached remote movie") }
+        let matches = scrolls(scene)
+        guard matches.count == (expected ? 1 : 0) else {
+            throw Failure("Expected exactly one welcome scroll on the leftmost street")
+        }
+        guard let scroll = matches.first else { return }
+        // The video extends beyond the viewport on cropped displays. Measure
+        // offsets from the visible bounds, using the AppKit bottom origin.
+        let bounds = scene.bounds, frame = scroll.frame
+        guard !scroll.isHidden, scroll.opacity > 0, !frame.isEmpty, bounds.contains(frame),
+              frame.minX - bounds.minX < bounds.width * 0.1,
+              bounds.maxY - frame.maxY < bounds.height * 0.1,
+              scroll.zPosition > 20, let content = scroll.contents,
+              CFGetTypeID(content as CFTypeRef) == CGImage.typeID else {
+            throw Failure("Missing or misplaced welcome scroll above the daylight layer")
+        }
+        // Sample the actual drawing, including its transparent margins.
+        guard let sample = CGContext(data: nil, width: 32, height: 32, bitsPerComponent: 8,
+                                     bytesPerRow: 128, space: CGColorSpaceCreateDeviceRGB(),
+                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = sample.data else { throw Failure("Cannot sample the welcome scroll") }
+        sample.draw(content as! CGImage, in: CGRect(x: 0, y: 0, width: 32, height: 32))
+        let bytes = data.assumingMemoryBound(to: UInt8.self)
+        let alpha = stride(from: 3, to: 4096, by: 4).map { bytes[$0] }
+        guard alpha.contains(where: { $0 < 32 }), alpha.contains(where: { $0 > 192 }) else {
+            throw Failure("Welcome scroll must have both artwork and transparent margins")
+        }
+    }
+
     static func testRemote(sound: Bool) async throws {
         guard let bundle = Bundle(path: CommandLine.arguments[1]), bundle.load(),
               let saver = bundle.principalClass as? ScreenSaverView.Type,
@@ -67,6 +101,7 @@ extension LivePlayback {
         }
         defer { renewal.cancel() }
         var playing = Set<StreetPanel>()
+        let leftmost: StreetPanel = expected.contains(.west) ? .west : .market
         for (view, layer) in views {
             guard let player = layer.player as? AVQueuePlayer, player.rate > 0,
                   let movie = player.currentItem?.asset as? AVURLAsset,
@@ -80,6 +115,7 @@ extension LivePlayback {
             }
             playing.insert(panel)
             try await checkResident(layer, panel: panel)
+            try checkScroll(layer, expected: panel == leftmost)
             print("Simulated remote view", view.bounds.size, panel.rawValue, "muted", player.isMuted)
         }
         guard playing == expected else { throw Failure("Duplicate or missing remote panels") }
@@ -87,10 +123,12 @@ extension LivePlayback {
         if sound { try await Task.sleep(for: .seconds(9)) }
         for (view, layer) in views {
             guard let player = layer.player as? AVQueuePlayer else { throw Failure("Playback was interrupted") }
+            let scene = layer.superlayer
             view.stopAnimation()
             view.animateOneFrame()
             try stopped(layer, player)
+            guard scrolls(scene).isEmpty else { throw Failure("Welcome scroll survived dismissal") }
         }
-        print("Remote view sizing, sound selection and dismissal passed")
+        print("Remote sizing, single welcome scroll on", leftmost.rawValue, "sound selection and dismissal passed")
     }
 }

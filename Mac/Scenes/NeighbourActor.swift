@@ -25,7 +25,7 @@ final class NeighbourActor {
     }
 
     var present: Bool { !stage.isHidden && sprite.contents != nil }
-    var passing: Bool { present && current?.clip == "pass" }
+    var passing: Bool { present && (current?.clip == "pass" || current?.clip == "offer") }
 
     func hide() {
         guard !stage.isHidden else { return }

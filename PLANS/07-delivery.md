@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 07 engineering checkpoint
+
+The [memory prototype](../Mac/Village/Memory.md) uses a small trained CPU classifier for one evening invitation. The [evidence](../Mac/Tests/Memory.md) covers the change of guest, interruption, migration, ordinary schedules, the new social gestures and playback on this development Mac. The comparison with authored choices tests behaviour. Gate three still needs viewer judgement and the baseline hardware and energy trials.
+
 ## Stage 06 engineering checkpoint
 
 Ten people and a calico now share a day. The [neighbourhood](../Mac/Village/README.md) adds shop work, shared purchases, introductions, remembered meetings and lighting on all three streets. The [Stage 06 evidence](../Mac/Tests/Neighbourhood.md) covers local behaviour, interruptions and resource checks. This development stage exercises the second gate. Keep the Air and Mac mini trials open. Stage 07 can compare one local decision against these deterministic choices.

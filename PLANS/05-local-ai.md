@@ -4,6 +4,12 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 07 trial
+
+The [tea invitation](../Mac/Village/Memory.md) uses one small, purpose-trained network on the CPU. The host ranks five available guests using up to six personal memories and existing friendship scores. A fixed list permits one score per guest and a single validated label. Inputs contain no text. The [training record](../Mac/Tools/TeaTraining/README.md) and [playback checks](../Mac/Tests/Memory.md) separate synthetic preference tests from evidence about actual viewing.
+
+Keep the workflow below for future, less structured decisions. Its two to four options, token budgets and language model candidates are experimental. The current classifier ships with its weights and needs no language model runtime.
+
 ## Lessons from implementations
 
 | Evidence | Decision for Stillwick |
@@ -38,7 +44,7 @@ Change only the remembered events, then shuffle the labels. Look for a meaningfu
 
 ## Provider and operating limits
 
-Start on an **8 GB M1 MacBook Air** with a 0.5–1B parameter model, trialling 4-bit quantisation. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) is a 0.49B candidate for a local conversion experiment. No model has been selected, benchmarked or bundled. Verify redistribution terms for the model, tokenizer, dependencies and conversion before shipping. Pin revisions, conversion settings and file digests. Missing or damaged assets leave routines intact and show a status in settings.
+Start on an **8 GB M1 MacBook Air** with a 0.5–1B parameter model, trialling 4-bit quantisation. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) is a 0.49B candidate for a local conversion experiment. No language model has been selected, benchmarked or bundled. Verify redistribution terms for the model, tokenizer, dependencies and conversion before shipping. Pin revisions, conversion settings and file digests. Missing or damaged assets leave routines intact and show a status in settings.
 
 Test [Apple's on-device model availability](https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models) separately on supported systems. Require explicit on-device execution and the same measurable resource controls. Leave the provider disabled where those guarantees cannot be established. Larger Macs start with the same model. Trial 1–1.5B on 16 GB only for measurable quality gains.
 

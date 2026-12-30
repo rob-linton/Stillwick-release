@@ -14,7 +14,9 @@ Watch the fisherman choose a bank, plant his boots and cast into open water. Let
 
 Give the other neighbours equally legible moments. Watch the baker draw a hot loaf out on a peel and the fruit seller twist a pear free. The branch springs back. The post carrier stamps a letter and the red box raises its flag. The merchant waits for the scales to settle before writing down the weight. The tea keeper tips the pot and steam rises from the cup. Let shortages interrupt work. Leave time for the elder to feed the sparrows and the child to fly a carp kite.
 
-Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. The [current rules](../Mac/Village/README.md#the-market-day) are deterministic. Local inference and life stages remain planned.
+Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. Keep the [market rules](../Mac/Village/README.md#the-market-day) deterministic. Life stages remain planned.
+
+**Stage 07 memories.** A child who watched the baker may fetch fruit to share. A missed delivery can cool a greeting. Give each person their own recollection of a meeting and let ordinary encounters fade first. Reserve the [local model](../Mac/Village/Memory.md) for one choice of guest at tea. When it cannot choose, let the invitation go ahead on time. Keep both views on the same visit through an interruption.
 
 **Stage 05 streets.** Give both walkers reasons to use every visible street. On three displays, alternate their assignments to the clockmaker, post office and quay. On two, keep them out of each other's way along the narrow path. Plan from the views actually showing the scene. Let a crossing finish naturally if the screen disappears. Keep the calico on the bakery wall where it can watch, wash, sleep or prick up its ears at a splash.
 

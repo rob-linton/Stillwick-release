@@ -4,11 +4,15 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage6.scene"
+    static let channel = "com.rob-linton.stillwick.stage7.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
     private var store: VillageStore?
+    private var tea: TeaWorker?
+    var localInvitations = true {
+        didSet { if !localInvitations { tea?.stop() } }
+    }
     private var publisher: ScenePublisher?
     private var reader: SceneReader?
     private var lastSave = 0
@@ -51,12 +55,13 @@ final class VillageRuntime {
 
     /// The menu supplies the real storage, channel and host checks. An
     /// isolated owner can exercise the same writer without a system saver.
-    func activate(support: URL, channel: String, streets: District,
+    func activate(support: URL, channel: String, streets: District, decisionWorker: TeaWorker? = nil,
                   eligible: @escaping (District) -> Bool) throws {
         guard store == nil else { return }
         let store = try VillageStore(support: support)
         let saved = try store.restore(streets: streets)
         self.store = store
+        tea = decisionWorker ?? TeaWorker()
         lastSave = saved.elapsed
         agent = VillageAgent(saved, streets: streets)
         publisher = ScenePublisher(file: SceneFile(support: support), channel: channel,
@@ -73,6 +78,12 @@ final class VillageRuntime {
                 if !self.agent.clock.living { self.agent.start(scene.issued, streets: scene.streets) }
                 self.sample(now, pausing: stop)
             })
+        publisher?.invitation = { [weak self] in
+            guard let self, self.state.date.hour == 18,
+                  let choice = self.state.neighbourhood.society.invitation,
+                  choice.day == self.state.date.day else { return nil }
+            return choice.signal
+        }
     }
 
     private func eligible(_ streets: District) -> Bool {
@@ -95,6 +106,7 @@ final class VillageRuntime {
                 reader = SceneReader(file: endpoint.file, channel: endpoint.channel) { [weak self] scene in
                     self?.receive(scene)
                 }
+                reader?.invitation = { [weak self] token in self?.agent.project(token) }
             } catch {
                 // The host must end its callbacks even when discovery fails
                 // before a reader exists. Leave the next launch free to retry.
@@ -140,8 +152,10 @@ final class VillageRuntime {
         guard agent.clock.living else { return }
         let revision = state.neighbourhood.revision
         let events = agent.update(now, pausing: pausing)
+        if pausing { tea?.stop() }
+        let chosen = localInvitations && !pausing && state.elapsed > lastSave && tea?.sample(&agent, now: now) == true
         guard let store, state.elapsed > lastSave,
-              pausing || !events.isEmpty || revision != state.neighbourhood.revision || state.elapsed - lastSave >= 600 else { return }
+              chosen || pausing || !events.isEmpty || revision != state.neighbourhood.revision || state.elapsed - lastSave >= 600 else { return }
         lastSave = state.elapsed
         store.save(state, events) { [weak self] in self?.fail("Village paused • Can’t save progress") }
     }
@@ -158,12 +172,15 @@ final class VillageRuntime {
     }
 
     private func fail(_ message: String) {
+        tea?.stop()
         failure = message
         publisher?.revoke()
         suspend?()
     }
 
     func close() {
+        tea?.stop()
+        tea = nil
         let instant = ProcessInfo.processInfo.systemUptime
         publisher?.close()
         publisher = nil

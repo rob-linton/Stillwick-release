@@ -10,9 +10,12 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let state = NSMenuItem()
     private let background = NSMenuItem()
     private let sound = NSMenuItem()
+    private let invitations = NSMenuItem()
     private let trial = NSMenuItem()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        settings.register(defaults: ["localInvitations": true])
+        VillageSession.shared.runtime.localInvitations = settings.bool(forKey: "localInvitations")
         VillageSession.shared.runtime.activate()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status = item
@@ -52,6 +55,8 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(background, "Show Desktop Background", #selector(toggleDesktop))
         add(trial, "Try Motion for 30 Seconds", #selector(preview))
         add(sound, "Desktop Sounds", #selector(toggleSound))
+        add(invitations, "On-Device AI for Tea Invitations", #selector(toggleInvitations))
+        invitations.toolTip = "Use remembered visits to choose a guest when the Mac is idle. Turn off to use the regular village rules."
         menu.addItem(.separator())
         add(NSMenuItem(), "Install Screen Saver…", #selector(openSaver))
         menu.addItem(.separator())
@@ -71,7 +76,14 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         state.title = restriction ?? desktop.summary
         background.state = desktop.enabled ? .on : .off
         sound.state = desktop.soundEnabled ? .on : .off
+        invitations.state = VillageSession.shared.runtime.localInvitations ? .on : .off
         trial.isEnabled = restriction == nil
+    }
+
+    @objc private func toggleInvitations() {
+        let runtime = VillageSession.shared.runtime
+        runtime.localInvitations.toggle()
+        settings.set(runtime.localInvitations, forKey: "localInvitations")
     }
 
     @objc private func toggleDesktop() {

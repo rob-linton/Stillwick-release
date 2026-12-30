@@ -12,12 +12,15 @@ enum NeighbourTests {
         var samples = try jobs()
         ambience()
         let bundle = Bundle(path: CommandLine.arguments[1])!
+        try await social(bundle)
         let resting = CastArt.prepared(bundle: bundle, state: VillageState(seed: 71, streets: []), panels: [])!
         var bytes = [NeighbourPage: Int]()
-        let books: [NeighbourPage] = Neighbour.allCases.flatMap { [.road($0), .shop($0)] } + [.river] + jobPages
+        let street: [NeighbourPage] = Neighbour.allCases.flatMap { [.road($0), .shop($0), .social($0)] }
+        let books = street + [.river] + jobPages + (Invitation.guests + [.tea]).map(NeighbourPage.salon)
         let count = ["stand": 1, "turn": 12, "walk": 24, "pass": 24, "work": 48, "idle": 48,
                      "greet": 24, "cast": 48, "watch": 48, "haul": 48,
-                     "prepare": 48, "action": 48, "finish": 48, "station": 2]
+                     "prepare": 48, "action": 48, "finish": 48, "station": 2,
+                     "wave": 36, "talk": 48, "offer": 24, "sit": 36, "sip": 48, "rise": 36, "listen": 36]
         for page in books {
             autoreleasepool {
                 let book = SpriteBook(page.name, in: bundle, requiring: page.clips)!
@@ -32,7 +35,8 @@ enum NeighbourTests {
                     precondition(sheet.width == 112)
                 }
                 for (clip, data) in book.clips {
-                    precondition(data.cells.count == count[clip] && data.fps == 24)
+                    let expected = clip == "watch" && page != .river ? 36 : count[clip]
+                    precondition(data.cells.count == expected && data.fps == 24)
                 }
                 if page == .river {
                     tackle(book)

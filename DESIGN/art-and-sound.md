@@ -25,6 +25,8 @@ Draw the route before adding buildings. Follow the paving from a foreground stal
 
 ## Give the scene a rhythm
 
+**The village scroll.** Place one small parchment at the upper left of the full saver, on the first visible street from the left. Keep the paths clear. Let the indigo rollers, gilding and cherry blossom echo the market. Keep its [words](../Mac/Tools/ScrollText.swift) separate from the [paper](../Mac/Resources/ScrollPaper.png). Connect daily village life to the research question behind the current simulation. Update the wording as the experiment evolves. Keep the desktop and quiet preview clear.
+
 Link the engine’s piston to its crank and mesh the gears. Space out chimney breaths, flights of birds and gusts that catch cloth or petals. Leave moments when only the wheel and water move. Keep these effects independently adjustable and inexpensive to play.
 
 Let the river carry light and fallen petals downstream. Make the current easy to follow past the boat and beneath the bridge. A fish occasionally breaks the surface, then disappears under the reflections. Time a small splash to its return and let the rings drift away.
@@ -34,6 +36,8 @@ At the bank, follow the red float from the backswing to the water. A small wake 
 Set the [workplace](../Motion/neighbours/README.md#at-work) on open paving before the resident turns towards it. Keep the feet and the furniture steady while the hands work. Let the tool respond to the grip, then give the result a beat to read at street scale. Keep the fresh loaf on the tray and the dispatch flag raised as their owners leave.
 
 Let a tram climb slowly above the roofs. Vary the time between crossings and the wait at a stop. Leave the eastern rail above the baths clear for a while after each trip. Keep the wheels on the line, turn the cab into the bend and let the carriage disappear behind trees and buildings.
+
+**Stage 07 company.** Let the elder and child share a pace by the river. Show who is listening through a pause, a head turn and an answering gesture. At tea keep the hands, seat and cup aligned as each person sits down and stands. Use [separate social drawings](../Motion/neighbours/README.md) at the same scale and cadence as the work. Let conversation stay silent.
 
 **Stage 06 light and gestures.** Share the [daylight](../Mac/Scenes/Daylight.md) across the three paintings and everyone in them. Let river mist drift in the early morning. At dusk light the windows one household at a time. Keep the reflections broken and let fireflies wander after dark. Leave the original daylight colours clear at noon.
 
