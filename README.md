@@ -14,6 +14,12 @@ The [Stage 06 village](Mac/Village/README.md) provides the rules-based baseline.
 
 A separate Stage 07 experiment tested one decision. Given five available guests, a small neural network scored each guest using the tea keeper’s memories, relationships and personality. The usual rules settled ties and handled missed decisions. The model ran locally on the CPU.
 
+| Usual rules · the post carrier | On-device model · the baker |
+| --- | --- |
+| [![The tea keeper sits opposite the post carrier in a red uniform](ASSETS/research/rules.jpg)](ASSETS/research/rules.jpg) | [![At the same table the tea keeper sits opposite the baker in a white hat](ASSETS/research/tea.jpg)](ASSETS/research/tea.jpg) |
+
+*The same village at the same tick, with a different guest. The Stage 07 review called the model directly to reproduce the evening. It bypassed the normal desktop idle check.*
+
 In a [comparison of 32 villages over 14 evenings](#research-notes), the model and the usual rules chose different guests in **238 of 448 decisions**. They saw the same history at each decision. The model tied 62 times and the rules chose the guest. The experiment assumed the model could run every evening. Only the village using the model with its fallback continued to the next day.
 
 A different guest is easy to count. Whether viewers can tell why the tea keeper chose that person, or prefer the result to a richer set of rules, remains an open question.
