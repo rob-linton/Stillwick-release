@@ -4,7 +4,13 @@ import Foundation
 /// callbacks. Sample the final set once per burst, never after the last stop.
 @MainActor
 final class PanelBatch {
+    private let schedule: (Timer) -> Void
     private var timer: Timer?
+
+    init(schedule: @escaping (Timer) -> Void = { RunLoop.main.add($0, forMode: .common) }) {
+        self.schedule = schedule
+    }
+
     var pending: Bool { timer != nil }
 
     func collect(_ apply: @escaping @MainActor () -> Void) {
@@ -19,7 +25,7 @@ final class PanelBatch {
             }
         }
         timer = next
-        RunLoop.main.add(next, forMode: .common)
+        schedule(next)
     }
 
     func cancel() {

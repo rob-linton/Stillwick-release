@@ -124,7 +124,14 @@ struct PanelBatchTests {
         let channel = "Stillwick.Test." + UUID().uuidString
         var state = VillageState(seed: 97, streets: .east)
         state.advance(state.schedule.offer, streets: .east)
-        let batch = PanelBatch()
+        // Capture the real timer. A busy run loop can overshoot a 36 ms wait
+        // and dispatch the 120 ms deadline before the second window arrives.
+        var deadline: Timer?
+        var manual = true
+        let batch = PanelBatch { timer in
+            if manual { deadline = timer }
+            else { RunLoop.main.add(timer, forMode: .common) }
+        }
         var requests = [District](), replies = [SceneEnvelope]()
         var releases = 0, renewals = 0
         var pulseTime = 0.0, stopTime = 0.0
@@ -166,21 +173,32 @@ struct PanelBatchTests {
             let startCount = requests.count
             panels = [first]
             changed()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.036))
+            guard let firstDeadline = deadline, firstDeadline.isValid else {
+                preconditionFailure("A first window needs a pending deadline")
+            }
             precondition(batch.pending && !owner.busy)
             panels = [first, first == .east ? .market : .east]
             changed()
+            precondition(deadline === firstDeadline && requests.count == startCount)
+            firstDeadline.fire()
             wait { renewals == startCount + 1 && replies.count == renewals && transitions.last == true }
             precondition(requests.count == startCount + 1 && requests.last == .east)
             precondition(replies.last?.state == state && !batch.pending)
             panels.removeLast()
             changed()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.024))
+            guard let cancelled = deadline, cancelled.isValid else {
+                preconditionFailure("Expected pending change before cancellation")
+            }
             panels = []
             changed()
+            precondition(!cancelled.isValid)
+            cancelled.fire()
+            precondition(requests.count == startCount + 1)
             wait { releases == startCount + 1 && transitions.last == false }
             precondition(!owner.busy && !batch.pending)
         }
+        // Finally exercise the real timer on the main run loop.
+        manual = false
         // A genuine change in demand must still propagate.
         panels = [.market]
         changed()
