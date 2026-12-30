@@ -35,7 +35,20 @@ extension VillageAgent {
         return true
     }
 
+    mutating func accept(_ request: HelpRequest, label: Int) -> Bool {
+        guard clock.living, HelpRequest(state) == request,
+              let choice = request.plan.choice(at: label) else { return false }
+        state.record(choice)
+        return true
+    }
+
     mutating func project(_ token: Int) {
+        if let reply = HelpChoice.read(token) {
+            guard reply.day == state.date.day, let request = HelpRequest(state),
+                  let label = request.plan.options.firstIndex(where: { $0.recipient == reply.recipient }) else { return }
+            _ = accept(request, label: label)
+            return
+        }
         guard let reply = Invitation.read(token), reply.day == state.date.day, let request = TeaRequest(state) else { return }
         _ = accept(request, label: reply.guest, visit: reply.visit)
     }

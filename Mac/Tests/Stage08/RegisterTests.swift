@@ -50,7 +50,9 @@ enum RegisterTests {
         try migration()
         let root = scratch(UUID())
         defer { try? FileManager.default.removeItem(at: root) }
-        var state = VillageState(seed: 6, streets: streets)
+        // The market now changes who meets. Seed 11 still exercises every
+        // milestone, including an adult leaving town, within 200 years.
+        var state = VillageState(seed: 11, streets: streets)
         state.setPace(.generations)
         try VillageLedger(directory: root).commit(state, events: [])
         var interrupted = Set<LifeKind>()

@@ -57,21 +57,35 @@ final class VillageStore {
         /// copied rows after releasing the storage queue.
         func page(_ table: Table, village: UUID, ids: Range<Int>) throws -> [Data] {
             guard let owner, (1...64).contains(ids.count) else { throw VillageLedger.Failure.invalid }
-            return try owner.queue.sync {
+            let sql = "SELECT entry FROM \(table.rawValue) WHERE id >= \(ids.lowerBound) AND id < \(ids.upperBound) ORDER BY id"
+            let page = try rows(sql, village: village, owner: owner)
+            guard page.count == ids.count else { throw VillageLedger.Failure.invalid }
+            return page
+        }
+
+        func repairs(village: UUID, through tick: Int) throws -> [Data] {
+            guard let owner else { throw VillageLedger.Failure.stale }
+            return try rows("SELECT entry FROM repair_log WHERE tick <= \(tick) ORDER BY id",
+                            village: village, owner: owner)
+        }
+
+        private func rows(_ sql: String, village: UUID, owner: VillageStore) throws -> [Data] {
+            try owner.queue.sync {
                 guard !owner.failed, owner.village == village else { throw VillageLedger.Failure.stale }
-                let sql = "SELECT entry FROM \(table.rawValue) WHERE id >= \(ids.lowerBound) AND id < \(ids.upperBound) ORDER BY id"
                 var query: OpaquePointer?
                 defer { sqlite3_finalize(query) }
                 try owner.ledger.check(sqlite3_prepare_v2(owner.ledger.db, sql, -1, &query, nil))
                 var page = [Data]()
-                while sqlite3_step(query) == SQLITE_ROW {
+                while true {
+                    let status = sqlite3_step(query)
+                    if status == SQLITE_DONE { break }
+                    guard status == SQLITE_ROW, page.count < 64 else { throw VillageLedger.Failure.invalid }
                     let count = Int(sqlite3_column_bytes(query, 0))
                     guard (1...8192).contains(count), let bytes = sqlite3_column_blob(query, 0) else {
                         throw VillageLedger.Failure.invalid
                     }
                     page.append(Data(bytes: bytes, count: count))
                 }
-                guard page.count == ids.count else { throw VillageLedger.Failure.invalid }
                 return page
             }
         }

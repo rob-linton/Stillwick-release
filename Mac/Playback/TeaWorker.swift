@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 
-/// Run one small batch of CPU comparisons in a quiet part of the evening. No
+/// Share one CPU worker between the midday and evening decisions. No
 /// timer, polling loop, model file, GPU work, network or per-view worker.
 @MainActor
 final class TeaWorker {
@@ -22,12 +22,42 @@ final class TeaWorker {
     }
 
     typealias Judge = @Sendable ([TeaFeatures]) -> Int?
+    private enum Intent {
+        case lunch(HelpRequest)
+        case tea(TeaRequest)
+
+        init?(_ state: VillageState) {
+            if let lunch = HelpRequest(state) { self = .lunch(lunch) }
+            else if let tea = TeaRequest(state) { self = .tea(tea) }
+            else { return nil }
+        }
+
+        func decide(_ judge: Judge) -> (Int?, Int?) {
+            guard !Task.isCancelled else { return (nil, nil) }
+            switch self {
+            case let .lunch(request):
+                return (HelpFeatures.rank(request.plan.options.map(\.features)), nil)
+            case let .tea(request):
+                let label = judge(request.options)
+                let visit = label == nil ? nil : TeaWorker.rank(request.visits.map(\.input))
+                return (label, visit)
+            }
+        }
+
+        func apply(to agent: inout VillageAgent, label: Int, visit: Int?) -> Bool {
+            switch self {
+            case let .lunch(request): return agent.accept(request, label: label)
+            case let .tea(request): return agent.accept(request, label: label, visit: visit)
+            }
+        }
+    }
+
     private let permitted: @MainActor () -> Bool
     private let judge: Judge
     private var task: Task<Void, Never>?
     private var lastAttempt: Int?
     private var submitted: TimeInterval?
-    private var result: (TeaRequest, Int, Int?, TimeInterval)?
+    private var result: (Intent, Int, Int?, TimeInterval)?
     var working: Bool { task != nil }
 
     init(permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
@@ -55,33 +85,32 @@ final class TeaWorker {
     /// leaving several renewals to share it with a running projection.
     func sample(_ agent: inout VillageAgent, now: TimeInterval) -> Bool {
         let date = agent.state.date
-        guard agent.clock.living, date.hour == 18, (30..<50).contains(date.minute) else {
+        guard agent.clock.living, date.hour == 18 || date.hour == HelpRequest.hour,
+              (30..<50).contains(date.minute) else {
             if submitted != nil || result != nil { stop() }
             return false
         }
         if let (intent, label, visit, start) = result {
             result = nil
             guard (0...1.25).contains(now-start), permitted() else { return false }
-            return agent.accept(intent, label: label, visit: visit)
+            return intent.apply(to: &agent, label: label, visit: visit)
         }
         if let start = submitted, now - start > 1 || !permitted() { stop() }
-        guard date.minute < 45, lastAttempt != date.day, task == nil,
-              let intent = TeaRequest(agent.state) else { return false }
-        lastAttempt = date.day
-        guard permitted() else { return false }
+        let slot = agent.state.neighbourhood.revision
+        guard date.minute < 45, lastAttempt != slot, task == nil else { return false }
+        lastAttempt = slot
+        guard let intent = Intent(agent.state), permitted() else { return false }
         submitted = now
-        let inputs = intent.options
         task = Task.detached(priority: .utility) { [weak self, judge] in
             let start = ProcessInfo.processInfo.systemUptime
-            let label = Task.isCancelled ? nil : judge(inputs)
-            let visit = label == nil ? nil : TeaWorker.rank(intent.visits.map(\.input))
+            let (label, visit) = intent.decide(judge)
             let end = ProcessInfo.processInfo.systemUptime
             await self?.receive(intent, label: label, visit: visit, seconds: end-start)
         }
         return false
     }
 
-    private func receive(_ intent: TeaRequest, label: Int?, visit: Int?, seconds: TimeInterval) {
+    private func receive(_ intent: Intent, label: Int?, visit: Int?, seconds: TimeInterval) {
         let start = submitted
         let active = task?.isCancelled == false
         task = nil

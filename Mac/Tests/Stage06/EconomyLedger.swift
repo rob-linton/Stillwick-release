@@ -41,7 +41,7 @@ extension EconomyTests {
         old.removeValue(forKey: "life")
         try rewrite(root, object: old)
         var migrated = try VillageLedger(directory: root).restore()!
-        precondition(migrated.village == before.village && migrated.seed == before.seed && migrated.schema == 4)
+        precondition(migrated.village == before.village && migrated.seed == before.seed && migrated.schema == VillageState.currentSchema)
         precondition(migrated.elapsed == before.elapsed && migrated.phase == before.phase && migrated.job == before.job)
         precondition(migrated.goods == before.goods && migrated.neighbourhood.market.sales == 0)
         precondition(migrated.neighbourhood.revision == before.elapsed / half)

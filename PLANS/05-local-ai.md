@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 10 trial
+
+At 11:30 give the baker one chance to [compare eligible offers](../Mac/Village/Help.md) before lunch. Choose only between available, affordable actions. Give a hungry household priority. Keep the decision and the later handover separate. Test the result with one remembered delivery removed, a stale reply, a missed deadline and an interrupted handover. Use the existing serial worker, cancellation and power rules. A model trained on synthetic comparisons can demonstrate a change in behaviour. Whether a viewer understands the change remains an open question.
+
 ## Stage 08 trial
 
 The companion can use the same worker and network for a second comparison of five feasible [evening calls](../Mac/Village/EveningVisits.swift). The activity depends on the host and guest, with a lesson, walk, visit or offer of help visible at 20:00. The second comparison reuses the original tea training. Its value for other social decisions is an [open research question](../Mac/Tests/Generations.md). Dates, permission to court, custody, inheritance and stock remain deterministic. One confirmation can carry both choices to the saver. The same idle and power checks apply.

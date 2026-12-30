@@ -44,7 +44,11 @@ struct Households: Codable, Equatable {
         pantries[house.rawValue] = min(house.places * 2, self.portions(house) + portions)
     }
 
-    mutating func supper() {
+    var shortfall: Int {
+        max(0, Household.allCases.reduce(0) { $0 + $1.places } - pantries.reduce(0, +))
+    }
+
+    mutating func supper(spare: Int = 0) {
         // Ask the other tables for leftovers before anyone misses supper.
         for home in Household.allCases where portions(home) < home.places {
             for table in Household.allCases where portions(table) > table.places {
@@ -54,7 +58,13 @@ struct Households: Codable, Equatable {
                 shared += spare
             }
         }
+        var remaining = spare
         for house in Household.allCases {
+            let topUp = min(remaining, max(0, house.places - portions(house)))
+            if topUp > 0 {
+                serve(house, topUp)
+                remaining -= topUp
+            }
             let eaten = min(portions(house), house.places)
             pantries[house.rawValue] -= eaten
             meals += eaten

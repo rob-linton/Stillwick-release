@@ -14,6 +14,11 @@ struct Neighbourhood: Codable, Equatable {
         history?.vacate(Set(roles.compactMap { LifeTrade.allCases.firstIndex(of: $0).flatMap(Person.init(rawValue:)) }))
     }
     private(set) var market = Market()
+    // Stage 09 may already have taken the buyer's coins. Give that order
+    // its original terms, then open the new books at the next full hour.
+    private(set) var trade: TradeBook?
+    var cartRun: CartRun? { trade?.cart }
+    var production: ProductionShift? { trade?.shift }
     // An older snapshot can open in the middle of a reservation. Honour it
     // under its original terms. Begin recording at the next complete hour.
     private var seasons: SeasonBook? = SeasonBook(day: 0)
@@ -31,6 +36,7 @@ struct Neighbourhood: Codable, Equatable {
         return true
     }
     mutating func accept(_ choice: Invitation) { history?.invite(choice) }
+    mutating func accept(_ choice: HelpChoice) { history?.help = choice }
     private(set) var bookings = [Booking]()
     private var start: Int { revision / 2 * NeighbourShift.duration }
     private var pending: Bool { revision.isMultiple(of: 2) }
@@ -45,16 +51,23 @@ struct Neighbourhood: Codable, Equatable {
     var fish: Int { market.fish + held(.fish) }
     var letterDelivered: Bool { market.letterDelivered }
 
-    init(seed: UInt64, streets: District, ticks: Int = 0, inventory: Inventory = Inventory()) {
+    init(seed: UInt64, streets: District, ticks: Int = 0, inventory: Inventory = Inventory(), legacy: Bool = false) {
         revision = max(0, ticks) / NeighbourShift.midpoint
         district = streets
         openingBatches = inventory.baked / Inventory.batch
+        trade = legacy ? nil : TradeBook()
         // A Stage 05 save can open midway through an hour. Never invent a
         // transaction whose completion time is already in the past.
         if pending { book(seed) }
     }
 
     mutating func initialDistrict(_ streets: District) { district = streets }
+
+    mutating func planTrade(_ life: VillageLife) {
+        guard trade != nil else { return }
+        let opening = start
+        trade?.plan(at: opening, streets: district.visible, bookings: bookings, market: market, life: life)
+    }
 
     func shift(_ person: Neighbour) -> NeighbourShift? {
         for booking in bookings {
@@ -70,6 +83,8 @@ struct Neighbourhood: Codable, Equatable {
             friends.fade(day: date.day)
             history?.dawn(date.day)
         }
+        if date.hour == 12, society.help?.day != date.day,
+           let choice = HelpPlan(self, day: date.day).fallback { history?.help = choice }
         reserve(date, seed: seed)
         if date.hour == 19, society.invitation?.day != date.day,
            case let .visit(guest, .tea)? = bookings.first?.call {
@@ -82,12 +97,19 @@ struct Neighbourhood: Codable, Equatable {
     private mutating func reserve(_ date: VillageDate, seed: UInt64) {
         bookings.removeAll(keepingCapacity: true)
         let active = revision / 2 >= society.firstHour
-        for call in DailyRounds.calls(date, seed: seed, market: market, friends: friends,
-                                      society: active ? history : nil, season: bookedSeason) {
+        var calls = DailyRounds.calls(date, seed: seed, market: market, friends: friends,
+                                      society: active ? history : nil, season: bookedSeason)
+        if let trade { calls = trade.errands(calls) }
+        if date.hour == 12, let choice = society.help, choice.day == date.day {
+            let displaced: MarketCall = choice.recipient == nil ? .work(.tea) : .visit(.child, .elder)
+            calls.removeAll { $0 == displaced }
+            calls.append(choice.call)
+        }
+        for call in calls {
             if date.hour < 12, let closed,
                closed.contains(call.traveller) || call.host.map(closed.contains) == true { continue }
             if let leave, leave.contains(call.traveller) || call.host.map(leave.contains) == true { continue }
-            let available = market.possible(call, day: date.day)
+            let available = market.possible(call, day: date.day) && trade?.permits(call) != false
             if available { market.reserve(call) }
             let friendly = call.host.map { host in
                 guard friends.friendly(call.traveller, host) else { return false }
@@ -99,13 +121,14 @@ struct Neighbourhood: Codable, Equatable {
         }
     }
 
-    private mutating func complete(smithPresent: Bool) {
+    private mutating func complete(smithPresent: Bool, day: Int, seed: UInt64) {
         let date = VillageDate(ticks: start)
         let settlement = start + NeighbourShift.midpoint
         let picking = bookedSeason?.yield(at: date.hour) ?? 1
         for (i, booking) in bookings.enumerated() {
             let before = SeasonRecord.Stock(market)
             market.settle(booking, picking: picking)
+            trade?.note(booking, at: settlement, day: day, before: before, after: market)
             seasons?.count(booking, before: before, after: market)
             if smithPresent || booking.call != .repair {
                 history?.settle(booking, at: settlement, slot: i)
@@ -119,7 +142,12 @@ struct Neighbourhood: Codable, Equatable {
                 friends.meet(call.traveller, host, day: date.day, helped: helped)
             }
         }
-        if date.hour == 19 { market.supper() }
+        trade?.transport(at: settlement, day: day, seed: seed, market: &market)
+        trade?.produce(at: settlement, day: day)
+        if date.hour == 19 {
+            let spare = trade?.supper(market.homes.shortfall, at: settlement, day: day) ?? 0
+            market.supper(spare: spare)
+        }
     }
 
     mutating func advance(through tick: Int, seed: UInt64, streets: District,
@@ -132,9 +160,10 @@ struct Neighbourhood: Codable, Equatable {
                 self.leave = leave
                 if seasons == nil { seasons = SeasonBook(day: familyDay) }
                 else { seasons?.open(day: familyDay) }
+                if trade == nil { trade = TradeBook() }
                 book(seed)
             } else {
-                complete(smithPresent: smithPresent)
+                complete(smithPresent: smithPresent, day: familyDay, seed: seed)
             }
         }
     }
@@ -156,6 +185,7 @@ struct Neighbourhood: Codable, Equatable {
         let date = VillageDate(ticks: start)
         guard let history, (0...revision / 2 + 1).contains(history.firstHour),
               history.memories.valid(at: tick) else { return false }
+        guard validHelp(at: tick) else { return false }
         if let invitation = history.invitation {
             guard invitation.valid, invitation.day <= date.day,
                   invitation.evidence.allSatisfy({ $0 / 16 <= tick }) else { return false }

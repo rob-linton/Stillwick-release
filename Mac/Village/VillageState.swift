@@ -3,7 +3,12 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
+    static let currentSchema = 5
+    static let firstFamilySchema = 4
     let schema: Int
+    // A saved pre-upgrade booking can finish before the first trade hour.
+    // Once trading begins, a missing ledger must never mint fresh supplies.
+    private let tradeOpening: Int
     let village: UUID
     let seed: UInt64
     private(set) var elapsed = 0
@@ -17,19 +22,21 @@ struct VillageState: Codable, Equatable {
     var schedule: Schedule { Schedule(job) }
 
     init(seed: UInt64, streets: District, id: UUID = UUID()) {
-        schema = 4
+        schema = Self.currentSchema
+        tradeOpening = 0
         village = id
         self.seed = seed
         job = Errand(number: 0, previous: .market, available: streets, seed: seed)
         neighbourhood = Neighbourhood(seed: seed, streets: streets)
         life = VillageLife(seed: seed, starting: 1)
         life.plan(neighbourhood, at: date)
+        neighbourhood.planTrade(life)
     }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let version = try values.decode(Int.self, forKey: .schema)
-        schema = 4
+        schema = Self.currentSchema
         village = try values.decode(UUID.self, forKey: .village)
         seed = try values.decode(UInt64.self, forKey: .seed)
         elapsed = try values.decode(Int.self, forKey: .elapsed)
@@ -40,8 +47,8 @@ struct VillageState: Codable, Equatable {
         switch version {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
-            neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods)
-        case 2, 3, 4:
+            neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
+        case 2, 3, 4, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -50,7 +57,12 @@ struct VillageState: Codable, Equatable {
         default:
             throw DecodingError.dataCorruptedError(forKey: .schema, in: values, debugDescription: "Invalid village version")
         }
-        if version == schema {
+        if version == Self.currentSchema {
+            tradeOpening = try values.decode(Int.self, forKey: .tradeOpening)
+        } else {
+            tradeOpening = neighbourhood.trade == nil ? elapsed / NeighbourShift.duration + 1 : 0
+        }
+        if version >= Self.firstFamilySchema {
             life = try values.decode(VillageLife.self, forKey: .life)
         } else {
             guard !values.contains(.life) else {
@@ -62,12 +74,16 @@ struct VillageState: Codable, Equatable {
     }
 
     var valid: Bool {
-        guard schema == 4, job.valid, goods.balanced, (0...100_000_000).contains(round),
+        let hour = elapsed / NeighbourShift.duration
+        guard schema == Self.currentSchema, tradeOpening >= 0, tradeOpening <= hour + 1,
+              (neighbourhood.trade != nil) == (hour >= tradeOpening),
+              job.valid, goods.balanced, (0...100_000_000).contains(round),
               (0...1_000_000_000_000).contains(elapsed), elapsed >= phase,
               phase >= 0, WorkshopHours.valid(job.overnight, from: elapsed - phase),
               neighbourhood.revision == elapsed / NeighbourShift.midpoint,
               life.valid(neighbourhood, at: date),
-              neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day) else { return false }
+              neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
+              neighbourhood.trade?.valid(in: self) != false else { return false }
         let plan = schedule
         return (0..<plan.end).contains(phase)
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
@@ -76,12 +92,14 @@ struct VillageState: Codable, Equatable {
     }
 
     mutating func record(_ choice: Invitation) { neighbourhood.accept(choice) }
+    mutating func record(_ choice: HelpChoice) { neighbourhood.accept(choice) }
 
     mutating func redirect(_ streets: District) {
         job.redirect(streets, phase: phase)
         if elapsed == 0 {
             neighbourhood.initialDistrict(streets)
             life.plan(neighbourhood, at: date)
+            neighbourhood.planTrade(life)
         }
     }
 
@@ -100,6 +118,7 @@ struct VillageState: Codable, Equatable {
                                   leave: life.leave(at: date.hour), smithPresent: smithPresent, familyDay: lineage.day)
             if revision.isMultiple(of: 2) {
                 life.plan(neighbourhood, at: date)
+                neighbourhood.planTrade(life)
             } else {
                 life.meet(neighbourhood.bookings, smithPresent: smithPresent)
             }

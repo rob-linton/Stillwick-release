@@ -58,6 +58,10 @@ extension LivePlayback {
     }
 
     private static func waitForCycle(_ views: [CycleView], since start: Double) async throws -> Bool {
+        // A nonzero seek target can already look like a ready frame. See
+        // time advance on every queue before the separate playback check.
+        var previous = [ObjectIdentifier: Double]()
+        var advancing = 0
         for i in 0..<120 {
             if i % 9 == 0 {
                 for view in views { view.saver.animateOneFrame() }
@@ -66,10 +70,28 @@ extension LivePlayback {
                 }
             }
             if InputAge.seconds < ProcessInfo.processInfo.systemUptime - start { return false }
-            if views.allSatisfy({ $0.ready() }) { return true }
+            var playing = true
+            for view in views {
+                guard view.ready(), let player = view.video.player else { playing = false; continue }
+                let position = player.currentTime().seconds
+                let prior = previous.updateValue(position, forKey: ObjectIdentifier(player))
+                if let prior, position > prior && position - prior < 0.25 { continue }
+                playing = false
+            }
+            // One jump can be the seek completing. Require two successive
+            // steps on both streets, within the original startup deadline.
+            advancing = playing ? advancing + 1 : 0
+            if advancing == 2 { return true }
             try await Task.sleep(for: .milliseconds(50))
         }
-        throw Failure("Cycle startup failed. Check input, panel roles and queue progress.")
+        let summary = views.map { view in
+            let layer = view.video, player = layer.player
+            let name = (player?.currentItem?.asset as? AVURLAsset)?.url.lastPathComponent ?? "no asset"
+            return "\(view.panel.rawValue) \(name), time \(player?.currentTime().seconds ?? -1), " +
+                "rate \(player?.rate ?? -1), display \(layer.isReadyForDisplay), " +
+                "covers \(layer.frame.contains(view.saver.bounds)), ready \(view.ready())"
+        }
+        throw Failure("Cycle startup failed. " + summary.joined(separator: " / "))
     }
 
     static func testCycles() async throws {

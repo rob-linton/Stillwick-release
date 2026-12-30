@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Stage 10 engineering checkpoint
+
+Trace [one failed delivery](../Mac/Tests/Economy.md) through a stock reservation, a missed purchase, the forge, the fitting and a later delivery. Compare the same midday choice with one memory changed. Check the journal before and after a commit, an upgrade with outstanding orders, a pause during the repair and repeated display handoffs. Keep installed-host, baseline power and viewer recognition trials open.
+
 ## Stage 09 engineering checkpoint
 
 The [seasonal checks](../Mac/Tests/Seasons.md) cover annual market changes, the baker’s remembered pupil, prior saves, journal history, midnight street changes and the night soundscape. Check the two hosts together when upgrading. Keep installed-host soak, recognition by observers and the baseline energy trials open.

@@ -26,6 +26,7 @@ final class VillageLedger {
         try run("CREATE TABLE IF NOT EXISTS village (id INTEGER PRIMARY KEY CHECK(id=1), state BLOB NOT NULL)")
         try run("CREATE TABLE IF NOT EXISTS deliveries (trip INTEGER, event TEXT, tick INTEGER, PRIMARY KEY(trip,event))")
         try prepareRegister()
+        try prepareRepairLog()
     }
 
     deinit {
@@ -99,7 +100,7 @@ final class VillageLedger {
         let snapshot = try Checkpoint(state, bytes: data)
         try verifyJournal(snapshot)
         let header = try JSONDecoder().decode(RegisterHeader.self, from: data)
-        registered = try verifyRegister(state, migrating: header.schema < state.schema)
+        registered = try verifyRegister(state, migrating: header.schema < VillageState.firstFamilySchema)
         previous = snapshot
         return state
     }
@@ -131,6 +132,7 @@ final class VillageLedger {
                 try run("DELETE FROM deliveries WHERE trip < \(state.round - Self.keepRounds)")
             }
             try register(state, from: previous?.state, first: registered)
+            try saveRepairs(state, after: previous?.state.elapsed ?? -1)
             try write(snapshot.bytes)
             try run("COMMIT")
             registered = state.lineage.nextID

@@ -5,13 +5,13 @@ enum MarketCall: Codable, Equatable {
     case flour, harvest, bake, cast, landing, fruitCart, iron, repair
     case letter(Neighbour), fruit(Neighbour), fish(Neighbour), bread(Neighbour)
     case visit(Neighbour, Neighbour), work(Neighbour), home(Neighbour)
-    case giftLoaf, watchOven
+    case giftLoaf, watchOven, provision(Neighbour)
 
     var traveller: Neighbour {
         switch self {
         case .flour, .fruitCart, .iron: return .merchant
         case .cast, .landing, .repair: return .fisher
-        case .bake, .giftLoaf: return .baker
+        case .bake, .giftLoaf, .provision: return .baker
         case .watchOven: return .child
         case .harvest: return .fruit
         case .letter: return .post
@@ -24,14 +24,14 @@ enum MarketCall: Codable, Equatable {
         case .fruit, .fish, .fruitCart, .landing: return .fruit
         case .bread, .flour: return .baker
         case .giftLoaf: return .elder
-        case let .letter(p), let .visit(_, p): return p
+        case let .letter(p), let .visit(_, p), let .provision(p): return p
         default: return nil
         }
     }
 
     var task: NeighbourTask {
         switch self {
-        case .flour, .fruitCart, .landing, .iron, .letter, .giftLoaf: return .deliver
+        case .flour, .fruitCart, .landing, .iron, .letter, .giftLoaf, .provision: return .deliver
         case .fruit, .fish, .bread: return .shop
         case .visit: return .visit
         case .home: return .home
@@ -47,7 +47,7 @@ enum MarketCall: Codable, Equatable {
         case .repair: return .iron
         case .fruit: return .fruit
         case .fish: return .fish
-        case .bread, .giftLoaf: return .loaf
+        case .bread, .giftLoaf, .provision: return .loaf
         default: return nil
         }
     }

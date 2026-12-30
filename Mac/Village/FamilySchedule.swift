@@ -36,7 +36,13 @@ extension VillageLife {
         guard (6...21).contains(date.hour), !streets.isEmpty else { return }
         let street = streets[(date.day + date.hour) % streets.count]
         let available = lineage.people.filter { self.available($0, in: town) }
-        let free = available.filter { $0.trade != .smith && $0.trade != .apprentice }
+        // Repairs take priority over the carpenter's ordinary stroll or
+        // shift. Family milestones still use the full cast.
+        let workshop = town.trade?.pins == 1 || (date.hour == 17 && town.trade?.needsBoard == true)
+        let free = available.filter {
+            $0.trade != .smith && $0.trade != .apprentice
+                && ($0.trade != .carpenter || !workshop)
+        }
 
         if date.hour == 20 {
             let offer = town.society.invitation

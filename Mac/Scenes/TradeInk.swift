@@ -12,7 +12,7 @@ enum TradeInk: Hashable {
         case .flour: self = .flour
         case .fruit, .fruitCart: self = .peach
         case .fish, .landing: self = .trout
-        case .bread, .giftLoaf: self = .roll
+        case .bread, .giftLoaf, .provision: self = .roll
         default: return nil
         }
     }

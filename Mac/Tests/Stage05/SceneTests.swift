@@ -93,6 +93,18 @@ struct SceneTests {
     /// leave its hidden drawing empty.
     private static func earlyPause(_ images: CastArt, state: VillageState) {
         var retained = 0
+        var props = 0
+        func inspectProp(_ layer: CALayer) {
+            precondition(layer.animationKeys()?.isEmpty ?? true)
+            if let contents = layer.contents {
+                let image = contents as! CGImage
+                precondition(layer.contentsRect == CGRect(x: 0, y: 0, width: 1, height: 1))
+                precondition(image.width == Int(layer.bounds.width * 2))
+                precondition(image.height == Int(layer.bounds.height * 2))
+                props += image.bytesPerRow * image.height
+            }
+            for child in layer.sublayers ?? [] { inspectProp(child) }
+        }
         for panel in StreetPanel.allCases {
             let stage = VillageStage(panel: panel, images: images)
             _ = stage.update(state, moving: true)
@@ -103,6 +115,12 @@ struct SceneTests {
                 precondition(visitor.isHidden && drawing.contentsRect.width == 1)
             }
             for layer in RestingScene(stage).layers where layer.name != "Stillwick.Day" {
+                // The shutters and chassis are containers with several
+                // independently positioned stamps. Inspect every level.
+                if layer.name == "Stillwick.Shops" || layer.name == "Stillwick.Cart" {
+                    inspectProp(layer)
+                    continue
+                }
                 for child in layer.sublayers ?? [] {
                     if layer.isHidden || child.isHidden {
                         precondition(child.contents == nil, "Hidden sprite still holds an atlas")
@@ -115,7 +133,8 @@ struct SceneTests {
             }
         }
         precondition((1...4 * 1024 * 1024).contains(retained), "Oversized resting sprite storage")
-        print("Early pause keeps", retained, "bytes of sprite pixels across three panels")
+        precondition((1...6 * 1024 * 1024).contains(props), "Oversized resting prop storage")
+        print("Early pause keeps", retained, "sprite bytes and", props, "prop bytes across three panels")
     }
 
     /// Dimensions alone cannot distinguish a crop that keeps its source

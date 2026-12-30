@@ -12,6 +12,10 @@ The village runs on Apple silicon Macs. A day takes twelve minutes of active vie
 
 For a quick look, open the [Skygarden player](Motion/index.html) in a local checkout. The film shows the street and its soundscape. The [Mac app](MAC.md#first-build) adds the residents and keeps their memories. That’s where the tea keeper makes the choice.
 
+## What happens when the cart breaks down?
+
+[Stage 10](Mac/Village/Trade.md) follows grain from the grower to the mill and on to the bakery. A broken pin can leave the fruit seller waiting while the smith and carpenter work. During a shortage, [the baker’s memories](Mac/Village/Help.md) can influence who receives a spare loaf. Open **Village Journal… → Market** to follow an individual repair. **Field Notes** records how the baker chose. The [checks and review film](Mac/Tests/Economy.md) use a private test village.
+
 ## What does the village remember in winter?
 
 [Stage 09](Mac/Village/Seasons.md) follows the same family calendar across every display. Look for petals in spring, butterflies and fireflies in summer, a second picking in autumn and a quieter riverbank in the snow. The baker may still remember a lesson from an earlier market day and bring bread to the pupil’s cottage. Open **Village Journal…** from the leaf menu to follow a family, compare recent harvests or read the tea keeper’s surviving memories. The [local checks](Mac/Tests/Seasons.md) compare the winter gift with and without one memory.
@@ -88,6 +92,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 [![The Last Delivery. The market winds down as the tea shop and workshop light up beside the canal.](ASSETS/market-dusk.png)](ASSETS/market-dusk.png)
 
 ## Where the project stands
+
+**Stage 10** connects [the village trades](Mac/Village/Trade.md). The companion adds a repair history and records [the baker’s midday choice](Mac/Village/Help.md). The two hosts share one clock and the same decisions. Run `bash Mac/review-economy.sh` after building to follow [the first repair](Mac/Tests/Economy.md).
 
 **Stage 09** brings [four seasons](Mac/Village/Seasons.md) to all three streets. The [Village Journal](Mac/App/Journal.md) records family milestones, four seasons of trade and the memories still available to the tea keeper. The [art and sound notes](Motion/seasons/README.md) explain how the leaves turn and the night mix changes. The [local verification record](Mac/Tests/Seasons.md) covers replays, the journal and a two-display hot-corner restart. Long installed sessions and energy use on the baseline Air remain open.
 

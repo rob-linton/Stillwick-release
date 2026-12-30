@@ -10,6 +10,10 @@ extension RegisterTests {
         // totals. Compare every field that existed in the old snapshot.
         var town = try JSONSerialization.jsonObject(with: JSONEncoder().encode(old.neighbourhood)) as! [String: Any]
         town.removeValue(forKey: "seasons")
+        town.removeValue(forKey: "trade")
+        var history = town["history"] as! [String: Any]
+        history.removeValue(forKey: "help")
+        town["history"] = history
         let prior = try JSONDecoder().decode(Neighbourhood.self, from: JSONSerialization.data(withJSONObject: town))
         precondition(old.job.overnight == nil && prior.seasonalRecords.isEmpty)
         do {
@@ -20,13 +24,15 @@ extension RegisterTests {
             try ledger.run("""
                 DROP TABLE milestones;
                 DROP TABLE people;
+                DROP TABLE repair_log;
                 UPDATE village SET state=CAST(json_set(
-                    json_remove(CAST(state AS TEXT),'$.life','$.neighbourhood.seasons'),'$.schema',3
+                    json_remove(CAST(state AS TEXT),'$.life','$.neighbourhood.seasons',
+                                '$.tradeOpening','$.neighbourhood.trade','$.neighbourhood.history.help'),'$.schema',3
                 ) AS BLOB)
                 """)
         }
         var state = try VillageLedger(directory: url).restore()!
-        precondition(state.valid && state.schema == 4 && state.village == old.village &&
+        precondition(state.valid && state.schema == VillageState.currentSchema && state.village == old.village &&
                      state.elapsed == old.elapsed && state.job == old.job && state.phase == old.phase &&
                      state.goods == old.goods && state.neighbourhood == prior &&
                      state.lineage.day == 0 && state.lineage.lastEvent == 0 && state.familyScene.isEmpty)

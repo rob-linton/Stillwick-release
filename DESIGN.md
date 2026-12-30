@@ -17,6 +17,10 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
 
+## Stage 10 · A living economy
+
+Watch the grain cart lose a pin. Let the fruit seller wait while the smith works, then see the carpenter fit the part and the grain reach the mill. The baker has one loaf to spare. Can a remembered favour change who receives it? Keep [trade](Mac/Village/Trade.md), [the baker’s choice](Mac/Village/Help.md), [the cart](Motion/cart/README.md) and [work gestures](Motion/production/README.md) independent. Compare what the street shows with [what the village recorded](Mac/Tests/Economy.md).
+
 ## Stage 09 · Seasons and the village journal
 
 Give each street a recognisable year. Pink petals drift across the canal, summer fireflies gather near the water, the fruit seller picks twice on a good autumn day, and snow settles on the roofs. Let the last neighbours finish their visits and go home. Listen for cicadas at dusk and crickets overnight. Keep [seasonal routines](Mac/Village/Seasons.md), [paint and sound](Motion/seasons/README.md) and the [journal](Mac/App/Journal.md) independently editable. Use [the same experiment](Mac/Tests/Seasons.md) to check what the baker does with one remembered lesson.

@@ -9,6 +9,7 @@ final class MotionLibrary {
         case calico(CalicoPage)
         case neighbour(NeighbourPage)
         case family(String)
+        case cart(CartPage)
 
         static func costume(_ page: FamilyPage) -> Request {
             if case let .road(role) = page { return .neighbour(.road(role)) }
@@ -40,6 +41,10 @@ final class MotionLibrary {
             }
             if bundle != nil {
                 result += NeighbourPlan.pages(state, visible: panels).map(Request.neighbour)
+                result += CartPage.pages(state, visible: panels).map(Request.cart)
+                if let job = state.neighbourhood.production, panels.contains(job.street.panel) {
+                    result.append(.costume(job.page))
+                }
                 for scene in state.familyScene where panels.contains(scene.panel) {
                     for page in scene.costumes(on: state.lineage.day) {
                         let request = Request.costume(page)
@@ -52,8 +57,10 @@ final class MotionLibrary {
 
         func load(_ request: Request) -> Page? {
             switch request {
+            case .cart(let page):
+                return .neighbour(bundle.flatMap { SpriteBook(page.name, in: $0, requiring: page.clips) })
             case .family(let name):
-                return .neighbour(bundle.flatMap { SpriteBook(name, in: $0, requiring: FamilyPage.clips) })
+                return .neighbour(bundle.flatMap { SpriteBook(name, in: $0, requiring: ProductionShift.clips(name)) })
             case .neighbour(let key):
                 // A damaged guest drawing should only cost that pose.
                 return .neighbour(bundle.flatMap { SpriteBook(key.name, in: $0, requiring: key.clips) })
@@ -170,6 +177,12 @@ final class MotionLibrary {
 
     @MainActor func costume(_ page: FamilyPage) -> SpriteBook? {
         let key = Request.costume(page)
+        guard needed.contains(key), case let .neighbour(book) = select(key) else { return nil }
+        return book
+    }
+
+    @MainActor func cart(_ page: CartPage) -> SpriteBook? {
+        let key = Request.cart(page)
         guard needed.contains(key), case let .neighbour(book) = select(key) else { return nil }
         return book
     }

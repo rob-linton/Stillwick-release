@@ -11,6 +11,7 @@ final class VillageStage {
     private let seasons: SeasonStage
     private let neighbours: NeighbourStage
     private let family: FamilyStage
+    private let cart: CartStage
     private let courierPin = FamilyPin(), smithPin = FamilyPin()
     private var courier: Int?
     private let walker: ResidentLayer
@@ -28,6 +29,7 @@ final class VillageStage {
         seasons = SeasonStage(panel: panel, bundle: images.bundle, prepared: images.takePlate(for: panel))
         neighbours = NeighbourStage(panel: panel, images: images)
         family = FamilyStage(panel: panel, images: images)
+        cart = CartStage(panel: panel)
         walker = ResidentLayer(art: images.art, defaults: nil)
         walker.configure(for: panel)
         smith = panel == .market ? GestureLayer("Smith", images.smith, z: 0.5) : nil
@@ -37,7 +39,7 @@ final class VillageStage {
 
     var layers: [CALayer] {
         let players = [smith?.stage, walker.stage, cat?.stage, visitor?.stage].compactMap { $0 }
-        return [seasons.painting] + players + neighbours.layers + family.layers + [seasons.air, day.stage]
+        return [seasons.painting] + players + neighbours.layers + family.layers + cart.layers + [seasons.air, day.stage]
     }
 
     func place(above video: CALayer) {
@@ -72,6 +74,7 @@ final class VillageStage {
         var delay = min(next - local, neighbours.update(state, moving: moving))
         let sites = Set(neighbours.bookings.map(\.site))
         delay = min(delay, family.update(state, occupied: sites, moving: moving))
+        delay = min(delay, cart.update(state, moving: moving, images: images))
         if !moving || first != (run?.first ?? -1) || courier != apprentice?.id {
             courier = apprentice?.id
             first = moving ? (run?.first ?? -1) : nil

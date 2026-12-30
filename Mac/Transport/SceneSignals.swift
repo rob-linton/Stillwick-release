@@ -29,7 +29,7 @@ final class SceneSignals: NSObject {
     }
 
     @objc private nonisolated func message(_ note: Notification) {
-        guard let object = note.object as? String, (38...67).contains(object.utf8.count) else { return }
+        guard let object = note.object as? String, (38...68).contains(object.utf8.count) else { return }
         let name = note.name.rawValue
         DispatchQueue.main.async { [weak self] in
             guard let self, let kind = SceneSignal.Kind(rawValue: String(name.dropFirst(self.prefix.count))),

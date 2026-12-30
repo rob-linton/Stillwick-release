@@ -71,6 +71,10 @@ Listen for the distance between calls. Leave room for the viewer's own surroundi
 
 The preview offers two fixed 45-second mixes. For native playback, test separate continuous beds and a small set of individual bird calls. [Soundscape](https://github.com/ddanilov/soundscape) offers a precedent for crossfading continuous sound and spacing intermittent events. Start with 18–55 seconds between bird groups, avoid the last three variants and cancel pending sounds when their context expires. Never stack extra birds on the existing Morning mix.
 
+## Stage 10 implementation
+
+Review the [cart and carpenter](../Motion/cart/README.md) against the changing ground scale and masks on all three streets. Check the loose pin at the wheel and the repaired wheel under load. The [seven work sequences](../Motion/production/README.md) share the family rig. Preserve supporting feet, hand contact, resting poses, ribbons and clip cadence. Reuse the single market sound mix. The [review film](../Mac/Tests/Economy.md) follows the work in close-up.
+
 ## Stage 09 implementation
 
 The [seasonal layers](../Motion/seasons/README.md) share the three original films and the saved clock. The market movie carries the one stereo output. On its audio processing tap, crossfade morning birds and workshop sounds to dusk water with the same three splash times. Use two separately adjustable insect tracks. Memory-map the 48 kHz stereo PCM16 files on demand. Test unsupported inputs, rollover, mute, paused callbacks and the return to dawn. The separate player-node approach below remains a proposed comparison if more independent cues are needed.

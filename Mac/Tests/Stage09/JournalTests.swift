@@ -8,7 +8,7 @@ import Foundation
 //     Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift Mac/Playback/TeaWorker.swift Mac/Transport/VillageStore.swift \
 //     Mac/App/Journal*.swift Mac/Tests/Stage09/Journal*.swift -o "$d/Test"
 //   "$d/Test"
-// To also save three offscreen proof images, use
+// To also save offscreen proof images, use
 //   "$d/Test" "$PWD/Build/Stillwick.app" "$PWD/$d"
 
 /// Exercise an isolated owner's register while its writer lease is held.
@@ -19,6 +19,7 @@ enum JournalTests {
     static let day = 24 * NeighbourShift.duration
 
     static func main() throws {
+        try checkRepairs()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         var state = VillageState(seed: 6, streets: streets)

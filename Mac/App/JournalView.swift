@@ -1,12 +1,13 @@
 import SwiftUI
 
 enum JournalTab: String, CaseIterable {
-    case chronicle = "Chronicle", families = "Families", research = "Field Notes"
+    case chronicle = "Chronicle", families = "Families", trade = "Market", research = "Field Notes"
 
     var icon: String {
         switch self {
         case .chronicle: return "book"
         case .families: return "person.2"
+        case .trade: return "basket"
         case .research: return "magnifyingglass"
         }
     }
@@ -40,6 +41,8 @@ struct JournalView: View {
                 }
             case .families:
                 JournalFamilies(book: book, selection: $selection, bundle: bundle)
+            case .trade:
+                JournalMarket(book: book)
             case .research:
                 JournalResearch(book: book, aiEnabled: aiEnabled)
             }
