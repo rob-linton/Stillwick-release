@@ -61,3 +61,9 @@ M3 Pro, 36 GiB, macOS 27.3.1 (26C91), external power. Tests used temporary worki
 ## Remaining physical checks
 
 A signed bundle test covers loading, preview, dismissal, poster and scroll placement, layouts, clocks and media consistency. It does not start the installed host. For an installed trial, back up the latest save and rehearse the upgrade again. Install both components from the same commit. Verify one writer, two active streets, one audio mix, journal and meters, re-entry from the hot corner, an actual proposal through payment and completion, and a clean return to the desktop. Repeat on battery and with a display removed. Measure sustained energy and foreground impact separately on the [hardware matrix](../../PLANS/07-delivery.md).
+
+## Installed check, 31 December 2026
+
+The locally signed pair from [`227d5e2`](https://github.com/rob-linton/Stillwick-release/commit/227d5e27650cc4c5026495b4f107832e8b8fedd2) ran on the M3 Pro in Generations after a verified backup and 30 watched days of trial upgrades on a copy. The same village advanced in format 14 with one writer. The saver started without logout. Skygarden (1728 × 1117) and East (3440 × 1440) advanced with no drops in the sampled frame intervals. One audio queue advanced on Skygarden. Both meters and the Skygarden journal appeared.
+
+While load was high, the village rules opened a repair and recorded an offer of materials and labour. Qwen3 14B resumed on power. Its first confirmed civic decision was to wait. The worker reported 450 input tokens, 60 generated tokens, 10.951 seconds and 12.7 decode tokens/s. Subsequent records included a model-proposed repair, requests for more time, replies from the village rules and a site inspection. These observations establish delivery and persistence on one Mac. They do not compare the quality of the policies or establish sustained power use.
