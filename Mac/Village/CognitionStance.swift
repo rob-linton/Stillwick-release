@@ -1,10 +1,11 @@
 /// Stable labels make an inferred preference replayable and keep every
 /// scheduling, consent and payment check with the existing village rules.
 enum CognitionKind: String, Codable, Sendable, CaseIterable {
-    case negotiation, initiative, response, exchange, reply, household, setback, loss, purpose, consolidation, tomorrow
+    case civic, negotiation, initiative, response, exchange, reply, household, setback, loss, purpose, consolidation, tomorrow
 
     var title: String {
         switch self {
+        case .civic: return "Planning public work"
         case .negotiation: return "Working out an agreement"
         case .initiative: return "Making a proposal"
         case .response: return "Considering an offer"
@@ -21,6 +22,7 @@ enum CognitionKind: String, Codable, Sendable, CaseIterable {
 
     var stances: [CognitionStance] {
         switch self {
+        case .civic: return CollectiveChoice.allCases.map(\.stance)
         case .negotiation:
             return [.reschedule, .relocate, .shorten, .delegate, .acceptTask, .requestFee, .payFee, .agree,
                     .withdraw, .apologise, .forgive, .distance, .wait]
@@ -36,6 +38,8 @@ enum CognitionKind: String, Codable, Sendable, CaseIterable {
 }
 
 enum CognitionStance: String, Codable, Sendable {
+    case civicPostpone, civicAgree, civicDecline
+    case civicPropose, civicBack, civicObject, civicFund, civicSupply, civicWork, civicWithdraw, civicWait
     case invite, offer, distance, welcome, returnHelp, postpone, decline
     case supply, company, learn, support, create
     case retain, release
@@ -44,6 +48,17 @@ enum CognitionStance: String, Codable, Sendable {
 
     var phrase: String {
         switch self {
+        case .civicPostpone: return "ask to delay the order by one day"
+        case .civicAgree: return "accept a later order and keep the pledge"
+        case .civicDecline: return "decline the delay and release the pledge"
+        case .civicPropose: return "open this proposal for discussion"
+        case .civicBack: return "support the proposal without a pledge"
+        case .civicObject: return "oppose the proposal"
+        case .civicFund: return "pledge one coin to fund the work"
+        case .civicSupply: return "pledge one coin for materials"
+        case .civicWork: return "volunteer to do the skilled work"
+        case .civicWithdraw: return "withdraw support and pledges"
+        case .civicWait: return "wait without making a new commitment"
         case .reschedule: return "suggest a different time"
         case .relocate: return "suggest a different street"
         case .shorten: return "suggest a brief greeting instead"
@@ -78,6 +93,9 @@ extension CognitionRecord {
     func text(in lineage: Lineage) -> String? {
         guard let name = lineage.person(actor)?.name else { return nil }
         switch kind {
+        case .civic:
+            guard let agreement else { return nil }
+            return "On proposal #\(agreement), \(name) chose to \(stance.phrase)."
         case .negotiation, .initiative, .response, .exchange, .reply:
             guard let other = partner.flatMap(lineage.person)?.name else { return nil }
             return "Thinking of \(other), \(name) would \(stance.phrase)."

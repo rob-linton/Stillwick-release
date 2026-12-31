@@ -10,6 +10,17 @@ struct FeedChange: Equatable {
         case reflection = "AI reflection"
         case commitment = "Commitment"
         case negotiation = "Negotiation"
+        case project = "Shared project"
+
+        var priority: Int {
+            switch self {
+            case .commitment: return 4
+            case .negotiation: return 3
+            case .project: return 2
+            case .plan: return 1
+            default: return 0
+            }
+        }
     }
     let tick: Int
     let source: Source
@@ -37,6 +48,12 @@ struct FeedChange: Equatable {
         turn.decisionText(in: line).map { Self(turn.tick, .negotiation, $0) }
     }
 
+    /// A pledge and its settlement are separate facts. An entirely
+    /// rule-driven project belongs in the journal alone.
+    static func project(_ event: CollectiveEvent) -> Self? {
+        event.hasModel ? Self(event.tick, .project, event.headline) : nil
+    }
+
     static func lesson(_ event: LearningEvent, in line: Lineage) -> Self? {
         line.person(event.actor).map { Self(event.tick, .learning, event.lesson(for: $0.name)) }
     }
@@ -60,7 +77,8 @@ struct FeedTrace {
                 let newReflection = state.reflections.last?.tick != prior.reflections.last?.tick
                 let changed = state.social.events.last != prior.social.events.last
                 let negotiated = state.social.turns.last?.tick != prior.social.turns.last?.tick
-                if step == 0 && !newPlan && !newReflection && !changed && !negotiated { return cards }
+                let proposal = state.collective.events.last != prior.collective.events.last
+                if step == 0 && !newPlan && !newReflection && !changed && !negotiated && !proposal { return cards }
                 let tick = revision * NeighbourShift.midpoint
                 if step == 1 && latest?.tick != tick {
                     let entry = FeedChange.decision(state, at: tick)
@@ -76,6 +94,12 @@ struct FeedTrace {
                     }
                 }
                 if newPlan, let latest { append(.localPlan(latest)) }
+                if proposal {
+                    let unseen = state.collective.events.reversed().prefix { $0 != prior.collective.events.last }
+                    for event in unseen.reversed() {
+                        if let row = FeedChange.project(event) { append(row) }
+                    }
+                }
                 if negotiated {
                     let seen = prior.social.turns.last?.tick ?? -1
                     for turn in state.social.turns.suffix(2) where turn.tick > seen {
@@ -104,9 +128,7 @@ struct FeedTrace {
 
     private mutating func append(_ row: FeedChange) {
         if let index = cards.firstIndex(where: { $0.tick == row.tick }) {
-            if row.source == .commitment ||
-                (row.source == .negotiation && cards[index].source != .commitment) ||
-                ![.plan, .negotiation, .commitment].contains(cards[index].source) {
+            if row.source.priority >= cards[index].source.priority {
                 cards[index] = row
             }
             return
@@ -142,6 +164,7 @@ extension FeedChange {
             add(reflection(record, in: state.lineage))
         }
         for plan in state.thoughts.suffix(2) { add(localPlan(plan)) }
+        for event in state.collective.events { add(project(event)) }
         for turn in state.social.turns.suffix(2) { add(negotiation(turn, in: state.lineage)) }
         for event in state.social.events {
             add(commitment(event, in: state.lineage))

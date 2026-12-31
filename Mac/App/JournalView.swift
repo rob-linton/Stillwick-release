@@ -14,6 +14,8 @@ struct JournalView: View {
     @State var chapter = JournalChapter.home
     @State var lens = JournalMindLens.outlook
     @State var society = SocietySection.conversations
+    @State var places = JournalPlacesPage.Chapter.places
+    @State var proposal: Int?
     @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
@@ -35,7 +37,7 @@ struct JournalView: View {
             case .live:
                 JournalLivePage(book: book, connect: connect, day: $liveDay)
             case .places:
-                JournalPlacesPage(book: book)
+                JournalPlacesPage(book: book, bundle: bundle, chapter: $places, proposal: $proposal)
             case .chronicle:
                 JournalChronicle(book: book, quarter: $quarter, filter: $filter, inspect: inspect) { id in
                     selection = id
@@ -53,7 +55,11 @@ struct JournalView: View {
             case .mind:
                 JournalMind(book: book, bundle: bundle, selection: $selection, lens: $lens)
             case .society:
-                JournalSociety(book: book, bundle: bundle, page: $society, selection: $selection, sample: sample)
+                JournalSociety(book: book, bundle: bundle, page: $society, selection: $selection, sample: sample) { id in
+                    proposal = id
+                    places = .proposals
+                    tab = .places
+                }
             case .research:
                 JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
             }

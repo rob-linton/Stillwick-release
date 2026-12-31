@@ -17,9 +17,10 @@ import AppKit
     func show(_ march: FamilyMarch, at tick: Int, moving: Bool, actors: [StreetFigure],
               books: [Int: SpriteBook]) {
         let lantern = march.scene.place?.action == .celebrate
+        let plan = march.scene.gathering?.kind
         let story = march.scene.post == .visit ? StoryKind.share : march.scene.story
         let carries = story.map { [.share, .repay, .flowers, .traveller].contains($0) } ?? false
-        guard lantern || carries, march.tracks.count >= 2 else { return }
+        guard lantern || carries || plan != nil, march.tracks.count >= 2 else { return }
         let exchange = story != .traveller, half = march.scene.start + NeighbourShift.midpoint
         let id = exchange && tick < half ? 0 : 1
         let track = march.tracks[id], cue = march.cue(track, at: tick)
@@ -27,9 +28,11 @@ import AppKit
         if moving, active == cue, item.superlayer === actors[id].stage { return }
         active = moving ? cue : nil
         item.removeAllAnimations()
-        item.name = "Stillwick.Parcel"
+        item.name = plan == nil ? "Stillwick.Parcel" : "Stillwick.SitePlan"
         if item.contents == nil {
-            if lantern {
+            if let plan {
+                item.contents = GatheringPlan.sheet(plan)
+            } else if lantern {
                 item.contents = StoryInk.lantern()
             } else if march.scene.post == .visit, let goal = march.scene.ambition {
                 item.contents = StoryInk.package(goal)
@@ -39,18 +42,27 @@ import AppKit
         }
         if item.superlayer !== actors[id].stage { actors[id].stage.addSublayer(item) }
         item.anchorPoint = CGPoint(x: 0.5, y: story == .flowers ? 0.27 : 0.84)
+        item.contentsRect = plan == nil ? CGRect(x: 0, y: 0, width: 1, height: 1)
+            : GatheringPlan.cell(at: tick - march.scene.start)
         let ground = StreetJourney.size(for: march.scene.panel).height
 
         func carry(_ time: Int) -> (position: CGPoint, bounds: CGRect) {
             let frame = cue.frame(track, at: time)
-            let cell = book.clips[cue.clip]!.cells[frame.index]
+            let strip = book.clips[cue.clip]!.cells
+            // The turn book changes its nearest hand when facing the
+            // viewer. Follow the far wrist in the mirrored first half so
+            // the rolled plan stays on the same side of the coat.
+            let turning = plan != nil && cue.clip == "turn" && frame.index > 0
+            let cell = strip[turning ? max(frame.index, strip.count - 1 - frame.index) : frame.index]
             let hand = book.palm?[cell] ?? CGPoint(x: book.sheet.pivot, y: book.sheet.foot - 94)
             let unit = frame.foot.height / 200
             let direction = march.lane.approach * (cue.returning ? -1 : 1)
             let x = frame.foot.x + (hand.x - book.sheet.pivot)*unit*direction
             let y = ground-frame.foot.y + (book.sheet.foot-hand.y)*unit
-            let size = 48 * unit * march.lane.counter.height / track.stop.height
-            return (CGPoint(x: x, y: y), CGRect(x: 0, y: 0, width: size, height: size))
+            let size = unit * march.lane.counter.height / track.stop.height
+            let bounds = CGRect(x: 0, y: 0, width: size * (plan == nil ? 48 : GatheringPlan.width),
+                                height: size * (plan == nil ? 48 : GatheringPlan.height))
+            return (CGPoint(x: x, y: y), bounds)
         }
 
         let frame = carry(tick)
@@ -76,6 +88,11 @@ import AppKit
             item.add(a, forKey: key)
         }
         play("position", samples.map { NSValue(point: $0.position) })
+        if plan != nil && cue.sharePlan {
+            play("contentsRect", (start..<end).map {
+                NSValue(rect: GatheringPlan.cell(at: $0 - march.scene.start))
+            })
+        }
         if cue.clip == "walk" { play("bounds", samples.map { NSValue(rect: $0.bounds) }) }
     }
 }

@@ -108,4 +108,14 @@ extension SocialLedger {
             feeling.respect = min(100, feeling.respect + 2)
         }
     }
+
+    /// Only a witnessed, finished job earns confidence. A legitimate veto,
+    /// a short purse and a change of occupation carry no personal blame.
+    mutating func cooperation(_ actor: Int, with other: Int, at tick: Int, line: Lineage) {
+        guard actor != other else { return }
+        revise(actor, other, tick: tick, line: line) { opinion in
+            opinion.reliability = min(100, opinion.reliability + 3)
+            opinion.trust = min(100, opinion.trust + 2)
+        }
+    }
 }

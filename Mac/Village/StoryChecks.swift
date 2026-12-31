@@ -41,9 +41,12 @@ extension VillageStories {
         let mid = NeighbourShift.midpoint
         let settlement = state.elapsed / (mid * 2) * (mid * 2) + mid
         guard let event = current else {
-            // A pre-upgrade stroll can still be underway. Only the legacy
-            // evening appointment can have a visit or help without a story.
+            // Public inspections have a separate pinned cast and site.
+            // Legacy evening appointments can also lack a story.
             guard last != settlement else { return false }
+            if let group = state.collective.call {
+                return call?.occasion == .visit && group.cast == call?.cast && group.street == call?.street
+            }
             if call?.occasion == .visit || call?.occasion == .help {
                 return state.date.hour == 20 && call?.cast.count == 2
             }

@@ -31,6 +31,7 @@ import Foundation
         print(model.name, "load", Int((now - start) * 1000), "ms")
         var duration = 0, tokens = 0, lines = 0, samples = 0
         var state = VillageState(seed: 71, streets: district)
+        state.useStage19Policy()
         state.setPace(.generations)
         var cases = [CognitionStance.reschedule, .agree, .delegate, .requestFee, .payFee]
         let half = NeighbourShift.midpoint

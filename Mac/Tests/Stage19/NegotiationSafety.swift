@@ -29,9 +29,10 @@ extension NegotiationTests {
             _ = try read()
             preconditionFailure("Current format must include the negotiation ledger")
         } catch is DecodingError {}
+        data["collective"] = nil
         data["schema"] = 12
         var migrated = try read()
-        precondition(migrated.valid && migrated.schema == 13 && migrated.social.adaptive)
+        precondition(migrated.valid && migrated.schema == VillageState.currentSchema && migrated.social.adaptive)
         precondition(migrated.social.learning == LearningLedger() && migrated.social.turns.isEmpty)
         precondition(migrated.social.commitments == old.social.commitments && migrated.homes == old.homes)
         migrated.advance(half, streets: streets)

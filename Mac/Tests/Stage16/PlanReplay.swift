@@ -87,15 +87,17 @@ import SQLite3
         precondition((try? JSONDecoder().decode(VillageState.self, from: missing)) == nil)
         // A current village already has learned traits after twelve hours.
         // A version 9 village has no such evidence. Compare every field and
-        // require empty defaults for all three later ledgers.
+        // require empty defaults for all later ledgers.
         fields["schema"] = 9
         fields.removeValue(forKey: "social")
+        fields.removeValue(forKey: "collective")
         fields.removeValue(forKey: "reflections")
         let migrated = try JSONDecoder().decode(VillageState.self, from: JSONSerialization.data(withJSONObject: fields))
         fields["schema"] = VillageState.currentSchema
         fields["thoughts"] = [String]()
         fields["reflections"] = [String]()
         fields["social"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SocialLedger()))
+        fields["collective"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(CollectiveLedger()))
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(migrated)) as! NSDictionary
         precondition(migrated.valid && current.isEqual(to: fields))
         let (plan, brief, scores) = comparison(state, margin: 1.25)
@@ -185,6 +187,7 @@ extension PlanReplay {
         old["thoughts"] = [String]()
         old["reflections"] = [String]()
         old["social"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SocialLedger()))
+        old["collective"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(CollectiveLedger()))
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as! NSDictionary
         precondition(current.isEqual(to: old))
         return state

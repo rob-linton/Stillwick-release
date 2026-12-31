@@ -1,5 +1,7 @@
 # A village that remembers
 
+[Stage 20 public work](Collective.md) keeps these addresses, kits, work gestures, wear and care. After the first bench, residents can now choose the order of new projects, offer contributions, inspect sites and change the timing of a purchase. The original automatic orders below still apply to the opening bench and to earlier policy experiments.
+
 The first bench is an experiment. Can someone see why a villager returns there long after the carpenter has gone? Look for a shared visit, the passage of care to a new keeper and a familiar person returning alone. [Projects](../App/Journal.md#follow-a-place) records who paid. **Legacy** shows the people who still remember.
 
 ## One address, several lifetimes

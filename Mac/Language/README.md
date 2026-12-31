@@ -1,6 +1,16 @@
-# Stage 19 · Local language inference
+# Stage 20 · Local language inference
 
 Stillwick can use one local language model for [resident reflections](../Village/Reflection.md), appointments and follow-up intentions. It also runs a [Metal comparison of the available actions](../Village/MetalStrategy.md). The existing [forecast](../Village/Foresight.md) still estimates the consequences of each choice. No extra display starts another planner.
+
+## Considering public work
+
+[Stage 20](../Tests/Organisation.md) reuses one warm model. It reads the resident’s own aims, recent lessons and household situation, the public proposal, shortages and competing projects. The [brief](../Village/CivicReasoning.swift) distinguishes a pledge from a purchase. The model returns a legal action index and a following aim. The public account comes from the actual recorded terms. Civic replies carry no free-form speech or model draft.
+
+For each action, [Swift](../Village/CivicForecast.swift) predicts the public tally and commitments if that resident took it. [MLX](civic.py) applies 65,536 matched conditions to each action, on Metal, inside the existing time limit. The grid uses eight turnout values, eight levels each of funding, supply and labour availability and four levels each of additional expense and time pressure. Turnout can lose one supporter or add up to two. Existing objections persist unless the speaker changes position. An order for a repair requires no second funder.
+
+For each resource, an eight-level shock passes when below two plus the speaker’s coordination rating divided by 25 (rounded down), plus three per pledge and minus the number of competing projects (capped at three). The coordination rating combines estimated reliability with three times the organiser’s standing. A delay assumes assent, one extra step of headroom for funding, materials and savings, and one fewer step for labour. For an organiser leaving a timing question unanswered, the comparison models expiry of the pledge. It counts scenarios where the plan clears these constraints and scenarios where this person's own pledge would be stretched. **These are sensitivity counts.** They have no empirical calibration. Legal options come from the village and the simulation checks actual consent, inspection, timing, stock and protected balances independently.
+
+The worker shuffles the menu, keeps each pair of counts with its letter and reserves time for both constrained selections. On a busy GPU it shortens the draft. Cancelling, losing power or missing the slot discards the reply. The existing power, motion, thermal, memory, idle and load gates still apply. With inference unavailable, the [authored fallback](../Village/CollectiveVotes.swift) can speak on an unused turn.
 
 ## Rebuild the local model from a clean Mac
 

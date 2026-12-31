@@ -44,6 +44,14 @@ def plan(request, model, tokenizer):
     random.Random(request["id"]).shuffle(order)
     letters = "ABCDEFGHI"[:len(options)]
     menu = "\n".join(letter + ". " + options[index] for letter, index in zip(letters, order))
+    civic = request.get("civic")
+    if civic:
+        # Comparison rows add prefill and a project can run alongside
+        # another GPU client. Reserve the two constrained selections.
+        reserve = 1.65
+        if public or request.get("forecast") or not reflection:
+            raise ValueError()
+        menu += comparison(civic, order, letters)
     if request.get("forecast"):
         passed = scores(request["forecast"], len(options))
         grid = ", ".join(f"{letter} {passed[index]}" for letter, index in zip(letters, order)
@@ -83,6 +91,10 @@ def plan(request, model, tokenizer):
             "\nAfter weighing both, what I can reasonably do tomorrow:") if reflection else ("",)
     # On a free slot use spare capacity to check whether the proposed
     # choice can coexist with other obligations or should be delayed.
+    if civic:
+        cues = ("What the village needs and what I can afford:",
+                "\nMy strongest objection and the competing use of my resources:",
+                "\nWhich terms could work, including the cost of waiting:")
     if public and reasoning_limit >= 68:
         cues = cues[:2] + ("\nBased on past outcomes, how might the other person respond and what could go wrong?",) + cues[2:]
     if reflection and not public and reasoning_limit >= 68:
@@ -106,7 +118,9 @@ def plan(request, model, tokenizer):
             logits = forward([token])
             count += 1
             rate = round(count * 10 / (decoding + time.monotonic() - decode))
-            if reserve > 2 and count >= 4:
+            if civic and count >= 4:
+                reserve = min(2.5, max(1.35, 0.65 + 84 / max(1, rate)))
+            elif reserve > 2 and count >= 4:
                 # Size the separate voice pass for this GPU under its current
                 # load. Under contention shorten private draft first.
                 reserve = min(5.0, max(3.15, 1.75 + 200 / max(1, rate)))
@@ -187,4 +201,5 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from dialogue import speak
     from forecast import scores
+    from civic import comparison
     serve()

@@ -1,13 +1,15 @@
-/// A reflection can arrive in the middle of a shift, including alongside
-/// a bulletin. Keep both without changing the settlement ledger.
+/// A bulletin, public work and a personal agreement can share a tick.
+/// Preserve all three without changing the settlement ledger.
 struct JournalLiveLine: Identifiable, Equatable {
     let tick: Int
     let category: BulletinKind?
     let date, heading, text: String
 
-    var id: Int { tick * 2 + (category == nil ? 1 : 0) }
+    private let slot: Int
+    var id: Int { tick * 3 + slot }
 
     init(_ entry: Bulletin) {
+        slot = 0
         tick = entry.tick
         category = entry.kind
         date = JournalBook.date(entry.day)
@@ -15,9 +17,10 @@ struct JournalLiveLine: Identifiable, Equatable {
         text = entry.text
     }
 
-    private init(_ at: Int, heading: String, text: String) {
+    private init(_ at: Int, heading: String, text: String, project: Bool = false) {
+        slot = project ? 1 : 2
         tick = at
-        category = nil
+        category = project ? .place : nil
         date = "Watched day \(VillageDate(ticks: tick).day)"
         self.heading = heading
         self.text = text
@@ -33,7 +36,13 @@ struct JournalLiveLine: Identifiable, Equatable {
                                         text: event.lesson(for: person.name))
             }
         }
+        var projects = [Int: Self]()
+        for event in state.collective.events.suffix(Bulletin.limit) {
+            projects[event.tick] = Self(event.tick, heading: "Proposal   ·   " + event.source,
+                                        text: event.headline, project: true)
+        }
         for record in state.reflections.suffix(Bulletin.limit) {
+            if record.kind == .civic && projects[record.tick] != nil { continue }
             if let text = record.text(in: state.lineage) {
                 let heading = "Reflection   ·   " + record.kind.title + "   ·   " + record.model
                 rows[record.tick] = Self(record.tick, heading: heading, text: text)
@@ -47,7 +56,8 @@ struct JournalLiveLine: Identifiable, Equatable {
         for event in state.social.events.suffix(Bulletin.limit) {
             if let item = Self(event, in: state.lineage) { rows[event.tick] = item }
         }
-        return Array(rows.values.sorted { $0.tick < $1.tick }.suffix(Bulletin.limit))
+        let changes = Array(rows.values) + projects.values
+        return Array(changes.sorted { $0.id < $1.id }.suffix(Bulletin.limit))
     }
 
     private init?(_ event: CommitmentEvent, in line: Lineage) {
@@ -65,7 +75,7 @@ struct JournalLiveHistory {
     var following: Bool { held == nil }
     var waiting: Bool {
         guard let held else { return false }
-        return visible.last != held.entries.last || reflections.last != held.reflections.last
+        return visible.last != held.entries.last || reflections != held.reflections
     }
 
     var lines: [JournalLiveLine] {

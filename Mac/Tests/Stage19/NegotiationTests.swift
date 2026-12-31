@@ -10,6 +10,7 @@ enum NegotiationTests {
     static func main() throws {
         try migration()
         var state = VillageState(seed: 71, streets: streets)
+        state.useStage19Policy()
         state.setPace(.generations)
         let days = CommandLine.arguments.contains("--long") ? 160 : 12
         var seen = [CognitionStance: Int]()

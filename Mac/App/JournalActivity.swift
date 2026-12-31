@@ -4,6 +4,7 @@ import SwiftUI
 struct JournalActivity: View {
     let book: JournalBook
     let performance: AIPerformance?
+    let showProposal: (Int) -> Void
 
     var body: some View {
         let town = book.state
@@ -38,7 +39,7 @@ struct JournalActivity: View {
                 }
                 HStack {
                     stat("decision", town.reflections.count)
-                    stat("public turn", town.reflections.filter { $0.line != nil }.count)
+                    stat("public line", town.reflections.filter { $0.line != nil }.count)
                     stat("open arrangement", commitments.filter { $0.status.open }.count)
                     stat("kept", commitments.filter { $0.status == .kept }.count, plural: "kept")
                     stat("report", town.social.knowledge.count)
@@ -67,7 +68,7 @@ struct JournalActivity: View {
     }
 
     private func decision(_ row: CognitionRecord) -> some View {
-        let item = book.state.social.commitments.last {
+        let item = row.kind == .civic ? nil : book.state.social.commitments.last {
             $0.id == row.tick || $0.agreement == row.tick || $0.id == row.agreement ||
                 ($0.status == .declined && $0.updated == row.tick && $0.partner == row.actor && $0.actor == row.partner)
         }
@@ -80,7 +81,18 @@ struct JournalActivity: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(book.reflectionText(row) ?? "\(book.name(row.actor))  ·  \(row.kind.title)")
                     .font(JournalInk.prose(16)).fixedSize(horizontal: false, vertical: true)
-                if let item {
+                if row.kind == .civic {
+                    if let project = book.state.collective.projects.first(where: { $0.id == row.agreement }) {
+                        Button { showProposal(project.id) } label: {
+                            Label(project.kind.title + "  ·  " + project.status.journalLabel, systemImage: "arrow.right.circle")
+                                .font(.callout).foregroundStyle(JournalInk.pine)
+                        }.buttonStyle(.plain).help("Open the history in Places → Proposals")
+                    } else if row.stance == .civicWait && row.considered?.contains(.civicPropose) == true {
+                        JournalNote("No proposal opened.")
+                    } else {
+                        JournalNote("This proposal has left the recent history.")
+                    }
+                } else if let item {
                     JournalNote(item.activity.promiseTitle + "  ·  " + item.status.label + " on " + JournalBook.watched(item.updated))
                 } else if let goal {
                     JournalNote(goal.aim.title + "  ·  \(goal.progress)% complete")
@@ -88,6 +100,6 @@ struct JournalActivity: View {
                     JournalNote("Follow-up  ·  " + row.aim.title)
                 }
             }
-        }.accessibilityElement(children: .combine)
+        }.accessibilityElement(children: row.kind == .civic ? .contain : .combine)
     }
 }
