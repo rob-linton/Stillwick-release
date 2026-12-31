@@ -16,6 +16,10 @@ SYSTEM = ("Plan one decision in a village. Respect the stated viewpoint. Weigh t
           "Use only the offered actions.")
 
 def emit(**fields):
+    # Snapshot the allocator only at model and inference boundaries. Read
+    # active first so peak also covers this sample. Both values are MiB.
+    fields["activeMB"] = mx.get_active_memory() // (1024 * 1024)
+    fields["memoryMB"] = mx.get_peak_memory() // (1024 * 1024)
     print(json.dumps(fields, separators=(",", ":")), flush=True)
 
 def plan(request, model, tokenizer):
@@ -45,11 +49,11 @@ def plan(request, model, tokenizer):
     count = rate = 0
     def report(phase, **fields):
         emit(id=request["id"], phase=phase, input=len(prompt), output=count,
-             milliseconds=round(1000 * (time.monotonic() - began)), tenthsPerSecond=rate,
-             memoryMB=mx.get_peak_memory() // (1024 * 1024), **fields)
+             milliseconds=round(1000 * (time.monotonic() - began)), tenthsPerSecond=rate, **fields)
     report("thinking")
     for offset in range(0, len(prompt), 256):
         logits = forward(prompt[offset:offset+256])
+        report("thinking")
     # The draft exists only in this request's KV cache. Neither its bytes
     # nor its tokens can be read back from a log, save, or the wire.
     decode = time.monotonic()
@@ -80,6 +84,8 @@ def plan(request, model, tokenizer):
 
     choice = select("\nChosen action letter:", letters)
     aim = select(" " + letters[choice] + "\nNext intention (A provide, B connect, C learn, D support, E create). Letter:", "ABCDE")
+    # Report the idle allocation after dropping the per-request draft.
+    del logits, cache
     report("ready", choice=order[choice], aim=AIMS[aim])
 
 def serve():
@@ -93,8 +99,7 @@ def serve():
         raise RuntimeError()
     mx.set_cache_limit(256 * 1024 * 1024)
     model, tokenizer = load(str(path), tokenizer_config={"local_files_only": True, "trust_remote_code": False})
-    emit(phase="ready", id=0, input=0, output=0, milliseconds=0, tenthsPerSecond=0,
-         memoryMB=mx.get_peak_memory() // (1024 * 1024))
+    emit(phase="ready", id=0, input=0, output=0, milliseconds=0, tenthsPerSecond=0)
     while line := sys.stdin.buffer.readline(16385):
         if len(line) > 16384 or not line.endswith(b"\n"):
             raise ValueError()

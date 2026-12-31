@@ -54,4 +54,6 @@ bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Replay \
 | `Proof/West3440Thinking.png`, `Proof/Skygarden1470Language.png` | Inference in progress and the completed local plan on the saver. The earlier reading excludes the new plan card. |
 | `gallery.log` | Feed checks, planner measurements and preview diagnostics. |
 
+For a new model run, compare the **Live** and **Last run** headers against the `active` and `sample` objects in `recording.json`. The active allocation is `activeMB` in MiB. Check that it is no larger than `memoryMB`, the session peak. An older recording can omit `activeMB`. Its meter labels the peak explicitly. During prompt processing, look for **Reading…** and zero output in the movie before any rate appears. A fast prompt may complete between two renewals.
+
 The [standard gallery](Stage13/FeedPreview.swift) also runs separate disposable scenarios for day, night and journal history. Its counters can differ from the relay. Only the dial and [language-specific previews](Stage13/FeedLanguageProof.swift) use the supplied recording. The images check composition offscreen. Testing macOS activation, actual multi-display playback and sound still requires a separate hardware run.

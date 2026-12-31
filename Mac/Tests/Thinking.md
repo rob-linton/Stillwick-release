@@ -24,6 +24,17 @@ The [two-process relay](Stage14/PlanningRelay.swift) started a real MLX child on
 
 The [gallery reconstruction guide](RecreateGallery.md) covers a new recording, measured dial playback and image exports. The [saver and journal gallery](Stage13/FeedLanguageProof.swift) can use an actual recording of these measurements. The test recording belongs to a disposable village. It includes the full simulation snapshot. Keep it outside Git. Inspect the live, last and paused readings, both journal sizes and the Mind plan. A receipt can arrive within a half hour. The [feed tests](Stage13/FeedLocalPlanChecks.swift) check immediate display, duplicate suppression, a cold start and rollover across 25 plans. The smooth needle represents the separate four-season GPU estimate. See [the display guide](../Saver/Feed.md).
 
+### Live meter measurements
+
+Two further [gallery captures](RecreateGallery.md) used 259 prompt tokens and 30 generated draft tokens apiece. The table compares the sample at 28 draft tokens with the completed request after the worker released its cache. Each row is one request on this Mac. Rates are averages over draft generation. Durations include the prompt and final selections.
+
+| Model | Live tok/s | Final tok/s | Total inference | MLX active during draft | MLX active after release | MLX session peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3 14B | 15.6 | 15.5 | 4.51 s | 8,003 MiB | 7,922 MiB | 8,363 MiB |
+| Qwen3 8B | 27.9 | 27.9 | 2.48 s | 4,466 MiB | 4,394 MiB | 4,851 MiB |
+
+The 14B capture switched to **Last run** while CPU search continued. The [meter checks](Stage13/FeedModelChecks.swift) cover that transition, prompt processing, inactive states and older recordings with peak memory alone. The [transport checks](Stage15/MeterTests.swift) distinguish a missing measurement from a measured zero and reject an active allocation above the peak. The 14B gallery, journal and dial were checked offscreen.
+
 ## Failure and migration checks
 
 - [ThoughtTests](Stage16/ThoughtTests.swift) ran 100 watched days. It checked 458 menus across five types, 211 public decisions, 728 linked memory references and 316 matching follow-ups. A shared prompt did not disclose private observations. An intention survived a reload and expired after seven watched days.

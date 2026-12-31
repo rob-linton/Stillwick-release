@@ -9,9 +9,9 @@ extension FeedChecks {
         func sample(_ batch: Int, _ revision: Int = 0, _ time: Int = 67) -> AIGPUReading {
             AIGPUReading(microseconds: time, goalPercent: 42, batch: batch, revision: revision)
         }
-        precondition(FeedGauge.gpuText(nil) == "GPU idle")
-        precondition(FeedGauge.gpuText(sample(1)) == "GPU 0.067 ms")
-        precondition(FeedGauge.gpuText(sample(1, 0, 1_310)) == "GPU 1.31 ms")
+        precondition(FeedGauge.gpuText(nil) == "GPU batch  ·  —")
+        precondition(FeedGauge.gpuText(sample(1)) == "GPU batch  ·  0.067 ms")
+        precondition(FeedGauge.gpuText(sample(1, 0, 1_310)) == "GPU batch  ·  1.31 ms")
         var reading = AIReading(enabled: true, microseconds: 5_500_000, futures: 8120, gpu: sample(1))
         let last = FeedGauge.cpuText(reading)
         precondition(last.contains("8120 futures") && last.contains("5.50 s"))
@@ -25,20 +25,7 @@ extension FeedChecks {
         reading.liveFutures = 0
         precondition(FeedGauge.cpuText(reading) == last)
 
-        // Layout fixtures only. Gallery readings come from a recorded model run.
-        func language(_ phase: String, _ rate: Int = 0) -> LanguageReading {
-            LanguageReading(model: "Qwen3 8B", phase: phase, input: 0, output: 0,
-                            tenthsPerSecond: rate, milliseconds: 0, memoryMB: 0)
-        }
-        precondition(FeedGauge.languageText(language("thinking", 135)).contains("live 13.5 tok/s"))
-        precondition(FeedGauge.languageText(language("ready", 135)).contains("last 13.5 tok/s"))
-        var combined = reading
-        combined.language = language("ready", 135)
-        precondition(FeedGauge.cpuText(combined) == "Plan  8120 futures  ·  5.50 s")
-        for phase in ["loading", "thinking", "unavailable", "paused"] {
-            let label = FeedGauge.languageText(language(phase))
-            precondition(label.contains(phase) && !label.contains("tok/s"))
-        }
+        checkModel(reading)
 
         var trace = FeedGPUTrace()
         trace.receive(reading.gpu)
@@ -77,9 +64,14 @@ extension FeedChecks {
             feed.update(cards, at: 1, reading: search, besideScroll: attached, on: parent)
             precondition(updated === tab.contents as AnyObject?)
             let place = stack.frame
-            search.language = language("thinking", 135)
+            search.language = LanguageReading(model: "Qwen3 8B", phase: "thinking", input: 150,
+                                              output: 8, tenthsPerSecond: 135, memoryMB: 4650, activeMB: 4422)
             feed.update(cards, at: 1, reading: search, besideScroll: attached, on: parent)
             precondition(updated !== tab.contents as AnyObject?)
+            let modelImage = tab.contents as AnyObject?
+            search.language?.activeMB = 4423
+            feed.update(cards, at: 1, reading: search, besideScroll: attached, on: parent)
+            precondition(modelImage !== tab.contents as AnyObject?)
             precondition(stack.frame == place && stack.sublayers?.first === row)
             feed.remove()
         }

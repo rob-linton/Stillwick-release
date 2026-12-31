@@ -7,12 +7,14 @@ final class LanguagePipe {
         let id: Int
         let phase: String
         let input, output, tenthsPerSecond, milliseconds, memoryMB: Int
+        let activeMB: Int?
         let choice: Int?
         let aim: MindAim?
 
         func reading(model: String) -> LanguageReading {
             LanguageReading(model: model, phase: phase, input: input, output: output,
-                            tenthsPerSecond: tenthsPerSecond, milliseconds: milliseconds, memoryMB: memoryMB)
+                            tenthsPerSecond: tenthsPerSecond, milliseconds: milliseconds,
+                            memoryMB: memoryMB, activeMB: activeMB)
         }
     }
     enum Failure: Error { case interrupted, invalid }

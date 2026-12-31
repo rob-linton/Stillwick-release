@@ -10,8 +10,9 @@ import Foundation
         while meter.working && now < end { step(0.005) }
         precondition(!meter.working)
     }
-    static func main() {
+    static func main() throws {
         packetChecks()
+        try languageChecks()
         let streets = District([.market, .east])
         var town = VillageState(seed: 71, streets: streets)
         let meter = IntentionMeter {
@@ -76,10 +77,14 @@ import Foundation
         let max = AIReading(enabled: true, microseconds: 9_000_000, busyMicroseconds: 60_000_000,
                             futures: 8192, gpu: gpu,
                             language: LanguageReading(model: "Qwen3 14B", phase: "ready", input: 2048,
-                                                      output: 96, tenthsPerSecond: 9999, milliseconds: 60000, memoryMB: 99999),
+                                                      output: 96, tenthsPerSecond: 9999, milliseconds: 60000,
+                                                      memoryMB: 99999, activeMB: 99999),
                             searching: true, liveFutures: 8192)
         precondition((prefix + max.performanceToken!).utf8.count == SceneSignal.byteCount.upperBound)
-        for reading in [max, AIReading(enabled: true, microseconds: nil, gpu: gpu),
+        var previous = max
+        previous.language?.activeMB = nil
+        precondition((prefix + previous.performanceToken!).utf8.count == 143)
+        for reading in [max, previous, AIReading(enabled: true, microseconds: nil, gpu: gpu),
                         AIReading(enabled: true, microseconds: nil, searching: true),
                         AIReading(enabled: true, microseconds: nil, searching: true, liveFutures: 17)] {
             let text = prefix + reading.performanceToken!
@@ -91,10 +96,41 @@ import Foundation
                         "1.l0_1_24_97_121_382_4170", "1.l0_1_24_4_-1_382_4170",
                         "1.l0_1_24_4_121_60001_4170", "1.l0_1_24_4_121_382_100000",
                         "1.l0_1_24_4_121_382_04170", "1.l0_1_24__121_382_4170",
+                        "1.l0_1_24_4_121_382_4170_-1", "1.l0_1_24_4_121_382_4170_4171",
+                        "1.l0_1_24_4_121_382_4170_01", "1.l0_1_24_4_121_382_4170_1_2",
+                        "1.l0_1_24_4_121_382_4170_", "1.l0_1_24_4_121_382_4170_x",
                         "0.s0", "0.g1_1_1_0", "1.g1_1_1", "1.g0_0_1_0", "1.g1_101_1_0",
                         "1.g1_0_31_0", "1.g1_0_0_0", "1.g1_0_1_-1", "1.g1_0_1_000",
                         "1.g1_0_1_1.s0", "1.s1.s2", "1.s8193", "1.s-1", "1.s01", "1.f0.s0"] {
             precondition(SceneSignal(.performance, object: prefix + invalid) == nil)
+        }
+    }
+
+    /// Previous worker JSON and scene tokens omit the active field.
+    /// Exercise the child reply, saved sample and projection separately.
+    static func languageChecks() throws {
+        let decoder = JSONDecoder()
+        let head = #"{"id":11,"phase":"thinking","input":384,"output":0,"tenthsPerSecond":0,"milliseconds":360,"memoryMB":4650"#
+        func reply(_ suffix: String) throws -> LanguageReading {
+            let data = Data((head + suffix + "}").utf8)
+            return try decoder.decode(LanguagePipe.Reply.self, from: data).reading(model: "Qwen3 8B")
+        }
+        let legacy = try reply("")
+        precondition(legacy.activeMB == nil && legacy.packet == "0_1_384_0_0_360_4650")
+        for active in [nil, 0, 4341, 4650] as [Int?] {
+            let sample = try reply(active.map { ",\"activeMB\":" + String($0) } ?? "")
+            let token = legacy.packet! + (active.map { "_" + String($0) } ?? "")
+            precondition(sample.activeMB == active && sample.packet == token)
+            let data = try JSONEncoder().encode(sample)
+            let restored = try decoder.decode(LanguageReading.self, from: data)
+            precondition(restored == sample)
+            let wire = UUID().uuidString + ".1.1.l" + token
+            let value = SceneSignal(.performance, object: wire)?.reading
+            precondition(value?.language == sample && value?.performanceToken == "1.l" + token)
+        }
+        for invalid in [-1, 4651, Int.max] {
+            let rejected = try reply(",\"activeMB\":" + String(invalid))
+            precondition(rejected.packet == nil)
         }
     }
 }

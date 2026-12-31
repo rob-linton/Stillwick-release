@@ -21,7 +21,7 @@ These are the standing design requirements. Each section links to examples and r
 
 Let the same encounter mean different things to the people who were there. On a plugged-in Mac with room to spare, let an [on-device language model](Mac/Language/README.md) weigh a person's experiences and suggest a next step. Give a remembered intention a chance to matter again. Use the GPU to [compare the risks of acting and waiting](Mac/Village/MetalStrategy.md). Keep the village in charge of what can actually happen.
 
-Let someone follow a plan from the [live meter](Mac/Saver/Feed.md) to the [Mind journal](Mac/App/Journal.md) and see whether it changed a decision. Keep the paintings, motion and sound independent of the model. [Check the difference](Mac/Tests/Thinking.md) on the same opportunities before judging a change in behaviour.
+Name the model on the [live meter](Mac/Saver/Feed.md). Show its speed, token counts, elapsed time and memory use. Label the last result clearly when a request ends. Let someone follow the plan into the [Mind journal](Mac/App/Journal.md) and see whether it changed a decision. Keep the paintings, motion and sound independent of the model. [Check the difference](Mac/Tests/Thinking.md) on the same opportunities before judging a change in behaviour.
 
 ## Stage 15 · A mind of their own
 

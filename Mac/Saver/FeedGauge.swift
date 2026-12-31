@@ -15,8 +15,8 @@ enum FeedGauge {
     }
 
     static func gpuText(_ gpu: AIGPUReading?) -> String {
-        guard let gpu else { return "GPU idle" }
-        return String(format: gpu.microseconds < 1000 ? "GPU %.3f ms" : "GPU %.2f ms",
+        guard let gpu else { return "GPU batch  ·  —" }
+        return String(format: gpu.microseconds < 1000 ? "GPU batch  ·  %.3f ms" : "GPU batch  ·  %.2f ms",
                       Double(gpu.microseconds) / 1000)
     }
 
@@ -34,33 +34,13 @@ enum FeedGauge {
         return "CPU  " + (reading.futureCountText ?? "last decision") + "  ·  " + time
     }
 
-    static func languageText(_ reading: LanguageReading) -> String {
-        let active = reading.phase == "thinking"
-        let name = reading.model + "  ·  "
-        guard reading.tenthsPerSecond > 0, active || reading.phase == "ready" else {
-            return name + reading.phase
-        }
-        let rate = String(format: "%.1f", Double(reading.tenthsPerSecond) / 10)
-        return name + (active ? "live " : "last ") + rate + " tok/s"
-    }
-
     static func draw(_ reading: AIReading, trace: FeedGPUTrace, movingParts: Bool = true, in pen: CGContext) {
-        // Reserve a fourth baseline within the same brass surround. The
-        // meter, trace and both cards stay put when the model comes online.
-        let expanded = reading.language != nil
-        let header = NSMutableAttributedString(attributedString: FeedDrawing.ink(
-            "LOCAL AI  ·  ", "AvenirNext-DemiBold", 12, FeedDrawing.gold, tracking: 0.85))
-        header.append(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", 14, jade))
-        line(header, at: expanded ? 61 : 58, in: pen)
-        let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No GPU forecast yet"
-        line(FeedDrawing.ink(goal, "Georgia", expanded ? 13 : 14, FeedDrawing.cream),
-             at: expanded ? 45 : 38.5, in: pen)
-        line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", expanded ? 13 : 13.5,
-                             reading.searching ? jade : FeedDrawing.cream), at: expanded ? 29 : 19, in: pen)
-        if let language = reading.language {
-            let ink = language.phase == "thinking" ? jade : FeedDrawing.gold
-            line(FeedDrawing.ink(languageText(language), "AvenirNext-DemiBold", 13, ink), at: 13, in: pen)
-        }
+        modelHeader(FeedModel(reading), in: pen)
+        line(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", 15, jade), at: 54, in: pen)
+        let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No forecast yet"
+        line(FeedDrawing.ink(goal, "Georgia", 14, FeedDrawing.cream), at: 35, in: pen)
+        line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", 13.5,
+                             reading.searching ? jade : FeedDrawing.cream), at: 16, in: pen)
         dial(movingParts ? fraction(reading.gpu?.microseconds ?? 0) : nil, in: pen)
         if let gpu = reading.gpu {
             line(FeedDrawing.ink("#\(gpu.batch)", "AvenirNext-DemiBold", 11, FeedDrawing.gold),
@@ -69,12 +49,38 @@ enum FeedGauge {
         }
     }
 
-    private static func line(_ text: NSAttributedString, at y: CGFloat, x: CGFloat = 188, in pen: CGContext) {
+    private static func modelHeader(_ model: FeedModel, in pen: CGContext) {
+        let accent = model.live ? jade : FeedDrawing.gold
+        let rate = model.speed ?? (model.live ? "Reading…" : nil)
+        let name = FeedDrawing.ink(model.name, "AvenirNext-DemiBold", 16, FeedDrawing.cream)
+        line(name, at: 100, x: 22, limit: 118, anchor: 0, in: pen)
+        let badge = FeedDrawing.ink(model.status, "AvenirNext-Bold", 10.5, accent, tracking: 0.8)
+        let width = ceil(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(badge), nil, nil, nil)) + 16
+        let centre = rate == nil ? 278 - width / 2 : 155
+        let capsule = CGRect(x: centre - width / 2, y: 96, width: width, height: 18)
+        pen.saveGState()
+        pen.setFillColor(accent.copy(alpha: 0.14)!)
+        pen.addPath(CGPath(roundedRect: capsule, cornerWidth: 9, cornerHeight: 9, transform: nil))
+        pen.fillPath()
+        line(badge, at: 101, x: centre, in: pen)
+        if let rate {
+            line(FeedDrawing.ink(rate, "AvenirNext-DemiBold", 15.5, accent),
+                 at: 100, x: 278, limit: 88, anchor: 1, in: pen)
+        }
+        line(FeedDrawing.ink(model.details, "AvenirNext-Medium", 13.5, FeedDrawing.cream),
+             at: 79, x: 150, limit: 266, in: pen)
+        pen.setFillColor(FeedDrawing.gold.copy(alpha: 0.4)!)
+        pen.fill(CGRect(x: 18, y: 72, width: 264, height: 0.5))
+        pen.restoreGState()
+    }
+
+    private static func line(_ text: NSAttributedString, at y: CGFloat, x: CGFloat = 188,
+                             limit: CGFloat = 181, anchor: CGFloat = 0.5, in pen: CGContext) {
         let line = CTLineCreateWithAttributedString(text)
         let width = CTLineGetTypographicBounds(line, nil, nil, nil)
-        let scale = min(1, 181 / width)
+        let scale = min(1, limit / width)
         pen.saveGState()
-        pen.translateBy(x: x - width * scale / 2, y: y)
+        pen.translateBy(x: x - width * scale * anchor, y: y)
         pen.scaleBy(x: scale, y: scale)
         pen.textPosition = .zero
         CTLineDraw(line, pen)

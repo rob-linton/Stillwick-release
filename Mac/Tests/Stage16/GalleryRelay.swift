@@ -89,9 +89,18 @@ enum GalleryRelay {
             throw GalleryError("The owner and projection disagreed.")
         }
         if let engine {
-            guard recording.sample?.model == engine.model.name, recording.sample?.phase == "ready",
-                  recording.active != nil, recording.village.thoughts.count == 1 else {
+            guard let result = recording.sample, let live = recording.active,
+                  result.model == engine.model.name, result.phase == "ready",
+                  live.model == result.model, live.phase == "thinking",
+                  recording.village.thoughts.count == 1 else {
                 throw GalleryError("No confirmed model plan with both live and completed readings. Check the local model and available headroom.")
+            }
+            // Require the new measurements only for a fresh capture. Archived
+            // recordings with just a session peak still replay through render.
+            guard live.input == result.input, live.output > 0, result.output >= live.output,
+                  live.milliseconds <= result.milliseconds, live.tenthsPerSecond > 0, result.tenthsPerSecond > 0,
+                  live.activeMB != nil, result.activeMB != nil, live.memoryMB <= result.memoryMB else {
+                throw GalleryError("Incomplete token, timing or MLX memory measurements from the model worker.")
             }
         } else if recording.sample != nil {
             throw GalleryError("Unexpected language reading during a model-free run.")

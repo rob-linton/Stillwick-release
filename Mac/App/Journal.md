@@ -18,7 +18,9 @@ The [reading](JournalPerformance.swift) beside **Around the village** shows how 
 
 When the companion reports a [local language model](JournalLanguage.swift), **Planner** stays beside the heading. During a search its count shows the CPU futures completed so far. The total elapsed time for a decision can include ranking, forecasting and language model work that overlap. A separate row below gives the model name and its status. **Thinking** means the model is processing a request. **Ready** can show the last measurement between requests. The row also reports loading, paused and unavailable states.
 
-**Speed** measures output tokens per second. **Prompt tokens** and **Output tokens** give the sizes of the request and response in the model’s own units. **Inference** counts time from the prompt to the current sample, excluding model loading. **Peak MLX** gives the peak memory allocated by MLX in MiB. A dash marks an unavailable reading. The journal requests no model work and stores no transcript.
+**Live** labels show the current request. **Last** labels show the most recent completed request. **Speed** measures draft tokens generated per second. **Prompt** gives the number of tokens sent to the model and **Output** counts draft tokens generated so far. **Elapsed** runs from the prompt to the latest sample. **Last inference** gives the completed duration. Both times exclude model loading.
+
+**MLX active** shows memory allocated by MLX at the latest sample. **MLX peak** shows the highest allocation since this local worker started. Both use mebibytes (MiB) and cover only the worker’s MLX allocations. Older recordings with only a peak measurement omit the active column. A dash marks an unavailable reading. The journal requests no model work and stores no transcript.
 
 ## Explore one mind
 
