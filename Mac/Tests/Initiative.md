@@ -55,3 +55,9 @@ M3 Pro, 36 GiB, macOS 27.3.1 (26C91), external power. The installed Stage 17 com
 * A busy machine can reduce the number of requests or prevent a public sentence from arriving. The owner can retain a validated action without any quote. The 70–85% request-time aim is experimental. MLX allocation, elapsed request time, GPU forecast kernel time and total system power are different quantities.
 
 The previews use test villages. Installing this pair into the live account, observing both physical displays and checking live sound, sustained energy, battery transitions and fanless Mac behaviour are separate checks.
+
+## Installed Stage 18, 31 December 2026
+
+The signed pair replaced Stage 17 in the same login session on the M3 Pro. The companion kept the village identity and seed, advanced in Generations and wrote format 12. The installed saver played Skygarden at 1728 × 1117 and East at 3440 × 1440. Core Media reported presented frames on both queues after looping and audio buffers on the market mix. Both streets showed the AI meter. This confirms routing and frame presentation. It does not measure perceived volume or sustained power.
+
+The installed 14B worker reviewed memories at night and accepted a food-sharing arrangement in daylight. A later check found five kept agreements, five deferred and four broken. In one case five deferrals preceded a sixth blocked attempt and closure. The ledger did not retain the reason for each block. One earlier public line also failed to convey the recorded offer. These observations motivate tests for explanations, negotiation and speech consistency.
