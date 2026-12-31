@@ -6,6 +6,7 @@ struct FeedLanguageProof: Decodable {
     let village: VillageState
     let sample: LanguageReading
     let active: LanguageReading?
+    let activeVillage: VillageState?
     let futures: Int?
     let microseconds: Int?
     let activeFutures: Int?
@@ -22,9 +23,14 @@ struct FeedLanguageProof: Decodable {
         let data = try Data(contentsOf: URL(fileURLWithPath: path))
         let run = try JSONDecoder().decode(Self.self, from: data)
         precondition(run.village.valid && run.sample.packet != nil && run.sample.phase == "ready")
-        precondition(run.village.thoughts.contains { run.village.lineage.person($0.actor) != nil })
+        precondition(run.village.thoughts.contains { run.village.lineage.person($0.actor) != nil }
+                     || run.village.reflections.contains { $0.text(in: run.village.lineage) != nil })
         if let active = run.active { precondition(active.packet != nil && active.phase == "thinking") }
-        print("Local model proof", run.sample.model, run.village.thoughts.count, "plans")
+        if let state = run.activeVillage {
+            precondition(state.valid && state.village == run.village.village && state.elapsed <= run.village.elapsed)
+        }
+        print("Local model proof", run.sample.model, run.village.thoughts.count, "plans,",
+              run.village.reflections.count, "reflections")
         return run
     }
 
@@ -42,17 +48,18 @@ struct FeedLanguageProof: Decodable {
         }
         let latest = end.map { packets[$0] }
         var planner = AIPerformance()
-        if !thinking, let elapsed = microseconds ?? latest?.microseconds {
-            planner.record(seconds: Double(elapsed) / 1_000_000, futures: futures ?? latest?.futures ?? 0)
+        if let elapsed = latest?.microseconds ?? (thinking ? nil : microseconds) {
+            planner.record(seconds: Double(elapsed) / 1_000_000, futures: latest?.futures ?? futures ?? 0)
         }
-        let count = thinking ? activeFutures ?? latest?.liveFutures : nil
+        let count = thinking ? activeFutures ?? (latest?.searching == true ? latest?.liveFutures : nil) : nil
         let performance = planner.snapshot(busyMicroseconds: latest?.busyMicroseconds ?? 0,
                                            searching: count != nil, liveFutures: count ?? 0,
-                                           gpu: latest?.gpu, language: language)
+                                           gpu: latest?.gpu, language: language, cognition: latest?.cognition)
         precondition(performance.reading.performanceToken != nil)
-        // The active sample predates the receipt at this half hour.
-        let entries = FeedChange.recent(village).filter {
-            !(thinking && $0.source == .plan && $0.tick == village.thoughts.last?.tick)
+        // Stage 16 recordings predate the separate live projection.
+        let entries = FeedChange.recent(thinking ? activeVillage ?? village : village).filter {
+            guard thinking && activeVillage == nil else { return true }
+            return $0.source != .reflection && !($0.source == .plan && $0.tick == village.thoughts.last?.tick)
         }
         return Moment(performance: performance, trace: trace, entries: entries)
     }

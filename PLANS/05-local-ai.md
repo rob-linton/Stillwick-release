@@ -2,7 +2,11 @@
 
 The smith has a spare half hour. Three visits are plausible. A friend recently lost a partner, a former apprentice has opened a shop and the smith's sister is selling apples. A useful model picks a visit that fits this particular smith's history. The viewer sees a familiar figure take a different lane and sit beside a friend.
 
-**The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
+**The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for individual and shared choices where context can change a later action. No generated speech, chat interface, cloud fallback or model call per animation frame.
+
+## Stage 17 trial
+
+Give the local model useful work between scheduled decisions, including overnight. Rank [unresolved questions](../Mac/Village/Reflection.md) by significance and how recently someone had a turn. Compare a first preference with an alternative and consider the consequences. Store only a validated choice and purpose with a reference to the evidence. Never persist the draft. Test the effect of a reply on future behaviour separately from [how long the model is active](../Mac/Tests/Cognition.md).
 
 ## Stage 16 trial
 

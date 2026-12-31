@@ -27,10 +27,18 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         journal.connect = { receive in
             let owner = VillageSession.shared.runtime
             owner.liveJournal = receive?.entries
-            owner.performanceChanged = receive?.performance
+            owner.performanceChanged = nil
             if let receive, owner.failure == nil {
                 receive.entries(owner.state.bulletins, owner.state.lineage.day)
                 receive.performance(owner.performance)
+                receive.reflections(JournalLiveLine.reflections(owner.state))
+                var last = owner.state.reflections.last?.tick
+                owner.performanceChanged = { [weak owner] sample in
+                    receive.performance(sample)
+                    guard let owner, last != owner.state.reflections.last?.tick else { return }
+                    last = owner.state.reflections.last?.tick
+                    receive.reflections(JournalLiveLine.reflections(owner.state))
+                }
             }
         }
         calendar.restorePreference()

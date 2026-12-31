@@ -35,8 +35,28 @@ struct JournalLanguage: View {
             .padding(.horizontal, 32).padding(.vertical, 10)
             .background(JournalInk.margin)
             .help("Speed measures output tokens per second. Inference time excludes model loading. MLX reports its active memory at the latest sample and its peak since the worker started. A dash means no measurement is available.")
+            if let context = reading.reading.cognition {
+                activity(CognitionDisplay(context, live: active), live: active)
+            }
             JournalRule()
         }
+    }
+
+    private func activity(_ summary: CognitionDisplay, live: Bool) -> some View {
+        HStack(spacing: 16) {
+            Text(summary.focus)
+                .fontWeight(.semibold)
+                .foregroundStyle(live ? JournalInk.pine : JournalInk.lacquer)
+            Spacer(minLength: 0)
+            Text(summary.count)
+            Text(summary.activity).fontWeight(.semibold).foregroundStyle(JournalInk.pine)
+        }
+        .font(.system(size: 13, weight: .medium)).monospacedDigit()
+        .lineLimit(1).minimumScaleFactor(0.85)
+        .padding(.horizontal, 32).padding(.bottom, 11)
+        .background(JournalInk.margin)
+        .accessibilityElement(children: .combine)
+        .help("Runs count completed requests in this session during the current village day. The active percentage measures time spent running the language model over the past 60 seconds. GPU batch time measures a separate forecast.")
     }
 
     private func tokens(_ count: Int) -> String {

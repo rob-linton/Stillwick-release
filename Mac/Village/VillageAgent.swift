@@ -6,6 +6,7 @@ struct VillageAgent {
     private(set) var state: VillageState
     private(set) var clock = VillageClock()
     private(set) var streets: District
+    private var waitingReflection: CognitionRecord?
     private var proposal: LanguageDecision?
     var languageSignal: Int? {
         proposal?.revision == state.neighbourhood.revision ? proposal?.signal : nil
@@ -29,7 +30,29 @@ struct VillageAgent {
     @discardableResult
     mutating func update(_ now: Double, pausing: Bool = false) -> [Receipt] {
         let ticks = pausing ? clock.pause(now) : clock.sample(now)
-        return state.advance(ticks, streets: streets)
+        let events = state.advance(ticks, streets: streets)
+        if let record = waitingReflection, record.tick <= state.elapsed {
+            waitingReflection = nil
+            _ = state.applyReflection(record)
+        }
+        return events
+    }
+
+    @discardableResult
+    mutating func accept(_ record: CognitionRecord) -> Bool {
+        clock.living && record.tick == state.elapsed && state.applyReflection(record)
+    }
+
+    /// An acknowledgement can arrive before the next projection sample.
+    /// Do not advance the clock to catch up with a network message.
+    mutating func projectReflection(_ record: CognitionRecord) {
+        guard clock.living, record.village == state.village, record.wireValid,
+              record.tick > (state.reflections.last?.tick ?? -1) else { return }
+        if record.tick <= state.elapsed {
+            _ = state.applyReflection(record)
+        } else if record.tick - state.elapsed <= 120 {
+            waitingReflection = record
+        }
     }
 }
 extension VillageAgent {

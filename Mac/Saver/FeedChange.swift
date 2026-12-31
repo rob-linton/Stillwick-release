@@ -7,6 +7,7 @@ struct FeedChange: Equatable {
         case learning = "Mind update"
         case forecast = "AI forecast"
         case plan = "Local plan"
+        case reflection = "AI reflection"
     }
     let tick: Int
     let source: Source
@@ -21,10 +22,14 @@ struct FeedChange: Equatable {
     static func localPlan(_ record: ThoughtRecord) -> Self {
         Self(record.tick, .plan, "Next  ·  \(record.action)\nFollow-up  ·  \(record.aim.title)")
     }
+
+    static func reflection(_ record: CognitionRecord, in line: Lineage) -> Self? {
+        record.text(in: line).map { Self(record.tick, .reflection, $0) }
+    }
 }
 
-/// An admitted plan can arrive between village revisions. Its receipt
-/// records an intention. An appointment still needs separate evidence.
+/// A reflection or plan can arrive between village revisions. The
+/// appointment itself still needs separate evidence.
 struct FeedTrace {
     private var prior: VillageState?
     private(set) var cards = [FeedChange]()
@@ -35,11 +40,11 @@ struct FeedTrace {
             let step = revision - prior.neighbourhood.revision
             if step == 0 || step == 1 {
                 // Ticks increase strictly, including when the retained
-                // record count stops growing. Compare only the two tails.
+                // record count stops growing. Compare only the tails.
                 let latest = state.thoughts.last
                 let newPlan = latest?.tick != prior.thoughts.last?.tick
-                if step == 0 && !newPlan { return cards }
-                if newPlan, let latest { append(.localPlan(latest)) }
+                let newReflection = state.reflections.last?.tick != prior.reflections.last?.tick
+                if step == 0 && !newPlan && !newReflection { return cards }
                 let tick = revision * NeighbourShift.midpoint
                 if step == 1 && latest?.tick != tick {
                     let entry = FeedChange.decision(state, at: tick)
@@ -48,6 +53,13 @@ struct FeedTrace {
                         ?? FeedChange.learning(state, at: tick)
                     if let entry { append(entry) }
                 }
+                if newReflection {
+                    let seen = prior.reflections.last?.tick ?? -1
+                    for record in state.reflections.suffix(2) where record.tick > seen {
+                        if let row = FeedChange.reflection(record, in: state.lineage) { append(row) }
+                    }
+                }
+                if newPlan, let latest { append(.localPlan(latest)) }
                 self.prior = state
                 return cards
             }
@@ -60,9 +72,13 @@ struct FeedTrace {
     }
 
     private mutating func append(_ row: FeedChange) {
-        if cards.last?.tick == row.tick { cards.removeLast() }
-        if cards.count == 2 { cards.removeFirst() }
+        if let index = cards.firstIndex(where: { $0.tick == row.tick }) {
+            if cards[index].source != .plan { cards[index] = row }
+            return
+        }
         cards.append(row)
+        cards.sort { $0.tick < $1.tick }
+        if cards.count > 2 { cards.removeFirst() }
     }
 }
 
@@ -82,6 +98,10 @@ extension FeedChange {
         let current = state.neighbourhood.revision * NeighbourShift.midpoint
         let opening = current - current % NeighbourShift.duration
         add(decision(state, at: opening))
+        for record in state.reflections.reversed() {
+            if rows.count == 2, let oldest = rows.keys.min(), record.tick < oldest { break }
+            add(reflection(record, in: state.lineage))
+        }
         for plan in state.thoughts.suffix(2) { add(localPlan(plan)) }
         return rows.values.sorted { $0.tick < $1.tick }
     }

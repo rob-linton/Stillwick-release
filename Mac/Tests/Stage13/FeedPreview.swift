@@ -83,15 +83,17 @@ extension FeedChecks {
             // During this first search the two later decisions have yet to occur.
             let overlays = SaverOverlays(welcome: scroll, journal: search == nil, meterEveryDisplay: repeatMeter)
                 .onStreet(first: first)
+            let activity = overlays.meter && reading.cognition != nil
             if overlays.meter {
                 canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome, trace: language?.trace ?? frame.trace)!,
-                            in: FeedPerformance.frame(in: bounds, besideScroll: overlays.welcome)!)
+                            in: FeedPerformance.frame(in: bounds, besideScroll: overlays.welcome, activity: activity)!)
             }
             if overlays.welcome {
                 canvas.draw(VillageScroll.image(in: bundle)!, in: VillageScroll.frame(in: bounds))
             }
             if overlays.journal, let entry = entries.last {
-                let rect = FeedLayer.frame(in: bounds, besideScroll: overlays.welcome, hasMeter: overlays.meter)!
+                let rect = FeedLayer.frame(in: bounds, besideScroll: overlays.welcome, hasMeter: overlays.meter,
+                                           activity: activity)!
                 canvas.draw(FeedDrawing.image(entry)!, in: rect)
                 if let previous = entries.dropLast().last,
                    let lower = FeedLayer.lowerFrame(below: rect, in: bounds) {
@@ -127,17 +129,27 @@ extension FeedChecks {
         journal(places, "PlansEmpty", tab: .mind, resident: chosen.person, lens: .plans)
         if let proof = try FeedLanguageProof.load() {
             let plans = JournalBook(proof.village, archive: nil)
-            let resident = proof.village.thoughts.last(where: { proof.village.lineage.person($0.actor) != nil })!
-            journal(plans, "Plans", tab: .mind, resident: resident.actor, lens: .plans)
-            journal(plans, "PlansCompact", tab: .mind, small: true, resident: resident.actor, lens: .plans)
+            if let resident = proof.village.thoughts.last(where: { proof.village.lineage.person($0.actor) != nil }) {
+                journal(plans, "Plans", tab: .mind, resident: resident.actor, lens: .plans)
+                journal(plans, "PlansCompact", tab: .mind, small: true, resident: resident.actor, lens: .plans)
+            }
+            if let entry = proof.village.reflections.last(where: { $0.text(in: proof.village.lineage) != nil }) {
+                journal(plans, "Reflections", tab: .mind, resident: entry.actor, lens: .reflections)
+                journal(plans, "ReflectionsCompact", tab: .mind, small: true, resident: entry.actor, lens: .reflections)
+            }
             let complete = proof.moment(proof.sample)
             journal(plans, "Language", language: complete)
             journal(plans, "LanguageCompact", small: true, language: complete)
             saver(.market, 1470, 956, language: complete)
             saver(.market, 1470, 956, scroll: false, language: complete)
-            if let sample = proof.active {
+            if complete.performance.reading.cognition != nil {
+                saver(.market, 1024, 768, language: complete)
+            }
+            if let sample = proof.active, proof.activeVillage != nil || proof.village.reflections.isEmpty {
                 let active = proof.moment(sample)
-                journal(plans, "Thinking", language: active)
+                let live = proof.activeVillage.map { JournalBook($0, archive: nil) } ?? plans
+                journal(live, "Thinking", language: active)
+                journal(live, "ThinkingCompact", small: true, language: active)
                 saver(.west, 3440, 1440, language: active, repeatMeter: true)
                 saver(.market, 1728, 1117, first: false, language: active, repeatMeter: true)
             }

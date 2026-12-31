@@ -4,13 +4,14 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage16.scene"
+    static let channel = "com.rob-linton.stillwick.stage17.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
     private var store: VillageStore?
     private var tea: TeaWorker?
     private var lastLanguage: LanguageReading?
+    private var lastCognition: CognitionTelemetry?
     var languageMode: LanguageMode = .automatic {
         didSet {
             guard oldValue != languageMode else { return }
@@ -127,6 +128,7 @@ final class VillageRuntime {
             guard self.localInvitations, self.agent.clock.living else { return self.performance?.reading }
             return self.tea?.saverReading(self.state)
         }
+        publisher?.reflection = { [weak self] in self?.state.reflections.last }
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
             if let signal = self.agent.languageSignal { return signal }
@@ -175,6 +177,7 @@ final class VillageRuntime {
                 reader = SceneReader(file: endpoint.file, channel: endpoint.channel) { [weak self] scene in
                     self?.receive(scene)
                 }
+                reader?.reflection = { [weak self] record in self?.agent.projectReflection(record) }
                 reader?.invitation = { [weak self] token in self?.agent.project(token) }
             } catch {
                 // The host must end its callbacks even when discovery fails
@@ -231,7 +234,8 @@ final class VillageRuntime {
         let chosen = localInvitations && !pausing && state.elapsed > lastSave && tea?.sample(&agent, now: now) == true
         if let performanceChanged, let performance {
             let current = performance.reading.language
-            if chosen || lastLanguage != current {
+            if chosen || lastLanguage != current || lastCognition != performance.reading.cognition {
+                lastCognition = performance.reading.cognition
                 lastLanguage = current
                 performanceChanged(performance)
             }

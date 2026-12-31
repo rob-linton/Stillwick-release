@@ -15,9 +15,10 @@ final class FeedLayer {
         max(8, (width * 0.032).rounded())
     }
 
-    static func frame(in bounds: CGRect, besideScroll: Bool = true, hasMeter: Bool = true) -> CGRect? {
+    static func frame(in bounds: CGRect, besideScroll: Bool = true, hasMeter: Bool = true,
+                      activity: Bool = false) -> CGRect? {
         let scroll = VillageScroll.frame(in: bounds)
-        let meter = FeedPerformance.frame(in: bounds, besideScroll: besideScroll)
+        let meter = FeedPerformance.frame(in: bounds, besideScroll: besideScroll, activity: activity)
         let width = meter?.width ?? scroll.width
         let x = meter?.minX ?? scroll.minX
         let top: CGFloat
@@ -32,7 +33,10 @@ final class FeedLayer {
 
     static func lowerFrame(below top: CGRect, in bounds: CGRect) -> CGRect? {
         let next = top.offsetBy(dx: 0, dy: -top.height - spacing(top.width))
-        guard bounds.contains(next), next.minY >= bounds.minY + 0.36 * bounds.height else { return nil }
+        // A compact 768-point display can still keep two rows under the
+        // expanded meter without covering the lower third of the street.
+        let clearance = bounds.height < 850 ? 1.0 / 3 : 0.36
+        guard bounds.contains(next), next.minY >= bounds.minY + clearance * bounds.height else { return nil }
         return next
     }
 
@@ -40,7 +44,8 @@ final class FeedLayer {
                 besideScroll: Bool = true, on parent: CALayer) {
         performance.update(reading, besideScroll: besideScroll, on: parent)
         guard let newest = entries.last, newest.tick <= tick,
-              let top = Self.frame(in: parent.bounds, besideScroll: besideScroll, hasMeter: hasTiming)
+              let top = Self.frame(in: parent.bounds, besideScroll: besideScroll, hasMeter: hasTiming,
+                                   activity: hasTiming && reading?.cognition != nil)
         else { stack.remove(); return }
         let lower = entries.count > 1 ? Self.lowerFrame(below: top, in: parent.bounds) : nil
         stack.show(newest, previous: lower == nil ? nil : entries[entries.count - 2],

@@ -27,18 +27,8 @@ struct JournalMindPlans: View {
 
     private func entry(_ plan: ThoughtRecord) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                JournalLabel("Local plan  ·  " + plan.model)
-                Spacer(minLength: 0)
-                JournalNote(stamp(plan.tick))
-            }
-            Text(plan.action).font(JournalInk.title(24))
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .firstTextBaseline, spacing: 9) {
-                Image(systemName: "arrow.turn.down.right").accessibilityHidden(true)
-                Text("Follow-up").font(.system(size: 13, weight: .semibold))
-                Text(plan.aim.title).font(JournalInk.prose(15)).fixedSize(horizontal: false, vertical: true)
-            }.foregroundStyle(JournalInk.pine)
+            JournalMindChoice(heading: "Local plan", model: plan.model, tick: plan.tick,
+                              text: plan.action, aim: plan.aim)
             JournalNote(plan.changed ? "The language model changed the planner’s choice."
                                      : "The language model agreed with the planner’s choice.")
             if !plan.evidence.isEmpty {
@@ -46,7 +36,7 @@ struct JournalMindPlans: View {
                     JournalLabel("Memories considered", JournalInk.pine)
                     ForEach(plan.evidence, id: \.self) { tick in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(stamp(tick)).font(.system(size: 12, weight: .medium))
+                            Text(JournalMindChoice.stamp(tick)).font(.system(size: 12, weight: .medium))
                                 .monospacedDigit().foregroundStyle(JournalInk.faint)
                             Text(context(tick, plan)).font(JournalInk.prose(14))
                         }.accessibilityElement(children: .combine)
@@ -56,11 +46,6 @@ struct JournalMindPlans: View {
                     .background(JournalInk.margin, in: RoundedRectangle(cornerRadius: 8))
             }
         }
-    }
-
-    private func stamp(_ tick: Int) -> String {
-        let date = VillageDate(ticks: tick)
-        return String(format: "Day %d  ·  %02d:%02d", date.day, date.hour, date.minute)
     }
 
     private func context(_ tick: Int, _ plan: ThoughtRecord) -> String {

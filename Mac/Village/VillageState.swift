@@ -3,7 +3,7 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 10
+    static let currentSchema = 11
     static let byteLimit = 256 * 1024
     static let firstFamilySchema = 4
     let schema: Int
@@ -27,6 +27,7 @@ struct VillageState: Codable, Equatable {
     private(set) var minds = VillageMinds()
     private(set) var outlook = SocialOutlook()
     private(set) var thoughts = [ThoughtRecord]()
+    private(set) var reflections = [CognitionRecord]()
     var date: VillageDate { VillageDate(ticks: elapsed) }
     var schedule: Schedule { Schedule(job) }
 
@@ -60,7 +61,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, 5, 6, 7, 8, 9, Self.currentSchema:
+        case 2, 3, 4, 5, 6, 7, 8, 9, 10, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -83,6 +84,7 @@ struct VillageState: Codable, Equatable {
             // Start ageing here. Never invent years, deaths or meetings for an old village.
             life = VillageLife(seed: seed, starting: VillageDate(ticks: elapsed).day)
         }
+        if version >= 11 { reflections = try values.decode([CognitionRecord].self, forKey: .reflections) }
         if version >= 10 { thoughts = try values.decode([ThoughtRecord].self, forKey: .thoughts) }
         if version >= 9 {
             minds = try values.decode(VillageMinds.self, forKey: .minds)
@@ -129,7 +131,7 @@ struct VillageState: Codable, Equatable {
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
               homes.valid(lineage: lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals),
               minds.valid(lineage: life.lineage, tick: elapsed, seed: seed),
-              outlook.valid(in: self),
+              outlook.valid(in: self), validReflections,
               thoughts.count <= ThoughtRecord.limit, thoughts.allSatisfy({ $0.valid(in: self) }),
               zip(thoughts, thoughts.dropFirst()).allSatisfy({ $0.tick < $1.tick }),
               stories.valid(in: self), post.valid(self), places.valid(self),
@@ -139,6 +141,28 @@ struct VillageState: Codable, Equatable {
             && goods.stool == ((plan.offer..<plan.take).contains(phase) ? 4 : 0)
             && goods.basket == ((plan.offer..<plan.refill).contains(phase) ? 0 : 4)
             && goods.forge == (round + (phase >= plan.take ? 1 : 0)) * 4
+    }
+
+    private var validReflections: Bool {
+        guard CognitionRecord.validHistory(in: self) else { return false }
+        // A current half-hour can still be checked against the exact menu.
+        guard let last = reflections.last,
+              last.tick / NeighbourShift.midpoint == neighbourhood.revision else { return true }
+        var previous = self
+        previous.reflections.removeLast()
+        return last.admissible(in: previous)
+    }
+
+    /// Normal owner and projection updates carry the exact same receipt.
+    /// A projection can have stepped just past a half-hour boundary.
+    @discardableResult
+    mutating func applyReflection(_ record: CognitionRecord) -> Bool {
+        guard record.valid(in: self), CognitionRecord.available(record.tick / NeighbourShift.midpoint, in: self),
+              elapsed - record.tick <= 2 * VillageClock.rate,
+              record.admissible(in: self) else { return false }
+        if reflections.count == CognitionRecord.limit { reflections.removeFirst() }
+        reflections.append(record)
+        return true
     }
 
     mutating func remember(_ thought: ThoughtRecord) {

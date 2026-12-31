@@ -121,6 +121,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 17** gives residents [separate views of shared encounters](Mac/Village/Reflection.md). A friend can remember a favour differently, reply to a suggestion and reconsider what matters overnight. See [the on-device tests](Mac/Tests/Cognition.md), the [live meter](Mac/Saver/Feed.md) and **Village Journal → Mind → Reflections**.
+
 **Stage 16** adds [local language inference](Mac/Language/README.md), [follow-up intentions](Mac/Village/Thought.md) and [GPU comparisons](Mac/Village/MetalStrategy.md). The [hardware trials](Mac/Tests/Thinking.md) separate changed decisions from agreement and include a two-process replay. The optional weights are a separate download.
 
 **Stage 15** adds [private memories and expectations](Mac/Village/Cognition.md), [four-season choices](Mac/Village/Strategy.md) and an [overnight prediction](Mac/Village/Outlook.md). See the [tests and limitations](Mac/Tests/Minds.md).

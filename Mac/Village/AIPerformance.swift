@@ -19,6 +19,7 @@ struct AIReading: Equatable, Sendable {
     var futures = 0
     var gpu: AIGPUReading? = nil
     var language: LanguageReading? = nil
+    var cognition: CognitionTelemetry? = nil
     var searching = false
     var liveFutures = 0
 
@@ -63,13 +64,15 @@ struct AIPerformance: Equatable, Sendable {
     var meanText: String? { count == 0 ? nil : Self.measurement(total / Double(count)).lastText }
 
     func snapshot(busyMicroseconds: Int, searching: Bool = false, liveFutures: Int = 0,
-                  gpu: AIGPUReading? = nil, language: LanguageReading? = nil) -> Self {
+                  gpu: AIGPUReading? = nil, language: LanguageReading? = nil,
+                  cognition: CognitionTelemetry? = nil) -> Self {
         var copy = self
         copy.reading.busyMicroseconds = busyMicroseconds
         copy.reading.searching = searching
         copy.reading.liveFutures = liveFutures
         copy.reading.gpu = gpu
         copy.reading.language = language
+        copy.reading.cognition = cognition
         return copy
     }
 

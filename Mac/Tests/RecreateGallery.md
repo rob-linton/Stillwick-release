@@ -1,4 +1,4 @@
-# Recreate the Stage 16 gallery
+# Recreate the appointment and reflection galleries
 
 Use [recreate-gallery.sh](Stage16/recreate-gallery.sh) to generate a new saver, journal and dial preview from the checkout. The script compiles the test programs itself. No previous build, capture, helper binary or personal village needs to survive.
 
@@ -25,6 +25,14 @@ bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Gallery14 --mlx 14
 ```
 
 Use `8` in both commands for the 8B model on a Mac with at least 16 GiB. Skip setup if the matching runtime and weights are already available in `~/Library/Application Support/StillwickModels`. The gallery checks that the companion's bundled inference script matches the checkout and runs it locally. It never downloads a model. It requires a measured in-progress reading with output, a completed reading and one accepted plan. If the model fails to load within 32 seconds or the planner gets no valid reply in time, free up memory and CPU/GPU resources and retry in a new directory. Omit `--mlx` to run the other checks independently.
+
+## A resident thinking between appointments
+
+```bash
+bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Reflection14 --mlx 14 --reflect --movie
+```
+
+Use `--mlx 8` for the smaller model. The relay advances the synthetic village to a shared event, checks the accepted record against the owner and keeps both the thinking and completed snapshots. Inspect `Proof/ThinkingCompact.png`, `Proof/LanguageCompact.png`, `Proof/Reflections.png`, `Proof/Skygarden1024Language.png` and `Proof/West3440Thinking.png`. The Live view must first show the previous report. The new entry can appear only after acceptance. The journal and dial share recorded readings. When replaying a saved capture with `--recording`, omit `--reflect` and `--mlx` since the file determines the type of decision.
 
 ## Recordings and motion
 

@@ -41,6 +41,7 @@ enum FeedChecks {
         let (changes, _) = checkChanges()
         checkStrip(changes)
         checkLocalPlans()
+        checkReflections()
         let preview = CommandLine.arguments.count == 3
         let (planned, measured, frames) = checkPlanning(preview: preview)
         FeedTiming.checks()

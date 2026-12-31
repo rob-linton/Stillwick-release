@@ -32,7 +32,6 @@ final class TeaWorker {
     private let planning: Bool
     private let meter: IntentionMeter?
     private var resources: StrategicPlanning?
-    private var nextPolicyCheck = -Double.infinity
     private var progress: ForecastProgress?
     private var task: Task<Void, Never>?
     private var lastAttempt: Int?
@@ -40,10 +39,22 @@ final class TeaWorker {
     private var result: (LocalDeliberation, VillageForecast.Result, TimeInterval, TimeInterval)?
     private var accepted = AIPerformance()
     private var workload = AIWorkload()
+    private let cognition = CognitionScheduler()
+
+    private var spent: Int {
+        let time = ProcessInfo.processInfo.systemUptime
+        return min(60_000_000, workload.microseconds(at: time) + cognition.spent(at: time))
+    }
+
+    private var remaining: Double {
+        let allowance = resources?.language == nil ? VillageForecast.minuteAllowance : CognitionBudget.minuteAllowance
+        return allowance - Double(spent) / 1_000_000
+    }
+
     var performance: AIPerformance {
-        accepted.snapshot(busyMicroseconds: workload.microseconds(at: ProcessInfo.processInfo.systemUptime),
-                          searching: progress != nil, liveFutures: progress?.completed ?? 0,
-                          language: resources?.language?.reading)
+        let measurement = resources?.language.map { cognition.display($0) }
+        return accepted.snapshot(busyMicroseconds: spent, searching: progress != nil, liveFutures: progress?.completed ?? 0,
+                                 language: measurement?.0, cognition: measurement?.1)
     }
 
     /// Only the owner's confirmed, metered full-screen renewal calls this.
@@ -57,7 +68,7 @@ final class TeaWorker {
         return value
     }
     private var expiry: TimeInterval { planning ? (resources?.language == nil ? 7 : 9.5) : 1.25 }
-    var working: Bool { task != nil }
+    var working: Bool { task != nil || cognition.working }
 
     init(planning: Bool = false, meter: IntentionMeter? = nil, resources: StrategicPlanning? = nil,
          permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
@@ -78,20 +89,8 @@ final class TeaWorker {
         resources = StrategicPlanning(language: LanguageModel.installed(mode).map(LanguageEngine.init))
     }
 
-    /// Preload once during a watched day. This uses the existing owner
-    /// cadence even with every overlay hidden. No overnight warm process.
-    private func maintainLanguage(_ agent: VillageAgent, now: Double) {
-        guard let engine = resources?.language, now >= nextPolicyCheck else { return }
-        nextPolicyCheck = now + 0.45
-        if agent.clock.living, (5...18).contains(agent.state.date.hour), permitted() {
-            engine.prepare()
-        } else {
-            engine.stop()
-        }
-    }
-
     func stop() {
-        nextPolicyCheck = -Double.infinity
+        cognition.stop()
         resources?.language?.stop()
         meter?.stop()
         progress = nil
@@ -104,7 +103,15 @@ final class TeaWorker {
     /// Reserve only the first half of the interval for a fresh decision,
     /// leaving several renewals to share it with a running projection.
     func sample(_ agent: inout VillageAgent, now: TimeInterval) -> Bool {
-        maintainLanguage(agent, now: now)
+        guard let engine = resources?.language, agent.clock.living else { return appointment(&agent, now: now) }
+        cognition.maintain(agent.state, engine: engine, permitted: permitted)
+        let chosen = appointment(&agent, now: now)
+        let reflected = cognition.sample(&agent, engine: engine, reserved: task != nil || chosen,
+                                           remaining: remaining, permitted: permitted)
+        return chosen || reflected
+    }
+
+    private func appointment(_ agent: inout VillageAgent, now: TimeInterval) -> Bool {
         let date = agent.state.date
         guard agent.clock.living, (planning && date.hour == 0) || date.hour == 5 || date.hour == 6 || date.hour == 18 || date.hour == HelpRequest.hour ||
               StoryPlan.hours.contains(date.hour + 1),
@@ -126,7 +133,6 @@ final class TeaWorker {
         guard permitted(), let intent = LocalDeliberation(agent.state, planning: planning) else { return false }
         // Only this owner can search. All displays get the same accepted
         // label. A new decision may spend only the remaining rolling budget.
-        let remaining = VillageForecast.minuteAllowance - Double(workload.microseconds(at: ProcessInfo.processInfo.systemUptime)) / 1_000_000
         // Leave at least a renewal between the end of a late search and
         // the closing minute. Reserve the entire next interval up front.
         let window = Double(49 - date.minute) / 2 - 0.5

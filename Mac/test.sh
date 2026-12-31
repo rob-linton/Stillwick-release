@@ -265,3 +265,6 @@ if [[ -n "${STILLWICK_TEST_LLM:-}" ]]; then
     # The two-process relay owns the gallery proof, including GPU packets.
     env -u STILLWICK_LANGUAGE_PROOF "$tmp/language"
 fi
+
+# Stage 17. Personal judgements, reliable projection and rolling inference time.
+bash Mac/Tests/Stage17/check.sh
