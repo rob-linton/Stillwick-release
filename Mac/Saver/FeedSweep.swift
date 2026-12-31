@@ -29,7 +29,7 @@ enum FeedDial {
 /// replaces its numbers once per reading, with no frame-by-frame painting.
 @MainActor
 final class FeedSweep {
-    static let duration = 0.38
+    static let duration = 0.48
     private let face = CALayer()
     private let arc = CAShapeLayer()
     private let needle = CAShapeLayer()

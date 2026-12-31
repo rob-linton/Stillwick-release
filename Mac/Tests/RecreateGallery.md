@@ -51,7 +51,8 @@ bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Replay \
 | `Proof/Skygarden1470.png`, `Proof/West3440.png`, `Proof/East3440.png` | Saver compositions with the scroll, meter and journal on the first street, and a clear second street. Detached, searching, waiting and overnight variants cover other states. |
 | `Proof/Live.png`, `Proof/Compact.png`, `Proof/Mind.png`, `Proof/Places.png` | Companion views. The script checks that `CatchUp.png` and `Compact.png` match byte for byte in the same run. |
 | `Proof/Language.png`, `Proof/Thinking.png`, `Proof/Plans.png` | Live and completed model readings and the accepted resident plan, when included in the recording. |
-| `Proof/West3440Thinking.png`, `Proof/Skygarden1470Language.png` | Inference in progress and the completed local plan on the saver. The earlier reading excludes the new plan card. |
+| `Proof/West3440Thinking.png`, `Proof/Skygarden1728Thinking.png` | The same live reading on the first street below the scroll and on a second street with just the meter. |
+| `Proof/Skygarden1470Language.png` | The completed local plan on the saver. The earlier reading excludes the new plan card. |
 | `gallery.log` | Feed checks, planner measurements and preview diagnostics. |
 
 For a new model run, compare the **Live** and **Last run** headers against the `active` and `sample` objects in `recording.json`. The active allocation is `activeMB` in MiB. Check that it is no larger than `memoryMB`, the session peak. An older recording can omit `activeMB`. Its meter labels the peak explicitly. During prompt processing, look for **Reading…** and zero output in the movie before any rate appears. A fast prompt may complete between two renewals.

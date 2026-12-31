@@ -1,7 +1,7 @@
 import AppKit
 import CoreText
 
-/// The needle shows command time for the latest GPU batch. Each
+/// The needle follows a smoothed trend in GPU batch time. Each
 /// major mark after zero doubles that time, from 8 µs to 1.024 ms.
 enum FeedGauge {
     private static let divisions = 8
@@ -41,7 +41,7 @@ enum FeedGauge {
         line(FeedDrawing.ink(goal, "Georgia", 14, FeedDrawing.cream), at: 35, in: pen)
         line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", 13.5,
                              reading.searching ? jade : FeedDrawing.cream), at: 16, in: pen)
-        dial(movingParts ? fraction(reading.gpu?.microseconds ?? 0) : nil, in: pen)
+        dial(movingParts ? trace.dialPosition(for: reading.gpu) : nil, in: pen)
         if let gpu = reading.gpu {
             line(FeedDrawing.ink("#\(gpu.batch)", "AvenirNext-DemiBold", 11, FeedDrawing.gold),
                  at: 15, x: 30, in: pen)

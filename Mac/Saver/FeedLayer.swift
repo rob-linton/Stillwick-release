@@ -9,6 +9,7 @@ final class FeedLayer {
     var hasTiming: Bool { performance.visible }
     var hasEntry: Bool { stack.visible }
     func removeMeter() { performance.remove() }
+    func removeEntries() { stack.remove() }
 
     private static func spacing(_ width: CGFloat) -> CGFloat {
         max(8, (width * 0.032).rounded())

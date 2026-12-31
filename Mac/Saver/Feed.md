@@ -5,8 +5,9 @@ In Stillwick’s leaf menu, choose **Screen Saver Overlays**. Each switch applie
 - **Welcome Scroll** places the introduction on the leftmost street.
 - **Live Journal Banners** shows the latest two local plans, decisions, state changes, mind updates or forecasts, with the watched day and village time of each. The family calendar can advance faster than the watched days in Generations.
 - **Local AI Meter** shows one [brass dial](FeedGauge.swift) beneath the welcome scroll while the companion’s local AI is enabled. If you hide the scroll, the dial stays in the upper-left corner of the same street. Hiding the meter leaves the CPU planner and [Live page](../App/Journal.md#local-ai) alone.
-- **Banners on Every Display** repeats journal entries across the village. By default they stay on the leftmost street. The meter always appears on one display. One clock, one worker and one soundtrack serve all displays.
-- **Hide All Overlays** clears the three visibility switches. **Show All Overlays** restores them. Neither changes which streets show the banners.
+- **AI Meter on Every Display** repeats the same readings at the top left of the other streets. The welcome scroll stays on the leftmost street. One clock, one worker and one soundtrack serve all displays.
+- **Banners on Every Display** repeats journal entries across the village. By default both the meter and the banners stay on the leftmost street. You can repeat either independently.
+- **Hide All Overlays** clears the three visibility switches. **Show All Overlays** restores them. Both preserve the display choices for the meter and the banners.
 
 The macOS saver options still control sound. When the companion is closed the demonstration uses the saver’s own journal settings and has no AI worker.
 
@@ -20,7 +21,9 @@ The [header](FeedModel.swift) names the local model selected by the companion. *
 
 **GPU batch** shows how many milliseconds the Mac’s GPU spent on Stillwick’s most recent [batch of forecasts](../Village/GPUIntentions.swift). The needle uses a fixed scale. The first major mark after zero is 8 µs, each successive mark doubles the time, and the midpoint is 64 µs (0.064 ms). The needle stops at 1.024 ms. The number continues above that. These measurements cover Stillwick’s Metal command alone. They cannot tell you how busy the whole GPU is.
 
-The [needle and green arc](FeedSweep.swift) ease together to each new reading over 0.38 seconds. If another sample arrives early, they start the next sweep where they are on screen. The numbers and graph update immediately. Core Animation handles the movement. Identical values do not restart a sweep. The first reading, layout changes and Reduce Motion use the final position directly.
+The [needle and green arc](FeedSweep.swift) show the recent trend. The number and graph report each measured batch immediately. The [filter](FeedGPUTrace.swift) works in dial coordinates. Starting from the first batch, a running estimate moves one third of the way to each new reading. The needle target moves one third of the way to that estimate, capped at half a major division per batch. Repeated packets and CPU-only changes add no samples. A missing batch reading or rewind resets the history.
+
+Core Animation eases the needle and arc together over 0.48 seconds. If another sample arrives early, the next sweep starts where the last one is on screen. Layout changes and Reduce Motion use the target directly. No animation timer or additional GPU forecast is needed.
 
 Underneath the needle, **#** gives the batch number within the current village half hour. The [small graph](FeedGPUTrace.swift) shows the last twelve batches received, oldest to newest. It magnifies the recent range so you can see small differences even when the needle barely moves. A fresh CPU count adds no GPU points. A dash by **GPU batch** means there is no recent measurement. This includes a paused worker, a missing Metal device or a village with no open goals.
 

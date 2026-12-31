@@ -40,7 +40,21 @@ extension FeedChecks {
         trace.receive(sample(30, 0)) // Rewind.
         precondition(trace.times == [67])
         trace.receive(nil)
-        precondition(trace.times.isEmpty)
+        precondition(trace.times.isEmpty && trace.position == nil)
+
+        // A single large spike stays visible in the numbers and graph.
+        // The needle follows sustained load and ignores repeated packets.
+        trace.receive(sample(1, 0, 64))
+        precondition(trace.position == 0.5)
+        trace.receive(sample(2, 0, 2007))
+        let afterSpike = trace.position!
+        precondition(afterSpike > 0.5 && afterSpike <= 0.5625 && trace.times == [64, 2007])
+        trace.receive(sample(2, 0, 2007))
+        precondition(trace.position == afterSpike)
+        for batch in 3...23 { trace.receive(sample(batch, 0, 1024)) }
+        precondition(trace.position! > 0.99)
+        trace.receive(sample(1, 0, 64))
+        precondition(trace.position == 0.5 && trace.times == [64])
 
         // A CPU update while the GPU reading is unchanged must repaint
         // just the meter, leaving both pre-rendered journal rows intact.

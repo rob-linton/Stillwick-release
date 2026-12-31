@@ -35,6 +35,14 @@ Two further [gallery captures](RecreateGallery.md) used 259 prompt tokens and 30
 
 The 14B capture switched to **Last run** while CPU search continued. The [meter checks](Stage13/FeedModelChecks.swift) cover that transition, prompt processing, inactive states and older recordings with peak memory alone. The [transport checks](Stage15/MeterTests.swift) distinguish a missing measurement from a measured zero and reject an active allocation above the peak. The 14B gallery, journal and dial were checked offscreen.
 
+### Installed meter and playback
+
+The companion and saver ran together in Generations on the built-in 1728 × 1117 point display and the 3440 × 1440 East street. The first launch recovered the existing village and confirmed two meters and one audio source. During that run the GPU command times varied sharply. Over 59 consecutive timed batches, the largest difference between raw target angles was 106°. Replaying those times through the [smoothed dial](../Saver/FeedGPUTrace.swift) reduced the largest target change to 10.6°. This comparison covers targets, before Core Animation interpolates between them. The numerical command time and graph still report individual batches.
+
+On a second launch with smoothing enabled, the owner loaded one Qwen3 14B worker at dawn. A morning request measured 283 input tokens, 13 output tokens, 12.5 tokens/s and 4.17 s elapsed time. Both meters reported visible. Core Media reported one dropped frame on each queue during startup. Samples overlapping inference showed 150 and 144 frames displayed with zero drops. Core Audio attributed the speaker output to the saver process. No listening test was made.
+
+To repeat, back up the village, build and install the [matching pair](../../MAC.md), enable **Local AI Meter** and **AI Meter on Every Display** and start the full saver on AC with the companion open. Check both streets during a watched morning. In Console, filter the subsystem `com.rob-linton.stillwick.saver` for each street’s start and meter visibility. Check the `legacyScreenSaver` process for advancing `recent frames:` counts. A still settings thumbnail does not exercise this path. To check inference separately, compare the displayed readings with the [companion journal](../App/Journal.md#local-ai) or use the [isolated relay](RecreateGallery.md).
+
 ## Failure and migration checks
 
 - [ThoughtTests](Stage16/ThoughtTests.swift) ran 100 watched days. It checked 458 menus across five types, 211 public decisions, 728 linked memory references and 316 matching follow-ups. A shared prompt did not disclose private observations. An intention survived a reload and expired after seven watched days.
@@ -53,4 +61,4 @@ STILLWICK_TEST_GPU=1 STILLWICK_TEST_LLM=14 bash Mac/test.sh
 
 For optional migration, set `STILLWICK_STAGE15_SNAPSHOT` to an offline backup directory containing `Village.sqlite`. For a separate MLX trial on a disposable copy, set `STILLWICK_TRIAL_COPY` to that directory. Never point these at the working database. Set `STILLWICK_LANGUAGE_PROOF` to an absolute path under Build to capture the relay, then use that file with the [gallery](../Saver/Feed.md).
 
-The engine, two-process tests, native bundle checks and offscreen gallery exercise separate parts of playback. Remaining checks include installed playback and repeated hot-corner entry on the physical displays, sustained energy, thermal and memory pressure, switching power during inference and testing the low-memory configuration on another Mac.
+The engine, two-process tests, native bundle checks and offscreen gallery exercise separate parts of playback. Remaining checks include repeated hot-corner entry on the physical displays, sustained energy, thermal and memory pressure, switching power during inference and testing the low-memory configuration on another Mac.

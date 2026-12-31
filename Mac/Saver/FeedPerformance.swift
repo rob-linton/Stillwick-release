@@ -64,7 +64,7 @@ final class FeedPerformance {
         tab.zPosition = 20.5
         tab.frame = frame
         tab.contents = image
-        sweep.show(FeedGauge.fraction(reading.gpu?.microseconds ?? 0), on: tab,
+        sweep.show(trace.dialPosition(for: reading.gpu), on: tab,
                    design: besideScroll ? Self.size : Self.separate, animate: animate)
         if tab.superlayer !== parent { parent.addSublayer(tab) }
         CATransaction.commit()

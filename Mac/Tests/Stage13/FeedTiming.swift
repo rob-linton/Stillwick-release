@@ -58,11 +58,14 @@ enum FeedTiming {
         for count in 1...3 {
             for everywhere in [false, true] {
                 for welcome in [false, true] {
-                    let options = SaverOverlays(welcome: welcome, everyDisplay: everywhere)
-                    let streets = (0..<count).map { options.onStreet(first: $0 == 0) }
-                    precondition(streets.first!.meter && streets.filter(\.meter).count == 1)
-                    precondition(streets.filter(\.journal).count == (everywhere ? count : 1))
-                    precondition(streets.filter(\.welcome).count == (welcome ? 1 : 0))
+                    for repeatMeter in [false, true] {
+                        let options = SaverOverlays(welcome: welcome, everyDisplay: everywhere,
+                                                    meterEveryDisplay: repeatMeter)
+                        let streets = (0..<count).map { options.onStreet(first: $0 == 0) }
+                        precondition(streets.first!.meter && streets.filter(\.meter).count == (repeatMeter ? count : 1))
+                        precondition(streets.filter(\.journal).count == (everywhere ? count : 1))
+                        precondition(streets.filter(\.welcome).count == (welcome ? 1 : 0))
+                    }
                 }
             }
         }

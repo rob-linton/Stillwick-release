@@ -64,7 +64,7 @@ extension FeedChecks {
 
         func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true, scroll: Bool = true,
                    waiting: Bool = false, night: (cards: [FeedChange], reading: AIReading)? = nil,
-                   search: MeterFrame? = nil, language: FeedLanguageProof.Moment? = nil) {
+                   search: MeterFrame? = nil, language: FeedLanguageProof.Moment? = nil, repeatMeter: Bool = false) {
             let entries = language?.entries ?? night?.cards ?? changes
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
@@ -81,7 +81,8 @@ extension FeedChecks {
             let reading = waiting ? AIReading(enabled: true, microseconds: nil) :
                 language?.performance.reading ?? night?.reading ?? frame.reading
             // During this first search the two later decisions have yet to occur.
-            let overlays = SaverOverlays(welcome: scroll, journal: search == nil).onStreet(first: first)
+            let overlays = SaverOverlays(welcome: scroll, journal: search == nil, meterEveryDisplay: repeatMeter)
+                .onStreet(first: first)
             if overlays.meter {
                 canvas.draw(FeedPerformance.image(reading, besideScroll: overlays.welcome, trace: language?.trace ?? frame.trace)!,
                             in: FeedPerformance.frame(in: bounds, besideScroll: overlays.welcome)!)
@@ -137,7 +138,8 @@ extension FeedChecks {
             if let sample = proof.active {
                 let active = proof.moment(sample)
                 journal(plans, "Thinking", language: active)
-                saver(.west, 3440, 1440, language: active)
+                saver(.west, 3440, 1440, language: active, repeatMeter: true)
+                saver(.market, 1728, 1117, first: false, language: active, repeatMeter: true)
             }
         }
         saver(.market, 1470, 956)

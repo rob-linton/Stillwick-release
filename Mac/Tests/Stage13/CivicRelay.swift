@@ -22,7 +22,7 @@ extension CivicTests {
         let owner = VillageRuntime(source: { nil })
         try owner.activate(support: root, channel: channel, streets: streets,
                            decisionWorker: TeaWorker(permitted: { true })) { $0 == streets }
-        owner.saverOverlays = SaverOverlays(welcome: false, everyDisplay: false)
+        owner.saverOverlays = SaverOverlays(welcome: false, everyDisplay: false, meterEveryDisplay: true)
         precondition(owner.performance == AIPerformance())
         var updates = [AIPerformance?]()
         owner.performanceChanged = { updates.append($0) }
@@ -70,7 +70,7 @@ extension CivicTests {
             if view.state.places.pending != nil && view.reading?.lastText != nil { break }
         }
         precondition(view.playing && view.projection && view.state.places.pending != nil)
-        precondition(view.saverOverlays == SaverOverlays(welcome: false, everyDisplay: false))
+        precondition(view.saverOverlays == SaverOverlays(welcome: false, everyDisplay: false, meterEveryDisplay: true))
         let snapshot = view.state
         let timing = "\(view.reading!.lastText!) \(view.reading!.busyMicroseconds)"
         view.rest(now)

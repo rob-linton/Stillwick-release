@@ -7,12 +7,30 @@ struct FeedGPUTrace {
     private var latest: AIGPUReading?
     private(set) var times = [Int]()
 
+    // Smooth only the dial, in dial coordinates. Two low-pass stages
+    // attenuate alternating fast and slow batches without another clock.
+    private var trend: CGFloat?
+    private(set) var position: CGFloat?
+
+    func dialPosition(for sample: AIGPUReading?) -> CGFloat {
+        guard let sample else { return 0 }
+        if sample == latest, let position { return position }
+        return FeedGauge.fraction(sample.microseconds)
+    }
+
     mutating func receive(_ sample: AIGPUReading?) {
         guard let sample else { self = Self(); return }
         if let latest {
             guard (sample.revision, sample.batch) != (latest.revision, latest.batch) else { return }
-            if (sample.revision, sample.batch) < (latest.revision, latest.batch) { times.removeAll() }
+            if (sample.revision, sample.batch) < (latest.revision, latest.batch) { self = Self() }
         }
+        let raw = FeedGauge.fraction(sample.microseconds)
+        let previous = trend ?? raw
+        let filtered = previous + (raw - previous) / 3
+        trend = filtered
+        let origin = position ?? raw
+        // A single outlier can move the target by at most half a major mark.
+        position = origin + min(0.0625, max(-0.0625, (filtered - origin) / 3))
         latest = sample
         if times.count == Self.capacity { times.removeFirst() }
         times.append(sample.microseconds)

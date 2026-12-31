@@ -60,11 +60,12 @@ extension FeedChecks {
             let origin = angle(needle), base = Double(arc.strokeEnd)
             send(reading(i))
             let delta = angle(needle) - origin, span = Double(arc.strokeEnd) - base
-            let sweeping = i > 0 && !reduced && abs(delta) > 0.1
+            if i > 0 { precondition(abs(span) <= 1.0 / 16) }
+            let sweeping = i > 0 && !reduced && abs(delta) > 0.002
             if sweeping {
                 let turn = needle.animation(forKey: rotation)!
                 let fill = arc.animation(forKey: "strokeEnd")!
-                precondition(turn.duration == fill.duration && (0.2..<0.5).contains(turn.duration))
+                precondition(turn.duration == fill.duration && turn.duration == FeedSweep.duration)
                 transitions += 1
             } else if reduced {
                 precondition(needle.animation(forKey: rotation) == nil && arc.animation(forKey: "strokeEnd") == nil)
