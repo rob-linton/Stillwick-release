@@ -121,6 +121,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 20** lets neighbours [organise public work](Mac/Village/Collective.md). Follow the proposed site, competing bids for the cart, dissent, offers of money or skilled work, a request for time and the completed job in **Village Journal → Places → Proposals**. See the [local inference and project checks](Mac/Tests/Organisation.md).
+
 **Stage 19** lets residents [renegotiate a disrupted plan](Mac/Village/Negotiation.md), find another supplier, ask for payment or make amends. Follow one arrangement in **Village Journal → Society → Decisions**. See how [learning](Mac/Village/Learning.md) affects later choices, [reproduce the experiments](Mac/Tests/Adaptation.md) or [preview the new gestures](Mac/Scenes/Cooperation.md).
 
 **Stage 18** lets residents [make their own arrangements](Mac/Village/Society.md). Follow both sides in **Village Journal → Society**, see who actually turned up and trace the source of a report. See [the local model and animation checks](Mac/Tests/Initiative.md) and [what changed across three controlled villages](Mac/Tests/Research.md).

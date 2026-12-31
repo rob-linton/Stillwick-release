@@ -11,6 +11,7 @@ struct JournalPlaceEntry: View {
             case .places: places
             case .projects: projects
             case .legacy: legacy
+            case .proposals: EmptyView() // Includes ideas with no address yet.
             }
         }.font(JournalInk.prose(16)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
     }
@@ -51,7 +52,7 @@ struct JournalPlaceEntry: View {
             }
         }.font(.system(size: 14, weight: .medium))
         if !site.contributors.isEmpty {
-            Text("\(site.contributors.map(\.name).joined(separator: " and ")) each gave one credit for materials.")
+            Text("\(site.contributors.map(\.name).joined(separator: " and ")) each gave one coin to this project.")
         }
         if let letter = site.letter { Text("The parcel that came with letter \(letter) supplied this place.") }
         if site.supplies > 0 {

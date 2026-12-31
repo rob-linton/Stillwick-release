@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for individual and shared choices where context can change a later action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 20 trial
+
+Give the local model a [different brief for each resident](../Mac/Village/CivicReasoning.swift). Ask what they can afford, which competing use matters and what could change their mind. Compare the offered terms under [65,536 matched conditions](../Mac/Language/civic.py) per choice. Check the counts against scalar enumeration before using them in prompts. Measure individual choices, authorised orders and completed sites separately. The shared ledger admits at most one public project response each half hour. Private replies and interrupted agreements still have their own opportunities.
+
 ## Stage 19 trial
 
 Run one warm model for the owner. Give each person an independent menu and compare viable proposals with the same 8,192 GPU scenarios per option. Test up to three different residents in a free half hour, with appointment priority, clock margins and load limits. Check private and public inputs, real inference time and the effect of experience on otherwise identical decisions. [Repeat the trials](../Mac/Tests/Adaptation.md) and preserve the original controls.

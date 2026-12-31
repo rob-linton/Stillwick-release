@@ -1,4 +1,8 @@
-# Stage 19 · A village that adapts
+# Stage 20 · A village that organises itself
+
+[Public work](Collective.md) ties proposed construction and repairs to voluntary contributions, independent decisions, [site meetings](../Scenes/Gatherings.md) and actual work shifts. [Project trials](../Tests/Organisation.md) cover the local worker, projection, migration and outcomes.
+
+## Stage 19 · A village that adapts
 
 [Negotiation](Negotiation.md) links each response to a particular interrupted agreement. [Learning](Learning.md) updates personal values, traits and estimates from settled experiences. [Local inference](../Language/README.md) can use a GPU comparison of the same proposals under different conditions. Format 13 retains the existing ledger and adds a bounded history of changes. See the [checks and previews](../Tests/Adaptation.md) and the [four-policy comparison](../Tests/Research.md).
 

@@ -13,6 +13,8 @@ struct CognitionOpportunity: Equatable, Sendable {
     let turn: Int
     let forecast: AgreementForecast?
     let agreement: Int?
+    let civicForecast: CivicForecast?
+    private let civicRevision: Int?
     private let initiative: Bool
     private let village: UUID
     private let revision: Int
@@ -32,13 +34,15 @@ struct CognitionOpportunity: Equatable, Sendable {
     private init?(_ mind: ResidentMind, in state: VillageState, initiative: Bool) {
         guard CognitionRecord.available(state.neighbourhood.revision, in: state, actor: mind.person, preparing: true),
               let resident = state.lineage.person(mind.person),
-              let issue = CognitionIssue.next(for: mind, in: state, initiative: initiative) else { return nil }
+              let issue = CognitionIssue.next(for: mind, in: state, initiative: initiative),
+              issue.civic?.admissible(at: state.elapsed) != false else { return nil }
         self.initiative = initiative
         actor = mind.person
         partner = issue.partner
         kind = issue.kind
         evidence = issue.evidence
-        agreement = issue.negotiation?.id
+        agreement = issue.negotiation?.id ?? issue.civic?.id
+        civicRevision = issue.civic?.revision
         village = state.village
         revision = state.neighbourhood.revision
         turn = state.reflections.reversed().prefix { $0.tick / NeighbourShift.midpoint == state.neighbourhood.revision }.count
@@ -49,6 +53,7 @@ struct CognitionOpportunity: Equatable, Sendable {
         stances = issue.choices(for: resident, day: state.lineage.day)
         options = stances.map(\.phrase)
         forecast = initiative ? AgreementForecast(issue, choices: stances, actor: actor, in: state) : nil
+        civicForecast = issue.civic.map { CivicForecast($0, actor: mind.person, in: state) }
         dialogue = initiative ? DialogueCue(issue: issue, voice: state.social.adapted(mind), choices: stances,
                                             actor: mind.person, in: state) : nil
         context = ResidentContext.describe(resident, mind: mind, issue: issue, in: state)
@@ -66,7 +71,8 @@ struct CognitionOpportunity: Equatable, Sendable {
         }
         return CognitionRecord(village: village, tick: state.elapsed, actor: actor, partner: partner, kind: kind,
                                evidence: evidence, stance: stances[choice], aim: aim, model: model, line: speech,
-                               agreement: agreement, considered: kind.isConversation ? stances : nil)
+                               agreement: agreement, civicRevision: civicRevision,
+                               considered: kind.isConversation || kind == .civic ? stances : nil)
     }
 }
 
@@ -78,8 +84,10 @@ struct CognitionIssue {
     var signal: CognitionStance?
     var canOffer = true
     var negotiation: NegotiationIssue?
+    var civic: CollectiveIssue?
 
     func choices(for person: Villager, day: Int) -> [CognitionStance] {
+        if let civic { return civic.choices.map(\.stance) }
         if let negotiation { return negotiation.choices }
         if person.stage(on: day).grown {
             return canOffer ? kind.stances : kind.stances.filter { $0 != .offer }
@@ -108,6 +116,9 @@ struct CognitionIssue {
         let reviewed = prior.contains { VillageDate(ticks: $0.tick).day == state.date.day &&
             ($0.kind == .purpose || $0.kind == .household) }
         var events = SocialReasoning.issues(for: mind, prior: prior, in: state, initiative: initiative)
+        if initiative, proactive, let project = publicWork(for: mind.person, in: state) {
+            events.append(project)
+        }
         // A resident with a personal reason can approach a neighbour even if
         // the timetable hasn't offered a meeting. Direct replies come first.
         if initiative, proactive, let other = state.social.initiative(for: mind.person, in: state) {
@@ -136,11 +147,13 @@ extension CognitionRecord {
             guard let mind = state.minds.mind(actor), let person = state.lineage.person(actor),
                   let issue = CognitionIssue.next(for: mind, in: state, initiative: initiative) else { return false }
             let options = issue.choices(for: person, day: state.lineage.day)
-            return issue.negotiation?.id == agreement && (considered == nil || considered == options) &&
+            return (issue.negotiation?.id ?? issue.civic?.id) == agreement &&
+                issue.civic?.revision == civicRevision && issue.civic?.admissible(at: tick) != false &&
+                (considered == nil || considered == options) &&
                 issue.kind == kind && issue.evidence == evidence && issue.partner == partner &&
                 options.contains(stance)
         }
-        if kind == .negotiation { return false }
+        if kind == .negotiation || kind == .civic { return false }
         // A late projection may already have settled the next half-hour.
         // Never ascribe the previous actor's plan to a successor.
         if let evidence, let mind = state.minds.mind(actor) {

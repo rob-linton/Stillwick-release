@@ -13,6 +13,7 @@ struct JournalSociety: View {
     @Binding var page: SocietySection
     @Binding var selection: Int?
     let sample: AIPerformance?
+    let showProposal: (Int) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,7 +32,7 @@ struct JournalSociety: View {
             case .relationships: JournalConnections(book: book, bundle: bundle, selection: $selection)
             case .plans, .knowledge:
                 JournalResidents(book: book, section: page, selection: $selection)
-            case .activity: JournalActivity(book: book, performance: sample)
+            case .activity: JournalActivity(book: book, performance: sample, showProposal: showProposal)
             }
         }
     }

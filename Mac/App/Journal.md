@@ -4,9 +4,9 @@ Open **Village Journal…** from the companion’s leaf menu. **Live** follows t
 
 ## Watch the village
 
-Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections, negotiations, changes of character and changes to arrangements. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
+Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections, negotiations, changes of character, changes to arrangements and public projects. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
 
-The [timeline](JournalLiveHistory.swift) keeps both entries when a reflection and a report coincide. A brain marks an accepted reflection or a change to an arrangement. When a decision creates, accepts or declines a proposal, the change takes that line. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
+The [timeline](JournalLiveHistory.swift) keeps a report, a public project and a personal decision together when they coincide. A map marks project entries. Live keeps the last project update at a given tick. The separate [Proposals page](#follow-a-proposal) shows all retained turns. A brain marks an accepted reflection or a change to an arrangement. When a decision creates, accepts or declines a proposal, the change takes that line. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
 
 Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current reports and reflections. The running village can replace older entries while you read.
 
@@ -56,6 +56,22 @@ Open **Mind** and choose a current resident in the left column. The selection is
 - **Character** shows six current personality ratings and five values. [Changes through experience](JournalLessons.swift) shows the before and after ratings, the experience and the other person involved, when known. A meeting can contribute to learning without moving a whole point. Trust, confidence, need, emotion and value scores each run from 0 to 100. They describe the state of the model. The progress ring and the estimates under Memories use percentages.
 
 The [offscreen checks](../Saver/Feed.md#replay-offscreen) include the smallest supported journal window for Outlook. Separate optional recordings supply real local plans, reflections and performance samples for the language model previews.
+
+## Follow a proposal
+
+Open **Places → Proposals**. This [index](JournalProposals.swift) includes ideas that have no building yet. Choose one of the competing projects or a recent outcome. The heading shows who raised the issue and what they observed. Check the support, objections, volunteer, two kinds of contribution and remaining obstacle. An offer of money only becomes a payment when the village approves an order. A contributor can request another day. The order waits for a reply or the release of that pledge. The payment line gives the watched day and time. The leadership figure is the organiser’s current standing across retained proposals. Older results eventually leave that record. A completed project includes [current trust and reliability](JournalProjectTrust.swift) where the village still retains those opinions. Other experiences can affect the ratings too.
+
+The [history](JournalProposalTrail.swift) gives each speaker, the available alternatives, pledges and withdrawals, inspection, charges, shifts and outcome where recorded. **Neighbours** is the local fallback, **Village** marks a change recorded by the simulation and a model name marks an accepted model choice. A displayed goal belongs to that decision. The timeline holds up to 48 events across 10 recent proposals. The oldest entries can leave before a project closes. **Society → AI Activity** links a retained civic choice to its proposal. A resident can also wait without opening one.
+
+Use [the offscreen check](../Tests/Stage20/CivicJournal.sh) after [building the saver](../../REBUILD.md). With no arguments it tests the synthetic village alone. The first argument adds PNGs of the journal, Live page, AI Activity and the two banners. The second adds views of a saved local trial in the same folder. Use only the disposable test export.
+
+```sh
+bash Mac/Tests/Stage20/CivicJournal.sh "$PWD/Build/Stillwick.saver"
+# Optional after recording a local run with STILLWICK_CIVIC_PROOF
+bash Mac/Tests/Stage20/CivicJournal.sh "$PWD/Build/Stillwick.saver" "$PWD/Build/Stage20/LocalTrial.json"
+```
+
+Inspect `Build/Stage20/CivicJournal/Proposals.png`, `ProposalsCompact.png`, `ProposalsLive.png`, `ProposalsActivity.png`, `ProposalsBanners.png` and the matching `Delay` and `Outcome` files. These [scripted choices](../Tests/Stage20/CivicJournal.swift) use the Qwen3 14B label to check the layout and make no model requests. Only `LocalTrial` files use the supplied trial. A village save contains no live meter sample, so the banner layout uses an idle meter.
 
 ## Follow a place
 

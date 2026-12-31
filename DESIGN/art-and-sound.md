@@ -2,6 +2,10 @@
 
 [Design guide](../DESIGN.md) · [Art and sound plan](../PLANS/06-art-and-sound.md)
 
+## Discussing public work
+
+For a [site meeting](../Mac/Scenes/Gatherings.md), make the plan legible as it passes between hands. Keep the project drawing, the speakers and the street tied to that particular proposal. Preserve their stride and stagger arrivals. Let a dissenting participant respond cautiously. Use the existing street soundscape.
+
 ## Recognising a promise
 
 For an agreed walk, tea or handover, keep each walker's original stride and ground contact. [Give the host a head start](../Mac/Scenes/CommitmentGreeting.swift) and time the wave to the visitor's approach. Keep the agreed action on the same beat even if a viewer resumes mid-visit. Read the exchange in the companion. The street retains its ambient soundtrack without voices. [Review three streets](../Mac/Tests/Initiative.md).

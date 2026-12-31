@@ -16,11 +16,12 @@ struct CognitionRecord: Codable, Equatable, Sendable {
     // A public sentence, generated from a fresh cache. No private draft.
     var line: String? = nil
     var agreement: Int? = nil
+    var civicRevision: Int? = nil
     var considered: [CognitionStance]? = nil
 
     private enum CodingKeys: String, CodingKey {
         case village = "v", tick = "t", actor = "a", partner = "p", kind = "k"
-        case evidence = "e", stance = "s", aim = "i", model = "m", line = "q", agreement = "d", considered = "c"
+        case evidence = "e", stance = "s", aim = "i", model = "m", line = "q", agreement = "d", civicRevision = "r", considered = "c"
     }
 
     var wireValid: Bool {
@@ -28,9 +29,10 @@ struct CognitionRecord: Codable, Equatable, Sendable {
         guard (0...1_000_000_000_000).contains(tick), ids.contains(actor),
               partner.map({ ids.contains($0) && $0 != actor }) ?? true,
               LanguageReading.models.contains(model), kind.stances.contains(stance) else { return false }
-        guard (kind == .negotiation) == (agreement != nil) else { return false }
+        guard (kind == .negotiation || kind == .civic) == (agreement != nil),
+              (kind == .civic) == (civicRevision != nil) else { return false }
         if let considered {
-            guard kind.isConversation, (2...9).contains(considered.count),
+            guard kind.isConversation || kind == .civic, (2...9).contains(considered.count),
                   considered.contains(stance), Set(considered).count == considered.count,
                   considered.allSatisfy(kind.stances.contains) else { return false }
         }
@@ -46,6 +48,10 @@ struct CognitionRecord: Codable, Equatable, Sendable {
             if !night && tick - evidence.tick >= SocialReasoning.window(for: evidence.kind) { return false }
         }
         switch kind {
+        case .civic:
+            guard let agreement, let civicRevision, agreement > 0, agreement <= tick + 1,
+                  (0...tick).contains(civicRevision), considered != nil else { return false }
+            return evidence == nil && line == nil
         case .negotiation:
             guard let agreement, agreement >= 0, agreement < tick, considered != nil else { return false }
             return partner != nil && evidence == nil

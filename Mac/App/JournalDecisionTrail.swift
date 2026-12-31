@@ -23,9 +23,11 @@ struct JournalDecisionTrail {
         let state = book.state
         let events = state.social.events.filter { $0.id == item.id }
         let changes = state.social.turns.filter { $0.id == item.id }
-        let records = state.reflections.filter {
-            $0.agreement == item.id || $0.tick == item.id || $0.tick == item.agreement ||
-                ($0.tick == item.updated && item.status == .declined && $0.actor == item.partner && $0.partner == item.actor)
+        let records = state.reflections.filter { record in
+            guard record.kind != .civic else { return false }
+            return record.agreement == item.id || record.tick == item.id || record.tick == item.agreement ||
+                (record.tick == item.updated && item.status == .declined &&
+                 record.actor == item.partner && record.partner == item.actor)
         }
         self.item = item
         turns = changes
@@ -111,6 +113,11 @@ extension JournalBook {
     /// Refusing a substitution and cancelling a visit are different acts
     /// even though both use the withdrawal stance.
     func reflectionText(_ record: CognitionRecord) -> String? {
+        if record.kind == .civic, let event = state.collective.events.last(where: {
+            $0.id == record.agreement && $0.tick == record.tick && $0.actor.id == record.actor && $0.choice != nil
+        }) {
+            return event.headline
+        }
         if record.kind == .negotiation, let turn = state.social.turns.last(where: {
             $0.id == record.agreement && $0.tick == record.tick
         }) {

@@ -1,0 +1,92 @@
+import Foundation
+
+/// Isolated, accelerated village. A real worker answers consecutive civic
+/// questions. No forced agreement, editing the choice or selecting winners.
+@main @MainActor enum CivicTrial {
+    static var now: Double { ProcessInfo.processInfo.systemUptime }
+    static let streets = District([.market, .east])
+    static let half = NeighbourShift.midpoint
+
+    static func requirePower() throws {
+        let conditions = TeaWorker.Conditions.current
+        guard conditions.allowed, conditions.nominal, (0..<0.85).contains(conditions.load)
+        else { throw TrialError.powerOrLoad }
+    }
+
+    enum TrialError: Error { case missingAssets, powerOrLoad, expired, missingOpportunities }
+
+    static func main() async {
+        do { try await run() } catch {
+            FileHandle.standardError.write(Data("Stopped the disposable trial (\(error)). Check power, load and the local worker.\n".utf8))
+            exit(2)
+        }
+    }
+
+    static func run() async throws {
+        let env = ProcessInfo.processInfo.environment
+        let script = URL(fileURLWithPath: env["STILLWICK_SCRIPT"] ?? "Mac/Language/infer.py")
+        let mode: LanguageMode = env["STILLWICK_TEST_LLM"] == "8" ? .compact : .full
+        guard let model = LanguageModel.installed(mode, script: script) else { throw TrialError.missingAssets }
+        try requirePower()
+        let engine = LanguageEngine(model)
+        defer { engine.stop() }
+        let began = now
+        engine.prepare()
+        while engine.reading.phase == "loading" && now - began < 31 {
+            try requirePower()
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        guard engine.reading.phase == "ready" else { throw TrialError.expired }
+        print(model.name, "loaded in", Int((now - began) * 1000), "ms")
+        var capacity = PlanningHeadroom(), spent = AIWorkload(), state = VillageState(seed: 71, streets: streets)
+        state.setPace(.generations)
+        var runs = 0, inputs = 0, outputs = 0, milliseconds = 0, rows = 0
+        for slot in 0..<(48 * 10) {
+            state.advance(slot * half + 10 - state.elapsed, streets: streets)
+            guard let job = CognitionOpportunity.candidates(in: state).first(where: { $0.kind == .civic }),
+                  let grid = job.civicForecast, let id = job.agreement else { continue }
+            let window = CognitionBudget.maximumWindow
+            while true {
+                try requirePower()
+                capacity.sample(at: now, load: TeaWorker.Conditions.current.load)
+                if capacity.room(upTo: window, at: now, occupied: spent.overlap) == window { break }
+                try await Task.sleep(nanoseconds: 250_000_000)
+            }
+            let start = now
+            let monitor = Task {
+                while !Task.isCancelled {
+                    do { try requirePower() } catch { engine.stop(); return }
+                    try? await Task.sleep(nanoseconds: 200_000_000)
+                }
+            }
+            let reply = await engine.reflect(job, subject: "Project #\(id)", revision: slot, deadline: start + window)
+            monitor.cancel()
+            try requirePower()
+            guard let answer = reply, now <= start + window, answer.line == nil,
+                  let record = job.makeRecord(in: state, choice: answer.choice, aim: answer.aim, model: answer.model)
+            else { throw TrialError.expired }
+            spent.record(seconds: now - start, finished: now)
+            var screen = state
+            precondition(state.applyReflection(record) && state.valid)
+            let packet = SceneReflection(record)!
+            screen.advance(120, streets: streets)
+            state.advance(120, streets: streets)
+            precondition(screen.applyReflection(SceneReflection.read(packet.token[...])!) && screen == state)
+            let reading = engine.reading
+            rows += grid.actions.count
+            runs += 1
+            inputs += reading.input
+            outputs += reading.output
+            milliseconds += reading.milliseconds
+            print(slot, "#\(id)", state.collective.events.last!.summary, reading.input, "in", reading.output, "out",
+                  reading.milliseconds, "ms", Double(reading.tenthsPerSecond) / 10, "tokens/s", reading.memoryMB, "MiB peak")
+            fflush(stdout)
+            if runs == 6 { break }
+        }
+        guard runs == 6 else { throw TrialError.missingOpportunities }
+        if let path = env["STILLWICK_CIVIC_PROOF"] {
+            try JSONEncoder().encode(state).write(to: URL(fileURLWithPath: path), options: .atomic)
+        }
+        print(runs, "applied choices,", rows, "options × 65536,", inputs, "input,", outputs, "output,", milliseconds, "ms")
+    }
+}

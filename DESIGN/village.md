@@ -2,6 +2,10 @@
 
 [Design guide](../DESIGN.md) · [Village simulation](../PLANS/04-village-life.md) · [Local AI](../PLANS/05-local-ai.md)
 
+## Give neighbours a say in public work
+
+[Stage 20](../Mac/Village/Collective.md) connects unmet needs and worn sites to proposals. Preserve the right to object, wait, withdraw or ask for a later order. Show who pays, who works and what changed at the site. Keep rival projects alive when the cart is busy. Give completed work a chance to affect trust in the organiser and the tradesperson. When someone declines a contribution, leave the household's resources alone.
+
 ## Let experience shape behaviour
 
 [Stage 19](../Mac/Village/Negotiation.md) lets a resident propose another hour, street or a shorter visit. Keep changing a plan separate from accepting it. Give a neighbour the choice to supply food, ask for a coin or refuse. Let someone apologise without assuming forgiveness. Look for the [effect of experience](../Mac/Village/Learning.md) on later behaviour.

@@ -1,13 +1,18 @@
 extension VillagePlaces {
     mutating func open(_ tick: Int, life: inout VillageLife, town: Neighbourhood,
-                       homes: inout HouseholdEconomy, post: inout PostOffice, stories: VillageStories) {
+                       homes: inout HouseholdEconomy, post: inout PostOffice, stories: VillageStories,
+                       collective: CollectiveLedger = CollectiveLedger(enabled: false)) {
         call = nil
         let line = life.lineage, date = VillageDate(ticks: tick), hour = date.hour
         let choice = pending
         pending = nil
         if hour == 0 { midnight(line, date: date) }
         guard (6...17).contains(hour) else { return }
-        provision(tick, life: life, town: town, homes: &homes, post: post)
+        // Keep the original bench and every already paid shift. Thereafter
+        // buying a kit belongs to the households that volunteered it.
+        if !collective.enabled || sites.isEmpty {
+            provision(tick, life: life, town: town, homes: &homes, post: post)
+        }
         guard stories.current == nil, life.appointment?.milestone == nil,
               life.appointment?.occasion != .lesson else { return }
         let lanes = town.district.visible
@@ -50,6 +55,7 @@ extension VillagePlaces {
             for site in open.sorted(by: { ($0.built ? $0.wear : 4) > ($1.built ? $1.wear : 4) }) where site.supplies > 0 && (!site.built || site.wear >= 2) {
                 guard let maker = free.first(where: { $0.trade == site.kind.trade && $0.stage(on: line.day).grown })
                 else { continue }
+                guard collective.permits(site, worker: maker.id, at: tick) else { continue }
                 let jobs: [PlaceAction] = [.prepare, .build, .finish]
                 let care: PlaceAction = site.kind == .tree || site.kind == .garden ? .tend : .repair
                 book(site, site.built ? care : jobs[site.progress], [maker.id])

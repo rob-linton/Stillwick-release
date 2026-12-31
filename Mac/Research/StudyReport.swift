@@ -6,7 +6,7 @@ struct StudyReport: Encodable {
         let arms: [ArmResult]
     }
 
-    let protocolVersion = 2
+    let protocolVersion: Int
     let adaptiveTurnsPerSlot, shortageDays: Int
     let watchedDays: Int
     let responses: String
@@ -15,6 +15,7 @@ struct StudyReport: Encodable {
     var comparisons = [Comparison]()
 
     init(_ design: StudyDesign) {
+        protocolVersion = design.projects ? 3 : 2
         watchedDays = design.days
         adaptiveTurnsPerSlot = design.turnsPerSlot
         shortageDays = design.shortageDays
@@ -38,7 +39,11 @@ struct StudyReport: Encodable {
             print("Private food and cash reserves removed on the first " + period + ".")
         }
         let capacity = adaptiveTurnsPerSlot == 1 ? "one turn" : "up to \(adaptiveTurnsPerSlot) turns"
-        print("Adaptive arm allows \(capacity) per free slot. Other arms allow one or none.")
+        if protocolVersion == 3 {
+            print("Adaptive and projects allow \(capacity) per free slot. Other arms allow one or none.")
+        } else {
+            print("Adaptive arm allows \(capacity) per free slot. Other arms allow one or none.")
+        }
         print("All arms share the starting village for each seed. Results are descriptive.")
         for comparison in comparisons {
             let arms = comparison.arms
@@ -54,6 +59,18 @@ struct StudyReport: Encodable {
                 bottom > 0 ? "\(top)/\(bottom)" : "—"
             }
             row("Policy") { $0.policy.rawValue }
+            if protocolVersion == 3 {
+                row("Built sites") { String($0.works!.sites) }
+                row("Finished repairs") { String($0.works!.repairs) }
+                row("Closed site half-hours") { String($0.works!.closedHalfHours) }
+                row("Proposals") { String($0.works!.proposals) }
+                row("Orders after inspection") { String($0.works!.orders) }
+                row("Completed proposals") { String($0.works!.completions) }
+                row("Closed proposals") { String($0.works!.failures) }
+                row("Objections") { String($0.works!.objections) }
+                row("Withdrawals") { String($0.works!.withdrawals) }
+                row("Delay accepted / requested") { fraction($0.works!.laterAgreements, $0.works!.laterRequests) }
+            }
             row("Final family day") { String($0.familyDay) }
             row("Final population") { String($0.economy.population) }
             row("Resident decisions") { String($0.reflections.values.reduce(0, +)) }

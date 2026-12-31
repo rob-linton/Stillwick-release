@@ -10,6 +10,7 @@ struct ArmResult: Codable, Equatable {
     let encounters: SettlementMeasures
     let economy: EconomicMeasures
     let society: SocietyMeasures
+    let works: ProjectMeasures?
     let adaptation: AdaptationMeasures
     let inference: InferenceSample?
 }
@@ -21,9 +22,11 @@ struct ArmResult: Codable, Equatable {
 
     func run(_ initial: VillageState, policy: Policy, reload: Bool = false) async throws -> (ArmResult, VillageState) {
         var state = initial
-        if policy != .adaptive { state.useStage18Policy() }
+        if policy == .adaptive { state.useStage19Policy() }
+        if !policy.learning { state.useStage18Policy() }
+        var works = design.projects ? ProjectMeasures() : nil
         let empty = state.social
-        let turns = policy == .adaptive ? design.turnsPerSlot : 1
+        let turns = policy.learning ? design.turnsPerSlot : 1
         var experiment = AdaptationTrace()
         var network = NetworkMeasures(), previous = Set<ResidentPair>()
         var activity = SettlementTrace(), society = SocietyMeasures(), ranks = AppointmentComparison()
@@ -49,7 +52,7 @@ struct ArmResult: Codable, Equatable {
                     for turn in 0..<turns {
                         if turn > 0 { state.advance(300, streets: Self.streets) }
                         let work = CognitionOpportunity.candidates(in: state, initiative: policy.initiative)
-                        guard let job = work.first(where: { design.size == nil || $0.kind.isConversation }) else { break }
+                        guard let job = work.first(where: { design.size == nil || $0.kind.isConversation || $0.kind == .civic }) else { break }
                         let result = try await responses.choose(job, in: state, turn: turn)
                         let accepted = policy.initiative ? state.applyReflection(result) :
                             state.applyBaselineReflection(result)
@@ -65,6 +68,7 @@ struct ArmResult: Codable, Equatable {
                 }
             }
             state.advance(slot * half - state.elapsed, streets: Self.streets)
+            works?.observe(state)
             experiment.observe(state)
             try society.observe(state)
             activity.observe(state)
@@ -91,8 +95,11 @@ struct ArmResult: Codable, Equatable {
         guard policy.initiative || state.social == empty else {
             throw StudyFailure("Unexpected society data in a control.")
         }
-        if policy != .adaptive && (state.social.adaptive || state.social.learning != LearningLedger() || !state.social.turns.isEmpty) {
+        if !policy.learning && (state.social.adaptive || state.social.learning != LearningLedger() || !state.social.turns.isEmpty) {
             throw StudyFailure("Adaptation leaked into a control.")
+        }
+        guard state.collective.enabled == (policy == .projects), works?.authorisationsWithoutInspection ?? 0 == 0 else {
+            throw StudyFailure("Invalid project policy or unseen order.")
         }
         activity.counts.finish()
         experiment.finish(state)
@@ -100,6 +107,6 @@ struct ArmResult: Codable, Equatable {
         return (ArmResult(policy: policy, familyDay: state.lineage.day, appointments: ranks, reflections: kinds,
                           publicLines: lines, network: network, encounters: activity.counts,
                           economy: EconomicMeasures(state.homes), society: society,
-                          adaptation: experiment.counts, inference: responses.sample), state)
+                          works: works, adaptation: experiment.counts, inference: responses.sample), state)
     }
 }

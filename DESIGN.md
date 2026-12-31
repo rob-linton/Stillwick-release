@@ -17,6 +17,12 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. Record [how to rebuild everything](REBUILD.md) from a clean checkout. |
 
+## Stage 20 · A village that organises itself
+
+Who decides what the village builds? A fisher can call for a pier while the teacher wants a lending shelf. Give neighbours their own reasons to support, oppose or leave a plan. Let each household decide what it can offer. A resident can request more time before the order goes through. Show the [discussion on the street](Mac/Scenes/Gatherings.md), then follow the order and the actual shifts in [Places → Proposals](Mac/App/Journal.md).
+
+Let the Mac compare demands on scarce workers, time and supplies on external power. Give each speaker only their own private knowledge and public facts. The [village](Mac/Village/Collective.md) verifies the commitment and protects meals before any money moves. Check [what changed](Mac/Tests/Organisation.md) across matched villages and distinguish scripted choices from answers by a local model.
+
 ## Stage 19 · A village that adapts
 
 When the post takes the hour set aside for tea, let the two people work out what to do. They might meet on a different street or agree to a quick greeting. Let a third neighbour volunteer their own food or ask for a coin, with everyone free to decline. Protect the household’s next meal. Show the [obstacle, alternatives and eventual outcome](Mac/Village/Negotiation.md) in the journal.

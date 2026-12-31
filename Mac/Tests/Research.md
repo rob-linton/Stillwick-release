@@ -1,4 +1,8 @@
-# Stage 19 · Comparing synthetic villages
+# Comparing synthetic villages
+
+[Stage 20 project comparison](#stage-20--what-does-collective-planning-change) · [Stage 19 local model check](#stage-19-local-model-check)
+
+## Stage 19
 
 Do the same starting neighbours form different relationships when they can initiate a plan, accept it and follow through? What changes once their [values and relationships](../Village/Learning.md) adapt to the outcome and they can negotiate again after a delay? The [standalone experiment](../Research/CompareVillages.swift) uses the village engine from this checkout. It creates a fresh village in memory for each seed, then starts each policy from a copy of that village. The app, saver and personal database stay outside this experiment.
 
@@ -125,3 +129,23 @@ A separate foreground run used the installed Qwen3 14B 4-bit model, two watched 
 | Adaptive | 2 | 92 | 17.150 s | 1 |
 
 These are totals from one run of `bash Mac/Research/run.sh --mlx 14 --days 2 --seeds 71 --requests 2 --json`. Prompt lengths and available time differed. Wall time and the number of published sentences cannot establish which policy makes better choices.
+
+## Stage 20 · What does collective planning change?
+
+The four original arms still use the earlier funding policy. To add a fifth arm called `projects`, run from the root after the [usual setup](../../REBUILD.md).
+
+```sh
+bash Mac/Research/run.sh --days 30 --seeds 71,142,213 --projects --verify --json
+```
+
+With `--projects`, protocol 3 adds [project measurements](../Research/ProjectMeasures.swift) to each arm. The projects arm enables resident proposals, site meetings, contributions, order scheduling and work by volunteers in addition to Stage 19. Both learning arms use the same turns-per-slot setting. A scripted response is an indexed draw from the current legal menu. If a public question takes the available turn it can displace a private decision. The authored policy also acts in hours without an earlier public response. In an optional MLX run, civic decisions qualify for the same limited number of requests as conversations. The model cannot execute an order.
+
+**31 December 2026.** All five arms matched their daily-reloaded counterparts, including exact final state and measures. These are fixture runs in Generations on Market and East. The totals below compare the last two arms. The first number in each pair is Stage 19. Each closed site contributes one unit for every half-hour boundary at which it is built and its wear has reached three. These are site counts summed over time, so two closed sites count twice.
+
+| Seed | Built sites at end | Recorded repairs | Closed site half-hours | Proposals | Inspections | Orders | Completed | Closed without order | Delays agreed / requested |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 71 | 7 / 7 | 17 / 11 | 311 / 610 | 28 | 17 | 16 | 16 | 9 | 10 / 15 |
+| 142 | 7 / 7 | 18 / 13 | 113 / 433 | 28 | 19 | 18 | 18 | 8 | 10 / 18 |
+| 213 | 7 / 6 | 19 / 8 | 50 / 1,407 | 30 | 16 | 13 | 12 | 15 | 10 / 16 |
+
+The last six columns describe the projects arm. All 47 orders followed an inspection. One paid order had unfinished work at the cutoff. Original kits, post deliveries and the opening bench can also affect the site totals. With resident proposals the villages recorded fewer repairs and more time with closed sites on all three seeds. Seed 213 also ended with one fewer built site. A previous development run before changes to eligibility and winter inspection times ended with seven built sites on every seed. These are small, coupled comparisons of the complete policies. The response generator can choose an objection or withdrawal as readily as any other available action. The results cannot establish a Qwen effect or isolate the cost of one rule. [A separate local trial](Organisation.md) measures actual model choices.
