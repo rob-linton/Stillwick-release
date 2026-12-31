@@ -6,8 +6,8 @@ enum MindChoice {
         let other: Int?
         let aim: MindAim
         let trust, need, confidence: Double
-        let motivation, experience, strategy, knowledgeCorrection: Double
-        var total: Double { motivation + experience + strategy + knowledgeCorrection }
+        let motivation, experience, strategy, knowledgeCorrection, development: Double
+        var total: Double { motivation + experience + strategy + knowledgeCorrection + development }
     }
 
     static func adjustment(_ menu: VillageDecision, _ choice: ForecastChoice, in state: VillageState) -> Double {
@@ -24,12 +24,13 @@ enum MindChoice {
             let reminder = state.outlook.bonus(for: action.actor, meeting: action.other, lineage: state.lineage)
             return evaluate(action, mind: mind, home: home, day: state.lineage.day,
                             reminder: reminder + MemoryConsolidation.adjustment(action, in: state)
-                                + state.social.adjustment(action, in: state))
+                                + state.social.adjustment(action, in: state),
+                            development: state.social.adaptive ? state.social.values(mind).preference(action) : 0)
         }
     }
 
     static func evaluate(_ action: Opportunity, mind: ResidentMind, home: HouseAccount,
-                         day: Int, reminder: Double) -> Evaluation {
+                         day: Int, reminder: Double, development: Double = 0) -> Evaluation {
         let belief = action.other.flatMap { mind.belief(about: $0) }
         let view = Estimate(belief)
         let aim = action.aim
@@ -48,7 +49,8 @@ enum MindChoice {
         }
         return Evaluation(actor: action.actor, other: action.other, aim: aim, trust: view.trust,
                           need: view.need, confidence: view.confidence, motivation: motivation,
-                          experience: experience, strategy: strategy, knowledgeCorrection: correction)
+                          experience: experience, strategy: strategy, knowledgeCorrection: correction,
+                          development: development)
     }
 
     /// A surprising last encounter reduces certainty. With no evidence the

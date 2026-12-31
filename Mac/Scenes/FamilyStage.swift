@@ -44,7 +44,8 @@ final class FamilyStage {
         }
         if march?.scene.start != scene.start || march?.scene.occasion != scene.occasion || march?.scene.story != scene.story ||
             march?.scene.post != scene.post || march?.scene.place != scene.place ||
-            march?.scene.ambition != scene.ambition ||
+            march?.scene.ambition != scene.ambition || march?.scene.commitment != scene.commitment ||
+            march?.scene.cooperation != scene.cooperation ||
             march?.tracks.map(\.person.id) != scene.people.map(\.id) {
             clear()
             march = FamilyMarch(scene, day: state.lineage.day, avoiding: occupied)

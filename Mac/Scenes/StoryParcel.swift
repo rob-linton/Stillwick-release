@@ -34,7 +34,7 @@ import AppKit
             } else if march.scene.post == .visit, let goal = march.scene.ambition {
                 item.contents = StoryInk.package(goal)
             } else if let story {
-                item.contents = StoryInk.parcel(story)
+                item.contents = StoryInk.parcel(story, delivery: march.scene.cooperation == .delivery)
             }
         }
         if item.superlayer !== actors[id].stage { actors[id].stage.addSublayer(item) }

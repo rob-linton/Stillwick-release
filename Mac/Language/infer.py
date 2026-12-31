@@ -34,7 +34,7 @@ def plan(request, model, tokenizer):
     budget = request.get("budgetMillis", 12000) / 1000
     deadline = began + min(13, budget)
     public = request.get("dialogue")
-    reserve = 4.7 if public and budget >= 8 else 1.3
+    reserve = 3.4 if public and budget >= 8 else 1.0
     reasoning_limit = max(10, request["tokens"] - (22 if reserve > 2 else 0))
     options = request["options"]
     if not 2 <= len(options) <= 9 or len(set(options)) != len(options):
@@ -44,6 +44,12 @@ def plan(request, model, tokenizer):
     random.Random(request["id"]).shuffle(order)
     letters = "ABCDEFGHI"[:len(options)]
     menu = "\n".join(letter + ". " + options[index] for letter, index in zip(letters, order))
+    if request.get("forecast"):
+        passed = scores(request["forecast"], len(options))
+        grid = ", ".join(f"{letter} {passed[index]}" for letter, index in zip(letters, order)
+                         if passed[index] is not None)
+        menu += ("\nUnder stress, plans clearing attendance, consent and reserve checks "
+                 "out of 8192 scenarios (estimates only, not odds): " + grid + ".")
     messages = [{"role": "system", "content": REFLECT if reflection else SYSTEM},
                 {"role": "user", "content": request["context"] + "\n" + menu}]
     chat = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
@@ -77,10 +83,14 @@ def plan(request, model, tokenizer):
             "\nAfter weighing both, what I can reasonably do tomorrow:") if reflection else ("",)
     # On a free slot use spare capacity to check whether the proposed
     # choice can coexist with other obligations or should be delayed.
-    if reflection and reasoning_limit >= 68:
-        cues = cues[:2] + ("\nWhat I know for certain and which obligations might conflict:",) + cues[2:]
-    if reflection and not public and reasoning_limit >= 96:
+    if public and reasoning_limit >= 68:
+        cues = cues[:2] + ("\nBased on past outcomes, how might the other person respond and what could go wrong?",) + cues[2:]
+    if reflection and not public and reasoning_limit >= 68:
         cues = cues[:-1] + ("\nEvidence I might be misreading and what would change my mind:",) + cues[-1:]
+    # If the full window is available, use it to identify a concrete
+    # signal for re-evaluating this choice at the next opportunity.
+    if reflection and reasoning_limit >= 82:
+        cues += ("\nOne observable outcome that would make me reconsider:",)
     decoding = 0.0
     for index, cue in enumerate(cues):
         if index and time.monotonic() >= deadline - reserve - 0.35:
@@ -99,10 +109,10 @@ def plan(request, model, tokenizer):
             if reserve > 2 and count >= 4:
                 # Size the separate voice pass for this GPU under its current
                 # load. Under contention shorten private draft first.
-                reserve = min(8.0, max(5.4, 1.8 + 470 / max(1, rate)))
+                reserve = min(5.0, max(3.15, 1.75 + 200 / max(1, rate)))
             if count % 4 == 0:
                 report("thinking")
-            if step >= (15 if reflection else 11) and token in stops:
+            if step >= (18 if reflection else 11) and token in stops:
                 break
             # Reserve time for the two constrained choices and the pipe reply.
             # Swift independently enforces the request deadline.
@@ -176,4 +186,5 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from dialogue import speak
+    from forecast import scores
     serve()

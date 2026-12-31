@@ -17,8 +17,8 @@ extension SocialLedger {
     func initiative(for actor: Int, in state: VillageState) -> Int? {
         guard let person = state.lineage.person(actor), Self.mobile(person, day: state.lineage.day),
               let mind = state.minds.mind(actor),
-              commitments.count < Self.limit || commitments.contains(where: { !$0.status.open }),
-              !commitments.contains(where: { $0.status.open && $0.involves(actor) }),
+              hasRoom(in: state),
+              obligations(actor) == 0,
               !state.reflections.contains(where: {
                   $0.kind == .initiative && $0.actor == actor && VillageDate(ticks: $0.tick).day == state.date.day
               }) else { return nil }
@@ -29,9 +29,9 @@ extension SocialLedger {
         var pick: Int?, high = Int.min
         for other in state.lineage.people where other.id != actor && person.home != other.home && Self.mobile(other, day: state.lineage.day) {
             let id = other.id
-            guard !commitments.contains(where: {
-                $0.involves(id) && ($0.status.open ||
-                    ($0.involves(actor) && state.neighbourhood.revision - $0.updated / Self.half < Self.day / Self.half))
+            guard obligations(id) == 0, !commitments.contains(where: {
+                $0.involves(id) && $0.involves(actor) &&
+                    state.neighbourhood.revision - $0.updated / Self.half < Self.day / Self.half
             }) else { continue }
             let bond = relationships.last { $0.actor == actor && $0.partner == id }
             let report = knowledge.last { $0.actor == actor && $0.subject == id }
@@ -41,7 +41,10 @@ extension SocialLedger {
                 score += (aim == .support ? belief.need : belief.trust) * belief.confidence / 100
             }
             if let bond {
-                score += (bond.affection + bond.reliability - 100) / 3 - bond.resentment / 2
+                if adaptive {
+                    let feelings = inference(actor, about: id, at: state.neighbourhood.revision * Self.half)
+                    score += feelings.affinity - 50 - (feelings.caution - 50) / 2
+                } else { score += (bond.affection + bond.reliability - 100) / 3 - bond.resentment / 2 }
             }
             score += (id + actor * 3 + state.date.day) % 13
             if score > high { pick = id; high = score }
@@ -63,7 +66,7 @@ extension SocialLedger {
                 lines.append("Your view of their reliability is \(tie.reliability)/100, affection \(tie.affection), resentment \(tie.resentment).")
             }
             if let promise = commitments.last(where: { $0.involves(actor) && $0.involves(other) }) {
-                lines.append("Your \(promise.kind.rawValue) arrangement with this person is \(promise.status.rawValue).")
+                lines.append("Your \(promise.activity.rawValue) arrangement with this person is \(promise.status.rawValue).")
             }
         }
         if let fact = knowledge.last(where: { $0.actor == actor && (partner == nil || $0.subject == partner) }),
@@ -86,8 +89,13 @@ extension SocialLedger {
         }
         if let other = action.other {
             if let tie = relationships.last(where: { $0.actor == actor && $0.partner == other }) {
-                let warmth = tie.trust + tie.affection + tie.reliability - 150
-                score += Double(warmth + tie.gratitude / 2 - tie.resentment) / 70
+                if adaptive {
+                    let feelings = inference(actor, about: other, at: state.elapsed)
+                    score += Double(feelings.affinity + feelings.reliability - feelings.caution - 50) / 70
+                } else {
+                    let warmth = tie.trust + tie.affection + tie.reliability - 150
+                    score += Double(warmth + tie.gratitude / 2 - tie.resentment) / 70
+                }
             }
             if let fact = knowledge.last(where: { $0.actor == actor && $0.subject == other }) {
                 let weight = Double(fact.confidence) / 160

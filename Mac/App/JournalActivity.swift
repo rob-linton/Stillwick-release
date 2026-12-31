@@ -68,7 +68,7 @@ struct JournalActivity: View {
 
     private func decision(_ row: CognitionRecord) -> some View {
         let item = book.state.social.commitments.last {
-            $0.id == row.tick || $0.agreement == row.tick ||
+            $0.id == row.tick || $0.agreement == row.tick || $0.id == row.agreement ||
                 ($0.status == .declined && $0.updated == row.tick && $0.partner == row.actor && $0.actor == row.partner)
         }
         let goal = book.state.social.plans.first { $0.actor == row.actor && $0.tick == row.tick }
@@ -78,10 +78,10 @@ struct JournalActivity: View {
                 Text(JournalBook.watched(row.tick)).monospacedDigit().foregroundStyle(JournalInk.faint)
             }.font(.system(size: 13)).frame(width: 145, alignment: .leading)
             VStack(alignment: .leading, spacing: 5) {
-                Text(row.text(in: book.state.lineage) ?? "\(book.name(row.actor))  ·  \(row.kind.title)")
+                Text(book.reflectionText(row) ?? "\(book.name(row.actor))  ·  \(row.kind.title)")
                     .font(JournalInk.prose(16)).fixedSize(horizontal: false, vertical: true)
                 if let item {
-                    JournalNote(item.kind.promiseTitle + "  ·  " + item.status.label + " on " + JournalBook.watched(item.updated))
+                    JournalNote(item.activity.promiseTitle + "  ·  " + item.status.label + " on " + JournalBook.watched(item.updated))
                 } else if let goal {
                     JournalNote(goal.aim.title + "  ·  \(goal.progress)% complete")
                 } else {

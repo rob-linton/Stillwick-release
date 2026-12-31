@@ -4,18 +4,29 @@ enum ResidentContext {
     static func describe(_ person: Villager, mind: ResidentMind, issue: CognitionIssue,
                          in state: VillageState) -> String {
         let role = person.trade?.rawValue ?? person.stage(on: state.lineage.day).rawValue
-        let aim = mind.intention, mood = mind.emotions, traits = mind.traits
+        let aim = mind.intention, mood = mind.emotions, traits = state.social.adapted(mind)
         var lines = [
             "Think as \(person.name), \(role). \(issue.kind.title). Choose a preference for future opportunities.",
             "Ratings 0–100. Generosity \(traits.generosity), caution \(traits.caution), curiosity \(traits.curiosity).",
             "Loneliness \(mood.loneliness), grief \(mood.grief), worry \(mood.worry), frustration \(mood.frustration).",
             "Your current goal is to \(aim.kind.title.lowercased()), \(aim.progress)% complete, stalled \(aim.stalled) nights."
         ]
+        if state.social.adaptive {
+            lines.append("Your values, 0–100. " + state.social.values(mind).summary)
+            if let event = state.social.learning.history.last(where: { $0.actor == mind.person }) {
+                lines.append("Your last change. \(event.reason.title). \(event.quality.title) \(event.before) to \(event.after).")
+            }
+            if let negotiation = issue.negotiation { lines.append(negotiation.context) }
+        }
         if let home = state.homes.account(for: mind.person) {
             lines.append("Your household has \(home.coins) coins, \(home.spare) spare portions and a meal shortfall of \(home.need).")
         }
         if let id = issue.partner, let other = state.lineage.person(id) {
             lines.append("The other person is \(other.name).")
+            if state.social.adaptive {
+                let estimate = state.social.inference(mind.person, about: id, at: state.elapsed)
+                lines.append("Your present affinity \(estimate.affinity), caution \(estimate.caution), willingness to reconcile \(estimate.repair).")
+            }
             if let belief = mind.belief(about: id) {
                 lines.append("You estimate trust \(belief.trust), need \(belief.need), confidence \(belief.confidence).")
             }

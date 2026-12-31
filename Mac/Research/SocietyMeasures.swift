@@ -1,6 +1,9 @@
 /// Accumulate transitions before the production ledger evicts older rows.
 /// No names, private beliefs or generated lines appear in the report.
 struct SocietyMeasures: Codable, Equatable {
+    var bargaining = [String: Int]()
+    var revisedKept = 0, revisedBroken = 0, delegatedKept = 0, paidKept = 0
+    var shortenedKept = 0, cancellations = 0
     var transitions = [String: Int]()
     var messages = 0, relayedMessages = 0
     var totalConfidence = 0, totalDelayTicks = 0
@@ -9,12 +12,24 @@ struct SocietyMeasures: Codable, Equatable {
     var statusAtEnd = [String: Int]()
 
     mutating func observe(_ state: VillageState) throws {
+        for turn in state.social.turns.reversed() {
+            guard turn.tick == state.elapsed else { break }
+            bargaining[turn.stance.rawValue, default: 0] += 1
+        }
         for event in state.social.events.reversed() {
             guard event.tick == state.elapsed else { break }
             transitions[event.status.rawValue, default: 0] += 1
+            if event.status == .broken {
+                if event.terms != nil { revisedBroken += 1 }
+                if event.blocker == .withdrawal { cancellations += 1 }
+            }
             if event.status == .kept {
-                guard let story = state.stories.history.last, story.tick == event.tick, story.kind == event.kind,
-                      story.cast == [event.actor, event.partner] else {
+                if event.terms != nil { revisedKept += 1 }
+                if event.shortened { shortenedKept += 1 }
+                if event.helper != nil { delegatedKept += 1 }
+                if event.fee > 0 { paidKept += 1 }
+                guard let story = state.stories.history.last, story.tick == event.tick, story.kind == event.activity,
+                      story.cast == [event.helper ?? event.actor, event.partner] else {
                     throw StudyFailure("No matching story for the kept commitment at tick \(event.tick).")
                 }
             }

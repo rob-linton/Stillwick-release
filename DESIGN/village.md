@@ -4,6 +4,8 @@
 
 ## Let experience shape behaviour
 
+[Stage 19](../Mac/Village/Negotiation.md) lets a resident propose another hour, street or a shorter visit. Keep changing a plan separate from accepting it. Give a neighbour the choice to supply food, ask for a coin or refuse. Let someone apologise without assuming forgiveness. Look for the [effect of experience](../Mac/Village/Learning.md) on later behaviour.
+
 [Stage 18](../Mac/Village/Society.md) lets a resident act on a goal, take the initiative and ask a neighbour. Keep an invitation, consent, a booking and a kept promise distinct. Remember which resident heard a report, where it came from and how certain they are. Let an observer follow an agreement through the journal and see the two participants meet on a visible street.
 
 [Stage 17](../Mac/Village/Reflection.md) lets both people respond to an encounter if they each remember it. A reply can influence a later invitation. A resident can also rethink a household priority or decide how much weight to give an experience overnight. Show accepted changes of mind separately from actions. Keep consent, payments and the family register with the ordinary simulation.

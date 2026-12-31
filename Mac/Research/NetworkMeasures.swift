@@ -35,13 +35,17 @@ struct NetworkMeasures: Codable, Equatable {
 
     mutating func record(_ lineage: Lineage, after previous: Set<ResidentPair>) -> Set<ResidentPair> {
         let ids = Set(lineage.people.filter { $0.stage(on: lineage.day).grown }.map(\.id))
-        let edges = Set(lineage.bonds.compactMap { bond -> ResidentPair? in
+        let edges = Self.edges(lineage, adults: ids)
+        sample(adults: ids, edges: edges, previous: previous)
+        return edges
+    }
+
+    static func edges(_ lineage: Lineage, adults ids: Set<Int>) -> Set<ResidentPair> {
+        Set(lineage.bonds.compactMap { bond -> ResidentPair? in
             guard ids.contains(bond.a), ids.contains(bond.b), bond.dates >= 2,
                   min(bond.likedByA, bond.likedByB) >= 15 else { return nil }
             return ResidentPair(bond.a, bond.b)
         })
-        sample(adults: ids, edges: edges, previous: previous)
-        return edges
     }
 }
 

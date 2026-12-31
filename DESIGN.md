@@ -17,6 +17,12 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. Record [how to rebuild everything](REBUILD.md) from a clean checkout. |
 
+## Stage 19 · A village that adapts
+
+When the post takes the hour set aside for tea, let the two people work out what to do. They might meet on a different street or agree to a quick greeting. Let a third neighbour volunteer their own food or ask for a coin, with everyone free to decline. Protect the household’s next meal. Show the [obstacle, alternatives and eventual outcome](Mac/Village/Negotiation.md) in the journal.
+
+Let experience gradually [change a person’s priorities](Mac/Village/Learning.md). Give residents their own imperfect estimates of other people. Leave space for an apology or for keeping a distance. Keep all reasoning on the Mac. Use spare time on external power for [separate decisions and GPU comparisons](Mac/Tests/Adaptation.md) while preserving quiet nights, the shared animation clock and the power and accessibility safeguards.
+
 ## Stage 18 · A village of its own
 
 Let someone seek out a neighbour of their own accord. Give the other person room to decline or ask for another day. If they agree, make space in the actual timetable. Look for the first arrival waiting and waving, then follow the effects on [trust and later decisions](Mac/Village/Society.md). Keep the streets quiet at night.

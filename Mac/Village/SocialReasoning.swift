@@ -32,6 +32,19 @@ enum SocialReasoning {
                 return CognitionIssue(kind: .reply, priority: 110, partner: other,
                                       evidence: evidence, signal: offer.stance)
             }
+            if initiative && state.social.adaptive {
+                // An encounter can become a real invitation. Check the same
+                // pair, recent refusals and each person's existing obligations
+                // before composing any public speech. Replies above stay open.
+                let ledger = state.social
+                let now = state.neighbourhood.revision * NeighbourShift.midpoint
+                guard ledger.obligations(mind.person) < 2, ledger.obligations(other) < 2,
+                      ledger.hasRoom(in: state),
+                      !ledger.commitments.contains(where: {
+                          $0.involves(mind.person) && $0.involves(other) &&
+                          ($0.status.open || ($0.status == .declined && now - $0.updated < SocialLedger.day))
+                      }) else { return nil }
+            }
             let significant = [.received, .gave, .rivalry, .fulfilled].contains(memory.kind)
             let score = (significant ? 75 : 50) + memory.strength / 5
             return CognitionIssue(kind: .exchange, priority: score, partner: other, evidence: evidence)

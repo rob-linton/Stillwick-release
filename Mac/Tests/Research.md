@@ -1,6 +1,6 @@
-# Stage 18 · Comparing synthetic villages
+# Stage 19 · Comparing synthetic villages
 
-Do the same starting neighbours form different relationships when they can initiate a plan, accept it and follow through? The [standalone experiment](../Research/CompareVillages.swift) uses the village engine from this checkout. It creates a fresh village in memory for each seed, then starts each policy from a copy of that village. The app, saver and personal database stay outside this experiment.
+Do the same starting neighbours form different relationships when they can initiate a plan, accept it and follow through? What changes once their [values and relationships](../Village/Learning.md) adapt to the outcome and they can negotiate again after a delay? The [standalone experiment](../Research/CompareVillages.swift) uses the village engine from this checkout. It creates a fresh village in memory for each seed, then starts each policy from a copy of that village. The app, saver and personal database stay outside this experiment.
 
 ## Reproduce a run
 
@@ -11,7 +11,7 @@ bash Mac/Research/run.sh --verify
 bash Mac/Research/run.sh --days 3 --seeds 71 --verify --json > /tmp/stillwick-trial.json
 ```
 
-The default run covers 30 watched days for each of seeds 71, 142 and 213. Choose 1–1,000 days and 1–16 distinct positive decimal seeds. The quick three-day example exercises all arms. Every run checks small known graphs, gift returns, a rivalry, entropy and inequality, then checks village validity after decisions and half-hour settlements. Each kept agreement must match a settled story by people, activity and tick. Open plus closed agreements must equal proposals.
+The default run covers 30 watched days for each of seeds 71, 142 and 213. Choose 1–1,000 days and 1–16 distinct positive decimal seeds. The quick three-day example exercises all arms. Every run checks small known graphs, gift returns, a rivalry, entropy, inequality, a prolonged household shortage and a recovery, then checks village validity after decisions and half-hour settlements. Each kept agreement must match a settled story by people, activity and tick. Open plus closed agreements must equal proposals.
 
 `--verify` runs each arm twice. One run is uninterrupted. The second encodes, checks the save size, decodes and continues from the decoded state after every watched day. The two runs must have identical final states and measures. A check failure exits with an error. JSON contains aggregated counts and excludes dialogue, private memories and resident IDs.
 
@@ -23,11 +23,24 @@ All arms use **Generations**, with the market and east streets visible. A watche
 | --- | --- |
 | `rules` | The ordinary timetable, fallback choices and settlements run without the optional planner. |
 | `reflections` | A Stage 17-style control uses ranked appointment menus and the resident reflection queue, including shared experiences and replies. Proactive invitations, public lines and the Stage 18 social ledger are disabled. |
-| `society` | The same schedule admits initiatives, responses, plans, reports and commitments with actual settlement outcomes. |
+| `society` | The Stage 18 treatment admits initiatives, responses, plans, reports and commitments with actual settlement outcomes. |
+| `adaptive` | Stage 19 adds learned ratings, personal values, fading estimates of relationships, new terms for delayed commitments and the possibility of an apology. |
 
-The [replay](../Research/Replay.swift) samples one minute into each half-hour. It reserves planning slots, including the overnight outlook slot, then asks for the highest-priority eligible reflection in other slots. Both active arms rank available appointments using menu preferences and personal adjustments. A tie within 1e−10 keeps the direct choice. The controlled protocol omits time-limited searches, seasonal forecasts, MLX appointment rankings and Metal comparisons. Both active policies use the current reply options, including a separate choice to postpone. The reflection control does not book that choice. The controls use current source and cannot reproduce every historical build or live scheduling delay.
+The [replay](../Research/Replay.swift) samples one minute into each half-hour. It reserves planning slots, including the overnight outlook slot, then asks for the highest-priority eligible reflection in other slots. All three active arms rank available appointments using menu preferences and personal adjustments. A tie within 1e−10 keeps the direct choice. The controlled protocol omits time-limited searches, seasonal forecasts, MLX appointment rankings and Metal comparisons. All active policies use the current reply options, including a separate choice to postpone. The reflection control does not book that choice. The controls use current source and cannot reproduce every historical build or live scheduling delay.
 
 Long runs use [indexed fixture responses](../Research/StudyResponses.swift). The world seed and half-hour revision seed a separate generator. Its first two draws choose a legal response and an aim. Skipping a turn in one arm leaves later draws aligned. The arms can have different menus, eligible residents and settlement times. Receipts use a valid model identifier internally to exercise the same validation as live decisions and stay in memory. These fixtures measure the mechanics of the policies. They provide no evidence of Qwen's quality or preferences.
+
+## Stress tests with scripted replies
+
+```sh
+bash Mac/Research/run.sh --days 30 --seeds 71,142,213 --turns-per-slot 3 --verify
+bash Mac/Research/run.sh --days 30 --seeds 71,142,213 --shortage-days 7 --verify
+bash Mac/Research/run.sh --days 500 --seeds 71 --verify
+```
+
+The default comparison allows one turn per free slot. `--turns-per-slot` accepts 1–3 and changes only the adaptive arm. A second decision is possible 300 ticks after the first and a third another 300 ticks later. The queue excludes a resident who has already spoken in that slot. Each additional turn has its own indexed draw. There is no token or daily request limit on the scripted simulations. This tests the consequences of admitting more decisions at an assumed pace. It provides no evidence about achievable hardware throughput.
+
+`--shortage-days N` accepts zero up to one less than the number of watched days, leaving time to observe recovery. On the first N mornings at 06:00 **in all arms**, [the research executable](../Research/AdaptationMeasures.swift) empties private stores into the ledger's cumulative returned stock and moves household cash into the co-operative wage fund. Normal wages, shopping, work and emergency meals continue. This combines loss of cash savings with loss of food reserves. It leaves the boat's food supply unchanged and cannot isolate a single cause. The intervention is compiled only for the disposable research executable with `-D STILLWICK_RESEARCH`. The launcher rejects both stress flags with `--mlx`.
 
 ## Optional short MLX run
 
@@ -37,9 +50,9 @@ Follow the pinned [local model recipe](../Language/README.md) for the chosen siz
 bash Mac/Research/run.sh --mlx 14 --days 2 --seeds 71 --requests 2
 ```
 
-Use `--mlx 8` for the smaller installation. This foreground experiment skips the live idle wait. Power, motion settings, heat, memory pressure and load can veto it. The [rolling allowance](../Village/PlanningHeadroom.swift) applies across arms and seeds. Waiting for headroom leaves the village clock unchanged. The local worker must load and finish all requested turns, or the run fails without substituting fixture results. Each active arm asks for the first eligible conversation in a free slot until it has accepted the specified number of turns. The default is two per active arm per seed. Increase the days if there are too few opportunities. The Stage 17-style arm sends no public dialogue cue. The Stage 18 arm may retain a checked line. The report counts accepted lines, generated tokens and inference milliseconds, with the latter available in JSON. Model budgets adapt to measured speed. Run order, warm caches and load can affect results, so `--verify` applies only to fixtures. A two-turn trial checks integration and gives little evidence about long-term outcomes.
+Use `--mlx 8` for the smaller installation. This foreground experiment skips the live idle wait. Power, motion settings, heat, memory pressure and load can veto it. The [rolling allowance](../Village/PlanningHeadroom.swift) applies across arms and seeds. Waiting for headroom leaves the village clock unchanged. The local worker must load and finish all requested turns, or the run fails without substituting fixture results. Each active arm asks for the first eligible conversation in a free slot until it has accepted the specified number of turns. The default is two per active arm per seed. Increase the days if there are too few opportunities. The Stage 17-style arm sends no public dialogue cue. The Stage 18 and Stage 19 arms may retain a checked line. The report counts accepted lines, generated tokens and inference milliseconds, with the latter available in JSON. Model budgets adapt to measured speed. Run order, warm caches and load can affect results, so `--verify` applies only to fixtures. A two-turn trial checks integration and gives little evidence about long-term outcomes.
 
-### Recorded local comparison
+### Recorded Stage 18 local comparison
 
 On 31 December 2026 the M3 Pro (36 GiB, macOS 27.3.1) completed a two-day Qwen3 14B trial with seed 71 and two requests per active arm. The first attempt stopped under load and reported no comparison. The retry ran with other apps open, including the installed companion. The reflection arm produced 107 tokens in 20,740 ms across a shared encounter and a reply. The society arm produced 46 tokens in 15,568 ms across an initiative and response. It retained two public lines. The commitment was deferred twice, scheduled and kept. These four calls exercise the protocol. Differences in context, timing and chosen actions make them unsuitable for comparing throughput or social outcomes.
 
@@ -48,9 +61,15 @@ On 31 December 2026 the M3 Pro (36 GiB, macOS 27.3.1) completed a two-day Qwen3 
 * Re-ranking compares the direct and personally adjusted choices on each appointment menu. **Changed by ledger** counts a different winner when subtracting only the current additive social score. The people, menu and history stay fixed. This comparison isolates the immediate score's effect on a booking. Earlier meetings and promises can already have changed which options exist.
 * [Social network](../Research/NetworkMeasures.swift) samples living grown residents at the end of each watched day. A tie needs at least two recorded dates and affinity of at least 15 in both directions. This shared definition includes family ties. Isolation counts adult-days without such a tie. Retention counts yesterday's ties still present among pairs whose members remain in the adult register. Clustering is the fraction of connected triples that close, summed across days. A triangle closes one triple at each of its three centres.
 * [Settled stories](../Research/SettlementMeasures.swift) count distinct unordered two-person pairs, plus the Shannon entropy in bits of all completed story kinds, including group events. The rivalry measure counts a later non-rivalry story for the same two people within seven watched days. It does not establish forgiveness.
-* Gift reciprocity counts actual portion gifts in the reverse direction within seven watched days, divided by all gifts. One gift can close at most one earlier gift. Both gift and rivalry measures track only the most recent open event per pair. Events near the end have less time to resolve.
+* Gift reciprocity excludes paid deliveries and counts actual portion gifts in the reverse direction within seven watched days, divided by all gifts. One gift can close at most one earlier gift. Both gift and rivalry measures track only the most recent open event per pair. Events near the end have less time to resolve.
 * Household cash inequality uses the final Gini coefficient of equal per-person claims on each household's coins. It excludes the common fund. Emergency portions accumulate over the whole run.
 * [Social ledger](../Research/SocietyMeasures.swift) counts transitions as they occur. Kept commitments are divided by kept plus broken commitments. Declines, deferrals and departures have separate counts in JSON. Several deferrals can belong to one proposal. Completed goals count each plan when it reaches 100% progress, split by horizon in JSON. A retold report has a sender different from its original witness. Delay runs from the witnessed event to each transmission. Mean reliability uses retained directional opinions at the end. JSON separates end-of-run records from cumulative transitions, which survive eviction from bounded histories.
+* [Values and traits](../Research/AppointmentComparison.swift) compare a menu against two alternatives. First remove the additive value score. Then keep the score but substitute the original six ratings, holding the current nightly priorities constant. Each count compares its alternative with the actual winner. The two counts can overlap. Earlier effects of a changed personality stay in the history.
+* [Divergence](../Research/AdaptationMeasures.swift) compares pairs of living residents who started at the same rating on a particular trait. At least five points apart at the end counts as diverging. Each pair can contribute once for each of the six traits. Two people matching on one trait can differ in every other respect. The threshold is a descriptive choice. The [paired test](Stage19/LearningTests.swift) separately controls the entire starting profile.
+* Inclusion counts an adult who began the day without a tie and later took part in at least one completed non-rivalry story that day. Count each adult at most once per watched day. The end-of-day isolation statistic uses a separate sample. A meeting need not produce a lasting tie.
+* A short resident-day means the household still needed provisions at 06:30 after shopping. Everybody in that household shares the exposure. A third consecutive short morning starts a prolonged episode, tracked by permanent ID across moves. Recovery is the next observed morning with adequate household provisions. Someone leaving or reaching the end of the experiment while short has no observed recovery. These counts concern reserves. Relief portions show separate, actual emergency allocations.
+* A free portion covers need if the recipient household still has no spare portion immediately after delivery. The JSON field `giftsFromSavers` counts gifts from households with at least four coins per member at settlement. Neither count adjusts for the number of viable offers. More gifts alone cannot establish greater generosity.
+* A revised arrangement requires agreed terms. Revised success uses kept divided by kept plus broken among those arrangements. Shortening a visit counts only on a settled greeting. A helper counts only on a completed delivery, and a fee only on actual payment. Count accepted apologies separately from later meetings and from the outcome of the original promise. A refusal by a proposed helper leaves the original promise in place. A signatory withdrawing from an agreed visit can break that promise.
 
 A dash means an unavailable measure or a zero denominator. Paired differences describe these particular runs. More meetings create more chances to record a gift or conflict. Comparing three seeds cannot establish that a policy is better or that simulated relationships predict human behaviour.
 
@@ -67,3 +86,42 @@ The 30-day run above gave the same JSON across separate launches on this Mac. Ea
 Across these seeds, the society arm reached more distinct pairs than the reflection control in each village. The two arms each totalled 109 isolated adult-days. A wider set of pairings did not consistently reach isolated residents. The society arm logged 309 proposals, 121 kept commitments, 73 broken commitments and 18 retellings among 785 report transmissions. These are outcomes under seeded choices. A fresh MLX run has a different protocol and should be reported separately.
 
 For a persistence check, `bash Mac/Research/run.sh --days 500 --seeds 71 --verify` also matched uninterrupted and daily reloaded states for all three arms. In this longer sample the society arm used 453 emergency portions against 542 in the reflection control. Its final cash Gini was higher (0.515 against 0.323) and its story diversity lower (3.049 against 3.409 bits). Track both distribution and event mix when changing policy. This single seed leaves the cause of those differences open.
+
+## Stage 19 fixture results
+
+The tables pool seeds 71, 142 and 213 across 30 watched days each. The comparison uses **scripted replies** and Generations. The first three arms retained the Stage 18 results above. Adjusting the number of turns changes only the adaptive arm. All trials used `--verify`.
+
+| Arm | Resident decisions | Proposals | Kept / kept or broken | Cancellations / broken | Agreed revisions kept / resolved | Apologies accepted / offered |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Society | 3,481 | 309 | 121/194 | — | — | — |
+| Adaptive, one turn | 3,480 | 228 | 64/146 | 80/82 | 12/28 | 21/43 |
+| Adaptive, up to three turns | 6,368 | 470 | 126/340 | 183/214 | 18/68 | 65/112 |
+
+In the one-turn adaptive arm, three revised commitments ended in a greeting and three in a delivery by another resident. The three-turn arm recorded seven greetings and three substitute deliveries. All six substitute deliveries were free. The new option of cancelling an accepted promise accounts for most broken agreements under random replies. Extra turns raised both the number kept and the number broken. These runs give no basis for concluding that negotiation improved reliability or that Qwen would choose to cancel at these rates.
+
+In the one-turn arm all 60 residents alive at the end differed from their starting ratings on at least one trait. Among 271 pairs of people matched on a single starting trait, 26 ended at least five points apart on that trait. Removing the entire value term changed 40 of 413 menu winners. Replacing just the learned ratings with the starting ratings changed one. Much of the observed difference between policies can arise outside this narrow comparison.
+
+| Arm and reserve conditions | Initially isolated adult-days with a story / eligible | Gifts covering need / free gifts | Short resident-days / total | Recoveries / prolonged episodes | Emergency portions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Society, ordinary | 58/157 | 50/183 | 102/1,764 | 17/17 | 55 |
+| Adaptive, ordinary | 54/155 | 41/149 | 105/1,764 | 19/19 | 55 |
+| Adaptive, up to three turns | 67/165 | 40/194 | 117/1,764 | 18/20 | 64 |
+| Society, seven mornings without reserves | 64/188 | 40/119 | 269/1,765 | 34/36 | 161 |
+| Adaptive, seven mornings without reserves | 63/188 | 50/106 | 271/1,765 | 30/32 | 160 |
+
+With the seven-morning intervention, a larger share of gifts in the adaptive arm went to households with a deficit. The two arms still had similar numbers of short resident-days and emergency portions. Two prolonged episodes in each had no observed recovery. The total number of resident-days also varied between runs.
+
+The **500-day check** on seed 71 matched final states and measures across uninterrupted and daily reloaded runs in all four arms. The adaptive arm completed nine substitute deliveries, three for a fee, and 23 shortened greetings. Holding learned ratings at their starting values changed 40 of 2,076 menu winners. The adaptive arm finished with 463 relief portions and cash Gini 0.462, compared with 453 and 0.515 for society. The two clocks reached different family days (36,630 and 36,559). A single pair of villages cannot establish which policy is more resilient.
+
+## Stage 19 local model check
+
+A separate foreground run used the installed Qwen3 14B 4-bit model, two watched days on seed 71 and a limit of two conversational decisions per active policy. The timetable control made no requests. The reflections arm produced an exchange and a reply. Both society and adaptive made a proposal, deferred it twice, booked it and kept it. The two-request limit leaves no model turns for subsequent bargaining. Use the [matched negotiation cases](Adaptation.md) to exercise that path directly.
+
+| Policy | Requests | Generated tokens | Request time | Published lines |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 0 | 0 | 0 | 0 |
+| Reflections | 2 | 163 | 22.709 s | 0 |
+| Society | 2 | 134 | 20.125 s | 2 |
+| Adaptive | 2 | 92 | 17.150 s | 1 |
+
+These are totals from one run of `bash Mac/Research/run.sh --mlx 14 --days 2 --seeds 71 --requests 2 --json`. Prompt lengths and available time differed. Wall time and the number of published sentences cannot establish which policy makes better choices.

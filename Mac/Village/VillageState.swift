@@ -3,7 +3,7 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 12
+    static let currentSchema = 13
     static let byteLimit = 256 * 1024
     static let firstFamilySchema = 4
     let schema: Int
@@ -62,7 +62,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, Self.currentSchema:
+        case 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -85,7 +85,8 @@ struct VillageState: Codable, Equatable {
             // Start ageing here. Never invent years, deaths or meetings for an old village.
             life = VillageLife(seed: seed, starting: VillageDate(ticks: elapsed).day)
         }
-        if version >= 12 { social = try values.decode(SocialLedger.self, forKey: .social) }
+        if version == 12 { social = try values.decode(Society12.self, forKey: .social).ledger }
+        if version >= 13 { social = try values.decode(SocialLedger.self, forKey: .social) }
         if version >= 11 { reflections = try values.decode([CognitionRecord].self, forKey: .reflections) }
         if version >= 10 { thoughts = try values.decode([ThoughtRecord].self, forKey: .thoughts) }
         if version >= 9 {
@@ -152,8 +153,11 @@ struct VillageState: Codable, Equatable {
               last.tick / NeighbourShift.midpoint == neighbourhood.revision else { return true }
         var previous = self
         previous.reflections.removeLast()
-        if last.kind == .initiative || last.kind == .response {
+        if last.kind == .negotiation || last.kind == .initiative || last.kind == .response {
             return social.matches(last, in: self)
+        }
+        if last.kind == .exchange && previous.social.commitments.last?.id == last.tick {
+            previous.social.commitments.removeLast()
         }
         // This very answer can change tomorrow's motive. Replaying a new
         // initiative here would rank it against the menu it just replaced.
@@ -179,7 +183,8 @@ struct VillageState: Codable, Equatable {
     }
 
     private mutating func apply(_ record: CognitionRecord, initiative: Bool) -> Bool {
-        guard record.valid(in: self), CognitionRecord.available(record.tick / NeighbourShift.midpoint, in: self),
+        guard record.valid(in: self), CognitionRecord.available(record.tick / NeighbourShift.midpoint,
+              in: self, at: record.tick, actor: record.actor),
               elapsed - record.tick <= 2 * VillageClock.rate,
               record.admissible(in: self, initiative: initiative) else { return false }
         if initiative {
@@ -251,6 +256,10 @@ struct VillageState: Codable, Equatable {
             minds.advance(at: time, life: life, town: neighbourhood, homes: homes,
                           stories: stories, post: post, places: places, seed: seed)
             social.observe(minds, homes: homes, at: time)
+            if social.adaptive {
+                let snapshot = self
+                social.learnOutcomes(in: snapshot, at: time)
+            }
             outlook.settle(date, lineage: life.lineage)
             if let entry = Bulletin.report(time, life: life, town: neighbourhood, post: post, places: places, stories: stories) {
                 if bulletins.count == Bulletin.limit { bulletins.removeFirst() }
@@ -299,3 +308,14 @@ struct VillageState: Codable, Equatable {
         return events
     }
 }
+
+extension VillageState {
+    /// Only used to compare disposable villages with the original policy.
+    mutating func useStage18Policy() { social.adaptive = false }
+}
+
+#if STILLWICK_RESEARCH
+extension VillageState {
+    mutating func studyShortage() { homes.studyShortage() }
+}
+#endif

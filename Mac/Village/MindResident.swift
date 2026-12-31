@@ -34,6 +34,15 @@ struct ResidentMind: Equatable, Codable {
 struct MindTraits: Equatable, Codable {
     let generosity, sociability, curiosity, loyalty, caution, ambition: Int
 
+    init(generosity: Int, sociability: Int, curiosity: Int, loyalty: Int, caution: Int, ambition: Int) {
+        self.generosity = generosity
+        self.sociability = sociability
+        self.curiosity = curiosity
+        self.loyalty = loyalty
+        self.caution = caution
+        self.ambition = ambition
+    }
+
     init(_ resident: Villager, seed: UInt64) {
         // Neither admission nor an upgrade consumes a draw from the village.
         var random = VillageRandom(seed: seed ^ (UInt64(truncatingIfNeeded: resident.id) &* 0x9e3779b97f4a7c15))

@@ -8,7 +8,7 @@ struct JournalMindReflections: View {
 
     var body: some View {
         let entries = book.state.reflections.reversed().filter {
-            $0.actor == mind.person && $0.text(in: book.state.lineage) != nil
+            $0.actor == mind.person && book.reflectionText($0) != nil
         }
         VStack(alignment: .leading, spacing: 16) {
             if entries.isEmpty {
@@ -29,7 +29,7 @@ struct JournalMindReflections: View {
 
     private func entry(_ record: CognitionRecord) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let text = record.text(in: book.state.lineage) {
+            if let text = book.reflectionText(record) {
                 JournalMindChoice(heading: record.kind.title, model: record.model, tick: record.tick,
                                   text: text, aim: record.aim)
             }

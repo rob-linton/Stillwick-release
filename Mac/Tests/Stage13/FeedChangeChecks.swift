@@ -17,7 +17,9 @@ extension FeedChecks {
                 let cards = trace.read(rules)
                 precondition(cards.allSatisfy { $0.source == .learning })
                 guard let row = cards.last, row.tick == rules.elapsed else { continue }
-                precondition(rules.minds.changes.contains {
+                precondition(rules.social.learning.history.contains {
+                    FeedChange.lesson($0, in: rules.lineage) == row
+                } || rules.minds.changes.contains {
                     $0.tick == row.tick && $0.text(in: rules.lineage) == row.text
                 })
                 precondition(row.text.utf8.count <= 96 && !row.text.isEmpty)
@@ -118,14 +120,15 @@ extension FeedChecks {
         precondition(owner.accept(request, label: label))
         let token = owner.state.neighbourhood.society.invitation!.signal!
         var a = FeedTrace(), b = FeedTrace()
-        precondition(a.read(owner.state).isEmpty && b.read(saver.state).isEmpty)
+        let earlier = a.read(owner.state)
+        precondition(earlier.allSatisfy { $0.source == .learning } && b.read(saver.state) == earlier)
         for second in 1...30 {
             owner.update(Double(second))
             saver.update(Double(second))
             if second == 11 {
                 saver.project(token)
                 saver.project(token)
-                precondition(b.read(saver.state).isEmpty)
+                precondition(b.read(saver.state) == earlier)
             }
             guard second == 15 || second == 30 else { continue }
             let cards = a.read(owner.state)

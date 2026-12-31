@@ -70,7 +70,7 @@ struct InferenceSample: Codable, Equatable {
         engine?.stop()
     }
 
-    func choose(_ job: CognitionOpportunity, in state: VillageState) async throws -> CognitionRecord {
+    func choose(_ job: CognitionOpportunity, in state: VillageState, turn: Int) async throws -> CognitionRecord {
         let revision = state.neighbourhood.revision
         let answer: LanguageEngine.Answer
         if let engine {
@@ -91,7 +91,9 @@ struct InferenceSample: Codable, Equatable {
         } else {
             // Common indexed draws. An abstention cannot shift the next
             // answer in one arm, and this never touches the world's RNG.
-            var draws = VillageRandom(seed: state.seed ^ (UInt64(revision) &* 0x9e3779b97f4a7c15))
+            let time = UInt64(revision) &* 0x9e3779b97f4a7c15
+            let offset = UInt64(turn) &* 0xd1b54a32d192ed03
+            var draws = VillageRandom(seed: state.seed ^ time ^ offset)
             let choice = draws.choose(job.options.count)
             let aim = MindAim.allCases[draws.choose(MindAim.allCases.count)]
             // An internal model code is required for the normal receipt path.

@@ -5,7 +5,7 @@ import Foundation
 /// are decoded from the file so a missing field fails closed on upgrade.
 struct SceneEnvelope: Codable, Equatable {
     static let lifetime: TimeInterval = 1.8
-    private static let currentSchema = 1, currentArtwork = 18
+    private static let currentSchema = 1, currentArtwork = 19
     private let schema, artwork: Int
     let ticket: UUID
     let issued: TimeInterval

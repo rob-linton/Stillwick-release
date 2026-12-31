@@ -41,7 +41,9 @@ struct JournalHousehold: View {
             }.padding(15).background(JournalInk.margin, in: RoundedRectangle(cornerRadius: 10))
         }
         relatives
-        let transfers = book.state.homes.transfers.reversed().filter { $0.from == person.id || $0.to == person.id }
+        let transfers = book.state.homes.transfers.reversed().filter {
+            $0.from == person.id || $0.to == person.id || $0.sponsor == person.id
+        }
         if !transfers.isEmpty {
             JournalRule()
             JournalLabel("Recent household exchanges")
@@ -58,6 +60,11 @@ struct JournalHousehold: View {
 
     private func exchange(_ move: HouseTransfer) -> String {
         let from = book.name(move.from), to = book.name(move.to)
+        if let id = move.sponsor {
+            let sponsor = book.name(id)
+            let fee = move.coins == 1 ? "\(sponsor) paid \(from) one coin." : "No coin changed hands."
+            return "\(from) delivered a portion to \(to) for \(sponsor). \(fee)"
+        }
         var parts = [String]()
         if move.coins > 0 { parts.append(move.coins == 1 ? "one credit" : "\(move.coins) credits") }
         if move.portions > 0 { parts.append(move.portions == 1 ? "one portion" : "\(move.portions) portions") }

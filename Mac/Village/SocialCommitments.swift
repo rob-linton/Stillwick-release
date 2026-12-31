@@ -1,4 +1,16 @@
 extension SocialLedger {
+    func hasRoom(in state: VillageState) -> Bool {
+        commitments.count < Self.limit || oldestClosed(in: state) != nil
+    }
+
+    private func oldestClosed(in state: VillageState) -> Int? {
+        // A new offer can follow the handover immediately. Keep the
+        // completed booking while its performers are still on the street.
+        commitments.firstIndex {
+            !$0.status.open && ($0.status != .kept || $0.due != state.stories.current?.tick)
+        }
+    }
+
     /// The voice cue and the resulting proposal must describe the same
     /// action. Household contents never enter the public prompt.
     static func activity(stance: CognitionStance, aim: MindAim, canGive: Bool) -> StoryKind {
@@ -17,7 +29,7 @@ extension SocialLedger {
                     ($0.status.open || ($0.status == .declined && row.tick - $0.updated < Self.day))
             }) else { return }
             if commitments.count == Self.limit {
-                guard let oldest = commitments.firstIndex(where: { !$0.status.open }) else { return }
+                guard let oldest = oldestClosed(in: state) else { return }
                 commitments.remove(at: oldest)
             }
             // Offering a hand is possible even without spare food. Offer
@@ -50,7 +62,16 @@ extension SocialLedger {
         var time = tick / hour * hour + hour
         // Keep distinct invitations from competing for a single slot.
         // At most one future date per outstanding agreement is occupied.
-        let busy = Set(commitments.compactMap { $0.status.open ? $0.due : nil })
+        var busy = Set(commitments.compactMap { $0.status.open ? $0.due : nil })
+        // A specific proposed hour can be accepted without silently moving
+        // a second promise into it while the other person is considering.
+        if adaptive {
+            for item in commitments where item.status == .deferred && item.blocker != nil {
+                if let last = round(for: item), last.stance == .reschedule, let due = last.due {
+                    busy.insert(due)
+                }
+            }
+        }
         while true {
             let date = VillageDate(ticks: time)
             let due = time + Self.half
@@ -60,13 +81,15 @@ extension SocialLedger {
         }
     }
 
-    mutating func note(_ index: Int, at tick: Int, as status: CommitmentStatus, due: Int? = nil) {
+    mutating func note(_ index: Int, at tick: Int, as status: CommitmentStatus, due: Int? = nil,
+                       blocker: MeetingBlock? = nil) {
         commitments[index].status = status
         commitments[index].updated = tick
         commitments[index].due = due
+        commitments[index].blocker = blocker
         let item = commitments[index]
         if events.count == 64 { events.removeFirst() }
         events.append(CommitmentEvent(id: item.id, tick: tick, actor: item.actor, partner: item.partner,
-                                      kind: item.kind, status: status, due: due))
+                                      kind: item.kind, status: status, due: due, blocker: blocker, terms: item.terms))
     }
 }

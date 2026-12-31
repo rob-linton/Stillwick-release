@@ -21,7 +21,7 @@ struct JournalMind: View {
     private var focus: Villager? {
         if let selection, let person = book.state.lineage.person(selection) { return person }
         let plans = book.state.thoughts.last { book.state.lineage.person($0.actor) != nil }
-        let reflections = book.state.reflections.last { $0.text(in: book.state.lineage) != nil }
+        let reflections = book.state.reflections.last { book.reflectionText($0) != nil }
         let preferred = lens == .reflections ? reflections?.actor : plans?.actor
         if let author = preferred ?? reflections?.actor ?? plans?.actor {
             return book.state.lineage.person(author)
@@ -52,7 +52,7 @@ struct JournalMind: View {
                         case .reflections: JournalMindReflections(book: book, mind: mind)
                         case .beliefs: JournalMindBeliefs(book: book, mind: mind, follow: choose)
                         case .memories: JournalMindMemories(book: book, mind: mind)
-                        case .character: JournalMindCharacter(mind: mind)
+                        case .character: JournalMindCharacter(book: book, mind: mind)
                         }
                     }.padding(.horizontal, 28).padding(.vertical, 20)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -70,7 +70,7 @@ struct JournalMind: View {
 
     private func index(selected: Int?) -> some View {
         let authors = Set(book.state.thoughts.map(\.actor))
-        let thinkers = Set(book.state.reflections.compactMap { $0.text(in: book.state.lineage) == nil ? nil : $0.actor })
+        let thinkers = Set(book.state.reflections.compactMap { book.reflectionText($0) == nil ? nil : $0.actor })
         let matches = people.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
         return VStack(alignment: .leading, spacing: 12) {
             TextField("Find a resident", text: $query).textFieldStyle(.roundedBorder)
@@ -126,7 +126,7 @@ struct JournalMind: View {
             VStack(alignment: .leading, spacing: 5) {
                 JournalLabel("Resident \(person.id + 1)  ·  \(book.role(of: person))")
                 Text(person.name).font(JournalInk.title(36))
-                Text(person.disposition).font(JournalInk.prose(15)).foregroundStyle(JournalInk.pine)
+                Text(book.disposition(of: person)).font(JournalInk.prose(15)).foregroundStyle(JournalInk.pine)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 7) {
                     Image(systemName: "moon.stars").foregroundStyle(JournalInk.lacquer).accessibilityHidden(true)

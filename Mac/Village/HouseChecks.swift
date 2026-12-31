@@ -41,13 +41,18 @@ extension HouseholdEconomy {
                   item.from != item.to, (0...Self.capital).contains(item.coins),
                   (0...supplied).contains(item.portions) else { return false }
             let moment = VillageDate(ticks: item.tick)
+            if let sponsor = item.sponsor {
+                guard item.kind == .gift, (0..<lineage.nextID).contains(sponsor),
+                      sponsor != item.from && sponsor != item.to else { return false }
+            }
             switch item.kind {
             case .inheritance:
                 guard moment.hour == 0, moment.minute == 0, item.coins + item.portions > 0 else { return false }
             case .support:
                 guard moment.hour == 6, moment.minute == 30, item.coins == 1, item.portions == 0 else { return false }
             case .gift:
-                guard moment.minute == 30, item.tick > gift, item.coins == 0, item.portions == 1 else { return false }
+                guard moment.minute == 30, item.tick > gift, item.coins <= (item.sponsor == nil ? 0 : 1),
+                      item.portions == 1 else { return false }
                 gift = item.tick
             }
             last = item.tick

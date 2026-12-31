@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum SocietySection: String, CaseIterable {
-    case conversations = "Conversations", plans = "Personal Plans", commitments = "Commitments"
+    case conversations = "Conversations", decisions = "Decisions", plans = "Personal Plans", commitments = "Commitments"
     case relationships = "Relationships", knowledge = "Knowledge", activity = "AI Activity"
 }
 
@@ -26,6 +26,7 @@ struct JournalSociety: View {
             JournalRule()
             switch page {
             case .conversations: JournalConversationPage(book: book, bundle: bundle)
+            case .decisions: JournalDecisions(book: book, bundle: bundle)
             case .commitments: JournalCommitments(book: book)
             case .relationships: JournalConnections(book: book, bundle: bundle, selection: $selection)
             case .plans, .knowledge:

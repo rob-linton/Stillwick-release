@@ -43,6 +43,7 @@ enum FeedChecks {
         checkLocalPlans()
         checkReflections()
         let society = checkSociety()
+        let decisions = checkDecisions()
         let preview = CommandLine.arguments.count == 3
         let (planned, measured, frames) = checkPlanning(preview: preview)
         FeedTiming.checks()
@@ -51,7 +52,8 @@ enum FeedChecks {
         try checkOwner()
         print("Live journal replay, hold, catch-up, persistent panel, AI timing and dismissal passed")
         if preview {
-            try render(opening, snapshot, society: society, changes: planned, measured: measured, frames: frames)
+            try render(opening, snapshot, society: society, decisions: decisions, changes: planned,
+                       measured: measured, frames: frames)
         }
     }
 

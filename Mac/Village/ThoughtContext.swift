@@ -9,13 +9,17 @@ struct ThoughtContext {
         let actor = mind.person
         guard let who = names[actor], let resident = state.lineage.person(actor),
               actions.allSatisfy({ $0.actor == actor }) else { return nil }
-        let traits = mind.traits, mood = mind.emotions, values = mind.values
+        let traits = state.social.adapted(mind), mood = mind.emotions, values = mind.values
         let purpose = mind.intention
         let target = purpose.target.flatMap { names[$0] }.map { " (\($0))" } ?? ""
         let job = resident.trade.map { " (\($0.rawValue))" } ?? ""
         lines.append("Decide as \(who)\(job). Personal ratings run from 0 to 100.")
         lines.append("Generosity \(traits.generosity), curiosity \(traits.curiosity), sociability \(traits.sociability), caution \(traits.caution).")
-        lines.append("Values family \(values.family), security \(values.security), friendship \(values.friendship), community \(values.community), mastery \(values.mastery).")
+        if state.social.adaptive {
+            lines.append("Your values. " + state.social.values(mind).summary)
+        } else {
+            lines.append("Values family \(values.family), security \(values.security), friendship \(values.friendship), community \(values.community), mastery \(values.mastery).")
+        }
         lines.append("Joy \(mood.joy), loneliness \(mood.loneliness), worry \(mood.worry), grief \(mood.grief), frustration \(mood.frustration), satisfaction \(mood.satisfaction).")
         lines.append("Goal: \(purpose.kind.title)\(target). Progress \(purpose.progress)%, stalled \(purpose.stalled) nights.")
         if let plan = ThoughtRecord.latest(for: actor, previous: previous, in: state) {

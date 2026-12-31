@@ -11,8 +11,8 @@ struct JournalTie: View {
     var body: some View {
         let actor = book.socialName(focus.actor), other = book.socialName(focus.partner)
         let history = book.state.social.events.reversed().filter {
-            ($0.actor == focus.actor && $0.partner == focus.partner) ||
-            ($0.actor == focus.partner && $0.partner == focus.actor)
+            let party = [$0.actor, $0.partner, $0.helper]
+            return party.contains(focus.actor) && party.contains(focus.partner)
         }
         ScrollView {
             VStack(alignment: .leading, spacing: 13) {
@@ -39,6 +39,14 @@ struct JournalTie: View {
                     GridRow { score("Compatibility", focus.compatibility); score("Attraction", eligible ? focus.attraction : nil) }
                 }
                 JournalRule()
+                let view = book.state.social.inference(focus.actor, about: focus.partner, at: book.state.elapsed)
+                JournalLabel("Current expectations")
+                Grid(horizontalSpacing: 24, verticalSpacing: 10) {
+                    GridRow { score("Caution", view.caution); score("Affinity", view.affinity) }
+                    GridRow { score("Repair", view.repair); score("Reliability", view.reliability) }
+                }
+                JournalNote("These estimates describe how \(actor) weighs another meeting with \(other).")
+                JournalRule()
                 JournalLabel("Shared history")
                 if history.isEmpty {
                     JournalNote("No recent arrangements between these two.")
@@ -50,7 +58,7 @@ struct JournalTie: View {
                             Spacer()
                             Text(JournalBook.watched(event.tick)).monospacedDigit()
                         }.foregroundStyle(JournalInk.pine).font(.callout)
-                        Text(event.summary(first: book.socialName(event.actor), second: book.socialName(event.partner)))
+                        Text(book.summary(of: event))
                             .font(JournalInk.prose(15)).fixedSize(horizontal: false, vertical: true)
                     }.accessibilityElement(children: .combine)
                 }

@@ -1,4 +1,8 @@
-# Stage 18 · A village of its own
+# Stage 19 · A village that adapts
+
+[Negotiation](Negotiation.md) links each response to a particular interrupted agreement. [Learning](Learning.md) updates personal values, traits and estimates from settled experiences. [Local inference](../Language/README.md) can use a GPU comparison of the same proposals under different conditions. Format 13 retains the existing ledger and adds a bounded history of changes. See the [checks and previews](../Tests/Adaptation.md) and the [four-policy comparison](../Tests/Research.md).
+
+## Stage 18 · A village of its own
 
 [Resident initiatives](Society.md) can lead to independent replies, reserved visits and lasting changes in how people see one another. The [owner](../Playback/TeaWorker.swift) budgets the local model. The [second process](../Transport/Reflection.md) reproduces accepted decisions. Format 12 adds a bounded social ledger while keeping earlier history. See [tests and previews](../Tests/Initiative.md) and [the three-policy study](../Tests/Research.md).
 

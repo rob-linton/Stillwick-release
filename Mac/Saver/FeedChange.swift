@@ -9,6 +9,7 @@ struct FeedChange: Equatable {
         case plan = "Local plan"
         case reflection = "AI reflection"
         case commitment = "Commitment"
+        case negotiation = "Negotiation"
     }
     let tick: Int
     let source: Source
@@ -31,6 +32,14 @@ struct FeedChange: Equatable {
     static func commitment(_ event: CommitmentEvent, in line: Lineage) -> Self? {
         event.shortSummary(in: line).map { Self(event.tick, .commitment, $0) }
     }
+
+    static func negotiation(_ turn: NegotiationTurn, in line: Lineage) -> Self? {
+        turn.decisionText(in: line).map { Self(turn.tick, .negotiation, $0) }
+    }
+
+    static func lesson(_ event: LearningEvent, in line: Lineage) -> Self? {
+        line.person(event.actor).map { Self(event.tick, .learning, event.lesson(for: $0.name)) }
+    }
 }
 
 /// A reflection or plan can arrive between village revisions. The
@@ -50,7 +59,8 @@ struct FeedTrace {
                 let newPlan = latest?.tick != prior.thoughts.last?.tick
                 let newReflection = state.reflections.last?.tick != prior.reflections.last?.tick
                 let changed = state.social.events.last != prior.social.events.last
-                if step == 0 && !newPlan && !newReflection && !changed { return cards }
+                let negotiated = state.social.turns.last?.tick != prior.social.turns.last?.tick
+                if step == 0 && !newPlan && !newReflection && !changed && !negotiated { return cards }
                 let tick = revision * NeighbourShift.midpoint
                 if step == 1 && latest?.tick != tick {
                     let entry = FeedChange.decision(state, at: tick)
@@ -66,6 +76,12 @@ struct FeedTrace {
                     }
                 }
                 if newPlan, let latest { append(.localPlan(latest)) }
+                if negotiated {
+                    let seen = prior.social.turns.last?.tick ?? -1
+                    for turn in state.social.turns.suffix(2) where turn.tick > seen {
+                        if let row = FeedChange.negotiation(turn, in: state.lineage) { append(row) }
+                    }
+                }
                 if changed {
                     // A delayed decision can predate the most recent frame.
                     // Find the previous tail even when several statuses at
@@ -88,7 +104,9 @@ struct FeedTrace {
 
     private mutating func append(_ row: FeedChange) {
         if let index = cards.firstIndex(where: { $0.tick == row.tick }) {
-            if row.source == .commitment || ![.plan, .commitment].contains(cards[index].source) {
+            if row.source == .commitment ||
+                (row.source == .negotiation && cards[index].source != .commitment) ||
+                ![.plan, .negotiation, .commitment].contains(cards[index].source) {
                 cards[index] = row
             }
             return
@@ -109,6 +127,10 @@ extension FeedChange {
             rows[row.tick] = row
             if rows.count > 2, let oldest = rows.keys.min() { rows.removeValue(forKey: oldest) }
         }
+        for event in state.social.learning.history.reversed() {
+            if rows.count == 2, let oldest = rows.keys.min(), event.tick <= oldest { break }
+            if rows[event.tick] == nil { add(lesson(event, in: state.lineage)) }
+        }
         for entry in state.post.log { add(progress(state, entry)) }
         for goal in state.post.goals where goal.learned { add(ambition(goal, state.lineage)) }
         for event in state.stories.history where event.learned { add(encounter(event, state.lineage)) }
@@ -120,6 +142,7 @@ extension FeedChange {
             add(reflection(record, in: state.lineage))
         }
         for plan in state.thoughts.suffix(2) { add(localPlan(plan)) }
+        for turn in state.social.turns.suffix(2) { add(negotiation(turn, in: state.lineage)) }
         for event in state.social.events {
             add(commitment(event, in: state.lineage))
         }
