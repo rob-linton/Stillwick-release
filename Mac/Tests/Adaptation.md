@@ -110,3 +110,9 @@ The following runs used the same five seed-71 snapshots. Both models completed a
 | 9,900 · Accept a request for one coin? | Pay on delivery | Pay on delivery |
 
 In the final 14B fee case the generated line was “I’ll give you one coin when you bring the food.” In the 8B fee case the typed answer survived without a line. The helper and fee cases branch from independent snapshots. A household that volunteered in one case did not subsequently change its terms in the same transaction.
+
+## Installed check, 31 December 2026
+
+On the M3 Pro (36 GiB, macOS 27.3.1, external power) the signed pair from [`8427d14`](https://github.com/rob-linton/Stillwick-release/commit/8427d14124e06f30c230d2d9dca74ea26f5fc201) opened the existing Generations village after a verified format 12 backup and a trial upgrade on a copy. The owner retained the village identity and advanced the format 13 save. The first ScreenSaverEngine launch ended before playback. A second launch without logout ran for about a minute. Skygarden (1728 × 1117) and East (3440 × 1440) both presented frames across a loop. Sampled Core Media intervals reported zero drops. One audio queue advanced on Skygarden. Both meters appeared and the journal stayed on Skygarden.
+
+One local Qwen3 14B worker completed overnight reviews. A confirmed request used 360 input and 92 output tokens in 12.018 seconds at 13.1 decode tokens/s. Three memory decisions were saved. The saver was dismissed near dawn before a live negotiation. This check leaves the third physical screen, longer negotiation runs, sustained power and the baseline hardware matrix open.
