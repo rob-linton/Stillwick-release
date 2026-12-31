@@ -8,7 +8,7 @@ extension Lineage {
         resident.partner == nil && resident.grievingUntil <= day && resident.stage(on: day) == .adult
     }
 
-    private func eligible(_ a: Villager, _ b: Villager) -> Bool {
+    func eligible(_ a: Villager, _ b: Villager) -> Bool {
         available(a) && available(b) && a.home != b.home && !a.related(to: b)
             && abs(a.age(on: day) - b.age(on: day)) <= 16
     }

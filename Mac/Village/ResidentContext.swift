@@ -34,6 +34,7 @@ enum ResidentContext {
             CognitionRecord.horizon / NeighbourShift.midpoint {
             lines.append("You previously chose to \(last.stance.phrase) and then \(last.aim.title.lowercased()).")
         }
+        lines += state.social.context(for: mind.person, partner: issue.partner, in: state)
         if let plan = ThoughtRecord.latest(for: person.id, previous: state.thoughts, in: state) {
             lines.append("You wanted to \(plan.aim.title.lowercased()) after a booked plan.")
         }

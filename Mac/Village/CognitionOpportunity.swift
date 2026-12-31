@@ -9,24 +9,27 @@ struct CognitionOpportunity: Equatable, Sendable {
     let context: String
     let options: [String]
     let priority: Int
+    let dialogue: DialogueCue?
+    private let initiative: Bool
     private let village: UUID
     private let revision: Int
     private let evidence: CognitionEvidence?
     private let stances: [CognitionStance]
     private let previous: Int
 
-    static func candidates(in state: VillageState) -> [Self] {
+    static func candidates(in state: VillageState, initiative: Bool = true) -> [Self] {
         guard CognitionRecord.available(state.neighbourhood.revision, in: state) else { return [] }
-        return state.minds.residents.compactMap { Self($0, in: state) }.sorted {
+        return state.minds.residents.compactMap { Self($0, in: state, initiative: initiative) }.sorted {
             if $0.priority != $1.priority { return $0.priority > $1.priority }
             if $0.previous != $1.previous { return $0.previous < $1.previous }
             return $0.actor < $1.actor
         }
     }
 
-    private init?(_ mind: ResidentMind, in state: VillageState) {
+    private init?(_ mind: ResidentMind, in state: VillageState, initiative: Bool) {
         guard let resident = state.lineage.person(mind.person),
-              let issue = CognitionIssue.next(for: mind, in: state) else { return nil }
+              let issue = CognitionIssue.next(for: mind, in: state, initiative: initiative) else { return nil }
+        self.initiative = initiative
         actor = mind.person
         partner = issue.partner
         kind = issue.kind
@@ -35,22 +38,25 @@ struct CognitionOpportunity: Equatable, Sendable {
         revision = state.neighbourhood.revision
         previous = state.reflections.last { $0.actor == mind.person }?.tick ?? -1
         let age = revision - previous / NeighbourShift.midpoint
-        let penalty = previous < 0 || kind == .reply ? 0 : max(0, 5 - age) * 8
+        let penalty = previous < 0 || kind == .reply || kind == .response ? 0 : max(0, 5 - age) * 8
         priority = issue.priority - penalty
         stances = issue.choices(for: resident, day: state.lineage.day)
         options = stances.map(\.phrase)
+        dialogue = initiative ? DialogueCue(issue: issue, voice: mind.traits, choices: stances,
+                                            actor: mind.person, in: state) : nil
         context = ResidentContext.describe(resident, mind: mind, issue: issue, in: state)
     }
 
     /// Reject obsolete or foreign prompts even if the new menu happens
     /// to have the same number of entries.
-    func makeRecord(in state: VillageState, choice: Int, aim: MindAim, model: String) -> CognitionRecord? {
+    func makeRecord(in state: VillageState, choice: Int, aim: MindAim, model: String, line: String? = nil) -> CognitionRecord? {
         guard state.village == village, state.neighbourhood.revision == revision,
               CognitionRecord.available(revision, in: state),
               stances.indices.contains(choice), LanguageReading.models.contains(model),
-              let mind = state.minds.mind(actor), Self(mind, in: state) == self else { return nil }
+              let mind = state.minds.mind(actor), Self(mind, in: state, initiative: initiative) == self else { return nil }
+        let speech = line.flatMap { dialogue != nil && DialogueCue.accepts($0, for: stances[choice]) ? $0 : nil }
         return CognitionRecord(village: village, tick: state.elapsed, actor: actor, partner: partner, kind: kind,
-                               evidence: evidence, stance: stances[choice], aim: aim, model: model)
+                               evidence: evidence, stance: stances[choice], aim: aim, model: model, line: speech)
     }
 }
 
@@ -60,22 +66,34 @@ struct CognitionIssue {
     var partner: Int?
     var evidence: CognitionEvidence?
     var signal: CognitionStance?
+    var canOffer = true
 
     func choices(for person: Villager, day: Int) -> [CognitionStance] {
-        guard !person.stage(on: day).grown else { return kind.stances }
+        if person.stage(on: day).grown {
+            return canOffer ? kind.stances : kind.stances.filter { $0 != .offer }
+        }
         return kind.stances.filter { ![.supply, .offer, .returnHelp, .support].contains($0) }
     }
 
-    static func next(for mind: ResidentMind, in state: VillageState) -> Self? {
+    static func next(for mind: ResidentMind, in state: VillageState, initiative: Bool = true, proactive: Bool = true) -> Self? {
         guard let person = state.lineage.person(mind.person), person.stage(on: state.lineage.day) != .infant,
               let home = state.homes.account(for: mind.person) else { return nil }
         let prior = state.reflections.filter { $0.actor == mind.person }
         if NightReflection.isNight(state.date) {
             return NightReflection.next(for: mind, prior: prior, in: state)
         }
+        if initiative, let pending = state.social.pendingResponse(for: mind.person, in: state) {
+            return Self(kind: .response, priority: 112, partner: pending.actor, signal: pending.stance)
+        }
         let reviewed = prior.contains { VillageDate(ticks: $0.tick).day == state.date.day &&
             ($0.kind == .purpose || $0.kind == .household) }
-        var events = SocialReasoning.issues(for: mind, prior: prior, in: state)
+        var events = SocialReasoning.issues(for: mind, prior: prior, in: state, initiative: initiative)
+        // A resident with a personal reason can approach a neighbour even if
+        // the timetable hasn't offered a meeting. Direct replies come first.
+        if initiative, proactive, let other = state.social.initiative(for: mind.person, in: state) {
+            events.append(Self(kind: .initiative, priority: 48 + mind.urgency, partner: other,
+                               canOffer: state.homes.canGive(from: mind.person, to: other)))
+        }
         if home.need > 0 && !reviewed {
             events.append(Self(kind: .household, priority: 86))
         }
@@ -93,10 +111,10 @@ private extension ResidentMind {
 }
 
 extension CognitionRecord {
-    func admissible(in state: VillageState) -> Bool {
+    func admissible(in state: VillageState, initiative: Bool = true) -> Bool {
         if tick / NeighbourShift.midpoint == state.neighbourhood.revision {
             guard let mind = state.minds.mind(actor), let person = state.lineage.person(actor),
-                  let issue = CognitionIssue.next(for: mind, in: state) else { return false }
+                  let issue = CognitionIssue.next(for: mind, in: state, initiative: initiative) else { return false }
             return issue.kind == kind && issue.evidence == evidence && issue.partner == partner &&
                 issue.choices(for: person, day: state.lineage.day).contains(stance)
         }

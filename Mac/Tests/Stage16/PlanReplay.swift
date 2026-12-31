@@ -174,6 +174,7 @@ extension PlanReplay {
         old["schema"] = state.schema
         old["thoughts"] = [String]()
         old["reflections"] = [String]()
+        old["social"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SocialLedger()))
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as! NSDictionary
         precondition(current.isEqual(to: old))
         return state

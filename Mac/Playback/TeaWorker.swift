@@ -28,6 +28,7 @@ final class TeaWorker {
 
     typealias Judge = @Sendable ([TeaFeatures]) -> Int?
     private let permitted: @MainActor () -> Bool
+    private let load: @MainActor () -> Double
     private let judge: Judge
     private let planning: Bool
     private let meter: IntentionMeter?
@@ -40,15 +41,22 @@ final class TeaWorker {
     private var accepted = AIPerformance()
     private var workload = AIWorkload()
     private let cognition = CognitionScheduler()
+    private var headroom = PlanningHeadroom()
 
     private var spent: Int {
         let time = ProcessInfo.processInfo.systemUptime
         return min(60_000_000, workload.microseconds(at: time) + cognition.spent(at: time))
     }
 
-    private var remaining: Double {
-        let allowance = resources?.language == nil ? VillageForecast.minuteAllowance : CognitionBudget.minuteAllowance
-        return allowance - Double(spent) / 1_000_000
+    private func remaining(upTo duration: Double) -> Double {
+        guard resources?.language != nil else {
+            return VillageForecast.minuteAllowance - Double(spent) / 1_000_000
+        }
+        let instant = ProcessInfo.processInfo.systemUptime
+        headroom.sample(at: instant, load: load())
+        return headroom.room(upTo: duration, at: instant) { end in
+            workload.overlap(endingAt: end) + cognition.overlap(endingAt: end)
+        }
     }
 
     var performance: AIPerformance {
@@ -72,11 +80,13 @@ final class TeaWorker {
 
     init(planning: Bool = false, meter: IntentionMeter? = nil, resources: StrategicPlanning? = nil,
          permitted: @escaping @MainActor () -> Bool = { Conditions.current.admitted },
+         load: @escaping @MainActor () -> Double = { Conditions.current.load },
          judge: @escaping Judge = { TeaWorker.rank($0) }) {
         self.planning = planning
         self.resources = planning ? resources : nil
         self.meter = planning ? meter : nil
         self.permitted = permitted
+        self.load = load
         self.judge = judge
     }
 
@@ -107,7 +117,7 @@ final class TeaWorker {
         cognition.maintain(agent.state, engine: engine, permitted: permitted)
         let chosen = appointment(&agent, now: now)
         let reflected = cognition.sample(&agent, engine: engine, reserved: task != nil || chosen,
-                                           remaining: remaining, permitted: permitted)
+                                           remaining: remaining(upTo: CognitionBudget.maximumWindow), permitted: permitted)
         return chosen || reflected
     }
 
@@ -138,7 +148,7 @@ final class TeaWorker {
         let window = Double(49 - date.minute) / 2 - 0.5
         let ready = resources?.language?.reading.phase == "ready"
         let maximum = ready && date.hour != 0 ? 8.0 : VillageForecast.budget
-        let allowance = min(remaining, window, maximum)
+        let allowance = min(remaining(upTo: min(window, maximum)), window, maximum)
         guard allowance > 0 else { return false }
         let snapshot = planning ? agent.state : nil
         let streets = agent.streets

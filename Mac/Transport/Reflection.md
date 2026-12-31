@@ -1,8 +1,8 @@
-# Stage 17 companion and saver
+# Stage 18 companion and saver
 
 The companion owns the village and runs the model. All displays in one
 saver presentation share a read-only projection. The initial envelope
-(artwork 17) includes the accepted reflection history. Reopening the
+(artwork 18) includes the accepted reflections and social ledger. Reopening the
 saver starts from that history without playing old decisions again.
 
 ## Delivering an accepted decision
@@ -12,7 +12,7 @@ eligible pulse. This relies on the owner accepting at most one new record
 between two pulses. Keep that limit if the inference schedule changes,
 or change the handoff to carry a bounded batch.
 
-The Stage 17 channel uses `com.rob-linton.stillwick.stage17.scene.v3`
+The Stage 18 channel uses `com.rob-linton.stillwick.stage18.scene.v3`
 followed by the message kind. The acknowledgement has the form
 `ticket.pulse[.decision][.rRECORD]`. A regular appointment and a reflection
 can travel together. `RECORD` is standard Base64 of a sorted-key JSON
@@ -20,7 +20,11 @@ can travel together. `RECORD` is standard Base64 of a sorted-key JSON
 encoding. The entire message fits in 1,104 UTF-8 bytes. The decoder checks
 the allowed fields and values by validating and re-encoding the record.
 The payload includes the village ID, resident IDs, tick, model and compact
-choice and evidence references. Keep prompts and generated prose out of it.
+choice and evidence references. An optional public sentence uses key
+`q` and at most 180 UTF-8 bytes. Keep prompts and private drafts out of it.
+Readers reapply the typed decision and derive the same arrangement without
+interpreting the words. The owner reserves two seconds for clock drift
+and a further half second for the next owner sample before a new slot.
 
 The publisher encodes a new record once and caches the exact confirmation
 until the next pulse or release. The reader must receive the current

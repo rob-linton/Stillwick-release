@@ -1,5 +1,7 @@
 # Recreate the appointment and reflection galleries
 
+Stage 18 requires the matching `infer.py` and `dialogue.py` in the companion bundle. A second prompt can increase the input token count during a conversation. The [meeting review and the three-policy study](Initiative.md) use separate fixtures. Use the timed relay capture below for a movie of the meter.
+
 Use [recreate-gallery.sh](Stage16/recreate-gallery.sh) to generate a new saver, journal and dial preview from the checkout. The script compiles the test programs itself. No previous build, capture, helper binary or personal village needs to survive.
 
 ## From a fresh checkout

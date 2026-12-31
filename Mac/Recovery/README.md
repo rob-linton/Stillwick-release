@@ -88,6 +88,6 @@ Restore settings only if wanted. These commands replace the two Stillwick prefer
 )
 ```
 
-Use a compatible companion and saver from the same revision. Stage 17 reads formats 1–10 and writes format 11. Stage 16 and earlier builds need their own pre-upgrade backups. Let the app recreate `Village.lock` and the `Presentation` directory. Never copy an old presentation or lease to a new session.
+Use a compatible companion and saver from the same revision. Stage 18 reads formats 1–11 and writes format 12. Use the [migration rehearsal](../Tests/Initiative.md) to check a verified format 11 copy. Stage 17 and earlier builds need their own pre-upgrade backups. Let the app recreate `Village.lock` and the `Presentation` directory. Never copy an old presentation or lease to a new session.
 
 Open the companion and compare the calendar, families and most recent milestones before enabling playback. Recheck **Local Language Model**, the calendar, overlay and sound choices. Select the saver and configure the inactivity delay and hot corners separately in macOS. The backup does not change system lock, volume, power or display settings. If the ledger fails validation, retain the original backup and try the corresponding older revision with a new extracted copy.

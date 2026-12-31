@@ -7,6 +7,7 @@ final class LanguageEngine: @unchecked Sendable {
         let choice: Int
         let aim: MindAim
         let model: String
+        var line: String? = nil
     }
     private struct Request: Encodable {
         let id: Int
@@ -15,6 +16,7 @@ final class LanguageEngine: @unchecked Sendable {
         let tokens: Int
         let reflection: Bool
         let budgetMillis: Int
+        let dialogue: DialogueCue?
     }
 
     let model: LanguageModel
@@ -104,11 +106,11 @@ final class LanguageEngine: @unchecked Sendable {
 
     func reflect(_ event: CognitionOpportunity, subject: String, revision: Int, deadline: Double) async -> Answer? {
         await submit(context: event.context, options: event.options, subject: subject,
-                     revision: revision, deadline: deadline, reflection: true)
+                     revision: revision, deadline: deadline, reflection: true, dialogue: event.dialogue)
     }
 
     private func submit(context: String, options: [String], subject: String, revision: Int,
-                        deadline: Double, reflection: Bool) async -> Answer? {
+                        deadline: Double, reflection: Bool, dialogue: DialogueCue? = nil) async -> Answer? {
         guard !Task.isCancelled, (0...1_111_111_111).contains(revision),
               (2...9).contains(options.count), Set(options).count == options.count,
               let epoch = lock.withLock({ () -> Int? in
@@ -119,13 +121,13 @@ final class LanguageEngine: @unchecked Sendable {
         let date = VillageDate(ticks: revision * NeighbourShift.midpoint)
         return await withCheckedContinuation { continuation in
             queue.async {
-                let seconds = max(0, min(12, deadline - self.now))
+                let seconds = max(0, min(CognitionBudget.maximumWindow, deadline - self.now))
                 let tokens = CognitionBudget.tokens(size: self.model.size, seconds: seconds,
                                                     reflective: reflection, night: NightReflection.isNight(date),
                                                     previousRate: self.reading.tenthsPerSecond)
                 let request = Request(id: reflection ? 2_000_000_000 + revision : revision,
                                       context: context, options: options, tokens: tokens,
-                                      reflection: reflection, budgetMillis: Int(seconds * 1000))
+                                      reflection: reflection, budgetMillis: Int(seconds * 1000), dialogue: dialogue)
                 let answer = self.run(request, subject: subject, day: date.day, deadline: deadline, epoch: epoch)
                 self.lock.withLock { if self.generation == epoch { self.occupied = false } }
                 continuation.resume(returning: answer)
@@ -157,7 +159,8 @@ final class LanguageEngine: @unchecked Sendable {
                     usage.end(at: now, completedOn: day)
                     status = sample
                 }
-                return Answer(choice: choice, aim: aim, model: model.name)
+                return Answer(choice: choice, aim: aim, model: model.name,
+                              line: request.dialogue == nil ? nil : row.line)
             }
         } catch {
             failed(epoch)

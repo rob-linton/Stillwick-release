@@ -3,7 +3,7 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 11
+    static let currentSchema = 12
     static let byteLimit = 256 * 1024
     static let firstFamilySchema = 4
     let schema: Int
@@ -28,6 +28,7 @@ struct VillageState: Codable, Equatable {
     private(set) var outlook = SocialOutlook()
     private(set) var thoughts = [ThoughtRecord]()
     private(set) var reflections = [CognitionRecord]()
+    private(set) var social = SocialLedger()
     var date: VillageDate { VillageDate(ticks: elapsed) }
     var schedule: Schedule { Schedule(job) }
 
@@ -61,7 +62,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, 5, 6, 7, 8, 9, 10, Self.currentSchema:
+        case 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -84,6 +85,7 @@ struct VillageState: Codable, Equatable {
             // Start ageing here. Never invent years, deaths or meetings for an old village.
             life = VillageLife(seed: seed, starting: VillageDate(ticks: elapsed).day)
         }
+        if version >= 12 { social = try values.decode(SocialLedger.self, forKey: .social) }
         if version >= 11 { reflections = try values.decode([CognitionRecord].self, forKey: .reflections) }
         if version >= 10 { thoughts = try values.decode([ThoughtRecord].self, forKey: .thoughts) }
         if version >= 9 {
@@ -131,7 +133,7 @@ struct VillageState: Codable, Equatable {
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
               homes.valid(lineage: lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals),
               minds.valid(lineage: life.lineage, tick: elapsed, seed: seed),
-              outlook.valid(in: self), validReflections,
+              outlook.valid(in: self), social.valid(in: self), validReflections,
               thoughts.count <= ThoughtRecord.limit, thoughts.allSatisfy({ $0.valid(in: self) }),
               zip(thoughts, thoughts.dropFirst()).allSatisfy({ $0.tick < $1.tick }),
               stories.valid(in: self), post.valid(self), places.valid(self),
@@ -150,16 +152,40 @@ struct VillageState: Codable, Equatable {
               last.tick / NeighbourShift.midpoint == neighbourhood.revision else { return true }
         var previous = self
         previous.reflections.removeLast()
-        return last.admissible(in: previous)
+        if last.kind == .initiative || last.kind == .response {
+            return social.matches(last, in: self)
+        }
+        // This very answer can change tomorrow's motive. Replaying a new
+        // initiative here would rank it against the menu it just replaced.
+        // Older receipts predate proposals and can still use Stage 17 rules.
+        if let mind = previous.minds.mind(last.actor), let person = lineage.person(last.actor),
+           let issue = CognitionIssue.next(for: mind, in: previous, proactive: false),
+           issue.kind == last.kind, issue.evidence == last.evidence, issue.partner == last.partner,
+           issue.choices(for: person, day: lineage.day).contains(last.stance) { return true }
+        return last.admissible(in: previous, initiative: false)
     }
 
     /// Normal owner and projection updates carry the exact same receipt.
     /// A projection can have stepped just past a half-hour boundary.
     @discardableResult
     mutating func applyReflection(_ record: CognitionRecord) -> Bool {
+        apply(record, initiative: true)
+    }
+
+    /// Controlled Stage 17 replay on a disposable village.
+    @discardableResult
+    mutating func applyBaselineReflection(_ record: CognitionRecord) -> Bool {
+        apply(record, initiative: false)
+    }
+
+    private mutating func apply(_ record: CognitionRecord, initiative: Bool) -> Bool {
         guard record.valid(in: self), CognitionRecord.available(record.tick / NeighbourShift.midpoint, in: self),
               elapsed - record.tick <= 2 * VillageClock.rate,
-              record.admissible(in: self) else { return false }
+              record.admissible(in: self, initiative: initiative) else { return false }
+        if initiative {
+            let snapshot = self
+            social.record(record, in: snapshot)
+        }
         if reflections.count == CognitionRecord.limit { reflections.removeFirst() }
         reflections.append(record)
         return true
@@ -209,9 +235,12 @@ struct VillageState: Codable, Equatable {
                 stories.open(at: time, life: &life, town: neighbourhood, homes: homes)
                 post.open(time, life: &life, town: neighbourhood, homes: homes, stories: stories)
                 places.open(time, life: &life, town: neighbourhood, homes: &homes, post: &post, stories: stories)
+                social.open(time, life: &life, town: neighbourhood, homes: homes,
+                            stories: &stories, post: &post, places: places)
                 neighbourhood.planTrade(life)
             } else {
                 stories.complete(at: time, homes: &homes)
+                social.settle(time, life: life, stories: stories)
                 post.settle(time, life: &life, homes: &homes, street: &neighbourhood)
                 places.settle(time, life: life, post: post)
                 life.meet(neighbourhood.bookings, smithPresent: smithPresent, story: stories.current?.kind)
@@ -221,6 +250,7 @@ struct VillageState: Codable, Equatable {
             if projecting { continue }
             minds.advance(at: time, life: life, town: neighbourhood, homes: homes,
                           stories: stories, post: post, places: places, seed: seed)
+            social.observe(minds, homes: homes, at: time)
             outlook.settle(date, lineage: life.lineage)
             if let entry = Bulletin.report(time, life: life, town: neighbourhood, post: post, places: places, stories: stories) {
                 if bulletins.count == Bulletin.limit { bulletins.removeFirst() }

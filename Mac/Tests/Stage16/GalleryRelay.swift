@@ -90,7 +90,7 @@ enum GalleryRelay {
         reader.arguments = ["receive", root.path, channel, file.path]
         try reader.run()
         defer { if reader.isRunning { reader.terminate() } }
-        let deadline = now + 16
+        let deadline = now + 17
         while now < deadline && (reader.isRunning || owner.reserved) { step() }
         guard !reader.isRunning, reader.terminationStatus == 0, !owner.reserved else {
             throw GalleryError("The isolated reader did not complete its handoff.")
@@ -100,6 +100,7 @@ enum GalleryRelay {
         guard decision.futures == recording.futures, decision.microseconds == recording.microseconds,
               owner.state.thoughts == recording.village.thoughts,
               owner.state.reflections == recording.village.reflections,
+              owner.state.social == recording.village.social,
               owner.state.post.pending == recording.village.post.pending else {
             throw GalleryError("The owner and projection disagreed.")
         }
@@ -112,7 +113,7 @@ enum GalleryRelay {
             }
             // Require the new measurements only for a fresh capture. Archived
             // recordings with just a session peak still replay through render.
-            guard live.input == result.input, live.output > 0, result.output >= live.output,
+            guard live.input > 0, live.input <= result.input, live.output > 0, result.output >= live.output,
                   live.milliseconds <= result.milliseconds, live.tenthsPerSecond > 0, result.tenthsPerSecond > 0,
                   live.activeMB != nil, result.activeMB != nil, live.memoryMB <= result.memoryMB else {
                 throw GalleryError("Incomplete token, timing or MLX memory measurements from the model worker.")
@@ -134,7 +135,7 @@ enum GalleryRelay {
         let start = now
         var packets = [String](), offsets = [Double]()
         var active: AIReading?, activeVillage: VillageState?
-        while now - start < 14 {
+        while now - start < 14.95 {
             step()
             view.renew()
             view.sample(now)

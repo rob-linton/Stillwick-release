@@ -2,6 +2,10 @@
 
 [Design guide](../DESIGN.md) · [Art and sound plan](../PLANS/06-art-and-sound.md)
 
+## Recognising a promise
+
+For an agreed walk, tea or handover, keep each walker's original stride and ground contact. [Give the host a head start](../Mac/Scenes/CommitmentGreeting.swift) and time the wave to the visitor's approach. Keep the agreed action on the same beat even if a viewer resumes mid-visit. Read the exchange in the companion. The street retains its ambient soundtrack without voices. [Review three streets](../Mac/Tests/Initiative.md).
+
 ## Visual references
 
 | Reference | What to carry forward |

@@ -4,7 +4,7 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage17.scene"
+    static let channel = "com.rob-linton.stillwick.stage18.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
@@ -224,6 +224,7 @@ final class VillageRuntime {
     func sample(_ now: Double, pausing: Bool = false) {
         guard agent.clock.living else { return }
         let revision = state.neighbourhood.revision
+        let commitment = state.social.events.last
         let stamp = liveJournal == nil ? nil : state.bulletins.last?.tick
         let day = state.lineage.day
         let events = agent.update(now, pausing: pausing)
@@ -234,7 +235,7 @@ final class VillageRuntime {
         let chosen = localInvitations && !pausing && state.elapsed > lastSave && tea?.sample(&agent, now: now) == true
         if let performanceChanged, let performance {
             let current = performance.reading.language
-            if chosen || lastLanguage != current || lastCognition != performance.reading.cognition {
+            if chosen || commitment != state.social.events.last || lastLanguage != current || lastCognition != performance.reading.cognition {
                 lastCognition = performance.reading.cognition
                 lastLanguage = current
                 performanceChanged(performance)

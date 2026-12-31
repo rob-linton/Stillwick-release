@@ -23,7 +23,8 @@ enum MindChoice {
                   let home = state.homes.account(for: action.actor) else { return nil }
             let reminder = state.outlook.bonus(for: action.actor, meeting: action.other, lineage: state.lineage)
             return evaluate(action, mind: mind, home: home, day: state.lineage.day,
-                            reminder: reminder + MemoryConsolidation.adjustment(action, in: state))
+                            reminder: reminder + MemoryConsolidation.adjustment(action, in: state)
+                                + state.social.adjustment(action, in: state))
         }
     }
 

@@ -11,7 +11,7 @@ extension FeedChecks {
         var history = JournalLiveHistory(town.bulletins)
         let existing = history.lines
         history.hold()
-        let event = CognitionOpportunity.candidates(in: town).first!
+        let event = CognitionOpportunity.candidates(in: town).first { !$0.kind.isConversation }!
         let record = event.makeRecord(in: town, choice: 0, aim: .connect, model: "Qwen3 14B")!
         // A live subject or even a valid proposal is insufficient.
         precondition(trace.read(town) == before && JournalLiveLine.reflections(town).isEmpty)

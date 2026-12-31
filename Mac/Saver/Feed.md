@@ -3,7 +3,7 @@
 In Stillwick’s leaf menu, choose **Screen Saver Overlays**. Each switch applies on the next full saver launch. The [menu](../App/VillageOverlayMenu.swift) stores these choices in the companion’s preferences and the [handoff](../Transport/SceneFile.swift) carries them to every street. They stay outside the family register.
 
 - **Welcome Scroll** places the introduction on the leftmost street.
-- **Live Journal Banners** shows the latest two local plans, reflections, decisions, state changes, mind updates or forecasts, with the watched day and village time of each. The family calendar can advance faster than the watched days in Generations.
+- **Live Journal Banners** shows the latest two commitments, local plans, reflections, decisions, state changes, mind updates or forecasts, with the watched day and village time of each. The family calendar can advance faster than the watched days in Generations.
 - **Local AI Meter** shows one [brass dial](FeedGauge.swift) beneath the welcome scroll while the companion’s local AI is enabled. If you hide the scroll, the dial stays in the upper-left corner of the same street. Hiding the meter leaves the CPU planner and [Live page](../App/Journal.md#local-ai) alone.
 - **AI Meter on Every Display** repeats the same readings at the top left of the other streets. The welcome scroll stays on the leftmost street. One clock, one worker and one soundtrack serve all displays.
 - **Banners on Every Display** repeats journal entries across the village. By default both the meter and the banners stay on the leftmost street. You can repeat either independently.
@@ -38,6 +38,8 @@ Underneath the needle, **#** gives the batch number within the current village h
 
 ## Journal layout
 
+A **Commitment** announces a change in a [recorded arrangement](../Village/CommitmentText.swift), from an invitation and a reply to an appointment kept or missed. The saver leaves public dialogue in the [Society pages](../App/Journal.md#follow-village-life) of the companion.
+
 An **AI reflection** reports a [personal judgement](../Village/CognitionRecord.swift) the village has accepted. For instance, after receiving help a resident may decide to return the favour. A second resident can reach their own conclusion about the same encounter. Open [Mind → Reflections](../App/Journal.md#explore-one-mind) to see the model, follow-up aim and any cited memory.
 
 A **Local plan** appears when the village accepts a [language model choice](../Village/ThoughtRecord.swift). **Next** gives the proposed action and **Follow-up** gives a purpose for a later opportunity. For example, Taro plans to check in on Flora and his follow-up is to help a neighbour. A plan alone never confirms that a visit took place. You can inspect the resident’s [Plans](../App/Journal.md#explore-one-mind) in the companion.
@@ -48,7 +50,7 @@ A **State change** follows the effects of those decisions. The [comparison](Feed
 
 A **Mind update** reports a recorded learning or reflection event, including changes to trust, expected need, confidence, grief, worry or personal intentions. People can learn from ordinary encounters on days with no planning work. An **AI forecast** at 01:00 can show a predicted meeting from that night’s accepted outlook. Predictions can be wrong. Both [new entries](FeedLearning.swift) use the two existing rows. Applied choices and their measured effects take precedence at the same time. Open [Mind](../App/Journal.md#explore-one-mind) for a resident’s own estimates and memories.
 
-The [saver view](StillwickSaverView.swift) shares one [comparison](FeedChange.swift) across the displays. It runs on the existing callback when the village crosses a half hour. Between those boundaries it checks only the latest plan and reflection timestamps for new records. At a shared timestamp an accepted plan takes precedence, followed by a reflection. Repeated updates never add a duplicate. It keeps a previous snapshot and two lines in memory. On launch or after a gap it recovers available decisions, reflections and plans, leaving out numerical changes without consecutive observations. The [worker](../Playback/TeaWorker.swift) needs two seconds of input inactivity in a confirmed full saver session or two minutes on the desktop. Both require suitable power, temperature and load. A short preview can show earlier decisions. A fresh demonstration without an AI history starts with no cards.
+The [saver view](StillwickSaverView.swift) shares one [comparison](FeedChange.swift) across the displays. It runs on the existing callback when the village crosses a half hour. Between those boundaries it checks only the latest plan and reflection timestamps and the most recent change to an arrangement. At a shared timestamp the last commitment change takes precedence, followed by an accepted plan and then a reflection. Repeated updates never add a duplicate. It keeps a previous snapshot and two lines in memory. On launch or after a gap it recovers available decisions, commitments, reflections and plans, leaving out numerical changes without consecutive observations. The [worker](../Playback/TeaWorker.swift) needs two seconds of input inactivity in a confirmed full saver session or two minutes on the desktop. Both require suitable power, temperature and load. A short preview can show earlier decisions. A fresh demonstration without an AI history starts with no cards.
 
 The [column](FeedLayer.swift) uses the meter’s exact edges and the same gap below the meter and between entries. A short display can keep only the newest entry when needed.
 
@@ -73,7 +75,7 @@ xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 \
 "$d/Check" "$PWD/Build/Stillwick.saver" "$PWD/$d/Proof"
 ```
 
-The [preview](../Tests/Stage13/FeedPreview.swift) draws Live, Places and Mind at two sizes, the additional Beliefs, Memories and Character sections, and the strip over three aspect-filled posters. Compare `CatchUp.png` with `Compact.png` to check that a page receiving its first events reaches the same view as a freshly opened page.
+The [preview](../Tests/Stage13/FeedPreview.swift) draws Live, Places, Mind and all six Society sections at two sizes, the additional Beliefs, Memories and Character sections, and the strip over three aspect-filled posters. Compare `CatchUp.png` with `Compact.png` to check that a page receiving its first events reaches the same view as a freshly opened page.
 
 - `Skygarden1470Searching.png` captures a real intermediate count from the [planner replay](../Tests/Stage13/FeedPlanning.swift) if a renewal observes one. The planner has yet to make the decision that will produce the two banners.
 - `Skygarden1470.png` and `Skygarden1470Detached.png` show the completed search with both banners and the scroll on and off. The GPU readings come from the same replay. Without a supported device the GPU time shows a dash.
@@ -82,12 +84,26 @@ The [preview](../Tests/Stage13/FeedPreview.swift) draws Live, Places and Mind at
 
 Omit both arguments to run the checks alone. The replay uses isolated temporary registers for Places and the [owner test](../Tests/Stage13/FeedOwner.swift). It does not install software, change preferences or measure display power.
 
+The `Society*.png` and `*Commitments.png` layouts use [scripted choices and sentences](../Tests/Stage13/FeedSociety.swift) in a fresh village. The script checks that a public sentence cannot leak into a saver banner, that holding the page survives a new commitment and that the graph keeps the two directions separate. The layouts provide no evidence of model output or inference speed.
+
 ### Local model gallery
+
+To record an actual proposal and possible reply, connect external power and install the [local model](../Language/README.md). Build both bundles and compile the offscreen checker above. Choose a fresh directory under `Build/`. The [minute-long trial](../Tests/Stage18/SocietyTrial.swift) uses the market and east streets in a disposable Generations village. The checker replays the saved measurements without starting another model.
+
+```sh
+run="$PWD/Build/Stage18/SocietyGallery"
+mkdir -p "$run"
+STILLWICK_TEST_LLM=14 STILLWICK_SOCIAL_PROOF="$run/social.json" bash Mac/Tests/Stage18/check.sh
+STILLWICK_LANGUAGE_PROOF="$run/social.json" Build/Stage13/Feed/Check "$PWD/Build/Stillwick.saver" "$run/Proof"
+cmp "$run/Proof/Compact.png" "$run/Proof/CatchUp.png"
+```
+
+Inspect `ActivityProof.png`, `ActivityProofCompact.png`, `Skygarden1440Language.png` and `West3440Language.png` in `Proof`. `ConversationProof.png` and `ConversationProofCompact.png` appear only when the model produced a retained public sentence. Timing, wording and outcomes vary. The recorded snapshot can precede the appointment and its settlement.
 
 To capture a new reflection, connect external power, install the [local model](../Language/README.md) and build both bundles. Choose an unused output directory. The [gallery script](../Tests/Stage16/recreate-gallery.sh) runs a disposable village, records both sides of the handoff, then renders those measurements offscreen.
 
 ```sh
-bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Stage17/ReflectionGallery --mlx 14 --reflect
+bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Stage18/ReflectionGallery --mlx 14 --reflect
 ```
 
 Use `--mlx 8` for the compact model. Omit `--reflect` to capture a plan. Under `Proof`, compare `ThinkingCompact.png` with `LanguageCompact.png` to see the report before and after the request. Check the narrow meter in `Skygarden1024Language.png`, the detached meter in `Skygarden1470DetachedLanguage.png` and the subject during inference in `West3440Thinking.png`. `Plans` and `Reflections` appear when the corresponding record exists.

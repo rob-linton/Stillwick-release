@@ -4,7 +4,7 @@ import ImageIO
 /// Draw the real views in memory, with replayed local events and poster
 /// art from the supplied saver bundle. No desktop, owner, or saver host.
 extension FeedChecks {
-    static func render(_ empty: JournalBook, _ snapshot: JournalBook, changes: [FeedChange],
+    static func render(_ empty: JournalBook, _ snapshot: JournalBook, society: JournalBook, changes: [FeedChange],
                        measured: AIPerformance, frames: [MeterFrame]) throws {
         let bundle = Bundle(path: CommandLine.arguments[1])!
         let output = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
@@ -19,7 +19,8 @@ extension FeedChecks {
         }
 
         func journal(_ book: JournalBook, _ title: String, tab: JournalTab = .live, small: Bool = false,
-                     resident: Int? = nil, lens: JournalMindLens = .outlook, language: FeedLanguageProof.Moment? = nil) {
+                     resident: Int? = nil, lens: JournalMindLens = .outlook,
+                     section: SocietySection = .conversations, language: FeedLanguageProof.Moment? = nil) {
             autoreleasepool {
                 let picture = JournalArt.panorama(book.state.season, bundle: bundle)!
                 var receiver: JournalReaderUpdate?
@@ -30,7 +31,8 @@ extension FeedChecks {
                                            receiver = $0
                                            receiver?.performance(performance)
                                        },
-                                       bundle: bundle, tab: tab, selection: resident, lens: lens)
+                                       bundle: bundle, sample: language?.performance, tab: tab,
+                                       selection: resident, lens: lens, society: section)
                 let host = NSHostingView(rootView: page)
                 host.sizingOptions = []
                 let rect = NSRect(x: 0, y: 0, width: small ? 820 : 976, height: small ? 560 : 708)
@@ -46,7 +48,9 @@ extension FeedChecks {
                     save(pixels.cgImage!, title)
                 }
                 capture(title)
-                if tab == .places || tab == .mind { precondition(receiver == nil) }
+                if tab == .places || tab == .mind || tab == .society {
+                    precondition(receiver == nil && host.bounds.size == rect.size)
+                }
                 if tab == .live && book.state.bulletins.isEmpty && language == nil {
                     precondition(receiver != nil, "Live page missing subscription")
                     receiver?.performance(AIPerformance(enabled: false))
@@ -64,8 +68,9 @@ extension FeedChecks {
 
         func saver(_ panel: StreetPanel, _ width: Int, _ height: Int, first: Bool = true, scroll: Bool = true,
                    waiting: Bool = false, night: (cards: [FeedChange], reading: AIReading)? = nil,
-                   search: MeterFrame? = nil, language: FeedLanguageProof.Moment? = nil, repeatMeter: Bool = false) {
-            let entries = language?.entries ?? night?.cards ?? changes
+                   search: MeterFrame? = nil, language: FeedLanguageProof.Moment? = nil, repeatMeter: Bool = false,
+                   arrangements: [FeedChange]? = nil) {
+            let entries = arrangements ?? language?.entries ?? night?.cards ?? changes
             let url = bundle.url(forResource: panel.poster, withExtension: "jpg")!
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
             let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
@@ -103,12 +108,21 @@ extension FeedChecks {
             var suffix = waiting ? "Waiting" : night == nil ? "" : "Overnight"
             if !scroll { suffix = "Detached" }
             if search != nil { suffix = "Searching" }
+            if arrangements != nil { suffix = "Commitments" }
             if let language = reading.language { suffix += language.phase == "thinking" ? "Thinking" : "Language" }
             save(canvas.makeImage()!, panel.rawValue + String(width) + suffix)
         }
         journal(empty, "Before", small: true)
         journal(snapshot, "Live")
         journal(snapshot, "Compact", small: true)
+        for section in SocietySection.allCases {
+            let page = "Society" + section.rawValue.replacingOccurrences(of: " ", with: "")
+            journal(society, page, tab: .society, section: section)
+            journal(society, page + "Compact", tab: .society, small: true, section: section)
+        }
+        saver(.market, 1470, 956, arrangements: FeedChange.recent(society.state))
+        saver(.market, 1440, 900, arrangements: FeedChange.recent(society.state))
+        saver(.west, 3440, 1440, arrangements: FeedChange.recent(society.state))
         let places = try builtPlaces(empty.state)
         journal(places, "Places", tab: .places)
         journal(places, "PlacesCompact", tab: .places, small: true)
@@ -138,6 +152,14 @@ extension FeedChecks {
                 journal(plans, "ReflectionsCompact", tab: .mind, small: true, resident: entry.actor, lens: .reflections)
             }
             let complete = proof.moment(proof.sample)
+            if !PublicExchange.recent(in: proof.village).isEmpty {
+                journal(plans, "ConversationProof", tab: .society, language: complete)
+                journal(plans, "ConversationProofCompact", tab: .society, small: true, language: complete)
+            }
+            journal(plans, "ActivityProof", tab: .society, section: .activity, language: complete)
+            journal(plans, "ActivityProofCompact", tab: .society, small: true, section: .activity, language: complete)
+            saver(.market, 1440, 900, language: complete)
+            saver(.west, 3440, 1440, language: complete)
             journal(plans, "Language", language: complete)
             journal(plans, "LanguageCompact", small: true, language: complete)
             saver(.market, 1470, 956, language: complete)

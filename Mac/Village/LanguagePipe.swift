@@ -10,6 +10,7 @@ final class LanguagePipe {
         let activeMB: Int?
         let choice: Int?
         let aim: MindAim?
+        let line: String?
 
         func reading(model: String) -> LanguageReading {
             LanguageReading(model: model, phase: phase, input: input, output: output,

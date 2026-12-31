@@ -83,7 +83,7 @@ enum ResidentTests {
         var state = VillageState(seed: 71, streets: streets)
         state.advance(half - 30, streets: streets)
         let old = try edited(state) { $0["schema"] = 10; $0["reflections"] = nil }
-        precondition(old.valid && old == state && old.schema == 11)
+        precondition(old.valid && old == state && old.schema == VillageState.currentSchema)
         do {
             _ = try edited(state) { $0["reflections"] = nil }
             preconditionFailure("Missing schema 11 history")

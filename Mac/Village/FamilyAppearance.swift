@@ -14,6 +14,7 @@ struct FamilyAppearance: Equatable {
     var place: PlaceCall? = nil
     var post: PostAction? = nil
     var ambition: AmbitionKind? = nil
+    var commitment = false
 }
 
 extension VillageState {
@@ -32,9 +33,11 @@ extension VillageState {
     var familyScene: [FamilyAppearance] {
         guard let call = life.appointment else { return [] }
         let start = elapsed / NeighbourShift.duration * NeighbourShift.duration
+        let meeting = social.appointment(at: start + NeighbourShift.midpoint)
         return [FamilyAppearance(panel: call.street.panel, start: start, end: start + NeighbourShift.duration,
                                  occasion: call.occasion, people: call.cast.compactMap(lineage.person),
                                  story: stories.current?.kind, place: places.call, post: post.call?.action,
-                                 ambition: post.call?.goal.flatMap { target in post.goals.first { $0.id == target }?.kind })]
+                                 ambition: post.call?.goal.flatMap { target in post.goals.first { $0.id == target }?.kind },
+                                 commitment: meeting?.cast == call.cast && meeting?.kind == stories.current?.kind)]
     }
 }

@@ -33,10 +33,13 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 receive.performance(owner.performance)
                 receive.reflections(JournalLiveLine.reflections(owner.state))
                 var last = owner.state.reflections.last?.tick
+                var commitment = owner.state.social.events.last
                 owner.performanceChanged = { [weak owner] sample in
                     receive.performance(sample)
-                    guard let owner, last != owner.state.reflections.last?.tick else { return }
+                    guard let owner, last != owner.state.reflections.last?.tick ||
+                            commitment != owner.state.social.events.last else { return }
                     last = owner.state.reflections.last?.tick
+                    commitment = owner.state.social.events.last
                     receive.reflections(JournalLiveLine.reflections(owner.state))
                 }
             }
@@ -125,7 +128,8 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         journal.show {
             let runtime = VillageSession.shared.runtime
             guard runtime.failure == nil else { return nil }
-            return .init(state: runtime.state, archive: runtime.archive, aiEnabled: runtime.localInvitations)
+            return .init(state: runtime.state, archive: runtime.archive, aiEnabled: runtime.localInvitations,
+                         performance: runtime.performance)
         }
     }
 

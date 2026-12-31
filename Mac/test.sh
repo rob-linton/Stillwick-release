@@ -35,7 +35,9 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/residents/$media" "Build/$name/Contents/Resources/$media"
     done
 done
-cmp Mac/Language/infer.py Build/Stillwick.app/Contents/Resources/Language/infer.py
+for worker in infer dialogue; do
+    cmp "Mac/Language/$worker.py" "Build/Stillwick.app/Contents/Resources/Language/$worker.py"
+done
 [[ ! -e Build/Stillwick.saver/Contents/Resources/Language ]]
 case "${STILLWICK_TEST_LLM:-}" in
     "") ;;
@@ -268,3 +270,4 @@ fi
 
 # Stage 17. Personal judgements, reliable projection and rolling inference time.
 bash Mac/Tests/Stage17/check.sh
+bash Mac/Tests/Stage18/check.sh

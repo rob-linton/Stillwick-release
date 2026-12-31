@@ -52,6 +52,10 @@ extension VillageStories {
               event.tick == settlement,
               event.cast == call?.cast, event.street == call?.street, event.kind.occasion == call?.occasion,
               event.cast.allSatisfy({ state.lineage.person($0) != nil }) else { return false }
+        if SocialLedger.hours.contains(state.date.hour) {
+            guard let item = state.social.appointment(at: event.tick), item.kind == event.kind,
+                  item.cast == event.cast else { return false }
+        }
         if event.tick <= state.elapsed {
             guard history.last == event else { return false }
             return !event.kind.transfers || state.homes.transfers.contains {
@@ -60,6 +64,11 @@ extension VillageStories {
         }
         if let cause = event.cause, causes.contains(cause) || !linked(event, to: cause) { return false }
         guard prior + 1 == event.id else { return false }
+        if let item = state.social.appointment(at: event.tick) {
+            return item.status == .scheduled && event.kind == item.kind && event.cast == item.cast &&
+                event.learned && event.cause == nil && item.canMeet(state.life, town: state.neighbourhood,
+                                                                 homes: state.homes, hour: state.date.hour)
+        }
         let plan = StoryPlan(life: state.life, town: state.neighbourhood, homes: state.homes,
                              recent: history, tick: state.elapsed)
         let proposal = StoryProposal(kind: event.kind, cast: event.cast, cause: event.cause)
@@ -81,7 +90,9 @@ private extension StoryEvent {
         guard (1...1_200_000_000).contains(id), (0...state.lineage.day).contains(day),
               (0...1_000_000_000_000).contains(tick),
               tick % NeighbourShift.duration == NeighbourShift.midpoint,
-              StoryPlan.hours.contains(VillageDate(ticks: tick).hour),
+              StoryPlan.hours.contains(VillageDate(ticks: tick).hour) ||
+                (SocialLedger.hours.contains(VillageDate(ticks: tick).hour) &&
+                    [.tea, .walk, .share].contains(kind) && learned && cause == nil),
               (2...4).contains(cast.count), cast.count == 2 || kind.gathering,
               Set(cast).count == cast.count, cast.allSatisfy({ (0..<state.lineage.nextID).contains($0) })
         else { return false }

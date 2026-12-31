@@ -13,7 +13,7 @@ enum SchedulerTests {
     reply(0, "ready", output=0)
     for line in sys.stdin:
         row=json.loads(line)
-        assert 30 <= row["tokens"] <= 128 and 0 < row["budgetMillis"] <= 12000
+        assert 30 <= row["tokens"] <= 128 and 0 < row["budgetMillis"] <= 13000
         assert len(row["options"]) >= 2
         reply(row["id"], "thinking", output=4)
         time.sleep(0.75)
@@ -31,7 +31,7 @@ enum SchedulerTests {
                                   script: script, weights: directory)
         let engine = LanguageEngine(model)
         let worker = TeaWorker(planning: true, resources: StrategicPlanning(language: engine),
-                               permitted: { true })
+                               permitted: { true }, load: { 0.25 })
         defer { worker.stop() }
         let original = VillageState(seed: 71, streets: streets)
         var agent = VillageAgent(original, streets: streets)
@@ -76,7 +76,7 @@ enum SchedulerTests {
         precondition(!scheduler.working && engine.reading.phase == "paused")
 
         // A new worker may not double-commit the same opportunity on resume.
-        let resumed = TeaWorker(planning: true, resources: StrategicPlanning(language: engine), permitted: { true })
+        let resumed = TeaWorker(planning: true, resources: StrategicPlanning(language: engine), permitted: { true }, load: { 0.25 })
         _ = resumed.sample(&agent, now: instant)
         precondition(!resumed.working)
         resumed.stop()
@@ -85,7 +85,7 @@ enum SchedulerTests {
         final class Admission { var allowed = true }
         let policy = Admission()
         let cancelling = TeaWorker(planning: true, resources: StrategicPlanning(language: engine),
-                                   permitted: { policy.allowed })
+                                   permitted: { policy.allowed }, load: { 0.25 })
         for _ in 0..<400 {
             _ = cancelling.sample(&agent, now: instant)
             if engine.reading.phase == "thinking" { break }
@@ -103,13 +103,13 @@ enum SchedulerTests {
 
     static func measurement() {
         typealias Budget = CognitionBudget
-        precondition(Budget.reflectionWindow(tick: 0, remaining: 42) == 12)
+        precondition(Budget.reflectionWindow(tick: 0, remaining: 42) == 12.5)
         precondition(Budget.reflectionWindow(tick: 0, remaining: 5) == nil)
         precondition(Budget.reflectionWindow(tick: 700, remaining: 42) == nil)
-        precondition(Budget.tokens(size: 14, seconds: 6, reflective: true, night: false) == 32)
+        precondition(Budget.tokens(size: 14, seconds: 6, reflective: true, night: false) == 45)
         precondition(Budget.tokens(size: 8, seconds: 12, reflective: true, night: true) == 128)
         precondition(Budget.tokens(size: 14, seconds: 12, reflective: true, night: true, previousRate: 170) == 128)
-        precondition(Budget.tokens(size: 14, seconds: 12, reflective: true, night: false, previousRate: 90) == 72)
+        precondition(Budget.tokens(size: 14, seconds: 12, reflective: true, night: false, previousRate: 90) == 81)
         var usage = InferenceTelemetry()
         func sample(_ time: Double, day: Int = 1) -> CognitionTelemetry {
             usage.snapshot(at: time, day: day, status: "Waiting", pending: 2)

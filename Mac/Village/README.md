@@ -1,4 +1,8 @@
-# Stage 17 · A village that thinks
+# Stage 18 · A village of its own
+
+[Resident initiatives](Society.md) can lead to independent replies, reserved visits and lasting changes in how people see one another. The [owner](../Playback/TeaWorker.swift) budgets the local model. The [second process](../Transport/Reflection.md) reproduces accepted decisions. Format 12 adds a bounded social ledger while keeping earlier history. See [tests and previews](../Tests/Initiative.md) and [the three-policy study](../Tests/Research.md).
+
+## Stage 17 · A village that thinks
 
 [Resident reflection](Reflection.md) lets people draw different conclusions from the same event. [The scheduler](CognitionScheduler.swift) shares the language worker with the village planner and the [relay](../Transport/Reflection.md) keeps the saver in step. Format 11 adds up to 48 typed records and reads earlier villages with no invented history. See [checks and measured request time](../Tests/Cognition.md).
 

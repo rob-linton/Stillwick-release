@@ -59,7 +59,8 @@ struct FeedLanguageProof: Decodable {
         // Stage 16 recordings predate the separate live projection.
         let entries = FeedChange.recent(thinking ? activeVillage ?? village : village).filter {
             guard thinking && activeVillage == nil else { return true }
-            return $0.source != .reflection && !($0.source == .plan && $0.tick == village.thoughts.last?.tick)
+            return ![.reflection, .commitment].contains($0.source) &&
+                !($0.source == .plan && $0.tick == village.thoughts.last?.tick)
         }
         return Moment(performance: performance, trace: trace, entries: entries)
     }

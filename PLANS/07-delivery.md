@@ -6,6 +6,10 @@ Build in this order. Keep a dated evidence record for each gate with the commit,
 
 Follow the [rebuild guide](../REBUILD.md) in a separate checkout with no previous build, personal save, model cache or project dependencies. Test the ordinary Git build and the LFS production workflow separately. Record the exact environment, the input versions and the output checks in Git. Keep unique records private and exercise restoration on a duplicate. A new build input that lives only in a working directory needs to be preserved or given a tested recipe before the stage is complete.
 
+## Stage 18 engineering checkpoint
+
+Rehearse [a format 11 upgrade and restart](../Mac/Tests/Initiative.md) on a verified copy. Check proposals, commitment outcomes, transmitted reports and both public turns across the owner and projection. Review the rendered journal, scroll and greeting. Rebuild both bundles and repeat the [controlled study](../Mac/Tests/Research.md). Keep installed playback and sustained energy trials separate from isolated tests.
+
 ## Stage 17 engineering checkpoint
 
 Use a verified format 10 backup for [migration and replay](../Mac/Tests/Cognition.md). Rebuild both components and run the scheduler, hidden-meter handoff and private evidence checks. Repeat the [14B gallery](../Mac/Tests/RecreateGallery.md) on AC with a disposable village. Keep installed playback, both displays, audio, cancellation and sustained energy measurements as separate acceptance checks.

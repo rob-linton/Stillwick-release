@@ -1,5 +1,7 @@
 # Stage 17 · Resident reflection
 
+This records the Stage 17 baseline. [Stage 18](Society.md) adds direct proposals, consent, an optional public sentence and visits that can actually be scheduled. The baseline remains available to the [controlled comparison](../Tests/Research.md).
+
 [Village engine](README.md) · [Individual minds](Cognition.md) · [Language choices](Thought.md) · [Resident tests](../Tests/Stage17/ResidentTests.swift)
 
 Suppose the tea keeper helps the baker. The tea keeper remembers giving help and can choose to suggest a future meeting. If the baker remembers receiving that help, the baker can weigh the suggestion from their own point of view. A welcome and a refusal give the same future tea invitation different scores. Neither creates an appointment. An invitation still needs a place in the normal village schedule.
