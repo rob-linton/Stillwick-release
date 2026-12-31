@@ -6,6 +6,7 @@ import AppKit
     let stage = CALayer()
     private let furniture = CALayer(), paper = CALayer()
     private let cups = [CALayer(), CALayer()]
+    private var instrument: EncounterInstrument?
     private var playing = false
 
     init() {
@@ -21,6 +22,8 @@ import AppKit
         playing = false
         stage.isHidden = true
         stage.removeAllAnimations()
+        instrument?.clear()
+        instrument = nil
         for layer in [furniture, paper] + cups {
             layer.contents = nil
             layer.removeAllAnimations()
@@ -68,6 +71,15 @@ import AppKit
             paper.bounds = CGRect(x: 0, y: 0, width: unit*48, height: unit*48)
             paper.position = CGPoint(x: mark.x, y: base + 102*unit)
         } else {
+            if let detail = meeting.encounter {
+                if instrument == nil {
+                    let tools = EncounterInstrument(detail, policy: meeting.policy)
+                    stage.addSublayer(tools.stage)
+                    instrument = tools
+                }
+                instrument?.show(at: CGPoint(x: mark.x, y: base + 89*unit), scale: unit,
+                                 facing: march.lane.approach, offset: offset, moving: moving)
+            }
             for (index, cup) in cups.enumerated() {
                 cup.removeAllAnimations()
                 cup.position = CGPoint(x: mark.x + (index == 0 ? -45 : 45)*unit, y: base + 110*unit)

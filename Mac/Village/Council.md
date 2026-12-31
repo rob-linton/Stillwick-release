@@ -1,6 +1,6 @@
 # Stage 21 · Who governs public work?
 
-[Project rules](Collective.md) · [Learning from experience](Learning.md) · [Journal](../App/Journal.md) · [Model and MLX](../Language/README.md) · [Matched villages](../Tests/Research.md) · [Rebuild](../../REBUILD.md)
+[Stage 22 amendments and deferrals](Compromise.md) · [Project rules](Collective.md) · [Learning from experience](Learning.md) · [Journal](../App/Journal.md) · [Model and MLX](../Language/README.md) · [Matched villages](../Tests/Research.md) · [Rebuild](../../REBUILD.md)
 
 Two neighbours can agree that the library needs work and disagree about giving it the next delivery. A teacher can propose priority for young readers. Another resident may point out that the only other worn site could close before the library does. A majority can change how the cart ranks orders. The teacher still needs an inspection, a volunteer and a consenting home to pay for the kit.
 

@@ -4,8 +4,8 @@ import Foundation
 /// pulse numbers. Only an owner confirmation can carry a decision label.
 struct SceneSignal: Equatable {
     // The longest confirmation can hold a UUID, pulse, decision and
-    // ".r" followed by a 768-byte reflection encoded as 1,024 ASCII bytes.
-    static let byteCount = 38...(36 + 1 + 20 + 1 + 20 + 2 + 1024)
+    // ".r" followed by a 2,048-byte reflection encoded as 2,732 ASCII bytes.
+    static let byteCount = 38...(36 + 1 + 20 + 1 + 20 + 2 + 2732)
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke, performance }
 
     let kind: Kind

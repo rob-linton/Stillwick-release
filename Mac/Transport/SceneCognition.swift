@@ -3,7 +3,7 @@ import Foundation
 /// Only accepted, bounded records ride on confirmations. Construct once
 /// per new record, then reuse the exact payload if that pulse is repeated.
 struct SceneReflection {
-    private static let byteLimit = 768
+    private static let byteLimit = 2048
     let token: String
 
     init?(_ record: CognitionRecord) {
@@ -30,7 +30,8 @@ extension CognitionTelemetry {
         var fields = [String(pending), String(runs), String(activePercent),
                       ageSeconds.map(String.init) ?? "", Data(subject.utf8).base64EncodedString(),
                       Data(status.utf8).base64EncodedString()]
-        if let task { fields.append(task.rawValue) }
+        if task != nil || comparisons != nil { fields.append(task?.rawValue ?? "") }
+        if let comparisons { fields.append(String(comparisons)) }
         return fields.joined(separator: "_")
     }
 
@@ -40,12 +41,14 @@ extension CognitionTelemetry {
             guard let bytes = Data(base64Encoded: String(field)) else { return nil }
             return String(data: bytes, encoding: .utf8)
         }
-        let task = fields.count == 7 ? CognitionTask(rawValue: String(fields[6])) : nil
-        guard fields.count == 6 || task != nil,
+        let task = fields.count >= 7 ? CognitionTask(rawValue: String(fields[6])) : nil
+        let comparisons = fields.count == 8 ? Int(fields[7]) : nil
+        guard fields.count == 6 || (fields.count == 7 && task != nil) ||
+                (fields.count == 8 && comparisons != nil && (task != nil || fields[6].isEmpty)),
               let pending = Int(fields[0]), let runs = Int(fields[1]), let active = Int(fields[2]),
               let subject = label(fields[4]), let status = label(fields[5]) else { return nil }
         // AIReading checks canonical encoding of every field on receipt.
         return Self(subject: subject, status: status, pending: pending, runs: runs,
-                    activePercent: active, ageSeconds: Int(fields[3]), task: task)
+                    activePercent: active, ageSeconds: Int(fields[3]), task: task, comparisons: comparisons)
     }
 }

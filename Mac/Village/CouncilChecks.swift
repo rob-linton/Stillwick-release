@@ -26,11 +26,14 @@ extension VillageCouncil {
             Set(participants.map(\.id)).count == participants.count && participants.allSatisfy(known)
         }
         func authorised(_ term: CouncilTerm) -> Bool {
-            term.projection?.valid(rule: term.policy, through: tick) != false &&
+            term.projection?.valid(rule: term.policy, condition: term.condition, through: tick) != false &&
                 term.id > 0 && term.id < next && term.started > 0 && term.started <= tick &&
-                term.reviewDay == VillageDate(ticks: term.started).day + 4 &&
+                term.reviewDay == VillageDate(ticks: term.started).day + 1 + (term.condition?.days ?? 3) &&
+                validTalks(term.talks, for: term.policy, id: term.id, sponsor: term.sponsor,
+                           votes: term.supporters + term.opponents, opened: nil, through: term.started, known: known) &&
                 (0...1152).contains(term.target) && (3...5).contains(term.supporters.count) &&
-                term.supporters.count > term.opponents.count && term.supporters.first == term.sponsor &&
+                term.supporters.count + term.opponents.count <= 5 && term.supporters.count > term.opponents.count &&
+                term.supporters.first == term.sponsor &&
                 distinct(term.supporters + term.opponents)
         }
         guard history.count <= 12, history.allSatisfy({ $0.valid && $0.day > 0 && $0.day < today.day }),
@@ -53,8 +56,11 @@ extension VillageCouncil {
         }
         if let motion {
             let cast = motion.supporters + motion.opponents
-            guard motion.projection?.valid(rule: motion.policy, through: tick) != false,
+            guard motion.projection?.valid(rule: motion.policy, condition: motion.condition, through: tick) != false,
                   motion.id == next - 1, motion.opened > 0, motion.opened <= tick,
+                  motion.talks == nil || motion.kind == .policy, motion.abstainers.allSatisfy(active),
+                  validTalks(motion.talks, for: motion.policy, id: motion.id, sponsor: motion.sponsor, votes: cast,
+                             opened: motion.opened, through: tick, known: known),
                   motion.supporters.first == motion.sponsor, cast.count <= 5, distinct(cast), cast.allSatisfy(active),
                   motion.candidate.map(active) != false, !cast.contains(where: { $0 == motion.candidate }),
                   (0...1152).contains(motion.target),
@@ -79,7 +85,7 @@ extension VillageCouncil {
         }
         guard zip(events, events.dropFirst()).allSatisfy({ $0.tick <= $1.tick }) else { return false }
         for event in events {
-            guard event.id > 0, event.id < next, event.tick > 0, event.tick <= tick, known(event.actor),
+            guard validMeeting(event), event.id > 0, event.id < next, event.tick > 0, event.tick <= tick, known(event.actor),
                   event.partner.map({ (0..<line.nextID).contains($0) && $0 != event.actor.id }) != false,
                   (event.tally?.utf8.count ?? 0) < 32,
                   event.argument == nil || (event.hasModel && (event.choice == .support || event.choice == .oppose)),

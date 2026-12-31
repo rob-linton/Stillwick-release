@@ -19,6 +19,7 @@ import AppKit
         let lantern = march.scene.place?.action == .celebrate
         let plan = march.scene.gathering?.kind
         let assembly = march.scene.assembly
+        let folio = assembly?.encounter
         let story = march.scene.post == .visit ? StoryKind.share : march.scene.story
         let carries = story.map { [.share, .repay, .flowers, .traveller].contains($0) } ?? false
         guard lantern || carries || plan != nil || assembly != nil, march.tracks.count >= 2 else { return }
@@ -32,7 +33,9 @@ import AppKit
         item.removeAllAnimations()
         item.name = assembly != nil ? "Stillwick.Document" : plan == nil ? "Stillwick.Parcel" : "Stillwick.SitePlan"
         if item.contents == nil {
-            if let assembly {
+            if let assembly, let folio {
+                item.contents = EncounterFolio.sheet(assembly, detail: folio)
+            } else if let assembly {
                 item.contents = AssemblyPaper.drawing(assembly)
             } else if let plan {
                 item.contents = GatheringPlan.sheet(plan)
@@ -46,8 +49,16 @@ import AppKit
         }
         if item.superlayer !== actors[id].stage { actors[id].stage.addSublayer(item) }
         item.anchorPoint = CGPoint(x: 0.5, y: story == .flowers ? 0.27 : 0.84)
-        item.contentsRect = plan == nil ? CGRect(x: 0, y: 0, width: 1, height: 1)
-            : GatheringPlan.cell(at: tick - march.scene.start)
+        func page(at time: Int) -> CGRect {
+            let offset = time - march.scene.start
+            if folio != nil { return EncounterFolio.cell(at: offset) }
+            if plan != nil { return GatheringPlan.cell(at: offset) }
+            return CGRect(x: 0, y: 0, width: 1, height: 1)
+        }
+        item.contentsRect = page(at: tick)
+        let paper = folio != nil ? EncounterFolio.size : plan != nil
+            ? CGSize(width: GatheringPlan.width, height: GatheringPlan.height)
+            : CGSize(width: 48, height: 48)
         let ground = StreetJourney.size(for: march.scene.panel).height
 
         func carry(_ time: Int) -> (position: CGPoint, bounds: CGRect) {
@@ -64,8 +75,7 @@ import AppKit
             let x = frame.foot.x + (hand.x - book.sheet.pivot)*unit*direction
             let y = ground-frame.foot.y + (book.sheet.foot-hand.y)*unit
             let size = unit * march.lane.counter.height / track.stop.height
-            let bounds = CGRect(x: 0, y: 0, width: size * (plan == nil ? 48 : GatheringPlan.width),
-                                height: size * (plan == nil ? 48 : GatheringPlan.height))
+            let bounds = CGRect(x: 0, y: 0, width: size * paper.width, height: size * paper.height)
             return (CGPoint(x: x, y: y), bounds)
         }
 
@@ -92,10 +102,8 @@ import AppKit
             item.add(a, forKey: key)
         }
         play("position", samples.map { NSValue(point: $0.position) })
-        if plan != nil && cue.sharePlan {
-            play("contentsRect", (start..<end).map {
-                NSValue(rect: GatheringPlan.cell(at: $0 - march.scene.start))
-            })
+        if (plan != nil || folio != nil) && cue.sharePlan {
+            play("contentsRect", (start..<end).map { NSValue(rect: page(at: $0)) })
         }
         if cue.clip == "walk" { play("bounds", samples.map { NSValue(rect: $0.bounds) }) }
     }

@@ -47,12 +47,17 @@ def plan(request, model, tokenizer):
     civic = request.get("civic")
     stress = None
     policy = request.get("policy")
+    extended = bool(policy) and len(policy[0]["days"]) == 14
     if policy is not None:
         if civic or public or request.get("forecast") or not reflection:
             raise ValueError()
         reserve = 1.9
-        stress = policy_scores(policy)
-        menu += policy_comparison(policy, stress)
+        if extended:
+            stress = policy_stress.scores(policy, budget)
+            menu += policy_stress.comparison(policy, stress)
+        else:
+            stress = policy_scores(policy)
+            menu += policy_comparison(policy, stress)
     if civic:
         # Comparison rows add prefill and a project can run alongside
         # another GPU client. Reserve the two constrained selections.
@@ -107,6 +112,11 @@ def plan(request, model, tokenizer):
         cues = ("How the options affect households and services:",
                 "\nHow the forecast could fail, including who bears the cost:",
                 "\nWhich rule I would support or question and why:")
+    if extended:
+        cues = ("Which option fits my values and the measured trade-off?",
+                "\nThe strongest objection another household could raise:",
+                "\nWhat terms would resolve it? What evidence would change my mind?",
+                "\nThe specific action I can defend now:")
     if public and reasoning_limit >= 68:
         cues = cues[:2] + ("\nBased on past outcomes, how might the other person respond and what could go wrong?",) + cues[2:]
     if reflection and not public and reasoning_limit >= 68:
@@ -199,8 +209,8 @@ def serve():
     mx.set_cache_limit(256 * 1024 * 1024)
     model, tokenizer = load(str(path), tokenizer_config={"local_files_only": True, "trust_remote_code": False})
     emit(phase="ready", id=0, input=0, output=0, milliseconds=0, tenthsPerSecond=0)
-    while line := sys.stdin.buffer.readline(16385):
-        if len(line) > 16384 or not line.endswith(b"\n"):
+    while line := sys.stdin.buffer.readline(32769):
+        if len(line) > 32768 or not line.endswith(b"\n"):
             raise ValueError()
         request = json.loads(line)
         if (not 1 <= request["tokens"] <= 128 or request["id"] <= 0
@@ -219,5 +229,6 @@ if __name__ == "__main__":
     from dialogue import speak
     from forecast import scores
     from civic import comparison
+    import policy_stress
     from policy import comparison as policy_comparison, scores as policy_scores
     serve()

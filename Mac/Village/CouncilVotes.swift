@@ -2,7 +2,7 @@ extension VillageCouncil {
     /// Give the model the first half hour. Without an accepted answer the
     /// resident rules keep public life going, including on battery previews.
     mutating func localTurn(at tick: Int, in state: VillageState) {
-        guard mode == .governance, !projection, (lastTurn ?? -1) < tick - NeighbourShift.midpoint,
+        guard mode.hasCouncil, !projection, (lastTurn ?? -1) < tick - NeighbourShift.midpoint,
               (7...17).contains(VillageDate(ticks: tick).hour) else { return }
         var best: (Int, CouncilIssue, Villager)?
         for person in state.lineage.people {
@@ -19,19 +19,21 @@ extension VillageCouncil {
     mutating func record(_ choice: CouncilChoice, for speaker: Villager, issue: CouncilIssue,
                          at tick: Int, source: String, argument: String? = nil, evidence: PolicyEvidence? = nil) {
         let person = PlacePerson(speaker)
-        guard mode == .governance, !projection, issue.actor == speaker.id, issue.slot == tick / NeighbourShift.midpoint,
+        guard mode.hasCouncil, !projection, issue.actor == speaker.id, issue.slot == tick / NeighbourShift.midpoint,
               issue.id == (motion?.id ?? next), issue.revision == revision,
               issue.choices.contains(choice), issue.partner != speaker.id,
               source == "Neighbours" || LanguageReading.models.contains(source),
               (lastTurn ?? -1) < tick / NeighbourShift.midpoint * NeighbourShift.midpoint else { return }
         let model = source != "Neighbours"
         let action: String, note: String
-        var changed = false, isArgument = false
+        var changed = false, kind = CouncilEventKind.vote
         let selected = argument.flatMap { text in
             PolicyArgument.allCases.first { $0.statement(in: self, stance: choice.stance) == text }
         }
         guard argument == nil || selected != nil else { return }
-        if motion == nil { next += 1 }
+        let opening = motion == nil
+        let proposal = choice.policy != nil || choice == .repeal || choice == .nominate || choice == .challenge
+        guard choice == .wait || opening == proposal else { return }
         switch choice {
         case .wait:
             action = "held off deciding"
@@ -51,8 +53,15 @@ extension VillageCouncil {
             motion = nil
             action = "declined the nomination"
             note = "The seat stays open."
+        case .amendEmergency, .amendMeals, .amendWinter, .amendReview, .acceptTerms, .refuseTerms,
+             .askEvidence, .askCost, .askDissent, .abstain:
+            guard let response = deliberate(choice, by: person, issue: issue, at: tick,
+                                             evidence: model ? evidence : nil) else { return }
+            (kind, action, note) = response
         case .elect, .reject, .recall, .retain, .support, .oppose:
-            guard var item = motion else { return }
+            guard var item = motion, item.amendment?.pending != true, !item.abstainers.contains(person),
+                  !item.awaiting.contains(where: { $0.asker == person }) else { return }
+            item.talks?.followedUp(person, choice: choice, at: tick)
             changed = item.supporters.contains(person) || item.opponents.contains(person)
             if changed { item.reconsidered.append(person.id) }
             let affirmative = choice == .elect || choice == .recall || choice == .support
@@ -60,7 +69,7 @@ extension VillageCouncil {
             item.opponents.removeAll { $0 == person }
             if affirmative { item.supporters.append(person) } else { item.opponents.append(person) }
             motion = item
-            isArgument = true
+            kind = .argument
             let verb = affirmative ? "backed" : "opposed"
             let reasons = issue.reason.split(separator: "\n")
             let point = affirmative ? reasons.first : reasons.last
@@ -77,10 +86,12 @@ extension VillageCouncil {
             action = repeal ? "proposed ending “\(rule.title)”" : "proposed “\(rule.title)”"
             note = repeal ? rule.cost : rule.effect + " " + rule.forecast(goal(rule))
         }
+        if opening { next += 1 }
         if model && choice != .wait {
             motion?.hasModel = true
             if let evidence, motion?.kind == .policy, let policy = motion?.policy,
-               let reference = CouncilProjection(tick: tick, evidence: evidence, policy: policy) {
+               choice.policy != nil || kind == .argument || choice == .acceptTerms,
+               let reference = CouncilProjection(tick: tick, evidence: evidence, policy: policy, condition: motion?.condition) {
                 motion?.projection = reference
             }
         }
@@ -90,11 +101,12 @@ extension VillageCouncil {
             guard item.kind != .nomination else { return nil }
             return "\(item.supporters.count) for, \(item.opponents.count) against"
         }
-        append(CouncilEvent(id: issue.id, tick: tick, actor: person, kind: isArgument ? .argument : .vote,
+        append(CouncilEvent(id: issue.id, tick: tick, actor: person, kind: kind,
                             action: action, note: note, policy: choice.policy ?? issue.policy,
                             partner: issue.partner, source: source, options: issue.choices.map(\.label),
                             choice: choice, revision: revision, changed: changed, tally: votes,
-                            argument: selected, hasModel: model))
+                            argument: selected, hasModel: model,
+                            condition: kind == .amendment ? issue.alternative : issue.condition))
         revision += 1
         lastTurn = tick
     }

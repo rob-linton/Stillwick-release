@@ -29,7 +29,8 @@ enum FeedDial {
 /// replaces its numbers once per reading, with no frame-by-frame painting.
 @MainActor
 final class FeedSweep {
-    static let duration = 0.48
+    // Ease for the full interval between half-second renewals.
+    static let duration = 0.50
     private let face = CALayer()
     private let arc = CAShapeLayer()
     private let needle = CAShapeLayer()
@@ -87,7 +88,7 @@ final class FeedSweep {
             motion.fromValue = begin
             motion.toValue = end
             motion.duration = Self.duration
-            motion.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            motion.timingFunction = CAMediaTimingFunction(controlPoints: 0.25, 0, 0.75, 1)
             layer.add(motion, forKey: key)
         }
         sweep(arc, "strokeEnd", from, value)

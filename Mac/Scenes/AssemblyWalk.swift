@@ -11,6 +11,10 @@ struct AssemblyWalk {
         let offsets: [CGPoint] = scales.indices.map { i in
             let side: CGFloat = i.isMultiple(of: 2) ? 1 : -1
             switch call.occasion {
+            case .council where call.encounter != nil && i < 2:
+                // Each speaker reaches a different brass catch. Account
+                // for an elder's shorter stride and their lower wrist.
+                return CGPoint(x: side * (31 + 44 * scales[i]), y: 102 * (scales[i]-1))
             case .council:
                 return CGPoint(x: side * (i < 2 ? 75 : 163), y: i < 2 ? 0 : -19)
             case .notice where i == 1:
@@ -37,7 +41,8 @@ struct AssemblyWalk {
         travel = min(570, max(300, 14 + Int(distance * 60)))
     }
 
-    static func lane(_ panel: StreetPanel, occupied: Set<NeighbourSite>, cart: Bool = false) -> NeighbourSite.Lane {
+    static func lane(_ panel: StreetPanel, occupied: Set<NeighbourSite>, cart: Bool = false,
+                     encounter: Bool = false) -> NeighbourSite.Lane {
         let site: NeighbourSite, point: Pavement
         switch panel {
         case .market:
@@ -65,7 +70,9 @@ struct AssemblyWalk {
                 point = Pavement(1190, 1255, 230)
             } else {
                 site = .quay
-                point = Pavement(cart ? 2230 : 2040, 1376, 248)
+                // Leave a gap beside the hanging bakery sign, clear of a
+                // parked cart. Preserve older appointments on reload.
+                point = Pavement(cart ? 2230 : encounter ? 1820 : 2040, 1376, 248)
             }
         }
         let road = site.lane

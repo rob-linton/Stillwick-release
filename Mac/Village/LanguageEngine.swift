@@ -198,6 +198,7 @@ final class LanguageEngine: @unchecked Sendable {
                 try lock.withLock {
                     guard generation == epoch else { throw LanguagePipe.Failure.interrupted }
                     usage.end(at: now, completedOn: day)
+                    if let evidence { usage.comparisons = evidence.comparisons }
                     status = sample
                 }
                 return Answer(choice: choice, aim: aim, model: model.name,

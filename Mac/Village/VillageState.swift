@@ -3,7 +3,7 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 15
+    static let currentSchema = 16
     static let byteLimit = 256 * 1024
     static let firstFamilySchema = 4
     let schema: Int
@@ -64,7 +64,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, Self.currentSchema:
+        case 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -90,7 +90,10 @@ struct VillageState: Codable, Equatable {
         if version == 12 { social = try values.decode(Society12.self, forKey: .social).ledger }
         if version >= 13 { social = try values.decode(SocialLedger.self, forKey: .social) }
         if version >= 14 { collective = try values.decode(CollectiveLedger.self, forKey: .collective) }
-        if version >= 15 { council = try values.decode(VillageCouncil.self, forKey: .council) }
+        if version >= 15 {
+            council = try values.decode(VillageCouncil.self, forKey: .council)
+            if version == 15, council.mode == .governance { council.mode = .compromise }
+        }
         if version >= 11 { reflections = try values.decode([CognitionRecord].self, forKey: .reflections) }
         if version >= 10 { thoughts = try values.decode([ThoughtRecord].self, forKey: .thoughts) }
         if version >= 9 {
@@ -138,6 +141,7 @@ struct VillageState: Codable, Equatable {
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
               homes.valid(lineage: lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals),
               minds.valid(lineage: life.lineage, tick: elapsed, seed: seed),
+              council.outlook?.valid(in: self) != false,
               outlook.valid(in: self), social.valid(in: self), validReflections,
               thoughts.count <= ThoughtRecord.limit, thoughts.allSatisfy({ $0.valid(in: self) }),
               zip(thoughts, thoughts.dropFirst()).allSatisfy({ $0.tick < $1.tick }),
@@ -358,16 +362,19 @@ extension VillageState {
     mutating func useStage19Policy() { collective = CollectiveLedger(enabled: false); useStage20Policy() }
     mutating func useStage20Policy() { council = VillageCouncil(mode: .off) }
 
+    mutating func useStage21Policy() { council = VillageCouncil(mode: .governance) }
+
     /// Simulate on a value copy. Never expose a mutable live policy to the model.
-    func scenario(_ option: CouncilPolicy?) -> VillageState {
+    func scenario(_ option: CouncilPolicy?, condition: CouncilCondition? = nil) -> VillageState {
         var result = self
-        result.council.simulate(option)
+        result.council.simulate(option, condition: condition)
         return result
     }
 }
 
 #if STILLWICK_RESEARCH
 extension VillageState {
+    mutating func studyCouncil(_ mode: CouncilMode) { council = VillageCouncil(mode: mode) }
     mutating func studyPublicMemory() { council = VillageCouncil(mode: .memory) }
     mutating func studyShortage() { homes.studyShortage() }
 }

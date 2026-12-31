@@ -51,7 +51,8 @@ extension VillageCouncil {
         // A second consecutive trial displaces other concerns. Curiosity
         // and the number of ignored alternatives temper the private score.
         let run = reviews.reversed().prefix { $0.term.policy == rule }.count
-        return score + learning - min(2, run) * (traits.curiosity / 6 + 5)
+        let values = mode.usesBeliefs ? opinion(of: person.id, policy: rule) : 0
+        return score + learning + values - min(2, run) * (traits.curiosity / 6 + 5)
     }
 
     func candidate(for person: Villager, in state: VillageState, at tick: Int) -> PlacePerson? {

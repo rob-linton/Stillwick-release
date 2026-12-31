@@ -50,8 +50,8 @@ import SQLite3
         let state = try ledger.restore()!
         var old = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         let version = old["schema"] as? Int
-        precondition(version == 10 || version == 11 || version == 12 || version == 13 || version == 14)
-        precondition((version == 12 || version == 13 || version == 14) == (old["social"] != nil))
+        precondition(version == 10 || version == 11 || version == 12 || version == 13 || version == 14 || version == 15)
+        precondition((version == 12 || version == 13 || version == 14 || version == 15) == (old["social"] != nil))
         old["schema"] = state.schema
         if version == 10 {
             precondition(old["reflections"] == nil && state.reflections.isEmpty)
@@ -63,13 +63,20 @@ import SQLite3
             precondition(Set(history.keys) == ["commitments", "events", "plans", "relationships", "knowledge"])
             for (key, value) in history { defaults[key] = value }
         }
-        if version != 13 && version != 14 { old["social"] = defaults }
-        if version != 14 {
+        if version != 13 && version != 14 && version != 15 { old["social"] = defaults }
+        if version != 14 && version != 15 {
             precondition(old["collective"] == nil && state.collective == CollectiveLedger())
             old["collective"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(CollectiveLedger()))
         }
-        precondition(old["council"] == nil && state.council == VillageCouncil())
-        old["council"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(VillageCouncil()))
+        if version == 15 {
+            var publicRecord = old["council"] as! [String: Any]
+            precondition(publicRecord["mode"] as? String == "governance" && state.council.outlook == nil)
+            publicRecord["mode"] = "compromise"
+            old["council"] = publicRecord
+        } else {
+            precondition(old["council"] == nil && state.council == VillageCouncil())
+            old["council"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(VillageCouncil()))
+        }
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as! NSDictionary
         precondition(state.valid && state.schema == VillageState.currentSchema && current.isEqual(to: old))
         return state

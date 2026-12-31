@@ -1,4 +1,8 @@
-# Stage 21 · A village that governs itself
+# Stage 22 · A village that learns to compromise
+
+[Political memory](Beliefs.md) explains personal values, persuasion, the public archive and longer forecasts. [Compromise](Compromise.md) covers questions, new ballots and policy conditions. See the [journal](../App/Community.md), [street meetings](../Scenes/Encounters.md) and [verification guide](../Tests/Deliberation.md).
+
+## Stage 21 · A village that governs itself
 
 [Council](Council.md) explains temporary representatives, debate, policy effects and review. [Local inference](../Language/README.md) covers the matched policy comparisons. [Reproduce the trials](../Tests/Governance.md) on disposable villages.
 

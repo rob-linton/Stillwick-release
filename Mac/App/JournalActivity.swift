@@ -28,7 +28,7 @@ struct JournalActivity: View {
                 }
                 if let gpu = performance?.reading.gpu, performance?.enabled == true {
                     HStack(spacing: 12) {
-                        JournalLabel("GPU forecast", JournalInk.pine)
+                        JournalLabel("Metal  ·  Personal goals", JournalInk.pine)
                         Text("Batch \(gpu.batch)  ·  " + String(format: "%.3f ms", Double(gpu.microseconds) / 1000))
                             .font(.system(size: 13, weight: .semibold)).monospacedDigit()
                         Spacer()
@@ -84,7 +84,7 @@ struct JournalActivity: View {
                     .font(JournalInk.prose(16)).fixedSize(horizontal: false, vertical: true)
                 if row.kind == .council {
                     if let evidence = row.policyEvidence {
-                        JournalNote("Policy forecast  ·  " + evidence.summary)
+                        JournalPolicyForecast(evidence: evidence)
                     }
                     if book.councilDecision(row) != nil {
                         Button { showCouncil(row.tick) } label: {

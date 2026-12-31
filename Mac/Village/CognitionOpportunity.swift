@@ -70,7 +70,7 @@ struct CognitionOpportunity: Equatable, Sendable {
               stances.indices.contains(choice), LanguageReading.models.contains(model),
               let mind = state.minds.mind(actor), Self(mind, in: state, initiative: initiative) == self else { return nil }
         if argument != nil && policyStudy?.debates.contains(choice) != true { return nil }
-        if let policyEvidence, !policyEvidence.valid || policyEvidence.rows.map(\.policy) != policyStudy?.options {
+        if let policyEvidence, policyStudy?.accepts(policyEvidence) != true {
             return nil
         }
         let speech = line.flatMap {
@@ -164,7 +164,7 @@ extension CognitionRecord {
             if let argument, argument.statement(in: state.council, stance: stance) == nil { return false }
             if let policyEvidence {
                 guard let council = issue.council,
-                      policyEvidence.rows.map(\.policy) == PolicyStudy(council, in: state).options else { return false }
+                      PolicyStudy(council, in: state).accepts(policyEvidence) else { return false }
             }
             let options = issue.choices(for: person, day: state.lineage.day)
             return (issue.negotiation?.id ?? issue.civic?.id ?? issue.council?.id) == agreement &&

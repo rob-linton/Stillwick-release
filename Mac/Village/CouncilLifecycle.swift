@@ -1,9 +1,12 @@
 extension VillageCouncil {
     mutating func advance(_ tick: Int, in state: VillageState) {
         guard mode != .off else { return }
-        if projection && term?.policy != policy && forecastStart == nil { forecastStart = tick - NeighbourShift.midpoint }
+        if projection, forecastStart == nil, term?.policy != policy || term?.condition != condition {
+            forecastStart = tick - NeighbourShift.midpoint
+        }
         sample(tick, state)
-        guard mode == .governance, !projection else { return }
+        guard mode.hasCouncil, !projection else { return }
+        if mode.usesBeliefs { observePolitics(tick, in: state) }
         if motion?.projection != nil { motion?.projection?.observe(tick, in: state) }
         if term?.projection != nil { term?.projection?.observe(tick, in: state) }
         let line = state.lineage
@@ -17,7 +20,7 @@ extension VillageCouncil {
             seats.removeAll { $0.id == seat.id }
         }
         if let term, today.day >= term.reviewDay {
-            let dates = Array(history.suffix(3))
+            let dates = Array(history.suffix(term.condition?.days ?? 3))
             let assessment = term.policy.assess(dates, target: term.target)
             finish(term, at: tick, success: assessment.0, outcome: assessment.1)
         }
@@ -33,12 +36,14 @@ extension VillageCouncil {
             reason = "The rule has expired."
         } else { reason = nil }
         if let reason {
+            updateTalks(&item, at: tick, in: state, closing: reason)
             close(item, at: tick, reason: reason)
             return
         }
         item.supporters.removeAll { line.person($0.id) == nil }
         item.opponents.removeAll { line.person($0.id) == nil }
         item.reconsidered.removeAll { line.person($0) == nil }
+        if mode.usesPersuasion { updateTalks(&item, at: tick, in: state) }
         motion = item
         let votes = item.supporters.count + item.opponents.count
         guard votes >= 5 || tick - item.opened >= SocialLedger.day else { return }
@@ -58,7 +63,7 @@ extension VillageCouncil {
         }
         append(CouncilEvent(id: item.id, tick: tick, actor: item.sponsor, kind: .vote,
                             action: "saw “\(item.title)” close", note: reason,
-                            policy: item.policy, partner: item.candidate?.id, hasModel: item.hasModel))
+                            policy: item.policy, partner: item.candidate?.id, hasModel: item.hasModel, condition: item.condition))
         motion = nil
     }
 
@@ -89,18 +94,18 @@ extension VillageCouncil {
                                 hasModel: item.hasModel))
         case .policy:
             guard let policy = item.policy else { return }
-            term = CouncilTerm(policy: policy, sponsor: item.sponsor, started: tick, reviewDay: today.day + 4,
+            term = CouncilTerm(policy: policy, sponsor: item.sponsor, started: tick, reviewDay: today.day + 1 + (item.condition?.days ?? 3),
                                supporters: item.supporters, opponents: item.opponents, target: item.target,
-                               id: item.id, hasModel: item.hasModel, projection: item.projection)
+                               id: item.id, hasModel: item.hasModel, projection: item.projection, talks: item.talks)
             append(CouncilEvent(id: item.id, tick: tick, actor: item.sponsor, kind: .enacted,
-                                action: "secured “\(policy.title)”", note: result + " " + policy.effect,
-                                policy: policy, hasModel: item.hasModel))
+                                action: "secured “\(policy.title)”", note: result + " " + policy.effect + item.termsNote,
+                                policy: policy, hasModel: item.hasModel, condition: item.condition))
         case .repeal:
             guard let term else { return }
             append(CouncilEvent(id: item.id, tick: tick, actor: item.sponsor, kind: .enacted,
                                 action: "won the repeal of “\(term.policy.title)”", note: result,
-                                policy: term.policy, hasModel: item.hasModel))
-            finish(term, at: tick, success: false, outcome: "Repealed early. No full three-day comparison.")
+                                policy: term.policy, hasModel: item.hasModel, condition: term.condition))
+            finish(term, at: tick, success: false, outcome: term.condition == .earlyReview ? "Repealed before the two-day review." : "Repealed early. No full three-day comparison.")
         }
     }
 
@@ -110,7 +115,7 @@ extension VillageCouncil {
         let action = success ? "met the goal for" : "ended the trial of"
         append(CouncilEvent(id: term.id, tick: tick, actor: term.sponsor, kind: .review,
                             action: "\(action) “\(term.policy.title)”", note: outcome,
-                            policy: term.policy, hasModel: term.hasModel))
+                            policy: term.policy, hasModel: term.hasModel, condition: term.condition))
         for i in seats.indices {
             let seat = seats[i].person
             let position = term.supporters.contains(seat) ? 1 : term.opponents.contains(seat) ? -1 : 0

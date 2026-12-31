@@ -6,7 +6,7 @@ extension CouncilTests {
     static func protections() throws {
         var town = VillageState(seed: 71, streets: all)
         town.useStage20Policy()
-        var council = VillageCouncil()
+        var council = VillageCouncil(mode: .governance)
         var from = -1, closed = 0, finished = 0
         func step() {
             town.advance(half, streets: all)

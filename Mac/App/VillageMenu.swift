@@ -36,6 +36,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 var commitment = owner.state.social.events.last
                 var proposal = owner.state.collective.events.last
                 var council = owner.state.council.events.last
+                var views = owner.state.council.outlook?.changes.last?.tick
                 var learning = owner.state.social.learning.history.last
                 owner.performanceChanged = { [weak owner] sample in
                     receive.performance(sample)
@@ -43,11 +44,13 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
                             commitment != owner.state.social.events.last ||
                             proposal != owner.state.collective.events.last ||
                             council != owner.state.council.events.last ||
+                            views != owner.state.council.outlook?.changes.last?.tick ||
                             learning != owner.state.social.learning.history.last else { return }
                     last = owner.state.reflections.last?.tick
                     commitment = owner.state.social.events.last
                     proposal = owner.state.collective.events.last
                     council = owner.state.council.events.last
+                    views = owner.state.council.outlook?.changes.last?.tick
                     learning = owner.state.social.learning.history.last
                     receive.reflections(JournalLiveLine.reflections(owner.state))
                 }

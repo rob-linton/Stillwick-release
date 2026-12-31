@@ -22,6 +22,16 @@ extension CouncilChoice {
         case .support: return .councilSupport
         case .oppose: return .councilOppose
         case .repeal: return .councilRepeal
+        case .amendEmergency: return .councilAmendEmergency
+        case .amendMeals: return .councilAmendMeals
+        case .amendWinter: return .councilAmendWinter
+        case .amendReview: return .councilAmendReview
+        case .acceptTerms: return .councilAcceptTerms
+        case .refuseTerms: return .councilRefuseTerms
+        case .askEvidence: return .councilAskEvidence
+        case .askCost: return .councilAskCost
+        case .askDissent: return .councilAskDissent
+        case .abstain: return .councilAbstain
         case .wait: return .councilWait
         }
     }

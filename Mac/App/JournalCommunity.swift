@@ -1,7 +1,8 @@
 import SwiftUI
 
 enum JournalCommunityPage: String, CaseIterable {
-    case council = "Council", policies = "Policies", health = "Community health", minutes = "Deliberations"
+    case council = "Council", views = "Civic views", policies = "Policies"
+    case health = "Community health", minutes = "Deliberations"
 }
 
 /// A selection is a reference into the current snapshot. It must never
@@ -12,6 +13,13 @@ struct JournalCommunityBookmark {
     var tick: Int?
     var motion: Int?
     var day: Int?
+    var resident: Int?
+    var archive = false
+
+    mutating func views(of resident: PlacePerson) {
+        self.resident = resident.id
+        page = .views
+    }
 
     mutating func trace(_ at: Int, motion: Int? = nil) {
         tick = at
@@ -19,8 +27,9 @@ struct JournalCommunityBookmark {
         page = .minutes
     }
 
-    mutating func follow(_ policy: CouncilPolicy) {
+    mutating func follow(_ policy: CouncilPolicy, archive: Bool = false) {
         self.policy = policy
+        self.archive = archive
         page = .policies
     }
 }
@@ -37,13 +46,15 @@ struct JournalCommunity: View {
                 ForEach(JournalCommunityPage.allCases, id: \.self) { page in
                     Text(page.rawValue).tag(page)
                 }
-            }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 560)
+            }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 690)
                 .padding(.horizontal, 22).padding(.vertical, 13)
                 .frame(maxWidth: .infinity).background(JournalInk.margin)
             JournalRule()
             switch bookmark.page {
             case .council:
                 JournalCouncil(book: book, bundle: bundle, bookmark: $bookmark, openFamily: openFamily)
+            case .views:
+                JournalCivicViews(book: book, bundle: bundle, bookmark: $bookmark, openFamily: openFamily)
             case .policies:
                 JournalPolicies(council: book.state.council, bookmark: $bookmark)
             case .health:
@@ -72,6 +83,7 @@ struct JournalCommunityLink: View {
 
 struct JournalCouncilVotes: View {
     let supporters, opponents: [PlacePerson]
+    var abstainers = [PlacePerson]()
 
     var body: some View {
         let total = supporters.count + opponents.count
@@ -88,6 +100,9 @@ struct JournalCouncilVotes: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 column("In favour", supporters, JournalInk.pine)
                 column("Against", opponents, JournalInk.lacquer)
+                if !abstainers.isEmpty {
+                    column("Abstained", abstainers, JournalInk.faint)
+                }
             }
         }
     }

@@ -15,11 +15,11 @@ struct StudyReport: Encodable {
     var comparisons = [Comparison]()
 
     init(_ design: StudyDesign) {
-        protocolVersion = design.governance ? 4 : design.projects ? 3 : 2
+        protocolVersion = design.compromise ? 5 : design.governance ? 4 : design.projects ? 3 : 2
         watchedDays = design.days
         adaptiveTurnsPerSlot = design.turnsPerSlot
         shortageDays = design.shortageDays
-        responses = design.size.map { "Local Qwen3 \($0)B · social turns only" } ?? "Seeded fixtures · no model"
+        responses = design.size.map { "Local Qwen3 \($0)B · selected social and public turns" } ?? "Seeded fixtures · no model"
         maxSocialTurnsPerActiveArm = design.limit
         repeated = design.verify
     }
@@ -39,7 +39,7 @@ struct StudyReport: Encodable {
             print("Private food and cash reserves removed on the first " + period + ".")
         }
         let capacity = adaptiveTurnsPerSlot == 1 ? "one turn" : "up to \(adaptiveTurnsPerSlot) turns"
-        if protocolVersion == 4 {
+        if protocolVersion >= 4 {
             print("Learning arms allow \(capacity) per free slot. Other arms allow one or none.")
         } else if protocolVersion == 3 {
             print("Adaptive and projects allow \(capacity) per free slot. Other arms allow one or none.")
@@ -61,7 +61,18 @@ struct StudyReport: Encodable {
                 bottom > 0 ? "\(top)/\(bottom)" : "—"
             }
             row("Policy") { $0.policy.rawValue }
-            if protocolVersion == 4 {
+            if protocolVersion >= 5 {
+                row("Waits") { String($0.compromise!.waits) }
+                row("Abstentions") { String($0.compromise!.abstentions) }
+                row("Questions") { String($0.compromise!.questions) }
+                row("Offers accepted / made") { fraction($0.compromise!.accepted, $0.compromise!.amendments) }
+                row("Trials with amended terms") { String($0.compromise!.amendedTerms) }
+                row("Hours in dispute") { number($0.compromise!.contestedHours) }
+                row("Lessons from neighbours") { String($0.compromise!.social) }
+                row("Lessons from archives") { String($0.compromise!.institutional) }
+                row("Largest share of turns") { number($0.compromise!.largestSpeakingShare) }
+            }
+            if protocolVersion >= 4 {
                 row("Seats gained") { String($0.governance!.elections) }
                 row("Vote changes") { String($0.governance!.switches) }
                 row("Trials started") { String($0.governance!.terms) }

@@ -8,6 +8,7 @@ extension CollectiveLedger {
         let date = VillageDate(ticks: tick)
         let line = life.lineage
         let prior = recentOrders
+        let season = VillageSeason(day: line.day)
         for i in projects.indices where projects[i].status.active {
             reconsider(i, at: tick, line: line, places: places, homes: homes, post: post,
                        council: council, prior: prior)
@@ -24,7 +25,7 @@ extension CollectiveLedger {
             guard !plan.repair || wear >= 2 else { continue }
             let votes = plan.supporters.count - plan.opponents.count
             let score = 4 * votes + 2 * elapsed + (wear == 3 ? 9 : 0) + reputation(plan.leader.id)
-            let adjusted = score + council.priority(plan, wear: wear, recent: prior.first?.street)
+            let adjusted = score + council.priority(plan, wear: wear, recent: prior.first?.street, season: season)
             competing.append(i)
             if adjusted > high { winner = i; high = adjusted }
         }
@@ -58,7 +59,7 @@ extension CollectiveLedger {
         for index in accounts { homes.spend(1, at: index) }
         projects[i].status = .approved
         projects[i].authorised = tick
-        let rebate = plan.repair && council.reserve(in: prior) > 0 && homes.fund > 24 &&
+        let rebate = plan.repair && council.reserve(in: prior, season: season) > 0 && homes.fund > 24 &&
             places.sites.contains { $0.kind == plan.kind && $0.wear == 3 }
         if rebate, let donor = accounts.first {
             homes.pay(1, to: donor)
@@ -66,7 +67,8 @@ extension CollectiveLedger {
         }
         var cost = plan.repair ? "One household paid one coin." : "Two households paid one coin each."
         if rebate { cost += " The repair reserve repaid the household." }
-        let rule = council.policy.map { " Under " + $0.title.lowercased() + "." } ?? ""
+        let terms = council.condition.map { " with " + $0.title.lowercased() } ?? ""
+        let rule = council.rule(in: season).map { " Under " + $0.title.lowercased() + terms + "." } ?? ""
         for j in competing where j != i {
             log(j, at: tick, "waited for the next cart",
                 "\(plan.kind.title) took today’s load after comparing votes, urgency, time waiting and past results. No charge here.\(rule)")

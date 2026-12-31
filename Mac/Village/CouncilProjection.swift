@@ -6,9 +6,9 @@ struct CouncilProjection: Equatable, Codable {
     let current, proposed: PolicyEvidence.Row
     var samples = 0, closed = 0, finished = 0
 
-    init?(tick: Int, evidence: PolicyEvidence, policy: CouncilPolicy) {
-        guard evidence.valid, let first = evidence.rows.first, first.policy == nil,
-              let choice = evidence.rows.first(where: { $0.policy == policy }) else { return nil }
+    init?(tick: Int, evidence: PolicyEvidence, policy: CouncilPolicy, condition: CouncilCondition? = nil) {
+        guard evidence.valid, let first = evidence.rows.first, first.policy == nil, first.condition == nil,
+              let choice = evidence.rows.first(where: { $0.policy == policy && $0.condition == condition }) else { return nil }
         self.tick = tick
         current = first
         proposed = choice
@@ -29,9 +29,9 @@ struct CouncilProjection: Equatable, Codable {
         finished += state.collective.projects.filter { $0.status == .completed && $0.updated == boundary - half }.count
     }
 
-    func valid(rule: CouncilPolicy?, through at: Int) -> Bool {
+    func valid(rule: CouncilPolicy?, condition: CouncilCondition? = nil, through at: Int) -> Bool {
         tick > 0 && tick <= at && current.valid && current.policy == nil &&
-            proposed.valid && proposed.policy != nil && proposed.policy == rule &&
+            proposed.valid && proposed.policy != nil && proposed.policy == rule && proposed.condition == condition && current.condition == nil &&
             (0...144).contains(samples) && samples <= (at - tick) / NeighbourShift.midpoint &&
             (0...8 * samples).contains(closed) && (0...samples).contains(finished)
     }

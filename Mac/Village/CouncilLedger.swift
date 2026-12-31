@@ -1,9 +1,17 @@
 /// Public records never contain a household's private deliberation. Each
 /// resident reads the same facts but supplies their own assessment.
-enum CouncilMode: String, Codable { case off, memory, governance }
+enum CouncilMode: String, Codable {
+    case off, memory, governance, beliefs, persuasion, amendments, history, compromise
+    var hasCouncil: Bool { self != .off && self != .memory }
+    var usesBeliefs: Bool { hasCouncil && self != .governance }
+    var usesPersuasion: Bool { usesBeliefs && self != .beliefs }
+    var usesAmendments: Bool { self == .amendments || self == .compromise }
+    var usesHistory: Bool { self == .history || self == .compromise }
+}
 
 struct VillageCouncil: Codable, Equatable {
-    let mode: CouncilMode
+    var mode: CouncilMode
+    var outlook: PoliticalMemory?
     var seats = [CouncilSeat]()
     var motion: CouncilMotion?
     var term: CouncilTerm?
@@ -22,18 +30,21 @@ struct VillageCouncil: Codable, Equatable {
     var lastChallenge: Int?
     var predecessor: PlacePerson?
     var policy: CouncilPolicy? { simulated ? alternative : term?.policy }
+    var condition: CouncilCondition? { simulated ? variant : term?.condition }
+    private var variant: CouncilCondition?
     private var simulated = false
     private var alternative: CouncilPolicy?
     var forecastStart: Int?
     var projection: Bool { simulated }
 
-    init(mode: CouncilMode = .governance) { self.mode = mode }
+    init(mode: CouncilMode = .compromise) { self.mode = mode }
 
     /// Only for disposable comparisons. A private simulation cannot pass
     /// ledger validation and become a real save or a screen presentation.
-    mutating func simulate(_ hypothetical: CouncilPolicy?) {
+    mutating func simulate(_ hypothetical: CouncilPolicy?, condition: CouncilCondition? = nil) {
         simulated = true
         alternative = hypothetical
+        variant = hypothetical == nil ? nil : condition
     }
 }
 
@@ -58,6 +69,7 @@ struct CouncilMotion: Equatable, Codable {
     var hasModel = false
     var target = 0
     var projection: CouncilProjection?
+    var talks: CouncilTalks?
     var title: String {
         switch kind {
         case .nomination: return "Nominate " + (candidate?.name ?? "a neighbour")
@@ -78,7 +90,8 @@ struct CouncilTerm: Equatable, Codable {
     let id: Int
     let hasModel: Bool
     var projection: CouncilProjection?
-    var forecast: String { policy.forecast(target) }
+    var talks: CouncilTalks?
+    var forecast: String { policy.forecast(target, days: condition?.days ?? 3) }
 }
 
 struct CouncilReview: Equatable, Codable {
@@ -90,6 +103,7 @@ struct CouncilReview: Equatable, Codable {
 
 enum CouncilEventKind: String, Codable {
     case vote, argument, election, succession, enacted, review, departure
+    case amendment, question, answer, abstention
 }
 
 struct CouncilEvent: Equatable, Codable {
@@ -107,9 +121,11 @@ struct CouncilEvent: Equatable, Codable {
     var tally: String?
     var argument: PolicyArgument?
     var hasModel = false
+    var condition: CouncilCondition?
     var summary: String { "\(actor.name) \(action)" }
     private enum CodingKeys: String, CodingKey {
         case id = "i", tick = "t", actor = "a", kind = "k", action = "v", note = "n", policy = "p"
         case partner = "b", source = "m", options = "o", choice = "c", revision = "r", changed = "h", hasModel = "l", tally = "f", argument = "u"
+        case condition = "d"
     }
 }

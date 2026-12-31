@@ -1,7 +1,7 @@
 extension VillageCouncil {
     func issue(for actor: Int, in state: VillageState) -> CouncilIssue? {
         let now = state.neighbourhood.revision * NeighbourShift.midpoint
-        guard mode == .governance, !projection, today.day > 0, (lastTurn ?? -1) < now,
+        guard mode.hasCouncil, !projection, today.day > 0, (lastTurn ?? -1) < now,
               (7...17).contains(VillageDate(ticks: now).hour),
               let person = state.lineage.person(actor), SocialLedger.mobile(person, day: state.lineage.day),
               let mind = state.minds.mind(actor) else { return nil }
@@ -52,9 +52,11 @@ extension VillageCouncil {
 
     func issue(_ actor: Int, slot: Int, peer: PlacePerson, topic: String, detail: String, choices: [CouncilChoice], priority: Int,
                preferred: CouncilChoice, policy: CouncilPolicy? = nil, reason: String = "") -> CouncilIssue {
-        CouncilIssue(id: motion?.id ?? next, revision: revision, partner: peer.id, actor: actor, slot: slot,
+        let current = motion?.kind == .repeal || choices.contains(.repeal) ? term?.condition : motion?.condition
+        let offered = choices.compactMap(\.condition).first ?? (choices.contains(.acceptTerms) ? motion?.amendment?.condition : nil)
+        return CouncilIssue(id: motion?.id ?? next, revision: revision, partner: peer.id, actor: actor, slot: slot,
                      choices: choices + [.wait],
                      context: topic + " " + detail, topic: topic, priority: priority, policy: policy,
-                     peer: peer, preferred: preferred, reason: reason)
+                     peer: peer, preferred: preferred, reason: reason, condition: current, alternative: offered)
     }
 }
