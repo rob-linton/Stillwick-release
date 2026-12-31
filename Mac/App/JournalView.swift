@@ -7,11 +7,13 @@ struct JournalView: View {
     let refresh: () -> Void
     var connect: JournalConnection = { _ in }
     var bundle: Bundle = .main
+    var sample: AIPerformance?
     @State var tab: JournalTab = .chronicle
     @State var selection: Int?
     @State var filter = JournalFilter.all
     @State var chapter = JournalChapter.home
     @State var lens = JournalMindLens.outlook
+    @State var society = SocietySection.conversations
     @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
@@ -50,6 +52,8 @@ struct JournalView: View {
                 JournalMarket(book: book)
             case .mind:
                 JournalMind(book: book, bundle: bundle, selection: $selection, lens: $lens)
+            case .society:
+                JournalSociety(book: book, bundle: bundle, page: $society, selection: $selection, sample: sample)
             case .research:
                 JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
             }

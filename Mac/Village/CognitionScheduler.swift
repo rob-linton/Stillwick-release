@@ -18,6 +18,8 @@ final class CognitionScheduler {
     private var now: Double { ProcessInfo.processInfo.systemUptime }
     var working: Bool { task != nil }
 
+    func overlap(endingAt end: Double) -> Double { workload.overlap(endingAt: end) }
+
     func spent(at instant: Double) -> Int { workload.microseconds(at: instant) }
 
     func display(_ engine: LanguageEngine) -> (LanguageReading, CognitionTelemetry) {
@@ -61,9 +63,9 @@ final class CognitionScheduler {
         if let (event, answer) = ready {
             ready = nil
             reason = "Waiting for next decision"
-            guard permitted(), revision == attempted,
+            guard permitted(), revision == attempted, CognitionBudget.canPublish(at: state.elapsed),
                   let record = event.makeRecord(in: state, choice: answer.choice,
-                                                aim: answer.aim, model: answer.model) else { return false }
+                                                aim: answer.aim, model: answer.model, line: answer.line) else { return false }
             return agent.accept(record)
         }
         guard task == nil else { return false }

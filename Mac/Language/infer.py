@@ -32,7 +32,10 @@ def plan(request, model, tokenizer):
     began = time.monotonic()
     reflection = request.get("reflection", False)
     budget = request.get("budgetMillis", 12000) / 1000
-    deadline = began + min(12, budget)
+    deadline = began + min(13, budget)
+    public = request.get("dialogue")
+    reserve = 4.7 if public and budget >= 8 else 1.3
+    reasoning_limit = max(10, request["tokens"] - (22 if reserve > 2 else 0))
     options = request["options"]
     if not 2 <= len(options) <= 9 or len(set(options)) != len(options):
         raise ValueError()
@@ -55,9 +58,9 @@ def plan(request, model, tokenizer):
         logits = model(mx.array([ids]), cache=cache)[0, -1]
         mx.eval(logits)
         return logits
-    count = rate = 0
+    count = rate = extra_input = 0
     def report(phase, **fields):
-        emit(id=request["id"], phase=phase, input=len(prompt), output=count,
+        emit(id=request["id"], phase=phase, input=len(prompt) + extra_input, output=count,
              milliseconds=round(1000 * (time.monotonic() - began)), tenthsPerSecond=rate, **fields)
     report("thinking")
     for offset in range(0, len(prompt), 256):
@@ -72,14 +75,20 @@ def plan(request, model, tokenizer):
     cues = ("My first choice and its strongest reason:",
             "\nThe best alternative and what I risk by ignoring it:",
             "\nAfter weighing both, what I can reasonably do tomorrow:") if reflection else ("",)
+    # On a free slot use spare capacity to check whether the proposed
+    # choice can coexist with other obligations or should be delayed.
+    if reflection and reasoning_limit >= 68:
+        cues = cues[:2] + ("\nWhat I know for certain and which obligations might conflict:",) + cues[2:]
+    if reflection and not public and reasoning_limit >= 96:
+        cues = cues[:-1] + ("\nEvidence I might be misreading and what would change my mind:",) + cues[-1:]
     decoding = 0.0
     for index, cue in enumerate(cues):
-        if index and time.monotonic() >= deadline - 1.8:
+        if index and time.monotonic() >= deadline - reserve - 0.35:
             break
         if cue:
             logits = forward(encode(cue))
         decode = time.monotonic()
-        allowance = (request["tokens"] - count) // (len(cues) - index)
+        allowance = (reasoning_limit - count) // (len(cues) - index)
         for step in range(allowance):
             token = int(mx.argmax(logits).item())
             if token in tokenizer.eos_token_ids:
@@ -87,13 +96,17 @@ def plan(request, model, tokenizer):
             logits = forward([token])
             count += 1
             rate = round(count * 10 / (decoding + time.monotonic() - decode))
+            if reserve > 2 and count >= 4:
+                # Size the separate voice pass for this GPU under its current
+                # load. Under contention shorten private draft first.
+                reserve = min(8.0, max(5.4, 1.8 + 470 / max(1, rate)))
             if count % 4 == 0:
                 report("thinking")
-            if step >= 11 and token in stops:
+            if step >= (15 if reflection else 11) and token in stops:
                 break
             # Reserve time for the two constrained choices and the pipe reply.
             # Swift independently enforces the request deadline.
-            if time.monotonic() >= deadline - 1.2:
+            if time.monotonic() >= deadline - reserve:
                 break
         decoding += time.monotonic() - decode
 
@@ -113,7 +126,25 @@ def plan(request, model, tokenizer):
     aim = select(" " + letters[choice] + "\nNext intention (A provide, B connect, C learn, D support, E create). Letter:", "ABCDE")
     # Report the idle allocation after dropping the per-request draft.
     del logits, cache
-    report("ready", choice=order[choice], aim=AIMS[aim])
+    selected = order[choice]
+    line = None
+    if public:
+        # A second, empty cache. Only a typed request and the public choice
+        # are passed to the dialogue module. Never decode the earlier draft.
+        cache = make_prompt_cache(model)
+        drafted = count
+        def advance(inputs, produced, seconds):
+            nonlocal count, extra_input, rate
+            extra_input = inputs
+            count = drafted + produced
+            if seconds > 0:
+                rate = round(count * 10 / (decoding + seconds))
+            if produced % 4 == 0:
+                report("thinking")
+        line = speak(public, selected, AIMS[aim], tokenizer, forward, lambda x: int(mx.argmax(x).item()),
+                     request["tokens"] - count, deadline, advance)
+        del cache
+    report("ready", choice=selected, aim=AIMS[aim], line=line)
 
 def serve():
     path = Path(sys.argv[1]).resolve(strict=True)
@@ -132,7 +163,7 @@ def serve():
             raise ValueError()
         request = json.loads(line)
         if (not 1 <= request["tokens"] <= 128 or request["id"] <= 0
-                or not 0 < request.get("budgetMillis", 12000) <= 12000
+                or not 0 < request.get("budgetMillis", 12000) <= 13000
                 or not isinstance(request.get("reflection", False), bool)):
             raise ValueError()
         plan(request, model, tokenizer)
@@ -141,4 +172,8 @@ if __name__ == "__main__":
     import mlx.core as mx
     from mlx_lm import load
     from mlx_lm.models.cache import make_prompt_cache
+    # Python runs in isolated mode. Import only the bundled sibling.
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from dialogue import speak
     serve()

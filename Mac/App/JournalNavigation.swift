@@ -3,7 +3,7 @@ import SwiftUI
 enum JournalTab: String, CaseIterable {
     case live = "Live", chronicle = "Chronicle", families = "Families", trade = "Market", places = "Places"
     case stories = "Stories", ambitions = "Ambitions", post = "Post Office"
-    case mind = "Mind", research = "Field Notes"
+    case mind = "Mind", society = "Society", research = "Field Notes"
 
     var icon: String {
         switch self {
@@ -16,6 +16,7 @@ enum JournalTab: String, CaseIterable {
         case .ambitions: return "flag"
         case .post: return "envelope"
         case .mind: return "brain.head.profile"
+        case .society: return "bubble.left.and.bubble.right"
         case .research: return "magnifyingglass"
         }
     }
@@ -33,7 +34,8 @@ struct JournalNavigation: View {
                 tabs(icons: true, spacing: 13).fixedSize()
                 tabs(icons: true, spacing: 7).fixedSize()
                 tabs(icons: false, spacing: 13).fixedSize()
-                tabs(icons: false, spacing: 7).fixedSize()
+                tabs(icons: false, spacing: 9).fixedSize()
+                tabs(icons: false, spacing: 6).fixedSize()
             }
             Spacer(minLength: 0)
             Button(action: refresh) {
@@ -54,7 +56,7 @@ struct JournalNavigation: View {
                                 .accessibilityHidden(true)
                         }
                         Text(item.rawValue)
-                    }.font(.system(size: 14, weight: .semibold))
+                    }.font(.system(size: spacing == 6 ? 13 : 14, weight: .semibold))
                         .foregroundStyle(tab == item ? JournalInk.lacquer : JournalInk.indigo)
                         .frame(height: 50).contentShape(Rectangle())
                         .overlay(alignment: .bottom) {

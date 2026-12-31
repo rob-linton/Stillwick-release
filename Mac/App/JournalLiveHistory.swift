@@ -25,7 +25,25 @@ struct JournalLiveLine: Identifiable, Equatable {
     }
 
     static func reflections(_ state: VillageState) -> [Self] {
-        state.reflections.suffix(Bulletin.limit).compactMap { Self($0, in: state.lineage) }
+        // A recorded change takes the place of its intention. Multiple
+        // calendar updates in one tick share a single entry.
+        var rows = [Int: Self]()
+        for record in state.reflections.suffix(Bulletin.limit) {
+            rows[record.tick] = Self(record, in: state.lineage)
+        }
+        for event in state.social.events.suffix(Bulletin.limit) {
+            if let item = Self(event, in: state.lineage) { rows[event.tick] = item }
+        }
+        return Array(rows.values.sorted { $0.tick < $1.tick }.suffix(Bulletin.limit))
+    }
+
+    private init?(_ event: CommitmentEvent, in line: Lineage) {
+        guard let description = event.shortSummary(in: line) else { return nil }
+        tick = event.tick
+        category = nil
+        date = "Watched day \(VillageDate(ticks: tick).day)"
+        heading = "Commitment   ·   " + event.status.label
+        text = description
     }
 }
 

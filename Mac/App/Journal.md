@@ -4,9 +4,9 @@ Open **Village Journal…** from the companion’s leaf menu. **Live** follows t
 
 ## Watch the village
 
-Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
+Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections and changes to arrangements. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
 
-The [timeline](JournalLiveHistory.swift) keeps both entries when a reflection and a report coincide. A brain marks a reflection the village accepted. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
+The [timeline](JournalLiveHistory.swift) keeps both entries when a reflection and a report coincide. A brain marks an accepted reflection or a change to an arrangement. When a decision creates, accepts or declines a proposal, the change takes that line. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
 
 Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current reports and reflections. The running village can replace older entries while you read.
 
@@ -27,6 +27,19 @@ While the model is thinking, the [status line](../Village/CognitionDisplay.swift
 **LLM active** gives the [share of the past sixty seconds](../Village/InferenceTelemetry.swift) spent processing requests, including ongoing and interrupted work. It excludes loading the model. The saver’s GPU dial measures separate forecast batches. Neither reading gives system-wide GPU utilisation.
 
 **MLX active** shows memory allocated by MLX at the latest sample. **MLX peak** shows the highest allocation since this local worker started. Both use mebibytes (MiB) and cover only the worker’s MLX allocations. Older recordings with only a peak measurement omit the active column. A dash marks an unavailable reading. The journal requests no model work and stores no transcript.
+
+## Follow village life
+
+Open **Society** and choose a section. The [six pages](JournalSociety.swift) use a single snapshot, including the measurement on AI Activity. Press **Refresh** or ⌘R to bring all six up to date. Day and time here refer to the watched clock. A leap in the family calendar cannot by itself complete an arrangement.
+
+- **[Conversations](JournalConversationPage.swift)** groups public sentences by the two residents who exchanged them. Read in time order, with the speaker and model beside each turn. This is a partial transcript from the newest 48 personal decisions. A valid decision can arrive without a sentence. In that case the decision stays on record and no sentence appears. The heading follows the latest arrangement linked to a retained turn.
+- **[Personal Plans](JournalResidents.swift)** shows the chosen resident’s immediate, weekly and seasonal aims, who else is involved and progress credited to events in their life. Longer plans can survive a change of mind.
+- **[Commitments](JournalCommitments.swift)** follows each proposal through the reply and any attempts to find time. The most recent change appears first. An accepted invitation may still be postponed or fall through. A kept appointment shows the [recorded meeting](../Village/VillageStories.swift) with a street and date while those details remain available.
+- **[Relationships](JournalConnections.swift)** places one resident in the centre. Choose an outer portrait for the central resident’s view of that person. **Reverse** swaps their roles when the other perspective is known. Arrows page through groups of six. The [scores and shared history](JournalTie.swift) show the current values and recent arrangements. Trust, affection, reliability and respect start at 50. A dash beside attraction means the pair is ineligible for courtship.
+- **[Knowledge](JournalKnowledge.swift)** traces a report to the original witness and the person who passed it on. Each date belongs to the corresponding event. The confidence score can fall on retelling. It describes how much weight the listener gives the report.
+- **[AI Activity](JournalActivity.swift)** pairs the latest available planner, GPU forecast and model measurements with a separate account of the retained decisions and their outcomes. Counts cover a moving window, up to 48 decisions, 32 arrangements and 64 reports. The GPU time covers one Metal forecast batch. The percentage beside it estimates how many goals may be reached within four seasons. For measurements during a request, choose **Live**.
+
+To reproduce the views, follow the [offscreen replay](../Saver/Feed.md#replay-offscreen). The scripted conversation tests use a disposable village. A [local model recording](../Saver/Feed.md#local-model-gallery) supplies separate previews with actual generated dialogue when available.
 
 ## Explore one mind
 

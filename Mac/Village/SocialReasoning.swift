@@ -11,7 +11,7 @@ enum SocialReasoning {
         }
     }
 
-    static func issues(for mind: ResidentMind, prior: [CognitionRecord], in state: VillageState) -> [CognitionIssue] {
+    static func issues(for mind: ResidentMind, prior: [CognitionRecord], in state: VillageState, initiative: Bool = true) -> [CognitionIssue] {
         return mind.memories.reversed().compactMap { memory in
             guard state.elapsed - memory.tick < window(for: memory.kind) else { return nil }
             let evidence = CognitionEvidence(memory)
@@ -28,6 +28,7 @@ enum SocialReasoning {
                 $0.kind == .exchange && $0.actor == other && $0.partner == mind.person &&
                     $0.evidence?.tick == memory.tick && $0.evidence?.kind == counterpart(of: memory.kind)
             }) {
+                if initiative && offer.stance == .distance { return nil }
                 return CognitionIssue(kind: .reply, priority: 110, partner: other,
                                       evidence: evidence, signal: offer.stance)
             }

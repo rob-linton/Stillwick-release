@@ -22,10 +22,20 @@ extension FamilyMarch {
             until(start+length, action, lead)
         }
 
-        until(620-travel, "outside", false)
-        until(620, kind == .escort ? "linked" : "walk", false)
-        if kind == .escort { until(644, "unlink", false) }
-        until(676, lead ? "turn" : "stand", false)
+        if scene.commitment && actor {
+            let greeting = CommitmentGreeting(travel: travel)
+            until(greeting.arrival-travel, "outside", false)
+            until(greeting.arrival, "walk", false)
+            until(greeting.facing, "turn", false)
+            until(greeting.wave, "stand", true)
+            until(676, "wave", true)
+        } else {
+            let arrival = scene.commitment ? 663 : 620
+            until(arrival-travel, "outside", false)
+            until(arrival, kind == .escort ? "linked" : "walk", false)
+            if kind == .escort { until(644, "unlink", false) }
+            until(676, lead ? "turn" : "stand", false)
+        }
         if index >= 2 {
             play("wave", 697 + 25*(index-2), 76)
             play("bow", 804 + index*24, 80)

@@ -4,11 +4,12 @@ import SwiftUI
 /// strip live without resubscribing, scrolling or starting inference.
 struct JournalLanguage: View {
     @Binding var reading: AIPerformance?
+    var snapshot = false
 
     var body: some View {
         if let reading, reading.enabled, let sample = reading.reading.language {
             let active = sample.phase == "thinking"
-            let period = active ? "Live" : "Last"
+            let period = active ? (snapshot ? "Sample" : "Live") : "Last"
             let hasRequest = sample.input > 0
             HStack(spacing: 9) {
                 HStack(spacing: 11) {

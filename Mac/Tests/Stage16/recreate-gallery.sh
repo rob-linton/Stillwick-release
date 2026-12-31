@@ -47,6 +47,7 @@ if [[ "$movie" == yes ]]; then
 fi
 if [[ $size != off ]]; then
     [[ -r "$script" ]] || fail "This companion has no bundled language worker."
+    cmp -s Mac/Language/dialogue.py "${script%/*}/dialogue.py" || fail "Rebuild the companion with the current dialogue module."
     cmp -s Mac/Language/infer.py "$script" || fail "Rebuild the companion to match the checked-out inference worker."
 fi
 require_power() {

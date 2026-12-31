@@ -13,10 +13,12 @@ struct CognitionRecord: Codable, Equatable, Sendable {
     let stance: CognitionStance
     let aim: MindAim
     let model: String
+    // A public sentence, generated from a fresh cache. No private draft.
+    var line: String? = nil
 
     private enum CodingKeys: String, CodingKey {
         case village = "v", tick = "t", actor = "a", partner = "p", kind = "k"
-        case evidence = "e", stance = "s", aim = "i", model = "m"
+        case evidence = "e", stance = "s", aim = "i", model = "m", line = "q"
     }
 
     var wireValid: Bool {
@@ -24,6 +26,9 @@ struct CognitionRecord: Codable, Equatable, Sendable {
         guard (0...1_000_000_000_000).contains(tick), ids.contains(actor),
               partner.map({ ids.contains($0) && $0 != actor }) ?? true,
               LanguageReading.models.contains(model), kind.stances.contains(stance) else { return false }
+        if let line {
+            guard kind.isConversation, partner != nil, DialogueCue.accepts(line, for: stance) else { return false }
+        }
         let night = kind == .consolidation || kind == .tomorrow
         guard night == NightReflection.isNight(VillageDate(ticks: tick)) else { return false }
         if let evidence {
@@ -32,6 +37,7 @@ struct CognitionRecord: Codable, Equatable, Sendable {
             if !night && tick - evidence.tick >= SocialReasoning.window(for: evidence.kind) { return false }
         }
         switch kind {
+        case .initiative, .response: return partner != nil && evidence == nil
         case .exchange, .reply:
             return partner != nil && evidence?.social == true
         case .consolidation:

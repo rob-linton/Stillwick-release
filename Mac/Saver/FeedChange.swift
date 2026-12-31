@@ -8,6 +8,7 @@ struct FeedChange: Equatable {
         case forecast = "AI forecast"
         case plan = "Local plan"
         case reflection = "AI reflection"
+        case commitment = "Commitment"
     }
     let tick: Int
     let source: Source
@@ -25,6 +26,10 @@ struct FeedChange: Equatable {
 
     static func reflection(_ record: CognitionRecord, in line: Lineage) -> Self? {
         record.text(in: line).map { Self(record.tick, .reflection, $0) }
+    }
+
+    static func commitment(_ event: CommitmentEvent, in line: Lineage) -> Self? {
+        event.shortSummary(in: line).map { Self(event.tick, .commitment, $0) }
     }
 }
 
@@ -44,7 +49,8 @@ struct FeedTrace {
                 let latest = state.thoughts.last
                 let newPlan = latest?.tick != prior.thoughts.last?.tick
                 let newReflection = state.reflections.last?.tick != prior.reflections.last?.tick
-                if step == 0 && !newPlan && !newReflection { return cards }
+                let changed = state.social.events.last != prior.social.events.last
+                if step == 0 && !newPlan && !newReflection && !changed { return cards }
                 let tick = revision * NeighbourShift.midpoint
                 if step == 1 && latest?.tick != tick {
                     let entry = FeedChange.decision(state, at: tick)
@@ -60,6 +66,15 @@ struct FeedTrace {
                     }
                 }
                 if newPlan, let latest { append(.localPlan(latest)) }
+                if changed {
+                    // A delayed decision can predate the most recent frame.
+                    // Find the previous tail even when several statuses at
+                    // the same tick pushed older records out of the ledger.
+                    let unseen = state.social.events.reversed().prefix { $0 != prior.social.events.last }
+                    for item in unseen.reversed() {
+                        if let row = FeedChange.commitment(item, in: state.lineage) { append(row) }
+                    }
+                }
                 self.prior = state
                 return cards
             }
@@ -73,7 +88,9 @@ struct FeedTrace {
 
     private mutating func append(_ row: FeedChange) {
         if let index = cards.firstIndex(where: { $0.tick == row.tick }) {
-            if cards[index].source != .plan { cards[index] = row }
+            if row.source == .commitment || ![.plan, .commitment].contains(cards[index].source) {
+                cards[index] = row
+            }
             return
         }
         cards.append(row)
@@ -103,6 +120,9 @@ extension FeedChange {
             add(reflection(record, in: state.lineage))
         }
         for plan in state.thoughts.suffix(2) { add(localPlan(plan)) }
+        for event in state.social.events {
+            add(commitment(event, in: state.lineage))
+        }
         return rows.values.sorted { $0.tick < $1.tick }
     }
 }

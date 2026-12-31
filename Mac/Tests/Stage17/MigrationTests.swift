@@ -38,7 +38,7 @@ import SQLite3
         }
         let unchanged = try Data(contentsOf: source)
         precondition(unchanged == bytes && count > CognitionRecord.limit && peak < VillageState.byteLimit)
-        print("Schema 10 copy matched field for field. 30 commits and reloads,", count, "fixture decisions, peak bytes", peak)
+        print("Backup copy matched field for field. 30 commits and reloads,", count, "fixture decisions, peak bytes", peak)
     }
 
     private static func migrated(_ ledger: VillageLedger) throws -> VillageState {
@@ -49,11 +49,17 @@ import SQLite3
         let data = Data(bytes: sqlite3_column_blob(query, 0)!, count: Int(sqlite3_column_bytes(query, 0)))
         let state = try ledger.restore()!
         var old = try JSONSerialization.jsonObject(with: data) as! [String: Any]
-        precondition(old["schema"] as? Int == 10 && old["reflections"] == nil)
+        let version = old["schema"] as? Int
+        precondition(version == 10 || version == 11)
+        precondition(old["social"] == nil)
         old["schema"] = state.schema
-        old["reflections"] = [String]()
+        if version == 10 {
+            precondition(old["reflections"] == nil && state.reflections.isEmpty)
+            old["reflections"] = [String]()
+        }
+        old["social"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SocialLedger()))
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as! NSDictionary
-        precondition(state.valid && state.reflections.isEmpty && state.schema == 11 && current.isEqual(to: old))
+        precondition(state.valid && state.schema == VillageState.currentSchema && current.isEqual(to: old))
         return state
     }
 }

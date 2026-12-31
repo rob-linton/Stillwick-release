@@ -31,6 +31,7 @@ struct LanguageModel: Sendable {
         let file = FileManager.default
         let python = root.appendingPathComponent("mlx/bin/python")
         guard let script, file.isReadableFile(atPath: script.path),
+              file.isReadableFile(atPath: script.deletingLastPathComponent().appendingPathComponent("dialogue.py").path),
               file.isExecutableFile(atPath: python.path) else { return nil }
         let gib = ProcessInfo.processInfo.physicalMemory >> 30
         for size in [14, 8] where mode == .automatic || mode == (size == 14 ? .full : .compact) {

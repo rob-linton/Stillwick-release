@@ -38,7 +38,7 @@ enum OwnerRelay {
                                                   script: script, weights: root))
         let meter = IntentionMeter { preconditionFailure("Hidden meter dispatched GPU work") }
         let worker = TeaWorker(planning: true, meter: meter, resources: StrategicPlanning(language: engine),
-                               permitted: { true })
+                               permitted: { true }, load: { 0.25 })
         let owner = VillageRuntime { nil }
         owner.saverOverlays = SaverOverlays(welcome: false, journal: false, meter: false)
         try owner.activate(support: root, channel: channel, streets: streets, decisionWorker: worker) { $0 == streets }

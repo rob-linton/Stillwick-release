@@ -17,6 +17,12 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. Record [how to rebuild everything](REBUILD.md) from a clean checkout. |
 
+## Stage 18 · A village of its own
+
+Let someone seek out a neighbour of their own accord. Give the other person room to decline or ask for another day. If they agree, make space in the actual timetable. Look for the first arrival waiting and waving, then follow the effects on [trust and later decisions](Mac/Village/Society.md). Keep the streets quiet at night.
+
+Use spare capacity on external power to weigh alternatives, check commitments and write brief public exchanges locally. Show the two voices in [Society](Mac/App/Journal.md), the consequences under the meter and the actual work in AI Activity. Compare [the same starting village under three policies](Mac/Tests/Research.md) before attributing behavioural changes to the model.
+
 ## Stage 17 · A village that thinks
 
 Can a favour change two minds? Give each person a [separate chance to weigh the encounter](Mac/Village/Reflection.md). The giver may want to meet again. The recipient might welcome the idea or prefer some distance. Let those judgements influence a later invitation. At night let people reconsider the day without sending them back into the street.

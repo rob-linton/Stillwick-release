@@ -25,7 +25,7 @@ git branch -a
 git rev-parse HEAD
 ```
 
-Stage 17 development uses `stage-17/a-village-that-thinks`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-17/a-village-that-thinks`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
+Stage 18 development uses `stage-18/a-village-of-its-own`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-18/a-village-of-its-own`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
 
 ### Get the editable masters
 
@@ -96,6 +96,14 @@ Use the Python installed above, or a separate CPython 3.12.11 environment with N
 To regenerate, omit `--check` in a disposable checkout, then inspect `git diff -- 'Mac/Village/*Weights.swift'`. Compare the generated tables before accepting any floating-point differences. See the [tea training notes](Mac/Tools/TeaTraining/README.md) for the reference environment and scoring method.
 
 ## Regenerate evidence
+
+For Stage 18, build both bundles first. The [meeting and inference checks](Mac/Tests/Initiative.md) give the complete recipe for the seed, optional model, backup rehearsal and previews. Both worker modules and all prompts are in Git. The new motion uses the same packed poses. No additional weights, art or saved history are needed. The review movie requires FFmpeg.
+
+```sh
+bash Mac/Tests/Stage18/check.sh --long
+bash Mac/Tests/Stage18/review.sh
+bash Mac/Research/run.sh --verify
+```
 
 [The gallery recipe](Mac/Tests/RecreateGallery.md) compiles the test owner, projection and renderers from tracked files. Use a new directory for each capture. With the optional 14B model and FFmpeg installed, for example, run the following on AC.
 
