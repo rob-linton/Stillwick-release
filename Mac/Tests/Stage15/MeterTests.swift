@@ -13,6 +13,7 @@ import Foundation
     static func main() throws {
         packetChecks()
         try languageChecks()
+        longSession()
         let streets = District([.market, .east])
         var town = VillageState(seed: 71, streets: streets)
         let meter = IntentionMeter {
@@ -68,6 +69,59 @@ import Foundation
         step(0.9)
         precondition(budget.sample(town) == nil && !budget.working)
         print("Live meter packet, aggregate, revision, throttle, stop, unavailable device and power veto passed")
+    }
+
+    /// Simulate fifty minutes of renewals without waiting or using Metal.
+    /// Repeated actor crossings used to add two stack frames per batch.
+    static func longSession() {
+        final class Probe: @unchecked Sendable {
+            private let lock = NSLock()
+            private var preparations = 0
+            private var calls = 0
+            private var baseline = 0
+
+            func prepare() -> IntentionMeter.Estimate {
+                lock.withLock { preparations += 1 }
+                return { _, _ in
+                    self.lock.withLock {
+                        self.calls += 1
+                        if self.calls == 1 { self.baseline = Thread.callStackReturnAddresses.count }
+                        if self.calls.isMultiple(of: 100) {
+                            precondition(Thread.callStackReturnAddresses.count <= self.baseline + 16,
+                                         "Stack grew across meter renewals")
+                        }
+                    }
+                    return GPUIntentEstimate(microseconds: 10, samples: 10, successes: 4)
+                }
+            }
+
+            func verify() {
+                lock.withLock {
+                    precondition(preparations == 1 && calls == 6000)
+                    print("Meter reused one estimator for", calls, "batches with bounded stack depth")
+                }
+            }
+        }
+        let probe = Probe()
+        var time = 0.0
+        let meter = IntentionMeter(clock: { time }, prepare: { probe.prepare() })
+        let streets = District([.market, .east])
+        var town = VillageState(seed: 71, streets: streets)
+        for _ in 0..<200 {
+            for _ in 0..<30 {
+                _ = meter.sample(town)
+                let deadline = Date(timeIntervalSinceNow: 3)
+                while meter.working && Date() < deadline {
+                    _ = RunLoop.main.run(mode: .default, before: deadline)
+                }
+                precondition(!meter.working)
+                time += 0.5
+            }
+            precondition(meter.sample(town)?.batch == 30)
+            town.advance(NeighbourShift.midpoint, streets: streets)
+        }
+        probe.verify()
+        meter.stop()
     }
 
     static func packetChecks() {
