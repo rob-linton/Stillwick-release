@@ -16,7 +16,7 @@ struct LanguageReading: Codable, Equatable, Sendable {
 
     var packet: String? {
         guard let m = Self.models.firstIndex(of: model), let p = Self.phases.firstIndex(of: phase),
-              (0...2048).contains(input), (0...96).contains(output),
+              (0...2048).contains(input), (0...128).contains(output),
               (0...9999).contains(tenthsPerSecond), (0...60000).contains(milliseconds),
               (0...99999).contains(memoryMB) else { return nil }
         // An older worker reports only peak. A missing eighth field must

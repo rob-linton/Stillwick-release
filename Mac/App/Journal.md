@@ -4,9 +4,11 @@ Open **Village Journal…** from the companion’s leaf menu. **Live** follows t
 
 ## Watch the village
 
-Choose **Live** to follow the last twelve recorded events in order. The newest line sits at the foot of the page in indigo. Each entry gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
+Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
 
-Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current twelve. The running village can replace older entries while you read.
+The [timeline](JournalLiveHistory.swift) keeps both entries when a reflection and a report coincide. A brain marks a reflection the village accepted. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
+
+Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current reports and reflections. The running village can replace older entries while you read.
 
 The [Live page](JournalLivePage.swift) listens to the [companion](../Playback/VillageRuntime.swift) only while visible. It receives the recent entries and family date when you return, then changes as they arrive. A paused village stays still. The [full saver](../Saver/Feed.md) uses the space below the meter for applied AI decisions and changes to relationships, supplies, memories and goals. The Live page keeps its broader view of village events. The desktop stays clear.
 
@@ -20,6 +22,10 @@ When the companion reports a [local language model](JournalLanguage.swift), **Pl
 
 **Live** labels show the current request. **Last** labels show the most recent completed request. **Speed** measures draft tokens generated per second. **Prompt** gives the number of tokens sent to the model and **Output** counts draft tokens generated so far. **Elapsed** runs from the prompt to the latest sample. **Last inference** gives the completed duration. Both times exclude model loading.
 
+While the model is thinking, the [status line](../Village/CognitionDisplay.swift) identifies its current subject. Between requests it gives the reason for waiting and, when known, the time since the last completed run. **Queued** counts remaining candidates for this village half hour. The village reconsiders them at the next boundary. **Runs today** counts completed requests in the current model session on this watched day. A completed request can still fail the village’s admission checks.
+
+**LLM active** gives the [share of the past sixty seconds](../Village/InferenceTelemetry.swift) spent processing requests, including ongoing and interrupted work. It excludes loading the model. The saver’s GPU dial measures separate forecast batches. Neither reading gives system-wide GPU utilisation.
+
 **MLX active** shows memory allocated by MLX at the latest sample. **MLX peak** shows the highest allocation since this local worker started. Both use mebibytes (MiB) and cover only the worker’s MLX allocations. Older recordings with only a peak measurement omit the active column. A dash marks an unavailable reading. The journal requests no model work and stores no transcript.
 
 ## Explore one mind
@@ -28,11 +34,12 @@ Open **Mind** and choose a current resident in the left column. The selection is
 
 - **Outlook** shows the current intention, its start on the family calendar and the progress recorded so far. A night without progress counts once even when Generations advances the family calendar by a season. When available, the [overnight forecast](../Village/OutlookText.swift) shows an expectation of contact and the record of previous forecasts. Look below the six feelings for recent recorded changes.
 - **Plans** shows [choices recorded for this resident](JournalMindPlans.swift) from the local language model, newest first. A bookmark by a name marks a resident with a plan. Each entry gives the watched day and time, selected action, model, suggested follow-up and whether the model changed the planner’s choice. A follow-up may influence a later opportunity. A meeting or delivery can still fall through. Memory times identify experiences supplied to the model and cannot establish why it chose an option. Details can fade while the time remains on record.
+- **Reflections** shows [personal judgements](JournalMindReflections.swift) by the selected resident among the village’s [last 48 records](../Village/CognitionRecord.swift). A brain marks a resident with an entry. Each one gives the model, watched time, decision, follow-up aim and any cited experience. Choose the other resident to see whether they reflected on the same encounter. Entries that require the name of a departed neighbour are omitted.
 - **Beliefs** shows this resident’s [estimates](JournalMindBeliefs.swift) of other people. Choose a name to see that neighbour’s own estimates. The latest prediction error compares cooperation observed in an encounter with the previous expectation. The other person may remember the same event differently. An initial need score of 50 can simply mean no relevant evidence.
 - **Memories** lists up to 32 retained [personal experiences](JournalMindMemories.swift), newest first. A repeated encounter can strengthen an existing memory. Counts belong to the retained trace and can restart after a memory fades. [Lessons from experience](JournalMindPractice.swift) shows estimates for completed plans and finding company at a place. The effective counts halve after 64 trials when a new observation arrives.
 - **Character** separates six lasting tendencies from five values that can change during reflection. Trust, confidence, need, emotion and value scores each run from 0 to 100. They describe the state of the model. The progress ring and the estimates under Memories use percentages.
 
-The [offscreen checks](../Saver/Feed.md#replay-offscreen) render all five sections, including the smallest supported journal window for Outlook. A separate optional recording supplies a real local plan and performance samples for the language model previews.
+The [offscreen checks](../Saver/Feed.md#replay-offscreen) include the smallest supported journal window for Outlook. Separate optional recordings supply real local plans, reflections and performance samples for the language model previews.
 
 ## Follow a place
 

@@ -1,4 +1,8 @@
-# Stage 16 · The thinking village
+# Stage 17 · A village that thinks
+
+[Resident reflection](Reflection.md) lets people draw different conclusions from the same event. [The scheduler](CognitionScheduler.swift) shares the language worker with the village planner and the [relay](../Transport/Reflection.md) keeps the saver in step. Format 11 adds up to 48 typed records and reads earlier villages with no invented history. See [checks and measured request time](../Tests/Cognition.md).
+
+## Stage 16 · The thinking village
 
 The [local language worker](../Language/README.md) receives a [bounded brief](Thought.md). A separate [Metal comparison](MetalStrategy.md) weighs acting now against waiting. [StrategicPlanning](StrategicPlanning.swift) combines those results with the completed CPU rounds. The owner and saver must accept the same opportunity before displaying a saved plan. Format 10 keeps up to 24 records and reads earlier villages with an empty plan list. See the [tests](../Tests/Thinking.md).
 

@@ -3,6 +3,7 @@ import Foundation
 /// All arrays retain the original primary menu indices. Letter permutation
 /// belongs to the worker. A distinct evening visit stays on the CPU.
 struct ThoughtBrief: Sendable {
+    let subject: String
     let context: String
     let options: [String]
     let actors: [Int]
@@ -36,6 +37,16 @@ struct ThoughtBrief: Sendable {
         purposes = actions.map { $0.rivalry ? nil : $0.aim }
         village = state.village
         revision = state.neighbourhood.revision
+        let who = Set(actors).count == 1 ? (names[actors[0]] ?? "Village") : "Village"
+        let topic: String
+        switch menu {
+        case .place: topic = "Choosing a destination"
+        case .morning: topic = "Morning plans"
+        case .neighbours: topic = "Planning a visit"
+        case .lunch: topic = "Sharing supplies"
+        case .tea: topic = "Choosing a guest"
+        }
+        subject = who + " · " + topic
         let opening = "Stillwick day \(state.date.day), \(state.date.hour):30. \(menu.thoughtQuestion)"
         guard Set(actors).count == 1 else {
             context = opening + "\nChoose between public proposals. Respect the people involved. Their private needs and feelings are unknown."

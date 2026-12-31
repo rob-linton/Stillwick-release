@@ -7,7 +7,8 @@ struct GalleryRecording: Codable {
     let sample: LanguageReading?
     let active: LanguageReading?
     let activeFutures: Int?
-    let microseconds: Int
+    let microseconds: Int?
+    var activeVillage: VillageState? = nil
     let futures: Int
     let gpuPackets: [String]
     let seconds: [Double]? // Older PlanningRelay recordings omit this.
@@ -20,6 +21,7 @@ struct GalleryError: Error {
 
 @main @MainActor
 enum GalleryRelay {
+    static let reflect = ProcessInfo.processInfo.environment["STILLWICK_REFLECT"] == "yes"
     static let streets = District([.market, .east])
     static var now: Double { ProcessInfo.processInfo.systemUptime }
     static func step() { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.015)) }
@@ -50,7 +52,19 @@ enum GalleryRelay {
         let channel = "Stillwick.Gallery." + UUID().uuidString
         var initial = VillageState(seed: 71, streets: streets)
         initial.setPace(.generations)
-        let history = initial.advance(NeighbourShift.midpoint, streets: streets)
+        var history = initial.advance(NeighbourShift.midpoint, streets: streets)
+        if reflect {
+            // Use a settled encounter between appointments. No fabricated
+            // cognition or meter samples are inserted into the gallery.
+            for _ in 0..<96 {
+                history += initial.advance(NeighbourShift.midpoint, streets: streets)
+                if initial.date.minute == 0, CognitionOpportunity.candidates(in: initial).first?.kind == .exchange {
+                    break
+                }
+            }
+            guard initial.date.minute == 0, CognitionOpportunity.candidates(in: initial).first?.kind == .exchange
+            else { throw GalleryError("No eligible shared event in the test village.") }
+        }
         try VillageLedger(directory: root).commit(initial, events: history)
 
         var engine: LanguageEngine?
@@ -85,6 +99,7 @@ enum GalleryRelay {
         let decision = worker.performance.reading
         guard decision.futures == recording.futures, decision.microseconds == recording.microseconds,
               owner.state.thoughts == recording.village.thoughts,
+              owner.state.reflections == recording.village.reflections,
               owner.state.post.pending == recording.village.post.pending else {
             throw GalleryError("The owner and projection disagreed.")
         }
@@ -92,7 +107,7 @@ enum GalleryRelay {
             guard let result = recording.sample, let live = recording.active,
                   result.model == engine.model.name, result.phase == "ready",
                   live.model == result.model, live.phase == "thinking",
-                  recording.village.thoughts.count == 1 else {
+                  (reflect ? recording.village.reflections.count : recording.village.thoughts.count) == 1 else {
                 throw GalleryError("No confirmed model plan with both live and completed readings. Check the local model and available headroom.")
             }
             // Require the new measurements only for a fresh capture. Archived
@@ -105,7 +120,11 @@ enum GalleryRelay {
         } else if recording.sample != nil {
             throw GalleryError("Unexpected language reading during a model-free run.")
         }
-        print("Owner and reader agreed on", recording.futures, "futures in", recording.microseconds, "µs")
+        if let elapsed = recording.microseconds {
+            print("Owner and reader agreed on", recording.futures, "futures in", elapsed, "µs")
+        } else {
+            print("Owner and reader agreed on a resident reflection.")
+        }
     }
 
     private static func receive(_ root: URL, channel: String, output: URL) throws {
@@ -114,8 +133,8 @@ enum GalleryRelay {
         defer { view.rest(now) }
         let start = now
         var packets = [String](), offsets = [Double]()
-        var active: AIReading?
-        while now - start < 12 {
+        var active: AIReading?, activeVillage: VillageState?
+        while now - start < 14 {
             step()
             view.renew()
             view.sample(now)
@@ -124,11 +143,21 @@ enum GalleryRelay {
                 offsets.append(now - start)
                 packets.append(packet)
             }
-            if let model = reading.language, model.phase == "thinking", model.output > 0 { active = reading }
-            guard let us = reading.microseconds, reading.futures > 0, !reading.searching,
-                  view.state.post.pending != nil, view.state.valid else { continue }
+            if let model = reading.language, model.phase == "thinking", model.output > 0 {
+                active = reading
+                activeVillage = view.state
+            }
+            if reflect {
+                guard !view.state.reflections.isEmpty, reading.language?.phase == "ready",
+                      reading.cognition?.runs == 1, (reading.cognition?.ageSeconds ?? 0) >= 1 else { continue }
+            } else {
+                guard reading.microseconds != nil, reading.futures > 0, !reading.searching,
+                      view.state.post.pending != nil else { continue }
+            }
+            guard view.state.valid else { throw GalleryError("Invalid projection.") }
             let recording = GalleryRecording(village: view.state, sample: reading.language,
-                active: active?.language, activeFutures: active?.liveFutures, microseconds: us,
+                active: active?.language, activeFutures: active?.searching == true ? active?.liveFutures : nil,
+                microseconds: reading.microseconds, activeVillage: activeVillage,
                 futures: reading.futures, gpuPackets: packets, seconds: offsets)
             try JSONEncoder().encode(recording).write(to: output, options: .atomic)
             return

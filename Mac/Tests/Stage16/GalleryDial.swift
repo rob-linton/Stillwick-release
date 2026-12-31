@@ -12,7 +12,7 @@ enum GalleryDial {
               readings.contains(where: { $0.gpu != nil }) else { throw GalleryError("Missing or invalid GPU readings.") }
         let times: [Double]
         if let offsets = run.seconds {
-            guard offsets.count == readings.count, offsets.first! >= 0, offsets.last! <= 13,
+            guard offsets.count == readings.count, offsets.first! >= 0, offsets.last! <= 15,
                   zip(offsets, offsets.dropFirst()).allSatisfy({ $0 <= $1 }) else {
                 throw GalleryError("Invalid relay packet times.")
             }
@@ -21,7 +21,7 @@ enum GalleryDial {
             // The Stage 14 test records an initial idle reading and a
             // search start, but no timestamps for intervening packets.
             let intervals = max(1, readings.count - 2)
-            let frames = max(1, (Double(run.microseconds) * 30 / 1_000_000 / Double(intervals)).rounded())
+            let frames = max(1, (Double(run.microseconds ?? 0) * 30 / 1_000_000 / Double(intervals)).rounded())
             times = readings.indices.map { Double($0) * frames / 30 }
             print("Untimed recording. Replay uses", Int(frames), "frames per packet at 30 fps.")
         }

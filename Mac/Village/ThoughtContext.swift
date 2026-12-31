@@ -24,6 +24,9 @@ struct ThoughtContext {
             let same = plan.partner.flatMap { names[$0] }.map { " (last choice involved \($0))" } ?? ""
             lines.append("Your earlier follow-up: \(plan.aim.title)\(same). Continue if it still fits.")
         }
+        if let reminder = ReflectionReminder.line(for: mind, names: names, in: state) {
+            lines.append(reminder)
+        }
         if actions.contains(where: { $0.price > 0 || $0.portion || $0.aim == .provide }),
            let home = state.homes.account(for: actor) {
             lines.append("Your household has \(home.coins) coins, \(home.spare) spare portions, meal shortfall \(home.need).")

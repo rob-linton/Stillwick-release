@@ -25,7 +25,7 @@ git branch -a
 git rev-parse HEAD
 ```
 
-Stage 16 development uses `stage-16/the-thinking-village`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-16/the-thinking-village`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
+Stage 17 development uses `stage-17/a-village-that-thinks`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-17/a-village-that-thinks`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
 
 ### Get the editable masters
 
@@ -101,9 +101,11 @@ To regenerate, omit `--check` in a disposable checkout, then inspect `git diff -
 
 ```sh
 bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Gallery --mlx 14 --movie
+bash Mac/Tests/Stage16/recreate-gallery.sh Build Build/Reflections --mlx 14 --reflect --movie
+STILLWICK_TEST_LLM=14 bash Mac/Tests/Stage17/check.sh
 ```
 
-Omit `--mlx 14` and `--movie` for the ordinary no-model gallery. Previous stages have their own `Mac/review*.sh` scripts and [test notes](Mac/Tests). A fresh run produces new measurements. Preserve the original recording separately if the exact timings matter. Private saves, device logs and user preferences stay out of Git.
+For a model-free rebuild use the first gallery command without flags and run `bash Mac/Tests/Stage17/check.sh`. The [Stage 17 checks](Mac/Tests/Cognition.md) generate a fresh village from a seed. Only the optional migration rehearsal requires a personal backup. Previous stages have their own `Mac/review*.sh` scripts and [test notes](Mac/Tests). A fresh run produces new measurements. Preserve the original recording separately if the exact timings matter. Private saves, device logs and user preferences stay out of Git.
 
 ## What was checked
 

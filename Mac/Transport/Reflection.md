@@ -1,0 +1,66 @@
+# Stage 17 companion and saver
+
+The companion owns the village and runs the model. All displays in one
+saver presentation share a read-only projection. The initial envelope
+(artwork 17) includes the accepted reflection history. Reopening the
+saver starts from that history without playing old decisions again.
+
+## Delivering an accepted decision
+
+The companion samples the newest accepted record after advancing on each
+eligible pulse. This relies on the owner accepting at most one new record
+between two pulses. Keep that limit if the inference schedule changes,
+or change the handoff to carry a bounded batch.
+
+The Stage 17 channel uses `com.rob-linton.stillwick.stage17.scene.v3`
+followed by the message kind. The acknowledgement has the form
+`ticket.pulse[.decision][.rRECORD]`. A regular appointment and a reflection
+can travel together. `RECORD` is standard Base64 of a sorted-key JSON
+`CognitionRecord` with unescaped slashes, limited to 768 bytes before
+encoding. The entire message fits in 1,104 UTF-8 bytes. The decoder checks
+the allowed fields and values by validating and re-encoding the record.
+The payload includes the village ID, resident IDs, tick, model and compact
+choice and evidence references. Keep prompts and generated prose out of it.
+
+The publisher encodes a new record once and caches the exact confirmation
+until the next pulse or release. The reader must receive the current
+confirmation before sending another pulse. After the first handshake it
+can ask once for a missing reply on an existing host callback. A repeat
+neither advances the village clock nor extends the original 1.8-second
+deadline. Expiry ends the lease. A new request gets a fresh snapshot.
+
+The saver checks the ticket, outstanding pulse, village and increasing
+record tick. The agent can hold a record until its local clock reaches
+that tick. It tolerates a lead or lag of at most two seconds and checks
+the decision against village state before applying it. This adds no
+timer, background polling, per-screen inference or saver writes.
+
+## Display telemetry
+
+The optional performance message can end in
+`.cPENDING_RUNS_PERCENT_AGE_SUBJECT_STATUS`. Age is empty until available.
+The last two fields are Base64 of public UTF-8 labels, each limited to
+80 bytes before encoding. `CognitionTelemetry.valid` defines the numeric
+and text bounds. This message cannot renew a lease or apply a decision.
+Hiding the meter or dropping a performance sample leaves delivery of
+accepted records unchanged.
+
+## Run the isolated relay check
+
+From the checkout root on an Apple silicon Mac with the project toolchain,
+use a logged-in session for distributed notifications. The test creates
+its own temporary scene and random channels. It needs no installed app,
+village save or model.
+
+```sh
+mkdir -p Build/Stage17/Wire
+xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -whole-module-optimization -O \
+  Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/*.swift Mac/Village/Generations/*.swift \
+  Mac/Transport/*.swift Mac/Tests/Stage17/ReflectionRelay.swift -o Build/Stage17/Wire/ReflectionRelay &&
+Build/Stage17/Wire/ReflectionRelay
+```
+
+The test drops a confirmation, forwards it under the wrong ticket and
+duplicates the requested repeat. It expects exactly one invitation and
+one applied reflection with the meter off. It also checks malformed
+packets, clock drift and a fresh presentation with telemetry enabled.

@@ -134,7 +134,7 @@ import Foundation
                                                       output: 96, tenthsPerSecond: 9999, milliseconds: 60000,
                                                       memoryMB: 99999, activeMB: 99999),
                             searching: true, liveFutures: 8192)
-        precondition((prefix + max.performanceToken!).utf8.count == SceneSignal.byteCount.upperBound)
+        precondition((prefix + max.performanceToken!).utf8.count == 149) // Stage 16 packet
         var previous = max
         previous.language?.activeMB = nil
         precondition((prefix + previous.performanceToken!).utf8.count == 143)
@@ -147,7 +147,7 @@ import Foundation
         }
         for invalid in ["0.l0_1_24_4_121_382_4170", "1.l2_1_24_4_121_382_4170",
                         "1.l0_5_24_4_121_382_4170", "1.l0_1_2049_4_121_382_4170",
-                        "1.l0_1_24_97_121_382_4170", "1.l0_1_24_4_-1_382_4170",
+                        "1.l0_1_24_129_121_382_4170", "1.l0_1_24_4_-1_382_4170",
                         "1.l0_1_24_4_121_60001_4170", "1.l0_1_24_4_121_382_100000",
                         "1.l0_1_24_4_121_382_04170", "1.l0_1_24__121_382_4170",
                         "1.l0_1_24_4_121_382_4170_-1", "1.l0_1_24_4_121_382_4170_4171",

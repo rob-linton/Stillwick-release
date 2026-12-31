@@ -19,7 +19,7 @@ extension AIReading {
               enabled || busyMicroseconds == 0, (0...Self.maxFutures).contains(futures),
               futures == 0 || microseconds != nil,
               (0...Self.maxFutures).contains(liveFutures), searching || liveFutures == 0,
-              enabled || (!searching && gpu == nil && language == nil) else { return nil }
+              enabled || (!searching && gpu == nil && language == nil && cognition == nil) else { return nil }
         var token = String(signal)
         if busyMicroseconds > 0 { token += ".\(busyMicroseconds)" }
         if futures > 0 { token += ".f\(futures)" }
@@ -34,14 +34,23 @@ extension AIReading {
             guard let packet = language.packet else { return nil }
             token += ".l" + packet
         }
+        if let cognition {
+            guard let packet = cognition.sceneToken else { return nil }
+            token += ".c" + packet
+        }
         return token
     }
 
     init?(performanceFields fields: ArraySlice<Substring>) {
-        guard (1...6).contains(fields.count), let first = fields.first,
+        guard (1...7).contains(fields.count), let first = fields.first,
               let code = Int(first), (0...(Self.maxLatency + 2)).contains(code) else { return nil }
         self.init(enabled: code != 0, microseconds: code < 2 ? nil : code - 2)
         var remaining = fields.dropFirst()
+        if let suffix = remaining.last, suffix.first == "c" {
+            guard let sample = CognitionTelemetry.fromScene(suffix.dropFirst()) else { return nil }
+            cognition = sample
+            remaining = remaining.dropLast()
+        }
         if let suffix = remaining.last, suffix.first == "l" {
             guard let sample = LanguageReading.read(suffix.dropFirst()) else { return nil }
             language = sample

@@ -6,7 +6,7 @@ ulimit -c 0
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 usage() {
-    echo "Usage: bash Mac/Tests/Stage16/recreate-gallery.sh BUNDLE_DIR Build/NEW_DIR [--mlx 8|14 | --recording FILE] [--movie]"
+    echo "Usage: bash Mac/Tests/Stage16/recreate-gallery.sh BUNDLE_DIR Build/NEW_DIR [--mlx 8|14 | --recording FILE] [--reflect] [--movie]"
 }
 if [[ ${1:-} == --help ]]; then usage; exit 0; fi
 if (( $# < 2 )); then usage >&2; exit 1; fi
@@ -17,6 +17,7 @@ shift 2
 size=off
 recording=
 movie=no
+export STILLWICK_REFLECT=no
 while (( $# )); do
     case "$1" in
         --mlx)
@@ -27,11 +28,13 @@ while (( $# )); do
             [[ $size == off && -z $recording && -f ${2:-} && -s ${2:-} ]] || fail "Supply one existing recording or choose an MLX model."
             recording="$(cd "$(dirname "$2")" && pwd -P)/$(basename "$2")"
             shift 2 ;;
+        --reflect) export STILLWICK_REFLECT=yes; shift ;;
         --movie) movie=yes; shift ;;
         *) usage >&2; exit 1 ;;
     esac
 done
 
+[[ $STILLWICK_REFLECT == no || $size != off ]] || fail "Use --reflect with --mlx 8 or --mlx 14."
 cd "$root"
 saver="$bundles/Stillwick.saver"
 app="$bundles/Stillwick.app"
@@ -108,7 +111,9 @@ require_power
 "$tmp/Gallery" "$saver" "$out/Proof" 2>&1 | tee "$out/gallery.log"
 cmp "$out/Proof/Compact.png" "$out/Proof/CatchUp.png"
 if [[ -n ${STILLWICK_LANGUAGE_PROOF:-} ]]; then
-    for image in Language Plans Skygarden1470Language; do
+    page=Plans
+    if plutil -extract village.reflections.0 xml1 -o - "$out/recording.json" >/dev/null 2>&1; then page=Reflections; fi
+    for image in Language "$page" Skygarden1470Language; do
         [[ -s "$out/Proof/$image.png" ]] || fail "Missing model preview $image."
     done
 fi

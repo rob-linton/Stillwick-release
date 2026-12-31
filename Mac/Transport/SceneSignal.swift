@@ -3,8 +3,9 @@ import Foundation
 /// The request carries a three-bit display set. Renewal messages use
 /// pulse numbers. Only an owner confirmation can carry a decision label.
 struct SceneSignal: Equatable {
-    // UUID.pulse.9000002.60000000.f8192.s8192.g1000000_100_30_1111111111.l1_4_2048_96_9999_60000_99999_99999
-    static let byteCount = 38...149
+    // The longest confirmation can hold a UUID, pulse, decision and
+    // ".r" followed by a 768-byte reflection encoded as 1,024 ASCII bytes.
+    static let byteCount = 38...(36 + 1 + 20 + 1 + 20 + 2 + 1024)
     enum Kind: String { case request, ready, pulse, ack, repeatAck, finish, abandon, revoke, performance }
 
     let kind: Kind
@@ -12,14 +13,20 @@ struct SceneSignal: Equatable {
     let streets: District
     let number: UInt64
     let invitation: Int?
+    private(set) var reflection: CognitionRecord?
     private(set) var reading: AIReading?
 
     init?(_ kind: Kind, object: String) {
         guard Self.byteCount.contains(object.utf8.count),
               let ticket = UUID(uuidString: String(object.prefix(36))),
               object.dropFirst(36).first == "." else { return nil }
-        let parts = object.dropFirst(37).split(separator: ".", omittingEmptySubsequences: false)
+        var parts = object.dropFirst(37).split(separator: ".", omittingEmptySubsequences: false)
         guard let suffix = parts.first else { return nil }
+        if kind == .ack, parts.count >= 2, let extra = parts.last, extra.first == "r" {
+            guard let record = SceneReflection.read(extra.dropFirst()) else { return nil }
+            reflection = record
+            parts.removeLast()
+        }
         if kind == .performance {
             guard let reading = AIReading(performanceFields: parts.dropFirst()) else { return nil }
             self.reading = reading

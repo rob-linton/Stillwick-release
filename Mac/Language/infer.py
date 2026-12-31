@@ -15,6 +15,12 @@ SYSTEM = ("Plan one decision in a village. Respect the stated viewpoint. Weigh t
           "Write one short sentence about the chosen action and a realistic next intention. "
           "Use only the offered actions.")
 
+REFLECT = ("Take one resident's point of view in a village. Use only the supplied memories "
+           "and observations. Other people's feelings and plans are unknown. Weigh the "
+           "evidence for two offered responses, a consequence for tomorrow and a practical "
+           "next intention. Write up to three short sentences. Never invent an event, "
+           "conversation, debt or promise. Choose only from the offered actions.")
+
 def emit(**fields):
     # Snapshot the allocator only at model and inference boundaries. Read
     # active first so peak also covers this sample. Both values are MiB.
@@ -24,6 +30,9 @@ def emit(**fields):
 
 def plan(request, model, tokenizer):
     began = time.monotonic()
+    reflection = request.get("reflection", False)
+    budget = request.get("budgetMillis", 12000) / 1000
+    deadline = began + min(12, budget)
     options = request["options"]
     if not 2 <= len(options) <= 9 or len(set(options)) != len(options):
         raise ValueError()
@@ -32,7 +41,7 @@ def plan(request, model, tokenizer):
     random.Random(request["id"]).shuffle(order)
     letters = "ABCDEFGHI"[:len(options)]
     menu = "\n".join(letter + ". " + options[index] for letter, index in zip(letters, order))
-    messages = [{"role": "system", "content": SYSTEM},
+    messages = [{"role": "system", "content": REFLECT if reflection else SYSTEM},
                 {"role": "user", "content": request["context"] + "\n" + menu}]
     chat = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
                                          enable_thinking=False)
@@ -56,19 +65,37 @@ def plan(request, model, tokenizer):
         report("thinking")
     # The draft exists only in this request's KV cache. Neither its bytes
     # nor its tokens can be read back from a log, save, or the wire.
-    decode = time.monotonic()
     stops = set(encode(".") + encode("!"))
-    for _ in range(request["tokens"]):
-        token = int(mx.argmax(logits).item())
-        if token in tokenizer.eos_token_ids:
+    # Ask for the strongest alternative even if the initial response ends
+    # early. Reuse the private KV cache and share one token and time budget.
+    # Fixed cues are excluded from measured generation speed.
+    cues = ("My first choice and its strongest reason:",
+            "\nThe best alternative and what I risk by ignoring it:",
+            "\nAfter weighing both, what I can reasonably do tomorrow:") if reflection else ("",)
+    decoding = 0.0
+    for index, cue in enumerate(cues):
+        if index and time.monotonic() >= deadline - 1.8:
             break
-        logits = forward([token])
-        count += 1
-        rate = round(count * 10 / (time.monotonic() - decode))
-        if count % 4 == 0:
-            report("thinking")
-        if token in stops and count >= 12:
-            break
+        if cue:
+            logits = forward(encode(cue))
+        decode = time.monotonic()
+        allowance = (request["tokens"] - count) // (len(cues) - index)
+        for step in range(allowance):
+            token = int(mx.argmax(logits).item())
+            if token in tokenizer.eos_token_ids:
+                break
+            logits = forward([token])
+            count += 1
+            rate = round(count * 10 / (decoding + time.monotonic() - decode))
+            if count % 4 == 0:
+                report("thinking")
+            if step >= 11 and token in stops:
+                break
+            # Reserve time for the two constrained choices and the pipe reply.
+            # Swift independently enforces the request deadline.
+            if time.monotonic() >= deadline - 1.2:
+                break
+        decoding += time.monotonic() - decode
 
     # Continue the same draft with two closed vocabularies. Free-form
     # completion text never becomes a command, a memory or an identity.
@@ -104,7 +131,9 @@ def serve():
         if len(line) > 16384 or not line.endswith(b"\n"):
             raise ValueError()
         request = json.loads(line)
-        if not 1 <= request["tokens"] <= 64 or request["id"] <= 0:
+        if (not 1 <= request["tokens"] <= 128 or request["id"] <= 0
+                or not 0 < request.get("budgetMillis", 12000) <= 12000
+                or not isinstance(request.get("reflection", False), bool)):
             raise ValueError()
         plan(request, model, tokenizer)
 

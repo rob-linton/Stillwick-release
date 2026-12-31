@@ -13,6 +13,8 @@ final class LanguageEngine: @unchecked Sendable {
         let context: String
         let options: [String]
         let tokens: Int
+        let reflection: Bool
+        let budgetMillis: Int
     }
 
     let model: LanguageModel
@@ -22,8 +24,23 @@ final class LanguageEngine: @unchecked Sendable {
     private var generation = 0
     private var retryAfter = 0.0
     private var status: LanguageReading
+    private var occupied = false
+    private var usage = InferenceTelemetry()
     var reading: LanguageReading { lock.withLock { status } }
     private var now: Double { ProcessInfo.processInfo.systemUptime }
+
+    func measurement(day: Int, reason: String, pending: Int) -> (LanguageReading, CognitionTelemetry) {
+        lock.withLock {
+            let label: String
+            switch status.phase {
+            case "thinking": label = "Thinking"
+            case "loading": label = "Loading model"
+            case "unavailable": label = "Model unavailable"
+            default: label = reason
+            }
+            return (status, usage.snapshot(at: now, day: day, status: label, pending: pending))
+        }
+    }
 
     init(_ model: LanguageModel) {
         self.model = model
@@ -34,6 +51,8 @@ final class LanguageEngine: @unchecked Sendable {
         lock.withLock {
             guard status.phase != "paused" else { return }
             generation += 1
+            occupied = false
+            usage.end(at: now)
             status = LanguageReading(model: model.name, phase: "paused")
             queue.async { self.pipe = nil }
         }
@@ -61,6 +80,7 @@ final class LanguageEngine: @unchecked Sendable {
         pipe = nil
         lock.withLock {
             guard epoch == generation else { return }
+            usage.end(at: now)
             retryAfter = now + 60
             status = LanguageReading(model: model.name, phase: "unavailable")
         }
@@ -78,33 +98,65 @@ final class LanguageEngine: @unchecked Sendable {
     }
 
     func infer(_ brief: ThoughtBrief, revision: Int, deadline: Double) async -> Answer? {
-        guard !Task.isCancelled,
-              let epoch = lock.withLock({ status.phase == "ready" ? generation : nil }) else { return nil }
+        await submit(context: brief.context, options: brief.options, subject: brief.subject,
+                     revision: revision, deadline: deadline, reflection: false)
+    }
+
+    func reflect(_ event: CognitionOpportunity, subject: String, revision: Int, deadline: Double) async -> Answer? {
+        await submit(context: event.context, options: event.options, subject: subject,
+                     revision: revision, deadline: deadline, reflection: true)
+    }
+
+    private func submit(context: String, options: [String], subject: String, revision: Int,
+                        deadline: Double, reflection: Bool) async -> Answer? {
+        guard !Task.isCancelled, (0...1_111_111_111).contains(revision),
+              (2...9).contains(options.count), Set(options).count == options.count,
+              let epoch = lock.withLock({ () -> Int? in
+                  guard !occupied, status.phase == "ready" else { return nil }
+                  occupied = true
+                  return generation
+              }) else { return nil }
+        let date = VillageDate(ticks: revision * NeighbourShift.midpoint)
         return await withCheckedContinuation { continuation in
             queue.async {
-                let answer = self.run(brief, revision: revision, deadline: deadline, epoch: epoch)
+                let seconds = max(0, min(12, deadline - self.now))
+                let tokens = CognitionBudget.tokens(size: self.model.size, seconds: seconds,
+                                                    reflective: reflection, night: NightReflection.isNight(date),
+                                                    previousRate: self.reading.tenthsPerSecond)
+                let request = Request(id: reflection ? 2_000_000_000 + revision : revision,
+                                      context: context, options: options, tokens: tokens,
+                                      reflection: reflection, budgetMillis: Int(seconds * 1000))
+                let answer = self.run(request, subject: subject, day: date.day, deadline: deadline, epoch: epoch)
+                self.lock.withLock { if self.generation == epoch { self.occupied = false } }
                 continuation.resume(returning: answer)
             }
         }
     }
 
-    private func run(_ brief: ThoughtBrief, revision: Int, deadline: Double, epoch: Int) -> Answer? {
-        guard current(epoch), let pipe, deadline - now >= 2 else { return nil }
+    private func run(_ request: Request, subject: String, day: Int, deadline: Double, epoch: Int) -> Answer? {
+        guard let pipe, deadline - now >= 2, lock.withLock({
+            guard generation == epoch else { return false }
+            usage.begin(at: now, subject: subject)
+            return true
+        }) else { return nil }
         do {
-            let request = Request(id: revision, context: brief.context, options: brief.options,
-                                  tokens: model.size == 14 ? 30 : 48)
             try pipe.send(JSONEncoder().encode(request))
             while true {
-                let row = try pipe.next(id: revision, deadline: deadline) { self.current(epoch) }
+                let row = try pipe.next(id: request.id, deadline: deadline) { self.current(epoch) }
                 let sample = row.reading(model: model.name)
                 if row.phase == "thinking" {
                     try publish(sample, epoch)
                     continue
                 }
                 guard row.phase == "ready", row.input > 0, row.output > 0, row.output <= request.tokens,
-                      let choice = row.choice, brief.options.indices.contains(choice), let aim = row.aim
+                      let choice = row.choice, request.options.indices.contains(choice), let aim = row.aim
                 else { throw LanguagePipe.Failure.invalid }
-                try publish(sample, epoch)
+                guard sample.packet != nil else { throw LanguagePipe.Failure.invalid }
+                try lock.withLock {
+                    guard generation == epoch else { throw LanguagePipe.Failure.interrupted }
+                    usage.end(at: now, completedOn: day)
+                    status = sample
+                }
                 return Answer(choice: choice, aim: aim, model: model.name)
             }
         } catch {

@@ -33,7 +33,8 @@ struct FeedModel {
         } else {
             status = "READY"
             speed = nil
-            fields.append("Waiting for a plan")
+            if reading.cognition == nil { fields.append("Waiting for a plan") }
+            else if sample.activeMB == nil && sample.memoryMB == 0 { fields.append("Model loaded") }
         }
         if let active = sample.activeMB {
             fields.append("MLX \(active) MiB")

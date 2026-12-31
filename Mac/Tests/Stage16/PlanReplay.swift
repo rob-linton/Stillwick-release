@@ -173,6 +173,7 @@ extension PlanReplay {
         precondition(old["schema"] as? Int == 9 && old["thoughts"] == nil)
         old["schema"] = state.schema
         old["thoughts"] = [String]()
+        old["reflections"] = [String]()
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as! NSDictionary
         precondition(current.isEqual(to: old))
         return state

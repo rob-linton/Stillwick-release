@@ -65,7 +65,7 @@ trial=$(mktemp -d "$PWD/Build/Restore.XXXXXX")
 bash Mac/Recovery/village.sh extract "$backup" "$trial/Stillwick"
 ```
 
-The command verifies the manifest, creates a new directory, copies the database and compares its bytes and integrity. An existing destination is refused. For a format 9 rehearsal, the [Stage 16 migration test](../Tests/Thinking.md) also validates the ledger with the engine and advances a separate copy for 365 watched days.
+The command verifies the manifest, creates a new directory, copies the database and compares its bytes and integrity. An existing destination is refused. For a format 10 rehearsal, the [Stage 17 check](../Tests/Cognition.md) compares the old fields and advances a private copy through 30 saves and reloads. For a format 9 rehearsal, the [Stage 16 migration test](../Tests/Thinking.md) also validates the ledger with the engine and advances a separate copy for 365 watched days.
 
 For **actual recovery**, first dismiss the saver, quit every copy of the companion and close System Settings. Keep an independent backup of the current village. Use the following only in an account where the destination is absent. If it exists, preserve the whole existing application support folder separately before proceeding. Do not merge two village directories.
 
@@ -88,6 +88,6 @@ Restore settings only if wanted. These commands replace the two Stillwick prefer
 )
 ```
 
-Use a compatible companion and saver from the same revision. Stage 16 reads formats 1–9 and writes format 10. Stage 15 needs its own pre-upgrade backup. Let the app recreate `Village.lock` and the `Presentation` directory. Never copy an old presentation or lease to a new session.
+Use a compatible companion and saver from the same revision. Stage 17 reads formats 1–10 and writes format 11. Stage 16 and earlier builds need their own pre-upgrade backups. Let the app recreate `Village.lock` and the `Presentation` directory. Never copy an old presentation or lease to a new session.
 
 Open the companion and compare the calendar, families and most recent milestones before enabling playback. Recheck **Local Language Model**, the calendar, overlay and sound choices. Select the saver and configure the inactivity delay and hot corners separately in macOS. The backup does not change system lock, volume, power or display settings. If the ledger fails validation, retain the original backup and try the corresponding older revision with a new extracted copy.

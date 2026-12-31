@@ -20,14 +20,15 @@ final class SceneSignals: NSObject {
     deinit { DistributedNotificationCenter.default().removeObserver(self) }
 
     func send(_ kind: SceneSignal.Kind, _ ticket: UUID, _ streets: District = [], number: UInt64 = 0,
-              invitation: Int? = nil, reading: AIReading? = nil) {
+              invitation: Int? = nil, reflection: SceneReflection? = nil, reading: AIReading? = nil) {
         let value = kind == .request ? String(streets.rawValue) : String(number)
         var token = ""
         if kind == .performance {
             guard let value = reading?.performanceToken else { return }
             token = ".\(value)"
-        } else if kind == .ack, let invitation {
-            token = ".\(invitation)"
+        } else if kind == .ack {
+            if let invitation { token = ".\(invitation)" }
+            if let reflection { token += ".r" + reflection.token }
         }
         DistributedNotificationCenter.default().postNotificationName(
             Notification.Name(prefix + kind.rawValue), object: "\(ticket.uuidString).\(value)\(token)",

@@ -4,6 +4,7 @@ import CoreText
 /// The needle follows a smoothed trend in GPU batch time. Each
 /// major mark after zero doubles that time, from 8 µs to 1.024 ms.
 enum FeedGauge {
+    static let activityHeight: CGFloat = 40
     private static let divisions = 8
     static let jade = CGColor(red: 0.57, green: 0.94, blue: 0.83, alpha: 1)
     static let brass = CGColor(red: 0.70, green: 0.43, blue: 0.16, alpha: 1)
@@ -35,7 +36,16 @@ enum FeedGauge {
     }
 
     static func draw(_ reading: AIReading, trace: FeedGPUTrace, movingParts: Bool = true, in pen: CGContext) {
-        modelHeader(FeedModel(reading), in: pen)
+        let model = FeedModel(reading)
+        pen.saveGState()
+        if let sample = reading.cognition {
+            activity(CognitionDisplay(sample, live: model.live), live: model.live, in: pen)
+            pen.translateBy(x: 0, y: FeedGauge.activityHeight)
+        }
+        modelHeader(model, in: pen)
+        pen.restoreGState()
+        pen.setFillColor(FeedDrawing.gold.copy(alpha: 0.4)!)
+        pen.fill(CGRect(x: 18, y: 72, width: 264, height: 0.5))
         line(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", 15, jade), at: 54, in: pen)
         let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No forecast yet"
         line(FeedDrawing.ink(goal, "Georgia", 14, FeedDrawing.cream), at: 35, in: pen)
@@ -69,15 +79,31 @@ enum FeedGauge {
         }
         line(FeedDrawing.ink(model.details, "AvenirNext-Medium", 13.5, FeedDrawing.cream),
              at: 79, x: 150, limit: 266, in: pen)
-        pen.setFillColor(FeedDrawing.gold.copy(alpha: 0.4)!)
-        pen.fill(CGRect(x: 18, y: 72, width: 264, height: 0.5))
         pen.restoreGState()
+    }
+
+    private static func activity(_ summary: CognitionDisplay, live: Bool, in pen: CGContext) {
+        let accent = live ? jade : FeedDrawing.gold
+        let focus = FeedDrawing.ink(summary.focus, "AvenirNext-DemiBold", 14, accent)
+        let words = CTLineCreateWithAttributedString(focus)
+        let clipped = CTLineCreateTruncatedLine(words, 300, .end, CTLineCreateWithAttributedString(
+            FeedDrawing.ink("…", "AvenirNext-DemiBold", 14, accent))) ?? words
+        line(clipped, at: 99, x: 150, limit: 266, anchor: 0.5, in: pen)
+        let stats = NSMutableAttributedString(attributedString: FeedDrawing.ink(
+            summary.count + " · ", "AvenirNext-Medium", 13, FeedDrawing.cream))
+        stats.append(FeedDrawing.ink(summary.activity, "AvenirNext-DemiBold", 13, jade))
+        line(stats, at: 80, x: 150, limit: 266, in: pen)
     }
 
     private static func line(_ text: NSAttributedString, at y: CGFloat, x: CGFloat = 188,
                              limit: CGFloat = 181, anchor: CGFloat = 0.5, in pen: CGContext) {
-        let line = CTLineCreateWithAttributedString(text)
+        line(CTLineCreateWithAttributedString(text), at: y, x: x, limit: limit, anchor: anchor, in: pen)
+    }
+
+    private static func line(_ line: CTLine, at y: CGFloat, x: CGFloat,
+                             limit: CGFloat, anchor: CGFloat, in pen: CGContext) {
         let width = CTLineGetTypographicBounds(line, nil, nil, nil)
+        guard width > 0 else { return }
         let scale = min(1, limit / width)
         pen.saveGState()
         pen.translateBy(x: x - width * scale * anchor, y: y)

@@ -11,6 +11,9 @@ final class SceneReader {
     private var pending = false
     private var prepared: SceneEnvelope?
     var invitation: ((Int) -> Void)?
+    var reflection: ((CognitionRecord) -> Void)?
+    private var village: UUID?
+    private var reflectedThrough = -1
     private(set) var reading: AIReading?
     private var readingPulse: UInt64 = 0
     private lazy var deadline = SceneDeadline { [weak self] in self?.fail() }
@@ -58,9 +61,17 @@ final class SceneReader {
             deadline.arm(lastPulse)
             if let prepared {
                 self.prepared = nil
+                village = prepared.state.village
+                reflectedThrough = max(prepared.state.elapsed - 1, prepared.state.reflections.last?.tick ?? -1)
                 receive(prepared)
             }
-            if let code = signal.invitation { invitation?(code) }
+            // A projection callback may dismiss the view or replace the ticket.
+            if ticket == token, let code = signal.invitation { invitation?(code) }
+            if ticket == token, let record = signal.reflection,
+               record.village == village, record.tick > reflectedThrough {
+                reflectedThrough = record.tick
+                reflection?(record)
+            }
         } else if kind == .ready && pending {
             pending = false
             Task { [weak self, file] in
@@ -127,6 +138,7 @@ final class SceneReader {
         ticket = nil
         pending = false
         prepared = nil
+        village = nil
         lastPulse = 0
         number = 0
         readingPulse = 0

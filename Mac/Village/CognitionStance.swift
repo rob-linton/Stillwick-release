@@ -1,0 +1,92 @@
+/// Stable labels make an inferred preference replayable and keep every
+/// scheduling, consent and payment check with the existing village rules.
+enum CognitionKind: String, Codable, Sendable, CaseIterable {
+    case exchange, reply, household, setback, loss, purpose, consolidation, tomorrow
+
+    var title: String {
+        switch self {
+        case .exchange: return "A recent meeting"
+        case .reply: return "Weighing a reply"
+        case .household: return "Household needs"
+        case .setback: return "Rethinking a plan"
+        case .loss: return "Remembering family"
+        case .purpose: return "Personal priorities"
+        case .consolidation: return "Sorting memories"
+        case .tomorrow: return "Tomorrow’s plans"
+        }
+    }
+
+    var stances: [CognitionStance] {
+        switch self {
+        case .exchange: return [.invite, .offer, .distance]
+        case .reply: return [.welcome, .returnHelp, .decline]
+        case .household: return [.supply, .company, .learn]
+        case .setback: return [.learn, .create, .company, .supply]
+        case .loss: return [.company, .support, .create]
+        case .purpose, .tomorrow: return [.supply, .company, .learn, .support, .create]
+        case .consolidation: return [.retain, .release]
+        }
+    }
+}
+
+enum CognitionStance: String, Codable, Sendable {
+    case invite, offer, distance, welcome, returnHelp, decline
+    case supply, company, learn, support, create
+    case retain, release
+
+    var phrase: String {
+        switch self {
+        case .invite: return "suggest another meeting"
+        case .offer: return "offer help when possible"
+        case .distance: return "leave some space"
+        case .welcome: return "welcome another visit"
+        case .returnHelp: return "offer help another day"
+        case .decline: return "put off another meeting"
+        case .supply: return "put household provisions first"
+        case .company: return "seek company"
+        case .learn: return "practise a skill"
+        case .support: return "make time to help a neighbour"
+        case .create: return "work on a village project"
+        case .retain: return "give this memory more weight"
+        case .release: return "give this memory less weight"
+        }
+    }
+}
+
+extension CognitionRecord {
+    func text(in lineage: Lineage) -> String? {
+        guard let name = lineage.person(actor)?.name else { return nil }
+        switch kind {
+        case .exchange, .reply:
+            guard let other = partner.flatMap(lineage.person)?.name else { return nil }
+            return "Thinking of \(other), \(name) would \(stance.phrase)."
+        case .consolidation:
+            guard let evidence else { return nil }
+            let weight = stance == .retain ? "more" : "less"
+            return "\(name) gives \(weight) weight to \(evidence.subject)."
+        case .setback: return "After a setback, \(name) aims to \(stance.phrase)."
+        case .loss: return "After a loss, \(name) aims to \(stance.phrase)."
+        case .household: return "With supplies low, \(name) aims to \(stance.phrase)."
+        case .tomorrow: return "Tomorrow, \(name) aims to \(stance.phrase)."
+        case .purpose: return "\(name) now intends to \(stance.phrase)."
+        }
+    }
+}
+
+private extension CognitionEvidence {
+    var subject: String {
+        switch kind {
+        case .gave: return "a favour they did"
+        case .received: return "help they received"
+        case .company: return "time spent together"
+        case .rivalry: return "a disappointing exchange"
+        case .promise: return "an earlier plan"
+        case .fulfilled: return "a plan that worked out"
+        case .setback: return "a plan that fell through"
+        case .loss: return "a recent loss"
+        case .lesson: return "a shared lesson"
+        case .shortage: return "a shortage at home"
+        case .place: return "a visit to a village project"
+        }
+    }
+}
