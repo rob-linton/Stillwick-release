@@ -25,7 +25,7 @@ git branch -a
 git rev-parse HEAD
 ```
 
-Stage 20 development uses `stage-20/a-village-that-organises-itself`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-20/a-village-that-organises-itself`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
+Stage 21 development uses `stage-21/a-village-that-governs-itself`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-21/a-village-that-governs-itself`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
 
 ### Get the editable masters
 
@@ -96,6 +96,8 @@ Use the Python installed above, or a separate CPython 3.12.11 environment with N
 To regenerate, omit `--check` in a disposable checkout, then inspect `git diff -- 'Mac/Village/*Weights.swift'`. Compare the generated tables before accepting any floating-point differences. See the [tea training notes](Mac/Tools/TeaTraining/README.md) for the reference environment and scoring method.
 
 ## Regenerate evidence
+
+For Stage 21, use the [governance recipe](Mac/Tests/Governance.md). The [policy comparison](Mac/Language/policy.py) ships alongside the four existing companion worker files and uses the same [pinned MLX environment and weights](Mac/Language/README.md). Council props are procedural Swift drawings on the existing family poses. The build packs the scroll and animation inputs. Regenerate the projections, visual reviews, journal, trial and research report using that recipe. No additional downloads are required. The [private archive](Mac/Recovery/README.md) and matching Stage 20 bundles are needed to roll back a format 15 save.
 
 For Stage 20, follow the [public work checks](Mac/Tests/Organisation.md) after the ordinary build. A fourth companion-only module, [civic.py](Mac/Language/civic.py), uses the existing pinned MLX environment, GPU and model. The [site drawing](Mac/Scenes/GatheringPlan.swift) is built from code and existing actor assets. No new downloaded inputs are needed. Regenerate the model trial, signed bundles, scroll, journal, gesture clips and controlled comparisons with the commands in that guide. Keep the verified format 13 village backup private for rollback.
 

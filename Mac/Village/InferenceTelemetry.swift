@@ -9,6 +9,7 @@ struct InferenceTelemetry {
     private var last: Double?
     private var day = 0
     private var runs = 0
+    var task: CognitionTask?
     private var subject = ""
 
     mutating func begin(at now: Double, subject: String) {
@@ -20,6 +21,7 @@ struct InferenceTelemetry {
     mutating func end(at now: Double, completedOn date: Int? = nil) {
         guard let start = started else { return }
         started = nil
+        task = nil
         if now > start { intervals.append((start, now)) }
         guard let date else { return }
         if day != date { day = date; runs = 0 }
@@ -36,6 +38,6 @@ struct InferenceTelemetry {
         return CognitionTelemetry(subject: subject, status: status, pending: pending,
                                   runs: day == self.day ? runs : 0,
                                   activePercent: min(100, Int((seconds * 100 / 60).rounded())),
-                                  ageSeconds: last.map { max(0, Int(now - $0)) })
+                                  ageSeconds: last.map { max(0, Int(now - $0)) }, task: task)
     }
 }

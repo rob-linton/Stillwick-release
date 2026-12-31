@@ -18,10 +18,12 @@ struct CognitionRecord: Codable, Equatable, Sendable {
     var agreement: Int? = nil
     var civicRevision: Int? = nil
     var considered: [CognitionStance]? = nil
+    var argument: PolicyArgument? = nil
+    var policyEvidence: PolicyEvidence? = nil
 
     private enum CodingKeys: String, CodingKey {
         case village = "v", tick = "t", actor = "a", partner = "p", kind = "k"
-        case evidence = "e", stance = "s", aim = "i", model = "m", line = "q", agreement = "d", civicRevision = "r", considered = "c"
+        case evidence = "e", stance = "s", aim = "i", model = "m", line = "q", agreement = "d", civicRevision = "r", considered = "c", policyEvidence = "u", argument = "g"
     }
 
     var wireValid: Bool {
@@ -29,10 +31,12 @@ struct CognitionRecord: Codable, Equatable, Sendable {
         guard (0...1_000_000_000_000).contains(tick), ids.contains(actor),
               partner.map({ ids.contains($0) && $0 != actor }) ?? true,
               LanguageReading.models.contains(model), kind.stances.contains(stance) else { return false }
-        guard (kind == .negotiation || kind == .civic) == (agreement != nil),
-              (kind == .civic) == (civicRevision != nil) else { return false }
+        guard (kind == .negotiation || kind.isPublicDecision) == (agreement != nil),
+              (kind.isPublicDecision) == (civicRevision != nil) else { return false }
+        if argument != nil && stance != .councilSupport && stance != .councilOppose { return false }
+        if let policyEvidence, kind != .council || !policyEvidence.valid { return false }
         if let considered {
-            guard kind.isConversation || kind == .civic, (2...9).contains(considered.count),
+            guard kind.isConversation || kind.isPublicDecision, (2...9).contains(considered.count),
                   considered.contains(stance), Set(considered).count == considered.count,
                   considered.allSatisfy(kind.stances.contains) else { return false }
         }
@@ -48,7 +52,7 @@ struct CognitionRecord: Codable, Equatable, Sendable {
             if !night && tick - evidence.tick >= SocialReasoning.window(for: evidence.kind) { return false }
         }
         switch kind {
-        case .civic:
+        case .civic, .council:
             guard let agreement, let civicRevision, agreement > 0, agreement <= tick + 1,
                   (0...tick).contains(civicRevision), considered != nil else { return false }
             return evidence == nil && line == nil

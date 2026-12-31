@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for individual and shared choices where context can change a later action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 21 trial
+
+Ask about a [bounded set of community rules](../Mac/Village/CouncilAgenda.swift). Give the resident a private viewpoint and other speakers’ public arguments. Keep the motion, its revision and the ordered menu with every receipt. For a policy choice, run the ordinary solver on copies for 144 half-hour boundaries per alternative, then compare 262,144 matched stresses per path in [MLX](../Mac/Language/policy.py). A stress count is a sensitivity measure. Record the goal, outcome, source of the vote and any switch separately. Repeat the [seven-arm comparison](../Mac/Tests/Research.md) with daily reloads.
+
 ## Stage 20 trial
 
 Give the local model a [different brief for each resident](../Mac/Village/CivicReasoning.swift). Ask what they can afford, which competing use matters and what could change their mind. Compare the offered terms under [65,536 matched conditions](../Mac/Language/civic.py) per choice. Check the counts against scalar enumeration before using them in prompts. Measure individual choices, authorised orders and completed sites separately. The shared ledger admits at most one public project response each half hour. Private replies and interrupted agreements still have their own opportunities.

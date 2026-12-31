@@ -57,6 +57,7 @@ extension CollectiveLedger {
                           item.authorised.map({ VillageDate(ticks: $0).day >= day }) != false else { return false }
                 }
             } else if item.request != nil || item.earliestDay != nil { return false }
+            if item.reimbursed != nil && (item.reimbursed != true || !item.repair || item.authorised == nil) { return false }
             if item.authorised != nil {
                 guard item.inspected != nil, item.contributors.count == (item.repair ? 1 : 2),
                       let site = state.places.sites.first(where: { $0.kind == item.kind }), site.street == item.street

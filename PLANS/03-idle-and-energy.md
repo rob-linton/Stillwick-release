@@ -55,6 +55,8 @@ Pause display links, sprite ticks, water, smoke, particles, cloth, shader time a
 
 ## Bound every worker
 
+**Stage 21 on external power.** Use the same warm model and rolling ceiling of 54 seconds per minute at low load. Give real decisions priority. Run the three-day copies only after the scheduler admits an eligible policy question. Stop between simulated half-hours on cancellation. Use the remaining deadline for matched GPU stresses and a local response. A second display must not repeat this work. Keep the meter’s task, decode rate, request time and GPU samples distinct.
+
 **Stage 20 on external power.** Project comparisons share the same worker, deadline, rolling allowance and cancellation path. Keep the full 54-second allowance on a lightly loaded Mac. Give way under load and discard replies that miss the timing or consent checks. A second display shares the result. It never runs a second planner.
 
 **Stage 19 on external power.** On a lightly loaded Mac try a ceiling of 54 seconds per rolling minute across all attempted planning. Taper above a normalised load of 0.50. Retain vetoes on battery, thermal or memory pressure, foreground work, motion limits and high or unknown load. Measure the fraction of time actually in requests separately. Treat 80–90% on busy scenes as a target to investigate. Never invent a decision to fill the minute.

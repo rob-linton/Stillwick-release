@@ -11,6 +11,7 @@ import Foundation
         var fresh = VillageState(seed: 71, streets: streets)
         fresh.setPace(.generations)
         try upgrade(fresh)
+        fresh.useStage20Policy()
         let slots = CommandLine.arguments.contains("--long") ? 48 * 120 : 48 * 12
         var total = 0, firsts = 0, maxBytes = 0, peak = 0, peers = Set<Int>()
         var seen = Set<CollectiveChoice>()
@@ -98,6 +99,6 @@ import Foundation
         do { _ = try decode(); preconditionFailure("Missing collective ledger") } catch is DecodingError {}
         object["schema"] = 13
         let migrated = try decode()
-        precondition(migrated == initial && migrated.valid && migrated.schema == 14)
+        precondition(migrated == initial && migrated.valid && migrated.schema == VillageState.currentSchema)
     }
 }

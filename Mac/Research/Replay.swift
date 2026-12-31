@@ -11,6 +11,7 @@ struct ArmResult: Codable, Equatable {
     let economy: EconomicMeasures
     let society: SocietyMeasures
     let works: ProjectMeasures?
+    let governance: GovernanceMeasures?
     let adaptation: AdaptationMeasures
     let inference: InferenceSample?
 }
@@ -22,9 +23,12 @@ struct ArmResult: Codable, Equatable {
 
     func run(_ initial: VillageState, policy: Policy, reload: Bool = false) async throws -> (ArmResult, VillageState) {
         var state = initial
+        if policy == .memory { state.studyPublicMemory() }
+        if policy == .projects { state.useStage20Policy() }
         if policy == .adaptive { state.useStage19Policy() }
         if !policy.learning { state.useStage18Policy() }
         var works = design.projects ? ProjectMeasures() : nil
+        var government = design.governance ? GovernanceMeasures() : nil
         let empty = state.social
         let turns = policy.learning ? design.turnsPerSlot : 1
         var experiment = AdaptationTrace()
@@ -52,7 +56,7 @@ struct ArmResult: Codable, Equatable {
                     for turn in 0..<turns {
                         if turn > 0 { state.advance(300, streets: Self.streets) }
                         let work = CognitionOpportunity.candidates(in: state, initiative: policy.initiative)
-                        guard let job = work.first(where: { design.size == nil || $0.kind.isConversation || $0.kind == .civic }) else { break }
+                        guard let job = work.first(where: { design.size == nil || $0.kind.isConversation || $0.kind.isPublicDecision }) else { break }
                         let result = try await responses.choose(job, in: state, turn: turn)
                         let accepted = policy.initiative ? state.applyReflection(result) :
                             state.applyBaselineReflection(result)
@@ -69,6 +73,7 @@ struct ArmResult: Codable, Equatable {
             }
             state.advance(slot * half - state.elapsed, streets: Self.streets)
             works?.observe(state)
+            government?.observe(state)
             experiment.observe(state)
             try society.observe(state)
             activity.observe(state)
@@ -79,8 +84,14 @@ struct ArmResult: Codable, Equatable {
                 experiment.endDay()
                 if design.size != nil { await Task.yield() }
                 previous = network.record(state.lineage, after: previous)
-                if reload {
+                if reload || design.governance {
                     let data = try JSONEncoder().encode(state)
+                    if var measurements = government {
+                        measurements.peakSave = max(measurements.peakSave, data.count)
+                        government = measurements
+                    }
+                    guard data.count <= VillageState.byteLimit else { throw StudyFailure("Oversized ledger.") }
+                    if !reload { continue }
                     let copy = try JSONDecoder().decode(VillageState.self, from: data)
                     guard data.count <= VillageState.byteLimit && copy == state else {
                         throw StudyFailure("State changed on reload at tick \(state.elapsed).")
@@ -98,7 +109,7 @@ struct ArmResult: Codable, Equatable {
         if !policy.learning && (state.social.adaptive || state.social.learning != LearningLedger() || !state.social.turns.isEmpty) {
             throw StudyFailure("Adaptation leaked into a control.")
         }
-        guard state.collective.enabled == (policy == .projects), works?.authorisationsWithoutInspection ?? 0 == 0 else {
+        guard state.council.mode == policy.mode, state.collective.enabled == policy.publicWork, works?.authorisationsWithoutInspection ?? 0 == 0 else {
             throw StudyFailure("Invalid project policy or unseen order.")
         }
         activity.counts.finish()
@@ -107,6 +118,6 @@ struct ArmResult: Codable, Equatable {
         return (ArmResult(policy: policy, familyDay: state.lineage.day, appointments: ranks, reflections: kinds,
                           publicLines: lines, network: network, encounters: activity.counts,
                           economy: EconomicMeasures(state.homes), society: society,
-                          works: works, adaptation: experiment.counts, inference: responses.sample), state)
+                          works: works, governance: government, adaptation: experiment.counts, inference: responses.sample), state)
     }
 }

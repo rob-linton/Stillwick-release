@@ -71,6 +71,7 @@ struct CollectiveProject: Codable, Equatable {
     var dedication: PlacePerson?
     var inspected: Int?
     var authorised: Int?
+    var reimbursed: Bool?
     var request: PlacePerson?
     var requested: Int?
     var earliestDay: Int?

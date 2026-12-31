@@ -1,4 +1,8 @@
-# Stage 20 · A village that organises itself
+# Stage 21 · A village that governs itself
+
+[Council](Council.md) explains temporary representatives, debate, policy effects and review. [Local inference](../Language/README.md) covers the matched policy comparisons. [Reproduce the trials](../Tests/Governance.md) on disposable villages.
+
+## Stage 20 · A village that organises itself
 
 [Public work](Collective.md) ties proposed construction and repairs to voluntary contributions, independent decisions, [site meetings](../Scenes/Gatherings.md) and actual work shifts. [Project trials](../Tests/Organisation.md) cover the local worker, projection, migration and outcomes.
 

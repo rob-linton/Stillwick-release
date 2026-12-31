@@ -2,6 +2,10 @@
 
 [Design guide](../DESIGN.md) · [macOS hosts](../PLANS/02-macos.md) · [Energy](../PLANS/03-idle-and-energy.md) · [Delivery tests](../PLANS/07-delivery.md)
 
+## Keep one council across displays
+
+The companion records decisions and comparisons. The screens share a projection and one sound mix. Run detailed policy rollouts and GPU sensitivities in the existing planning allowance, off the animation thread. Preserve the static battery presentation and the existing thermal, load and accessibility limits. On upgrade use a matching format 15 pair after a [verified backup](../Mac/Recovery/README.md).
+
 ## Keep changes local
 
 - Keep scenery, people, props, moving parts, lighting and sound tracks separately editable. A new chimney should change its own artwork, effect and attachment point. The bridge and birds should need no repaint.

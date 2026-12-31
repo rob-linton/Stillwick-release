@@ -15,7 +15,7 @@ struct StudyReport: Encodable {
     var comparisons = [Comparison]()
 
     init(_ design: StudyDesign) {
-        protocolVersion = design.projects ? 3 : 2
+        protocolVersion = design.governance ? 4 : design.projects ? 3 : 2
         watchedDays = design.days
         adaptiveTurnsPerSlot = design.turnsPerSlot
         shortageDays = design.shortageDays
@@ -39,7 +39,9 @@ struct StudyReport: Encodable {
             print("Private food and cash reserves removed on the first " + period + ".")
         }
         let capacity = adaptiveTurnsPerSlot == 1 ? "one turn" : "up to \(adaptiveTurnsPerSlot) turns"
-        if protocolVersion == 3 {
+        if protocolVersion == 4 {
+            print("Learning arms allow \(capacity) per free slot. Other arms allow one or none.")
+        } else if protocolVersion == 3 {
             print("Adaptive and projects allow \(capacity) per free slot. Other arms allow one or none.")
         } else {
             print("Adaptive arm allows \(capacity) per free slot. Other arms allow one or none.")
@@ -59,7 +61,15 @@ struct StudyReport: Encodable {
                 bottom > 0 ? "\(top)/\(bottom)" : "—"
             }
             row("Policy") { $0.policy.rawValue }
-            if protocolVersion == 3 {
+            if protocolVersion == 4 {
+                row("Seats gained") { String($0.governance!.elections) }
+                row("Vote changes") { String($0.governance!.switches) }
+                row("Trials started") { String($0.governance!.terms) }
+                row("Met target / reviewed") { fraction($0.governance!.metTargets, $0.governance!.reviews) }
+                row("Distinct council speakers") { String($0.governance!.speakers) }
+                row("Public assemblies") { String($0.governance!.assemblies) }
+            }
+            if protocolVersion >= 3 {
                 row("Built sites") { String($0.works!.sites) }
                 row("Finished repairs") { String($0.works!.repairs) }
                 row("Closed site half-hours") { String($0.works!.closedHalfHours) }

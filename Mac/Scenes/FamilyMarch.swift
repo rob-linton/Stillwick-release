@@ -14,6 +14,13 @@ struct FamilyMarch {
     init(_ scene: FamilyAppearance, day: Int, avoiding occupied: Set<NeighbourSite>) {
         self.scene = scene
         let pages = scene.costumes(on: day)
+        if let assembly = scene.assembly {
+            lane = AssemblyWalk.lane(scene.panel, occupied: occupied, cart: scene.cartAtMeeting)
+            let route = AssemblyWalk(assembly, lane: lane, people: scene.people, pages: pages, day: day)
+            tracks = route.tracks
+            travel = route.travel
+            return
+        }
         if let gathering = scene.gathering {
             lane = GatheringSite.lane(gathering)
             let route = StoryWalk(.share, lane: lane, people: scene.people, pages: pages, day: day,

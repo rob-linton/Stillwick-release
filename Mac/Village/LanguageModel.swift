@@ -31,7 +31,7 @@ struct LanguageModel: Sendable {
         let file = FileManager.default
         let python = root.appendingPathComponent("mlx/bin/python")
         guard let script, file.isReadableFile(atPath: script.path),
-              ["dialogue.py", "forecast.py", "civic.py"].allSatisfy({
+              ["dialogue.py", "forecast.py", "civic.py", "policy.py"].allSatisfy({
                   file.isReadableFile(atPath: script.deletingLastPathComponent().appendingPathComponent($0).path)
               }),
               file.isExecutableFile(atPath: python.path) else { return nil }

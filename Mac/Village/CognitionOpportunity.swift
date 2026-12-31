@@ -13,6 +13,7 @@ struct CognitionOpportunity: Equatable, Sendable {
     let turn: Int
     let forecast: AgreementForecast?
     let agreement: Int?
+    let policyStudy: PolicyStudy?
     let civicForecast: CivicForecast?
     private let civicRevision: Int?
     private let initiative: Bool
@@ -41,8 +42,8 @@ struct CognitionOpportunity: Equatable, Sendable {
         partner = issue.partner
         kind = issue.kind
         evidence = issue.evidence
-        agreement = issue.negotiation?.id ?? issue.civic?.id
-        civicRevision = issue.civic?.revision
+        agreement = issue.negotiation?.id ?? issue.civic?.id ?? issue.council?.id
+        civicRevision = issue.civic?.revision ?? issue.council?.revision
         village = state.village
         revision = state.neighbourhood.revision
         turn = state.reflections.reversed().prefix { $0.tick / NeighbourShift.midpoint == state.neighbourhood.revision }.count
@@ -53,6 +54,7 @@ struct CognitionOpportunity: Equatable, Sendable {
         stances = issue.choices(for: resident, day: state.lineage.day)
         options = stances.map(\.phrase)
         forecast = initiative ? AgreementForecast(issue, choices: stances, actor: actor, in: state) : nil
+        policyStudy = issue.council.map { PolicyStudy($0, in: state) }
         civicForecast = issue.civic.map { CivicForecast($0, actor: mind.person, in: state) }
         dialogue = initiative ? DialogueCue(issue: issue, voice: state.social.adapted(mind), choices: stances,
                                             actor: mind.person, in: state) : nil
@@ -61,18 +63,24 @@ struct CognitionOpportunity: Equatable, Sendable {
 
     /// Reject obsolete or foreign prompts even if the new menu happens
     /// to have the same number of entries.
-    func makeRecord(in state: VillageState, choice: Int, aim: MindAim, model: String, line: String? = nil) -> CognitionRecord? {
+    func makeRecord(in state: VillageState, choice: Int, aim: MindAim, model: String, line: String? = nil,
+                    policyEvidence: PolicyEvidence? = nil, argument: PolicyArgument? = nil) -> CognitionRecord? {
         guard state.village == village, state.neighbourhood.revision == revision,
               CognitionRecord.available(revision, in: state, actor: actor),
               stances.indices.contains(choice), LanguageReading.models.contains(model),
               let mind = state.minds.mind(actor), Self(mind, in: state, initiative: initiative) == self else { return nil }
+        if argument != nil && policyStudy?.debates.contains(choice) != true { return nil }
+        if let policyEvidence, !policyEvidence.valid || policyEvidence.rows.map(\.policy) != policyStudy?.options {
+            return nil
+        }
         let speech = line.flatMap {
             dialogue?.grounded($0, for: stances[choice], choice: choice, aim: aim) == true ? $0 : nil
         }
         return CognitionRecord(village: village, tick: state.elapsed, actor: actor, partner: partner, kind: kind,
                                evidence: evidence, stance: stances[choice], aim: aim, model: model, line: speech,
                                agreement: agreement, civicRevision: civicRevision,
-                               considered: kind.isConversation || kind == .civic ? stances : nil)
+                               considered: kind.isConversation || kind.isPublicDecision ? stances : nil,
+                               argument: argument, policyEvidence: policyEvidence)
     }
 }
 
@@ -85,8 +93,10 @@ struct CognitionIssue {
     var canOffer = true
     var negotiation: NegotiationIssue?
     var civic: CollectiveIssue?
+    var council: CouncilIssue?
 
     func choices(for person: Villager, day: Int) -> [CognitionStance] {
+        if let council { return council.choices.map(\.stance) }
         if let civic { return civic.choices.map(\.stance) }
         if let negotiation { return negotiation.choices }
         if person.stage(on: day).grown {
@@ -119,6 +129,11 @@ struct CognitionIssue {
         if initiative, proactive, let project = publicWork(for: mind.person, in: state) {
             events.append(project)
         }
+        if initiative, proactive, state.social.adaptive, let motion = state.council.issue(for: mind.person, in: state),
+           (2...9).contains(motion.choices.count), Set(motion.choices).count == motion.choices.count {
+            events.append(Self(kind: .council, priority: motion.priority,
+                               partner: motion.partner == mind.person ? nil : motion.partner, council: motion))
+        }
         // A resident with a personal reason can approach a neighbour even if
         // the timetable hasn't offered a meeting. Direct replies come first.
         if initiative, proactive, let other = state.social.initiative(for: mind.person, in: state) {
@@ -146,14 +161,19 @@ extension CognitionRecord {
         if tick / NeighbourShift.midpoint == state.neighbourhood.revision {
             guard let mind = state.minds.mind(actor), let person = state.lineage.person(actor),
                   let issue = CognitionIssue.next(for: mind, in: state, initiative: initiative) else { return false }
+            if let argument, argument.statement(in: state.council, stance: stance) == nil { return false }
+            if let policyEvidence {
+                guard let council = issue.council,
+                      policyEvidence.rows.map(\.policy) == PolicyStudy(council, in: state).options else { return false }
+            }
             let options = issue.choices(for: person, day: state.lineage.day)
-            return (issue.negotiation?.id ?? issue.civic?.id) == agreement &&
-                issue.civic?.revision == civicRevision && issue.civic?.admissible(at: tick) != false &&
+            return (issue.negotiation?.id ?? issue.civic?.id ?? issue.council?.id) == agreement &&
+                (issue.civic?.revision ?? issue.council?.revision) == civicRevision && issue.civic?.admissible(at: tick) != false &&
                 (considered == nil || considered == options) &&
                 issue.kind == kind && issue.evidence == evidence && issue.partner == partner &&
                 options.contains(stance)
         }
-        if kind == .negotiation || kind == .civic { return false }
+        if kind == .negotiation || kind.isPublicDecision { return false }
         // A late projection may already have settled the next half-hour.
         // Never ascribe the previous actor's plan to a successor.
         if let evidence, let mind = state.minds.mind(actor) {

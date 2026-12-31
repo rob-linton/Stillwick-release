@@ -39,6 +39,7 @@ import Foundation
         guard engine.reading.phase == "ready" else { throw TrialError.expired }
         print(model.name, "loaded in", Int((now - began) * 1000), "ms")
         var capacity = PlanningHeadroom(), spent = AIWorkload(), state = VillageState(seed: 71, streets: streets)
+        state.useStage20Policy()
         state.setPace(.generations)
         var runs = 0, inputs = 0, outputs = 0, milliseconds = 0, rows = 0
         for slot in 0..<(48 * 10) {

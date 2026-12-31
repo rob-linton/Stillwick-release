@@ -13,6 +13,7 @@ import Foundation
 
     static func consent() throws {
         var village = VillageState(seed: 71, streets: all)
+        village.useStage20Policy()
         village.advance(2 * half, streets: all)
         let before = village.homes
         let author = village.lineage.holder(.teacher)!
@@ -100,6 +101,7 @@ import Foundation
 
     static func fallback(seed: UInt64, days: Int, changing: Bool) throws {
         var village = VillageState(seed: seed, streets: all)
+        village.useStage20Policy()
         village.setPace(.generations)
         var other = village
         var peak = 0, attempts = 0, shifts = 0, approved = 0, gatherings = 0, finished = 0, repaired = 0

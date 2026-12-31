@@ -2,6 +2,12 @@
 
 [Design guide](../DESIGN.md) · [Village simulation](../PLANS/04-village-life.md) · [Local AI](../PLANS/05-local-ai.md)
 
+## Let neighbours change the rules
+
+Give up to three [representatives](../Mac/Village/Council.md) short terms. A nomination requires a willing candidate. A majority with at least three supporters can change a rule for public work. Preserve public facts across succession and let new neighbours disagree. The record should show who changed their vote, whose counterargument preceded it and whether a measurable goal was met. A vote change alone cannot establish that a particular argument caused it.
+
+Run a trial through three complete watched dates. Count closures at every half-hour. A leap in family age cannot add evidence for dates nobody saw. A review can change public confidence and later choices. Check what happens if supplies run low, a representative leaves, the last vote arrives late or a display disappears.
+
 ## Give neighbours a say in public work
 
 [Stage 20](../Mac/Village/Collective.md) connects unmet needs and worn sites to proposals. Preserve the right to object, wait, withdraw or ask for a later order. Show who pays, who works and what changed at the site. Keep rival projects alive when the cart is busy. Give completed work a chance to affect trust in the organiser and the tradesperson. When someone declines a contribution, leave the household's resources alone.

@@ -1,5 +1,9 @@
 import Foundation
 
+enum CognitionTask: String, Codable, Sendable {
+    case resident, community, forecast, evaluation, memory
+}
+
 /// Display-only facts from this companion session. Never record transcripts,
 /// private beliefs, identifiers or clock samples in the performance stream.
 struct CognitionTelemetry: Codable, Equatable, Sendable {
@@ -9,6 +13,7 @@ struct CognitionTelemetry: Codable, Equatable, Sendable {
     let runs: Int
     let activePercent: Int
     let ageSeconds: Int?
+    var task: CognitionTask? = nil
 
     var valid: Bool {
         [subject, status].allSatisfy {

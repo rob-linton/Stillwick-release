@@ -91,12 +91,14 @@ import SQLite3
         fields["schema"] = 9
         fields.removeValue(forKey: "social")
         fields.removeValue(forKey: "collective")
+        fields.removeValue(forKey: "council")
         fields.removeValue(forKey: "reflections")
         let migrated = try JSONDecoder().decode(VillageState.self, from: JSONSerialization.data(withJSONObject: fields))
         fields["schema"] = VillageState.currentSchema
         fields["thoughts"] = [String]()
         fields["reflections"] = [String]()
         fields["social"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SocialLedger()))
+        fields["council"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(VillageCouncil()))
         fields["collective"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(CollectiveLedger()))
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(migrated)) as! NSDictionary
         precondition(migrated.valid && current.isEqual(to: fields))
@@ -187,6 +189,7 @@ extension PlanReplay {
         old["thoughts"] = [String]()
         old["reflections"] = [String]()
         old["social"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SocialLedger()))
+        old["council"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(VillageCouncil()))
         old["collective"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(CollectiveLedger()))
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as! NSDictionary
         precondition(current.isEqual(to: old))

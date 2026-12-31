@@ -1,9 +1,15 @@
-# Stage 20 companion and saver
+# Stage 21 companion and saver
 
 The companion owns the village and runs the model. All displays in one
 saver presentation share a read-only projection. The initial envelope
-(artwork 20) includes the accepted reflections, social ledger and public work ledger. Reopening the
+(artwork 21) includes the accepted reflections, social ledger and public work and council ledgers. Reopening the
 saver starts from that history without playing old decisions again.
+
+## Policy decisions
+
+A council receipt reuses the 768-byte ceiling, namespace-qualified motion number, revision and ordered choices. Optional field `g` is a closed public concern. Optional field `u` holds bounded summaries of the current rule and the alternative paths. The receiver checks the menu and rule identities against its own copy. No screen repeats the rollouts or model call. A late or duplicate council receipt fails closed. The disposition of the vote comes from the typed choice alone. No forecast can approve a payment.
+
+An optional seventh telemetry field names the current task. The five values are resident, community, forecast, evaluation and memory. It disappears between requests. An older six-field sample still decodes without a task. Timing never enters the save.
 
 ## Delivering an accepted decision
 
@@ -12,7 +18,7 @@ eligible pulse. This relies on the owner accepting at most one new record
 between two pulses. Keep that limit if the inference schedule changes,
 or change the handoff to carry a bounded batch.
 
-The Stage 20 channel uses `com.rob-linton.stillwick.stage20.scene.v3`
+The Stage 21 channel uses `com.rob-linton.stillwick.stage21.scene.v3`
 followed by the message kind. The acknowledgement has the form
 `ticket.pulse[.decision][.rRECORD]`. A regular appointment and a reflection
 can travel together. `RECORD` is standard Base64 of a sorted-key JSON
@@ -21,9 +27,9 @@ encoding. The entire message fits in 1,104 UTF-8 bytes. The decoder checks
 the allowed fields and values by validating and re-encoding the record.
 The payload includes the village ID, resident IDs, tick, model and compact
 choice and evidence references. Key `d` identifies the original agreement
-for negotiations or the project number for a civic decision. The kind
+for negotiations or the project number for a civic decision or motion number for a council ballot. The kind
 distinguishes the two number spaces. Key `c` records the ordered alternatives.
-Civic decisions also require `r`, the proposal revision before the vote.
+Civic and council decisions also require `r`, the proposal revision before the vote.
 The receiver checks the exact menu, identity, slot and revision. No civic
 quote, private brief or stress grid enters the packet. Replaying the
 answer updates the local projection once. A stale or duplicate answer

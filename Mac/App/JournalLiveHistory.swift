@@ -1,12 +1,12 @@
-/// A bulletin, public work and a personal agreement can share a tick.
-/// Preserve all three without changing the settlement ledger.
+/// A bulletin, public work, several council minutes and a personal
+/// agreement can share a tick. Keep their identities separate.
 struct JournalLiveLine: Identifiable, Equatable {
     let tick: Int
     let category: BulletinKind?
     let date, heading, text: String
 
     private let slot: Int
-    var id: Int { tick * 3 + slot }
+    var id: Int { tick * (Bulletin.limit + 3) + slot }
 
     init(_ entry: Bulletin) {
         slot = 0
@@ -18,12 +18,21 @@ struct JournalLiveLine: Identifiable, Equatable {
     }
 
     private init(_ at: Int, heading: String, text: String, project: Bool = false) {
-        slot = project ? 1 : 2
+        slot = project ? 1 : (Bulletin.limit + 2)
         tick = at
         category = project ? .place : nil
         date = "Watched day \(VillageDate(ticks: tick).day)"
         self.heading = heading
         self.text = text
+    }
+
+    private init(_ event: CouncilEvent, ordinal: Int) {
+        tick = event.tick
+        slot = 2 + ordinal
+        category = .social
+        date = "Watched day \(VillageDate(ticks: tick).day)"
+        heading = "Council   ·   " + event.source
+        text = event.headline
     }
 
     static func reflections(_ state: VillageState) -> [Self] {
@@ -41,8 +50,18 @@ struct JournalLiveLine: Identifiable, Equatable {
             projects[event.tick] = Self(event.tick, heading: "Proposal   ·   " + event.source,
                                         text: event.headline, project: true)
         }
+        let minutes = state.council.events.suffix(Bulletin.limit)
+        var council = [Self]()
+        var ordinal = 0
+        for event in minutes {
+            ordinal = council.last?.tick == event.tick ? ordinal + 1 : 0
+            council.append(Self(event, ordinal: ordinal))
+        }
         for record in state.reflections.suffix(Bulletin.limit) {
             if record.kind == .civic && projects[record.tick] != nil { continue }
+            if record.kind == .council && minutes.contains(where: {
+                $0.tick == record.tick && $0.choice != nil && $0.actor.id == record.actor
+            }) { continue }
             if let text = record.text(in: state.lineage) {
                 let heading = "Reflection   ·   " + record.kind.title + "   ·   " + record.model
                 rows[record.tick] = Self(record.tick, heading: heading, text: text)
@@ -56,7 +75,7 @@ struct JournalLiveLine: Identifiable, Equatable {
         for event in state.social.events.suffix(Bulletin.limit) {
             if let item = Self(event, in: state.lineage) { rows[event.tick] = item }
         }
-        let changes = Array(rows.values) + projects.values
+        let changes = Array(rows.values) + projects.values + council
         return Array(changes.sorted { $0.id < $1.id }.suffix(Bulletin.limit))
     }
 

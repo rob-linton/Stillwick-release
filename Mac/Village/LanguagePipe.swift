@@ -11,6 +11,8 @@ final class LanguagePipe {
         let choice: Int?
         let aim: MindAim?
         let line: String?
+        let stress: [[Int]]?
+        let argument: PolicyArgument?
 
         func reading(model: String) -> LanguageReading {
             LanguageReading(model: model, phase: phase, input: input, output: output,

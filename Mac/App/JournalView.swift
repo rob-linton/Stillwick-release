@@ -16,6 +16,7 @@ struct JournalView: View {
     @State var society = SocietySection.conversations
     @State var places = JournalPlacesPage.Chapter.places
     @State var proposal: Int?
+    @State var community = JournalCommunityBookmark()
     @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
@@ -55,10 +56,20 @@ struct JournalView: View {
             case .mind:
                 JournalMind(book: book, bundle: bundle, selection: $selection, lens: $lens)
             case .society:
-                JournalSociety(book: book, bundle: bundle, page: $society, selection: $selection, sample: sample) { id in
+                JournalSociety(book: book, bundle: bundle, page: $society, selection: $selection,
+                               sample: sample, showCouncil: { tick in
+                    community.trace(tick)
+                    tab = .community
+                }) { id in
                     proposal = id
                     places = .proposals
                     tab = .places
+                }
+            case .community:
+                JournalCommunity(book: book, bundle: bundle, bookmark: $community) { id in
+                    selection = id
+                    chapter = .home
+                    tab = .families
                 }
             case .research:
                 JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
