@@ -12,7 +12,8 @@ final class VillageOverlayMenu: NSObject {
         ("Welcome Scroll", "saverWelcomeScroll", \.welcome, "Show the introduction on the leftmost street."),
         ("Live Journal Banners", "saverJournalBanners", \.journal, "Keep the latest journal entry beneath the AI meter."),
         ("Local AI Meter", "saverAIMeter", \.meter, "Show local AI performance without changing how villagers make decisions."),
-        ("Banners on Every Display", "saverEveryDisplay", \.everyDisplay, "Repeat journal banners on other streets. The AI meter stays beneath the welcome scroll.")
+        ("Banners on Every Display", "saverEveryDisplay", \.everyDisplay, "Repeat journal banners on other streets."),
+        ("AI Meter on Every Display", "saverMeterEveryDisplay", \.meterEveryDisplay, "Show the same AI readings on each street without starting another model.")
     ]
 
     init(settings: UserDefaults = .standard, publish: @escaping (SaverOverlays) -> Void) {
@@ -63,7 +64,7 @@ final class VillageOverlayMenu: NSObject {
 
     @objc private func toggleAll() {
         let show = !visible
-        for field in fields where field.path != \.everyDisplay {
+        for field in fields where field.path != \.everyDisplay && field.path != \.meterEveryDisplay {
             choices[keyPath: field.path] = show
             settings.set(show, forKey: field.key)
         }

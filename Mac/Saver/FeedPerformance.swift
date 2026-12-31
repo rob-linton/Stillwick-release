@@ -4,8 +4,9 @@ import AppKit
 /// leftmost street. Repaint only when a measurement or layout changes.
 @MainActor
 final class FeedPerformance {
-    private static let size = CGSize(width: 300, height: 100)
-    private static let separate = CGSize(width: 300, height: 85)
+    private static let visibleHeight: CGFloat = 120
+    private static let size = CGSize(width: 300, height: visibleHeight + 21)
+    private static let separate = CGSize(width: 300, height: visibleHeight + 6)
     private let sweep = FeedSweep()
     private var trace = FeedGPUTrace()
     private var layer: CALayer?
@@ -16,7 +17,10 @@ final class FeedPerformance {
 
     static func frame(in bounds: CGRect, besideScroll: Bool = true) -> CGRect? {
         let scroll = VillageScroll.frame(in: bounds)
-        let width = (scroll.width * 0.75).rounded()
+        // On short screens keep room for both journal rows below the
+        // parchment. Size the whole column independently of model state.
+        let ideal = (scroll.width * 0.75).rounded()
+        let width = besideScroll ? min(ideal, max(252, floor(bounds.height * 0.34))) : ideal
         guard width >= 252 else { return nil }
         // The parchment ends 13.5% above its transparent lower edge.
         // Tuck the upper part of the tab underneath it.
@@ -24,7 +28,7 @@ final class FeedPerformance {
         let scale = width / size.width
         let height = (besideScroll ? size.height : separate.height) * scale
         let frame = CGRect(x: besideScroll ? scroll.midX - width / 2 : scroll.minX,
-                           y: besideScroll ? seam - 79 * scale : scroll.maxY - height,
+                           y: besideScroll ? seam - visibleHeight * scale : scroll.maxY - height,
                            width: width, height: height).integral
         guard bounds.contains(frame) else { return nil }
         return frame
@@ -60,7 +64,7 @@ final class FeedPerformance {
         tab.zPosition = 20.5
         tab.frame = frame
         tab.contents = image
-        sweep.show(FeedGauge.fraction(reading.gpu?.microseconds ?? 0), on: tab,
+        sweep.show(trace.dialPosition(for: reading.gpu), on: tab,
                    design: besideScroll ? Self.size : Self.separate, animate: animate)
         if tab.superlayer !== parent { parent.addSublayer(tab) }
         CATransaction.commit()

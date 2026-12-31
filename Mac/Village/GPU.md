@@ -12,6 +12,12 @@ Each [Metal thread](GPUIntentKernel.swift) solves the four-season choice between
 
 Each half-hour revision has its own counter seed. Within a revision, batch indices 0 through 29 address disjoint path numbers for each resident. The [companion](IntentionMeter.swift) accumulates new samples as they arrive. A change of revision starts a new estimate. More samples reduce sampling noise for this snapshot. They cannot remove uncertainty about the model itself.
 
+## Reusing the estimator
+
+The [meter](IntentionMeter.swift) prepares a single estimator and holds it in an immutable reference while the worker and main actor exchange results. The original implementation assigned the returned Swift closure back to the cache on every batch. In a release replay, the call stack grew from 7 frames to 245 over 120 batches. An installed companion later in its session exhausted the thread stack. Without a companion or an independently registered full saver, the remote views stayed on their silent paintings.
+
+The [long-session regression](../Tests/Stage15/MeterTests.swift) drives the same task and actor handoff for 6,000 batches with an injected clock and inexpensive estimator. It checks for one preparation and bounded stack depth. Both debug and release versions passed on the development Mac. This accelerated test checks stack use only. It does not measure energy or replace a long playback trial.
+
 ## What the time means
 
 The reading is the latest dedicated compute command's GPU end time minus its GPU start time, in microseconds. Pipeline setup, CPU work, queueing before execution and screen rendering are outside that interval. This measures elapsed execution of one GPU batch. It cannot measure whole-system GPU utilisation, energy or the duration of the separate CPU village planner. The worker can decline a batch when Metal or timestamps are unavailable. No placeholder timing is substituted.

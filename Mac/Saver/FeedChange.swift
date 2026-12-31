@@ -6,6 +6,7 @@ struct FeedChange: Equatable {
         case effect = "State change"
         case learning = "Mind update"
         case forecast = "AI forecast"
+        case plan = "Local plan"
     }
     let tick: Int
     let source: Source
@@ -16,11 +17,14 @@ struct FeedChange: Equatable {
         self.source = source
         self.text = text
     }
+
+    static func localPlan(_ record: ThoughtRecord) -> Self {
+        Self(record.tick, .plan, "Next  ·  \(record.action)\nFollow-up  ·  \(record.aim.title)")
+    }
 }
 
-/// Observe only completed village revisions. A pending prediction can
-/// expire, or lose its appointment before the new hour opens. Neither
-/// the performance meter nor the act of drawing counts as a decision.
+/// An admitted plan can arrive between village revisions. Its receipt
+/// records an intention. An appointment still needs separate evidence.
 struct FeedTrace {
     private var prior: VillageState?
     private(set) var cards = [FeedChange]()
@@ -28,16 +32,21 @@ struct FeedTrace {
     mutating func read(_ state: VillageState) -> [FeedChange] {
         let revision = state.neighbourhood.revision
         if let prior, prior.village == state.village, state.elapsed >= prior.elapsed {
-            if revision == prior.neighbourhood.revision { return cards }
-            if revision == prior.neighbourhood.revision + 1 {
+            let step = revision - prior.neighbourhood.revision
+            if step == 0 || step == 1 {
+                // Ticks increase strictly, including when the retained
+                // record count stops growing. Compare only the two tails.
+                let latest = state.thoughts.last
+                let newPlan = latest?.tick != prior.thoughts.last?.tick
+                if step == 0 && !newPlan { return cards }
+                if newPlan, let latest { append(.localPlan(latest)) }
                 let tick = revision * NeighbourShift.midpoint
-                let entry = FeedChange.decision(state, at: tick)
-                    ?? FeedChange.effect(state, since: prior, at: tick)
-                    ?? FeedChange.progress(state, at: tick)
-                    ?? FeedChange.learning(state, at: tick)
-                if let entry {
-                    if cards.count == 2 { cards.removeFirst() }
-                    cards.append(entry)
+                if step == 1 && latest?.tick != tick {
+                    let entry = FeedChange.decision(state, at: tick)
+                        ?? FeedChange.effect(state, since: prior, at: tick)
+                        ?? FeedChange.progress(state, at: tick)
+                        ?? FeedChange.learning(state, at: tick)
+                    if let entry { append(entry) }
                 }
                 self.prior = state
                 return cards
@@ -48,6 +57,12 @@ struct FeedTrace {
         cards = FeedChange.recent(state)
         prior = state
         return cards
+    }
+
+    private mutating func append(_ row: FeedChange) {
+        if cards.last?.tick == row.tick { cards.removeLast() }
+        if cards.count == 2 { cards.removeFirst() }
+        cards.append(row)
     }
 }
 
@@ -67,6 +82,7 @@ extension FeedChange {
         let current = state.neighbourhood.revision * NeighbourShift.midpoint
         let opening = current - current % NeighbourShift.duration
         add(decision(state, at: opening))
+        for plan in state.thoughts.suffix(2) { add(localPlan(plan)) }
         return rows.values.sorted { $0.tick < $1.tick }
     }
 }

@@ -7,6 +7,7 @@ struct VillageForecast {
         let label: Int
         let visit: Int?
         let futures: Int
+        var language: LanguageDecision? = nil
     }
 
     let menu: VillageDecision
@@ -47,7 +48,7 @@ struct VillageForecast {
         return pass
     }
 
-    func resolve(_ passes: [[Double]]) -> Result? {
+    func resolve(_ passes: [[Double]], adjustments: [Double] = []) -> Result? {
         guard !Task.isCancelled else { return nil }
         guard !passes.isEmpty else { return original }
         var totals = [Double](repeating: 0, count: choices.count)
@@ -56,6 +57,7 @@ struct VillageForecast {
         }
         func value(_ i: Int) -> Double {
             choices[i].preference + personalScores[i] + totals[i] / Double(passes.count)
+                + (adjustments.count == choices.count ? adjustments[i] : 0)
         }
         var winner = base
         for i in choices.indices where value(i) > value(winner) { winner = i }

@@ -1,0 +1,131 @@
+# Stage 16 · The thinking village
+
+Stillwick can use a local language model for an appointment and a follow-up intention. It also runs a [Metal comparison of the available actions](../Village/MetalStrategy.md). The existing [forecast](../Village/Foresight.md) still estimates the consequences of each choice. No extra display starts another planner.
+
+## Rebuild the local model from a clean Mac
+
+The app and saver build and run without a Python installation or language weights. The optional MLX worker needs **Apple silicon and macOS 15 or newer**. Quit the companion before provisioning or changing a runtime. Work as the intended user, from the repository root. The commands below use macOS tools including Bash, curl, tar and shasum. They need no administrator access, Homebrew, system Python, preinstalled uv, Hugging Face login or API key.
+
+Choose one size. The first install needs internet access unless you have an [offline kit](#save-an-offline-kit). The memory thresholds are Stillwick’s prototype admission rules. The sizes below are for model files alone. Allow about another 0.6 GiB for the runtime, cached installers and working space. Keep extra space for any backup.
+
+| Model and exact published revision | Minimum unified memory | Model files | Online setup |
+| --- | ---: | ---: | --- |
+| [Qwen3 8B, 4-bit](https://huggingface.co/mlx-community/Qwen3-8B-4bit/tree/545dc4251c05440727734bcd94334791f6ab0192) | 16 GiB | 4.3 GiB | `bash Mac/Language/setup.sh 8` |
+| [Qwen3 14B, 4-bit](https://huggingface.co/mlx-community/Qwen3-14B-4bit/tree/a4d9b2df59d2c150bef02fcbe0d91046b7ca33a4) | 32 GiB | 7.8 GiB | `bash Mac/Language/setup.sh 14` |
+
+A Mac with enough memory can run both setup commands, one after the other. Both sizes share a runtime. The companion loads one model at a time. Lower-memory Macs retain the simulation and supported Metal paths. Neither the build nor playback invokes setup.
+
+### What Git supplies and what must survive elsewhere
+
+Git contains the helper, the decision protocol, the setup programs and the exact artefact manifest. A clean install obtains the following published inputs. Keep a trusted checkout of the same commit with the kit so the hash expectations survive independently of the copies.
+
+| Input | Provenance and use |
+| --- | --- |
+| Native installer | [Astral uv 0.8.3](https://github.com/astral-sh/uv/releases/tag/0.8.3), `uv-aarch64-apple-darwin.tar.gz`. Its [release checksum](https://github.com/astral-sh/uv/releases/download/0.8.3/uv-aarch64-apple-darwin.tar.gz.sha256) is pinned in [runtime.sh](runtime.sh). Only the temporary uv executable runs. |
+| Interpreter | [Astral’s CPython distribution](https://docs.astral.sh/uv/guides/install-python/) for native ARM, CPython 3.12.11 build 20250723. The exact `aarch64-apple-darwin-install_only_stripped` archive and SHA-256 are taken from [the matching uv release manifest](https://github.com/astral-sh/uv/blob/0.8.3/crates/uv-python/download-metadata.json). |
+| Python packages | [requirements.txt](requirements.txt) pairs each PyPI wheel URL with its exact version and SHA-256. The 40 wheels include MLX and MLX Metal 0.29.3, MLX-LM 0.29.1, Transformers 5.27.1, Tokenizers 0.23.3 and NumPy 2.6.0. The lock targets CPython 3.12 on Apple silicon. |
+| Trained model | [Models.json](Models.json) pins the repository, commit, filenames and SHA-256 values. The 8B edition uses one safetensors shard and the 14B edition uses two. Each also needs its index, configuration and tokenizer data. [The 8B model card](https://huggingface.co/mlx-community/Qwen3-8B-4bit) and [the 14B model card](https://huggingface.co/mlx-community/Qwen3-14B-4bit) identify the upstream Qwen models and report conversion with MLX-LM 0.24.0. |
+
+Stillwick uses those already trained and quantised checkpoints for inference. Setup performs no training, fine-tuning or conversion. The model cards describe the original conversion tool. The installed MLX-LM version runs inference. Git has neither the upstream training corpus nor enough information to recover these exact weights if both the published files and all saved copies disappear. A replacement checkpoint or conversion would require new hashes and repeat testing. The separate personal history, prior plans and village progress belong to the village backup.
+
+### How setup works
+
+1. [setup.sh](setup.sh) checks the host and memory. [runtime.sh](runtime.sh) verifies both native archives and all wheel files before installing. It unpacks the pinned interpreter, creates a dedicated virtual environment, and runs uv offline against only the supplied wheels with hash checking, no source builds and no dependency resolution beyond the explicit pins. A final `uv pip check` checks compatibility.
+2. [fetch.py](fetch.py) requests each manifest file over HTTPS at its pinned revision or copies it from the kit. It verifies the SHA-256 of each file before making it available in a hidden partial directory. A retry reuses verified files. Only after the full set passes does the directory acquire its final name. No model code is downloaded.
+3. A fresh online setup has the following layout under `~/Library/Application Support/StillwickModels`. The two model directories are optional independently.
+
+```text
+Installers/                    two tool archives and wheels/ with 40 wheel files
+cpython-3.12.11-20250723/      base interpreter used by a new mlx environment
+mlx/bin/python                 interpreter launched by the companion
+Qwen3-8B-4bit/                 nine verified model files
+Qwen3-14B-4bit/                ten verified model files
+```
+
+An older installation may point at a uv-managed interpreter elsewhere in the account. Check `mlx/pyvenv.cfg` before retiring it. A matching existing environment can be reused. Re-running setup validates input files and dependency compatibility, without auditing every previously installed executable. To recover from damage or to check a clean reconstruction, quit the companion and move the existing **StillwickModels** directory to a safe backup location first. Keep the separate **Stillwick** directory containing the village intact. A fresh environment avoids carrying over any machine-specific paths or packages.
+
+## Save an offline kit
+
+After successful online setup, preserve **Installers** plus each desired **Qwen3** directory. A machine provisioned before installer caching can populate Installers by running online setup again. Existing complete model files are checked in place. The following example archives 8B to a new directory on a mounted backup volume. Replace the volume and size as needed. Include the second model folder if you want both.
+
+```bash
+root="$HOME/Library/Application Support/StillwickModels"
+kit="/Volumes/Backup/Stillwick-MLX"
+size=8
+mkdir "$kit" && /bin/cp -Rc "$root/Installers" "$root/Qwen3-${size}B-4bit" "$kit/"
+```
+
+Take the Git checkout as well. On a clean Mac, run the same setup command with the kit directory as the second argument. This path requires the whole kit locally. It fails on a missing or damaged input without fetching a replacement. The kit may remain read-only. Offline installation uses Installers directly on the source volume and rebuilds the environment in the new account.
+
+```bash
+bash Mac/Language/setup.sh 8 "/Volumes/Backup/Stillwick-MLX"
+```
+
+Hash failures require a trusted replacement for the affected file. Preserve the suspect copy separately. Avoid changing a pin to make a mismatch disappear. A partial download may leave a hidden staging directory. Re-running the same command rechecks complete shards and starts any missing file again. Store the original wheels, tools and weights with your backup. Copying just `mlx` can leave broken paths to the old machine.
+
+## Verify the rebuild offline
+
+With the companion stopped, use the size you installed. The final command submits one artificial decision directly to the bundled helper source. It opens no village file. Expect a ready record with ID zero, progress records and a final ready record with ID one, a choice of 0 or 1 and an intention. The helper exits at the end of the input. Exact choices, timing and memory can vary.
+
+```bash
+root="$HOME/Library/Application Support/StillwickModels"
+size=8
+"$root/mlx/bin/python" -I -B Mac/Language/fetch.py "$size" --verify
+"$root/mlx/bin/python" -I -B Mac/Language/infer.py "$root/Qwen3-${size}B-4bit" <<'JSON'
+{"id":1,"context":"A baker has finished the morning orders.","options":["Share a loaf with the post worker","Save the loaf for supper"],"tokens":8}
+JSON
+```
+
+### Check a backup without touching your installation
+
+To repeat the clean-home test on a Mac with `/usr/bin/sandbox-exec`, run this from the checkout. Replace the kit path and size. The subshell creates and removes its own temporary home, denies network access for setup and verification, and runs the real GPU helper on a single synthetic request. Plug in before testing and allow room for a second copy.
+
+```bash
+(
+    set -eu
+    kit="/Volumes/Backup/Stillwick-MLX"
+    size=8
+    trial=$(mktemp -d "${TMPDIR:-/tmp}/stillwick-model.XXXXXXXX")
+    trap 'rm -rf "$trial"' EXIT
+    root="$trial/Library/Application Support/StillwickModels"
+    offline() {
+        /usr/bin/env -i HOME="$trial" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="$trial" \
+            /usr/bin/sandbox-exec -p '(version 1) (allow default) (deny network*)' "$@"
+    }
+    offline /bin/bash Mac/Language/setup.sh "$size" "$kit"
+    offline "$root/mlx/bin/python" -I -B Mac/Language/fetch.py "$size" --verify
+    offline "$root/mlx/bin/python" -I -B Mac/Language/infer.py "$root/Qwen3-${size}B-4bit" <<'JSON'
+{"id":1,"context":"A baker has finished the morning orders.","options":["Share a loaf with the post worker","Save the loaf for supper"],"tokens":8}
+JSON
+)
+```
+
+### Reconstruction evidence
+
+On 31 December 2026, an M3 Pro with 36 GiB running macOS 27.3.1 rebuilt the runtime in an empty test home with only system directories on the search path. A macOS sandbox denied network access to the entire offline setup, verification and inference process. Both sizes passed, including the one-request GPU test above. All 40 installed versions and wheel metadata matched the existing environment. All 19 model files across the two sizes passed verification. Separate negative tests rejected a modified wheel, a missing wheel and a modified model file.
+
+For that offline kit the 42 runtime archives came from the pinned publishers. Model files came from verified local copies. A separate online test fetched both native archives, 38 wheels and the eight 8B configuration, tokenizer and index files. It reused the two largest wheels and the existing 8B weight shard to avoid a second large transfer. These trials used isolated homes on the same Mac. They did not exercise a second machine, macOS 15, an external disk or a complete repeat download of the weight shards.
+
+## Use in the companion
+
+Choose **Local Language Model** in the leaf menu. **Automatic** prefers the largest installed compatible model. Pick **Qwen3 8B** to spend less memory or **Off** to keep just the simulation and Metal comparisons. The existing **On-Device AI for Plans, Visits and Mutual Aid** switch stops the whole worker. Quit the app before removing either weights folder or the private runtime. Keep the separate `Stillwick` folder, which holds the village.
+
+## What the model decides
+
+1. The owner takes one frozen snapshot when the schedule offers a meaningful choice. The existing direct ranker must have a unique winner. A tied ranker abstains. The [brief](../Village/Thought.md) can draw on up to four firsthand memories and a previous intention. A public choice involving several decision makers exposes only the proposals and time.
+2. [MLX](infer.py) runs Qwen3 locally on the GPU. The app supplies an absolute local model directory to one isolated Python process over anonymous pipes. Offline mode, local files only and disabled remote code apply before loading. No HTTP listener, cloud fallback, raw text log or model access to the ledger. Keep the user-owned runtime and model directories trusted.
+3. For each request the helper permutes the choices using the half-hour revision. It builds a fresh key/value cache, processes the prompt in chunks of up to 256 tokens, then generates a short prospective sentence with greedy decoding. Thinking mode is disabled. The limits are 1,536 prompt tokens and 30 generated tokens at 14B or 48 at 8B. Two constrained continuations select an action letter and one of five intentions. The sentence stays in the child. The cache ends with the request. The child returns only the request number, selected index, purpose and measurements.
+4. [StrategicPlanning](../Village/StrategicPlanning.swift) compares whole rounds from the CPU and bounded seasonal adjustments from Metal. With a valid reply, a matching earlier intention adds up to 0.6 to a later option. The current suggestion adds 1.5 to its primary option. These weights are experimental. A stronger forecast can keep a different choice. A separate evening visit is still ranked independently. **Changed** compares identical completed forecasts, seasonal adjustments and earlier intentions with and without the fresh suggestion.
+5. Only a winning suggestion can store a follow-up. The owner rechecks the live menu and reconstructs the named choice from the village vocabulary. The [reader](../Village/LanguageDecision.swift) receives a compact decision, checks the revision and reconstructs the same record without inference. A receipt identifies a plan. Normal rules still decide whether anyone can travel, pay or complete it. The newest 24 records survive a restart. A resident’s last intention can guide the next compatible choice for up to seven watched days.
+
+## When work stops
+
+Active playback, external power, nominal thermal state, headroom and accessibility checks remain in force. The desktop waits for 120 idle seconds and the confirmed saver waits for two. During eligible village hours from 05:00 through 18:59, the companion prepares a single model using existing playback samples. It releases the helper at night, on pause, on a power veto and on a model change. A cold or absent model never delays the current choice. The overnight prediction uses simulation only.
+
+The CPU has up to eight utility tasks, 8,192 futures and 5.5 seconds. MLX and CPU run concurrently. A warm daytime decision may use up to eight seconds, shortened near the schedule boundary or the 16-second rolling minute allowance. This is elapsed worker time. The cap excludes startup and the independent saver meter. Startup has a separate 30-second timeout. The worker abandons an interrupted or malformed exchange, backs off for 60 seconds after failures and discards stale results. These safeguards are not a measured power budget.
+
+The [worker](infer.py) samples MLX active and peak allocations in whole MiB at load, at request start, after each prompt chunk, every four draft tokens and after releasing the draft cache and logits. These readings cover the local child’s MLX allocations. The [reading](../Village/LanguageReading.swift) carries active memory as an optional eighth field. Older recordings keep their peak measurement. No extra polling or inference is required.
+
+The [saver meter](../Saver/Feed.md#reading-the-dial) and **Village Journal → Live** show the model name, prompt and draft token counts, average decode speed, elapsed inference time and latest active allocation. The journal also shows the peak since the child started. Inference time includes prompt processing and both constrained selections. The saver needle times a separate intention kernel. Neither speed nor command time estimates total GPU utilisation.
+
+See the [hardware trials, tests and limitations](../Tests/Thinking.md).

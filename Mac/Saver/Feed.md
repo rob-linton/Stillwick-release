@@ -3,26 +3,39 @@
 In Stillwick’s leaf menu, choose **Screen Saver Overlays**. Each switch applies on the next full saver launch. The [menu](../App/VillageOverlayMenu.swift) stores these choices in the companion’s preferences and the [handoff](../Transport/SceneFile.swift) carries them to every street. They stay outside the family register.
 
 - **Welcome Scroll** places the introduction on the leftmost street.
-- **Live Journal Banners** shows the latest two decisions, state changes, mind updates or forecasts, with the watched day and village time of each. The family calendar can advance faster than the watched days in Generations.
+- **Live Journal Banners** shows the latest two local plans, decisions, state changes, mind updates or forecasts, with the watched day and village time of each. The family calendar can advance faster than the watched days in Generations.
 - **Local AI Meter** shows one [brass dial](FeedGauge.swift) beneath the welcome scroll while the companion’s local AI is enabled. If you hide the scroll, the dial stays in the upper-left corner of the same street. Hiding the meter leaves the CPU planner and [Live page](../App/Journal.md#local-ai) alone.
-- **Banners on Every Display** repeats journal entries across the village. By default they stay on the leftmost street. The meter always appears on one display. One clock, one worker and one soundtrack serve all displays.
-- **Hide All Overlays** clears the three visibility switches. **Show All Overlays** restores them. Neither changes which streets show the banners.
+- **AI Meter on Every Display** repeats the same readings at the top left of the other streets. The welcome scroll stays on the leftmost street. One clock, one worker and one soundtrack serve all displays.
+- **Banners on Every Display** repeats journal entries across the village. By default both the meter and the banners stay on the leftmost street. You can repeat either independently.
+- **Hide All Overlays** clears the three visibility switches. **Show All Overlays** restores them. Both preserve the display choices for the meter and the banners.
 
 The macOS saver options still control sound. When the companion is closed the demonstration uses the saver’s own journal settings and has no AI worker.
 
 ## Reading the dial
 
-**GPU** shows how many milliseconds the Mac’s GPU spent on Stillwick’s most recent [batch of forecasts](../Village/GPUIntentions.swift). The needle uses a fixed scale. The first major mark after zero is 8 µs, each successive mark doubles the time, and the midpoint is 64 µs (0.064 ms). The needle stops at 1.024 ms. The number continues above that. These measurements cover Stillwick’s Metal command alone. They cannot tell you how busy the whole GPU is.
+The [header](FeedModel.swift) names the local model selected by the companion. **Loading**, **ready**, **paused** and **unavailable** describe the model session. With **no LLM** the local planner still runs. When the model is absent, loading or stopped, **planner time** totals the elapsed time of planning attempts that ended in the last minute, including rejected work.
 
-The [needle and green arc](FeedSweep.swift) ease together to each new reading over 0.38 seconds. If another sample arrives early, they start the next sweep where they are on screen. The numbers and graph update immediately. Core Animation handles the movement. Identical values do not restart a sweep. The first reading, layout changes and Reduce Motion use the final position directly.
+- **Live** means the model is processing a request. **Reading…** appears before the first generation speed sample. **tok/s** gives the average rate of draft tokens generated so far, excluding prompt processing.
+- **Last run** keeps the completed request visible between decisions, even if the CPU is still comparing futures. **In** counts prompt tokens, **out** counts draft tokens and the time in seconds includes the prompt and any final selection work. Model loading is excluded.
+- **MLX** gives active memory in MiB at the latest sample. The last sample follows release of the draft cache. Older recordings show **peak** when that is the only available measurement. Open [Village Journal → Live](../App/Journal.md#local-ai) to compare active and peak allocations.
 
-Underneath the needle, **#** gives the batch number within the current village half hour. The [small graph](FeedGPUTrace.swift) shows the last twelve batches received, oldest to newest. It magnifies the recent range so you can see small differences even when the needle barely moves. A fresh CPU count adds no GPU points. **GPU idle** means there is no recent measurement. This includes a paused worker, a missing Metal device or a village with no open goals.
+**GPU batch** shows how many milliseconds the Mac’s GPU spent on Stillwick’s most recent [batch of forecasts](../Village/GPUIntentions.swift). The needle uses a fixed scale. The first major mark after zero is 8 µs, each successive mark doubles the time, and the midpoint is 64 µs (0.064 ms). The needle stops at 1.024 ms. The number continues above that. These measurements cover Stillwick’s Metal command alone. They cannot tell you how busy the whole GPU is.
+
+The [needle and green arc](FeedSweep.swift) show the recent trend. The number and graph report each measured batch immediately. The [filter](FeedGPUTrace.swift) works in dial coordinates. Starting from the first batch, a running estimate moves one third of the way to each new reading. The needle target moves one third of the way to that estimate, capped at half a major division per batch. Repeated packets and CPU-only changes add no samples. A missing batch reading or rewind resets the history.
+
+Core Animation eases the needle and arc together over 0.48 seconds. If another sample arrives early, the next sweep starts where the last one is on screen. Layout changes and Reduce Motion use the target directly. No animation timer or additional GPU forecast is needed.
+
+Underneath the needle, **#** gives the batch number within the current village half hour. The [small graph](FeedGPUTrace.swift) shows the last twelve batches received, oldest to newest. It magnifies the recent range so you can see small differences even when the needle barely moves. A fresh CPU count adds no GPU points. A dash by **GPU batch** means there is no recent measurement. This includes a paused worker, a missing Metal device or a village with no open goals.
 
 **Goals in 4 seasons** estimates the share of currently open intentions the villagers could complete within four seasons. The [companion](../Village/IntentionMeter.swift) combines simulated paths from all batches for that village half hour. This percentage is a prediction about the residents. Drawing a forecast never changes their goals, selects an action or generates a banner.
 
 **CPU** counts simulated paths completed so far during a [search](../Village/Foresight.md). Afterward it shows the last accepted decision’s elapsed time and the number of futures compared, when available. Parallel tasks share that interval. The [meter](FeedPerformance.swift) receives measurements on the existing half-second renewal, reuses its image between changes and runs no timer of its own. Hiding the meter suspends the optional GPU forecast. The CPU planner can still make decisions.
 
+**Plan** shows the number of futures compared and elapsed time for the whole decision, including any overlapping language model work. Model updates leave the needle and journal entries in place.
+
 ## Journal layout
+
+A **Local plan** appears when the village accepts a [language model choice](../Village/ThoughtRecord.swift). **Next** gives the proposed action and **Follow-up** gives a purpose for a later opportunity. For example, Taro plans to check in on Flora and his follow-up is to help a neighbour. A plan alone never confirms that a visit took place. You can inspect the resident’s [Plans](../App/Journal.md#explore-one-mind) in the companion.
 
 An **AI decision** appears when the village applies a [ranked choice](FeedDecision.swift). For example, the model can select Otto from five candidates for tea with Bea. A single reply can also select an evening visitor. A suggestion that expires, a rule choosing the same person and a timing sample are all insufficient evidence for a decision banner.
 
@@ -30,7 +43,7 @@ A **State change** follows the effects of those decisions. The [comparison](Feed
 
 A **Mind update** reports a recorded learning or reflection event, including changes to trust, expected need, confidence, grief, worry or personal intentions. People can learn from ordinary encounters on days with no planning work. An **AI forecast** at 01:00 can show a predicted meeting from that night’s accepted outlook. Predictions can be wrong. Both [new entries](FeedLearning.swift) use the two existing rows. Applied choices and their measured effects take precedence at the same time. Open [Mind](../App/Journal.md#explore-one-mind) for a resident’s own estimates and memories.
 
-The [saver view](StillwickSaverView.swift) shares one [comparison](FeedChange.swift) across the displays. It runs on the existing callback when the village crosses a half hour. It keeps a previous snapshot and two lines in memory. On launch or after a gap it recovers available decisions and plan records, leaving out numerical changes without consecutive observations. The [worker](../Playback/TeaWorker.swift) needs two seconds of input inactivity in a confirmed full saver session or two minutes on the desktop. Both require suitable power, temperature and load. A short preview can show earlier decisions. A fresh demonstration without an AI history starts with no cards.
+The [saver view](StillwickSaverView.swift) shares one [comparison](FeedChange.swift) across the displays. It runs on the existing callback when the village crosses a half hour. Between those boundaries it checks only the latest plan timestamp for a new receipt. An accepted plan takes precedence over an earlier row with the same timestamp. Repeated updates never add a duplicate. It keeps a previous snapshot and two lines in memory. On launch or after a gap it recovers available decisions and plan records, leaving out numerical changes without consecutive observations. The [worker](../Playback/TeaWorker.swift) needs two seconds of input inactivity in a confirmed full saver session or two minutes on the desktop. Both require suitable power, temperature and load. A short preview can show earlier decisions. A fresh demonstration without an AI history starts with no cards.
 
 The [column](FeedLayer.swift) uses the meter’s exact edges and the same gap below the meter and between entries. A short display can keep only the newest entry when needed.
 
@@ -58,8 +71,10 @@ xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 \
 The [preview](../Tests/Stage13/FeedPreview.swift) draws Live, Places and Mind at two sizes, the additional Beliefs, Memories and Character sections, and the strip over three aspect-filled posters. Compare `CatchUp.png` with `Compact.png` to check that a page receiving its first events reaches the same view as a freshly opened page.
 
 - `Skygarden1470Searching.png` captures a real intermediate count from the [planner replay](../Tests/Stage13/FeedPlanning.swift) if a renewal observes one. The planner has yet to make the decision that will produce the two banners.
-- `Skygarden1470.png` and `Skygarden1470Detached.png` show the completed search with both banners and the scroll on and off. The GPU readings come from the same replay. Without a supported device the meter shows idle.
-- `Skygarden1470Waiting.png` shows an empty meter. `East3440.png` checks that the second street stays clear.
+- `Skygarden1470.png` and `Skygarden1470Detached.png` show the completed search with both banners and the scroll on and off. The GPU readings come from the same replay. Without a supported device the GPU time shows a dash.
+- `Skygarden1470Waiting.png` shows the planner before its first reading. `East3440.png` checks that the second street stays clear.
 - `Skygarden1728Overnight.png` shows the two retained rows and a fresh CPU measurement from the [overnight search](../Tests/Stage13/FeedOvernight.swift). The backdrop is the day poster used for layout proofs.
+
+For the language model gallery, set `STILLWICK_LANGUAGE_PROOF` to the path of a [JSON recording](../Tests/Stage13/FeedLanguageProof.swift) from a disposable village. Include its saved `village`, the completed `sample` and optionally an `active` measurement taken while generating. The additional `Plans` and `Language` views use that village. Include `futures` and `microseconds` for the completed decision, `activeFutures` for progress while generating and the ordered `gpuPackets` from the same run to draw the trace. The active preview stops at the matching sample. Missing timings stay empty. Compare `Skygarden1470Language.png` with `Skygarden1470DetachedLanguage.png` and, when available, `West3440Thinking.png`. The replay starts no language model itself.
 
 Omit both arguments to run the checks alone. The replay uses isolated temporary registers for Places and the [owner test](../Tests/Stage13/FeedOwner.swift). It does not install software, change preferences or measure display power.

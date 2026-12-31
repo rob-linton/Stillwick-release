@@ -14,7 +14,7 @@ enum LocalDeliberation {
 
     func evaluate(snapshot: VillageState?, streets: District, deadline: TimeInterval,
                   judge: @Sendable ([TeaFeatures]) -> Int?,
-                  progress: ForecastProgress? = nil) async -> VillageForecast.Result? {
+                  progress: ForecastProgress? = nil, resources: StrategicPlanning? = nil) async -> VillageForecast.Result? {
         switch self {
         case .overnight(let request):
             guard let snapshot else { return nil }
@@ -25,13 +25,18 @@ enum LocalDeliberation {
             let original = VillageForecast.Result(label: label, visit: visit, futures: 0)
             guard let snapshot else { return original }
             return await VillageForecast.search(menu, in: snapshot, streets: streets, original: original,
-                                                deadline: deadline, progress: progress)
+                                                deadline: deadline, progress: progress, resources: resources)
         }
     }
 
     func apply(_ result: VillageForecast.Result, to agent: inout VillageAgent) -> Bool {
         switch self {
-        case .appointment(let menu): return menu.apply(to: &agent, label: result.label, visit: result.visit)
+        case .appointment(let menu):
+            if let language = result.language {
+                guard language.label == result.label, language.visit == result.visit else { return false }
+                return agent.accept(language, menu: menu)
+            }
+            return menu.apply(to: &agent, label: result.label, visit: result.visit)
         case .overnight(let request): return agent.accept(request, mask: result.label)
         }
     }

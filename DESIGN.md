@@ -15,7 +15,13 @@ These are the standing design requirements. Each section links to examples and r
 | [Make quiet moments interesting](DESIGN/art-and-sound.md) | Even on an empty street, gears turn, steam rises, a breeze passes and birds fly. Keep the sound pleasant, with birdsong and no need for voices. |
 | [Let lives unfold](DESIGN/village.md) | Use on-device AI to guide daily work, meetings and relationships. Follow familiar people through day and night, marriage, childhood, ageing, death and funerals. |
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
-| [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
+| [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. Record [how to rebuild everything](REBUILD.md) from a clean checkout. |
+
+## Stage 16 · The thinking village
+
+Let the same encounter mean different things to the people who were there. On a plugged-in Mac with room to spare, let an [on-device language model](Mac/Language/README.md) weigh a person's experiences and suggest a next step. Give a remembered intention a chance to matter again. Use the GPU to [compare the risks of acting and waiting](Mac/Village/MetalStrategy.md). Keep the village in charge of what can actually happen.
+
+Name the model on the [live meter](Mac/Saver/Feed.md). Let viewers repeat the meter on every street using the same measurements from one worker. Show its speed, token counts, elapsed time and memory use. Label the last result clearly when a request ends. Let someone follow the plan into the [Mind journal](Mac/App/Journal.md) and see whether it changed a decision. Keep the paintings, motion and sound independent of the model. [Check the difference](Mac/Tests/Thinking.md) on the same opportunities before judging a change in behaviour.
 
 ## Stage 15 · A mind of their own
 

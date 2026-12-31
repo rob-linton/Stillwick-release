@@ -11,6 +11,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let background = NSMenuItem()
     private let continuous = NSMenuItem()
     private let sound = NSMenuItem()
+    private let language = LanguageMenu()
     private let calendar = VillageCalendarMenu()
     private let overlays = VillageOverlayMenu { VillageSession.shared.runtime.saverOverlays = $0 }
     private let journal = JournalWindow()
@@ -20,6 +21,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         settings.register(defaults: ["localInvitations": true])
         VillageSession.shared.runtime.localInvitations = settings.bool(forKey: "localInvitations")
+        language.restore()
         overlays.restorePreferences()
         VillageSession.shared.runtime.activate()
         journal.connect = { receive in
@@ -76,6 +78,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(calendar.item)
         add(NSMenuItem(), "Village Journal…", #selector(showJournal))
         add(invitations, "On-Device AI for Plans, Visits and Mutual Aid", #selector(toggleInvitations))
+        menu.addItem(language.item)
         invitations.toolTip = "Use memories to guide plans, gifts, tea invitations and visits when the Mac is idle. Turn off to use village rules."
         menu.addItem(.separator())
         menu.addItem(overlays.item)
@@ -94,6 +97,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         let restriction = VillageSession.shared.runtime.failure ?? PowerPolicy.reason
+        language.refresh()
         calendar.refresh()
         state.title = restriction ?? desktop.summary
         background.state = desktop.enabled ? .on : .off

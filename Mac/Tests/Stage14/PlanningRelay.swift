@@ -13,6 +13,18 @@ import Foundation
         let futures: Int
     }
 
+    static let environment = ProcessInfo.processInfo.environment
+
+    struct Recording: Encodable {
+        let village: VillageState
+        let sample: LanguageReading
+        let active: LanguageReading
+        let activeFutures: Int
+        let microseconds: Int
+        let futures: Int
+        let gpuPackets: [String]
+    }
+
     static func main() throws {
         let args = CommandLine.arguments
         if args.count == 3 {
@@ -34,7 +46,19 @@ import Foundation
         try VillageLedger(directory: root).commit(initial, events: history)
         // Opt in on AC for a hardware trial with the same renewal cadence.
         let gpu = ProcessInfo.processInfo.environment["STILLWICK_TEST_GPU"] == "1"
-        let worker = TeaWorker(planning: true, meter: gpu ? IntentionMeter() : nil, permitted: { true })
+        var resources: StrategicPlanning?
+        if !overnight, let size = environment["STILLWICK_TEST_LLM"] {
+            let script = URL(fileURLWithPath: environment["STILLWICK_SCRIPT"] ?? "Mac/Language/infer.py")
+            let model = LanguageModel.installed(size == "14" ? .full : .compact, script: script)!
+            let engine = LanguageEngine(model)
+            engine.prepare()
+            let timeout = now + 32
+            while engine.reading.phase == "loading", now < timeout { step() }
+            precondition(engine.reading.phase == "ready")
+            resources = StrategicPlanning(language: engine)
+        }
+        let worker = TeaWorker(planning: true, meter: gpu ? IntentionMeter() : nil,
+                               resources: resources, permitted: { true })
         let owner = VillageRuntime(source: { nil })
         try owner.activate(support: root, channel: channel, streets: streets,
                            decisionWorker: worker) { $0 == streets }
@@ -62,6 +86,11 @@ import Foundation
             precondition(stopped.outlook.signal != nil && stopped.outlook == seen.state.outlook)
         } else {
             precondition(stopped.post.pending != nil && stopped.post.pending == seen.state.post.pending)
+        }
+        if let engine = resources?.language {
+            precondition(engine.reading.phase == "paused")
+            precondition(stopped.thoughts.count == 1 && stopped.thoughts == seen.state.thoughts)
+            print("Relayed and saved", stopped.thoughts[0])
         }
         owner.close()
         var saved = try VillageLedger(directory: root).restore()!
@@ -108,11 +137,14 @@ import Foundation
         view.present(streets, now: now)
         let deadline = now + 12
         var live = Set<Int>(), batches = [Int: Int]()
+        var active: AIReading?, packets = [String]()
         while now < deadline {
             step()
             view.renew()
             view.sample(now)
             guard let reading = view.reading else { continue }
+            if let packet = reading.performanceToken, packets.last != packet { packets.append(packet) }
+            if let sample = reading.language, sample.phase == "thinking", sample.output > 0 { active = reading }
             if let gpu = reading.gpu { batches[gpu.batch] = gpu.microseconds }
             if reading.searching && reading.liveFutures > 0 { live.insert(reading.liveFutures) }
             guard view.state.post.pending != nil || view.state.outlook.signal != nil,
@@ -122,6 +154,17 @@ import Foundation
             if ProcessInfo.processInfo.environment["STILLWICK_TEST_GPU"] == "1" {
                 print("Live CPU counts", live.sorted(), "Metal times in µs", batches.sorted { $0.key < $1.key }.map(\.value))
                 precondition(!batches.isEmpty && !live.isEmpty && live.allSatisfy { $0 <= reading.futures })
+            }
+            if view.state.post.pending != nil, environment["STILLWICK_TEST_LLM"] != nil {
+                guard let sample = reading.language, let active, sample.phase == "ready",
+                      sample.output > 0, sample.tenthsPerSecond > 0, view.state.thoughts.count == 1
+                else { preconditionFailure("Missing live model response on the reader") }
+                if let path = environment["STILLWICK_LANGUAGE_PROOF"] {
+                    let proof = Recording(village: view.state, sample: sample, active: active.language!,
+                                          activeFutures: active.liveFutures, microseconds: us,
+                                          futures: reading.futures, gpuPackets: packets)
+                    try JSONEncoder().encode(proof).write(to: URL(fileURLWithPath: path), options: .atomic)
+                }
             }
             let seen = Observation(state: view.state, microseconds: us,
                                    busy: reading.busyMicroseconds, futures: reading.futures)

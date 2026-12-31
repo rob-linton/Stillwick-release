@@ -6,6 +6,10 @@ struct VillageAgent {
     private(set) var state: VillageState
     private(set) var clock = VillageClock()
     private(set) var streets: District
+    private var proposal: LanguageDecision?
+    var languageSignal: Int? {
+        proposal?.revision == state.neighbourhood.revision ? proposal?.signal : nil
+    }
 
     init(_ state: VillageState, streets: District) {
         self.state = state
@@ -66,7 +70,21 @@ extension VillageAgent {
         return true
     }
 
+    mutating func accept(_ decision: LanguageDecision, menu: VillageDecision) -> Bool {
+        guard clock.living, let record = decision.record(menu, in: state),
+              record.tick > (state.thoughts.last?.tick ?? 0),
+              menu.apply(to: &self, label: decision.label, visit: decision.visit) else { return false }
+        state.remember(record)
+        proposal = decision
+        return true
+    }
+
     mutating func project(_ token: Int) {
+        if let decision = LanguageDecision.read(token) {
+            guard decision.revision == state.neighbourhood.revision, let menu = VillageDecision(state) else { return }
+            _ = accept(decision, menu: menu)
+            return
+        }
         if let reply = OutlookRequest.read(token) {
             guard reply.revision == state.neighbourhood.revision, let request = OutlookRequest(state) else { return }
             _ = accept(request, mask: reply.mask)

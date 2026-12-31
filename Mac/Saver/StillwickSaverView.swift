@@ -196,12 +196,13 @@ final class StillwickSaverView: ScreenSaverView {
         }
     }
 
-    // Preserve the secondary street's current entry during a handoff.
+    // Retain only the overlays requested on the other streets during a handoff.
     private func relinquishScroll() {
         Self.inkOwner = nil
         scroll.remove()
-        feed?.removeMeter()
-        if !(VillageSession.shared.runtime.saverOverlays ?? fallback).everyDisplay { feed?.remove() }
+        let secondary = (VillageSession.shared.runtime.saverOverlays ?? fallback).onStreet(first: false)
+        if !secondary.meter { feed?.removeMeter() }
+        if !secondary.journal { feed?.removeEntries() }
     }
 
     private func clearInk() {

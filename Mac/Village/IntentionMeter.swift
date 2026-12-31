@@ -8,8 +8,17 @@ final class IntentionMeter {
     typealias Estimate = @Sendable (VillageState, Int) -> GPUIntentEstimate?
     typealias Prepare = @Sendable () -> Estimate?
 
+    // Keep one stable reference across the detached task and actor hop.
+    // Returning and recaching the bare function added a pair of Swift
+    // calling-convention adapters per batch, eventually exhausting the stack.
+    private final class Kernel: Sendable {
+        let estimate: Estimate
+        init(_ estimate: @escaping Estimate) { self.estimate = estimate }
+    }
+
+    private let clock: () -> TimeInterval
     private let prepare: Prepare
-    private var kernel: Estimate?
+    private var kernel: Kernel?
     private var failed = false
     private var job: Task<Void, Never>?
     private var revision: Int?
@@ -21,10 +30,15 @@ final class IntentionMeter {
     private var workload = AIWorkload()
     var working: Bool { job != nil }
 
-    init(prepare: @escaping Prepare = {
+    convenience init(prepare: @escaping Prepare = {
         guard let gpu = GPUIntentions() else { return nil }
         return { town, batch in gpu.estimate(town, batch: batch) }
     }) {
+        self.init(clock: { ProcessInfo.processInfo.systemUptime }, prepare: prepare)
+    }
+
+    init(clock: @escaping () -> TimeInterval, prepare: @escaping Prepare) {
+        self.clock = clock
         self.prepare = prepare
     }
 
@@ -37,7 +51,7 @@ final class IntentionMeter {
     }
 
     func sample(_ town: VillageState) -> AIGPUReading? {
-        let now = ProcessInfo.processInfo.systemUptime
+        let now = clock()
         let slot = town.neighbourhood.revision
         if revision != slot {
             revision = slot
@@ -54,15 +68,15 @@ final class IntentionMeter {
         next += 1
         submittedAt = now
         job = Task.detached(priority: .utility) { [weak self, prepare, kernel] in
-            let run = kernel ?? prepare()
-            let result = Task.isCancelled ? nil : run?(town, batch)
+            let run = kernel ?? prepare().map(Kernel.init)
+            let result = Task.isCancelled ? nil : run?.estimate(town, batch)
             await self?.receive(run, result, slot: slot, batch: batch)
         }
         return visible
     }
 
-    private func receive(_ run: Estimate?, _ result: GPUIntentEstimate?, slot: Int, batch: Int) {
-        let now = ProcessInfo.processInfo.systemUptime
+    private func receive(_ run: Kernel?, _ result: GPUIntentEstimate?, slot: Int, batch: Int) {
+        let now = clock()
         let cancelled = job?.isCancelled != false
         job = nil
         if let result, result.microseconds > 0 {
