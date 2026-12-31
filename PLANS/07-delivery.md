@@ -2,6 +2,10 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Reconstruct each release
+
+Follow the [rebuild guide](../REBUILD.md) in a separate checkout with no previous build, personal save, model cache or project dependencies. Test the ordinary Git build and the LFS production workflow separately. Record the exact environment, the input versions and the output checks in Git. Keep unique records private and exercise restoration on a duplicate. A new build input that lives only in a working directory needs to be preserved or given a tested recipe before the stage is complete.
+
 ## Stage 16 engineering checkpoint
 
 Check [language inference, conditional prompts, Metal scores and replay](../Mac/Tests/Thinking.md). Verify the two local models independently, the absence of model files, rejection of stale answers and recovery after losing power eligibility. Compare a CPU and Metal decision with the exact same scenarios plus the language suggestion. Keep a copy of the format 9 ledger and test migration on a duplicate. Installed displays, sustained playback and watts remain separate gates.

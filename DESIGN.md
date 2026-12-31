@@ -15,7 +15,7 @@ These are the standing design requirements. Each section links to examples and r
 | [Make quiet moments interesting](DESIGN/art-and-sound.md) | Even on an empty street, gears turn, steam rises, a breeze passes and birds fly. Keep the sound pleasant, with birdsong and no need for voices. |
 | [Let lives unfold](DESIGN/village.md) | Use on-device AI to guide daily work, meetings and relationships. Follow familiar people through day and night, marriage, childhood, ageing, death and funerals. |
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
-| [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. |
+| [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. Record [how to rebuild everything](REBUILD.md) from a clean checkout. |
 
 ## Stage 16 · The thinking village
 

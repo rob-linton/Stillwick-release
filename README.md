@@ -8,7 +8,7 @@ The village runs on Apple silicon Macs. A day takes twelve minutes of active vie
 
 *A village that wakes when your Mac rests.*
 
-[Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md) · [Asset credits](CREDITS.md)
+[Rebuild from a clean checkout](REBUILD.md) · [Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md) · [Asset credits](CREDITS.md)
 
 For a quick look, open the [Skygarden player](Motion/index.html) in a local checkout. The film shows the street and its soundscape. The [Mac app](MAC.md#first-build) adds the residents and keeps their memories. That’s where the tea keeper makes the choice.
 

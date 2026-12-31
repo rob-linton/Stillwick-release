@@ -1,6 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ $# -gt 1 || ( $# == 1 && "$1" != --bundles-only ) ]]; then
+    echo "Usage: bash Mac/test.sh [--bundles-only]" >&2
+    exit 2
+fi
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 for name in Stillwick.app Stillwick.saver; do
@@ -58,6 +62,11 @@ swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5
 "$tmp/smoke" "$PWD/Build/Stillwick.saver"
 "${swift[@]}" Mac/Saver/VillageScroll.swift Mac/Tests/Stage07/ScrollTests.swift -o "$tmp/scroll"
 "$tmp/scroll" "$PWD/Build/Stillwick.saver"
+
+if [[ ${1:-} == --bundles-only ]]; then
+    echo "Both signed bundles passed the resource and playback checks."
+    exit 0
+fi
 
 engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/{,Generations/}*.swift)
 "${swift[@]}" Mac/Village/VillageClock.swift Mac/Playback/MovieProgress.swift \

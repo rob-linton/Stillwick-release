@@ -2,6 +2,8 @@
 
 The desktop app and screen saver share three local movies and the [Stage 16 village engine](Mac/Village/README.md). Once you have the source and Apple developer tools, building requires no Node.js, FFmpeg, account or network access.
 
+For a new Mac or a lost build directory, start with [Rebuild from source](REBUILD.md). To preserve an existing village, use [the backup and recovery procedure](Mac/Recovery/README.md) before launching a different build.
+
 ## First build
 
 Use an Apple silicon Mac with macOS 15 or later. Install Apple's [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install` if you do not have a working toolchain.
@@ -12,7 +14,7 @@ From the project folder, double-click **Build-Stillwick.command** in Finder or r
 bash Build-Stillwick.command
 ```
 
-This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Quit any running copy before rebuilding.
+This builds and locally signs both bundles, opens the build folder and starts the menu bar app. It leaves installation of the system saver to you. To compile and test without opening the app use `bash Mac/build.sh && bash Mac/test.sh`. Use `bash Mac/test.sh --bundles-only` for just the signatures, media, layout and playback checks. Quit any running copy before rebuilding.
 
 The local build packs full-resolution drawings for each visible movement and verifies them against the source. The prototype retains the original artwork for comparison and recovery. On the [test Mac](Mac/Tests/Playback.md) the extra files for the apprentice, smith and calico took about 251 MiB per bundle, bringing each to roughly 550 MiB in Stage 05. Stage 06 adds separate travel and work drawings for eight neighbours, plus compressed resting poses. Stage 07 adds separate social and seated drawings. Stage 08 adds [family outfits and Pip’s work shifts](Motion/families/README.md). Stage 09 includes [twelve seasonal paintings and three night recordings](Motion/seasons/README.md). See the [neighbourhood](Mac/Tests/Neighbourhood.md) and [memory](Mac/Tests/Memory.md) measurements.
 

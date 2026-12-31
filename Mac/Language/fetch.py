@@ -20,21 +20,27 @@ def verify(path, expected):
     print(f"Verified {path.name}", flush=True)
 
 
-def download(url, path, expected):
+def download(url, path, expected, source):
     # A failed or interrupted transfer never publishes an unchecked weight.
     with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
         pending = Path(temporary) / path.name
-        subprocess.run([
-            "/usr/bin/curl", "--disable", "--fail", "--location", "--max-redirs", "8",
-            "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "30",
-            "--speed-time", "120", "--speed-limit", "1024", "--retry", "3",
-            "--progress-bar", "--output", str(pending), url,
-        ], check=True)
+        if source is not None:
+            original = source / path.name
+            if original.is_symlink() or not original.is_file():
+                raise ValueError(f"Expected a regular model file at {original}")
+            subprocess.run(["/bin/cp", "-c", str(original), str(pending)], check=True)
+        else:
+            subprocess.run([
+                "/usr/bin/curl", "--disable", "--fail", "--location", "--max-redirs", "8",
+                "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "30",
+                "--speed-time", "120", "--speed-limit", "1024", "--retry", "3",
+                "--progress-bar", "--output", str(pending), url,
+            ], check=True)
         verify(pending, expected)
         pending.replace(path)
 
 
-def install(size, verify_only):
+def install(size, verify_only, source):
     manifest = json.loads(Path(__file__).with_name("Models.json").read_text())
     model = manifest[size]
     repo, revision, files = model["repo"], model["revision"], model["files"]
@@ -47,6 +53,10 @@ def install(size, verify_only):
             raise ValueError(f"Invalid model file or digest for {name}")
 
     final = ROOT / Path(repo).name
+    if source is not None:
+        source = source.resolve() / final.name
+        if source.is_symlink() or not source.is_dir():
+            raise ValueError(f"Expected a model directory at {source}")
     staging = ROOT / f".{final.name}-{revision}.partial"
     target = final if verify_only or final.exists() or final.is_symlink() else staging
     if target.is_symlink():
@@ -61,8 +71,8 @@ def install(size, verify_only):
     for name, expected in files.items():
         path = target / name
         if target == staging and not path.exists() and not path.is_symlink():
-            print(f"Downloading {name}", flush=True)
-            download(f"https://huggingface.co/{repo}/resolve/{revision}/{name}", path, expected)
+            print("Copying" if source is not None else "Downloading", name, flush=True)
+            download(f"https://huggingface.co/{repo}/resolve/{revision}/{name}", path, expected, source)
         else:
             verify(path, expected)
     if target == staging:
@@ -73,9 +83,11 @@ def install(size, verify_only):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("size", choices=("8", "14"))
-    parser.add_argument("--verify", action="store_true", help="check local files only, without downloads")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--source", type=Path, help="read a local model kit only, without downloads")
+    mode.add_argument("--verify", action="store_true", help="check local files only, without downloads")
     args = parser.parse_args()
     try:
-        install(args.size, args.verify)
+        install(args.size, args.verify, args.source)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Model setup failed. {error}\n")

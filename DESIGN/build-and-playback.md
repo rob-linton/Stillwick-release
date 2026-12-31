@@ -7,6 +7,7 @@
 - Keep scenery, people, props, moving parts, lighting and sound tracks separately editable. A new chimney should change its own artwork, effect and attachment point. The bridge and birds should need no repaint.
 - Separate playback, power decisions, village state and on-device AI from each macOS host. Share what both hosts need. Keep files focused on one responsibility.
 - Keep the README useful, split plans by topic and record research with the decisions it informs. Show the smallest useful stage, explain how to try it and distinguish what works from what remains untested.
+- Keep the [rebuild guide](../REBUILD.md) and the commands it links to in Git. Each new external input needs a pinned source, installation or generation steps and a check. Preserve original takes and masters where available. Distinguish repeatable exports from unique history that requires a backup.
 - Use [Git LFS](../.gitattributes) for large masters. Export one movie per panel for playback. Retain the modular sources that produced it.
 
 ## Working decisions
