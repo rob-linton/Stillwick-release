@@ -8,6 +8,8 @@ final class LanguageEngine: @unchecked Sendable {
         let aim: MindAim
         let model: String
         var line: String? = nil
+        var argument: PolicyArgument? = nil
+        var policyEvidence: PolicyEvidence? = nil
     }
     private struct Request: Encodable {
         let id: Int
@@ -19,6 +21,8 @@ final class LanguageEngine: @unchecked Sendable {
         let dialogue: DialogueCue?
         let forecast: AgreementForecast?
         let civic: CivicForecast?
+        let policy: [PolicyPath]?
+        let debates: [Int]?
     }
 
     let model: LanguageModel
@@ -106,15 +110,19 @@ final class LanguageEngine: @unchecked Sendable {
                      revision: revision, deadline: deadline, reflection: false)
     }
 
-    func reflect(_ event: CognitionOpportunity, subject: String, revision: Int, deadline: Double) async -> Answer? {
+    func reflect(_ event: CognitionOpportunity, subject: String, revision: Int, deadline: Double,
+                 snapshot: VillageState? = nil) async -> Answer? {
         await submit(context: event.context, options: event.options, subject: subject,
                      revision: revision, deadline: deadline, reflection: true, dialogue: event.dialogue,
-                     forecast: event.forecast, civic: event.civicForecast, turn: event.turn)
+                     forecast: event.forecast, civic: event.civicForecast, turn: event.turn,
+                     study: event.policyStudy, snapshot: event.policyStudy == nil ? nil : snapshot, task: event.work)
     }
 
     private func submit(context: String, options: [String], subject: String, revision: Int,
                         deadline: Double, reflection: Bool, dialogue: DialogueCue? = nil,
-                        forecast: AgreementForecast? = nil, civic: CivicForecast? = nil, turn: Int = 0) async -> Answer? {
+                        forecast: AgreementForecast? = nil, civic: CivicForecast? = nil, turn: Int = 0,
+                        study: PolicyStudy? = nil, snapshot: VillageState? = nil,
+                        task: CognitionTask = .resident) async -> Answer? {
         guard !Task.isCancelled, (0...1_111_111_111).contains(revision),
               (2...9).contains(options.count), Set(options).count == options.count,
               let epoch = lock.withLock({ () -> Int? in
@@ -125,6 +133,26 @@ final class LanguageEngine: @unchecked Sendable {
         let date = VillageDate(ticks: revision * NeighbourShift.midpoint)
         return await withCheckedContinuation { continuation in
             queue.async {
+                defer { self.lock.withLock { if self.generation == epoch { self.occupied = false } } }
+                let needsStudy = study?.options.isEmpty == false
+                guard self.lock.withLock({
+                    guard self.generation == epoch else { return false }
+                    self.usage.begin(at: self.now, subject: subject)
+                    self.usage.task = needsStudy ? .forecast : task
+                    return true
+                }) else { continuation.resume(returning: nil); return }
+                var paths: [PolicyPath]?
+                if needsStudy, let study {
+                    guard let snapshot, snapshot.neighbourhood.revision == revision,
+                          let rows = study.paths(in: snapshot, permitted: {
+                              self.current(epoch) && deadline - self.now >= 3
+                          }) else {
+                        self.lock.withLock { if self.generation == epoch { self.usage.end(at: self.now) } }
+                        continuation.resume(returning: nil)
+                        return
+                    }
+                    paths = rows
+                }
                 let seconds = max(0, min(CognitionBudget.maximumWindow, deadline - self.now))
                 let tokens = CognitionBudget.tokens(size: self.model.size, seconds: seconds,
                                                     reflective: reflection, night: NightReflection.isNight(date),
@@ -132,26 +160,25 @@ final class LanguageEngine: @unchecked Sendable {
                 let request = Request(id: reflection ? 2_000_000_000 * (1 + turn) + revision : revision,
                                       context: context, options: options, tokens: tokens,
                                       reflection: reflection, budgetMillis: Int(seconds * 1000),
-                                      dialogue: dialogue, forecast: forecast, civic: civic)
-                let answer = self.run(request, subject: subject, day: date.day, deadline: deadline, epoch: epoch)
-                self.lock.withLock { if self.generation == epoch { self.occupied = false } }
+                                      dialogue: dialogue, forecast: forecast, civic: civic, policy: paths, debates: study?.debates)
+                let answer = self.run(request, task: task, day: date.day, deadline: deadline, epoch: epoch)
                 continuation.resume(returning: answer)
             }
         }
     }
 
-    private func run(_ request: Request, subject: String, day: Int, deadline: Double, epoch: Int) -> Answer? {
-        guard let pipe, deadline - now >= 2, lock.withLock({
-            guard generation == epoch else { return false }
-            usage.begin(at: now, subject: subject)
-            return true
-        }) else { return nil }
+    private func run(_ request: Request, task: CognitionTask, day: Int, deadline: Double, epoch: Int) -> Answer? {
+        guard let pipe, deadline - now >= 2, current(epoch) else {
+            lock.withLock { if generation == epoch { usage.end(at: now) } }
+            return nil
+        }
         do {
             try pipe.send(JSONEncoder().encode(request))
             while true {
                 let row = try pipe.next(id: request.id, deadline: deadline) { self.current(epoch) }
                 let sample = row.reading(model: model.name)
                 if row.phase == "thinking" {
+                    lock.withLock { if generation == epoch { usage.task = task } }
                     try publish(sample, epoch)
                     continue
                 }
@@ -159,13 +186,22 @@ final class LanguageEngine: @unchecked Sendable {
                       let choice = row.choice, request.options.indices.contains(choice), let aim = row.aim
                 else { throw LanguagePipe.Failure.invalid }
                 guard sample.packet != nil else { throw LanguagePipe.Failure.invalid }
+                guard (request.debates?.contains(choice) == true) == (row.argument != nil) else {
+                    throw LanguagePipe.Failure.invalid
+                }
+                var evidence: PolicyEvidence?
+                if let paths = request.policy {
+                    guard let stress = row.stress, let proof = PolicyEvidence(paths: paths, totals: stress)
+                    else { throw LanguagePipe.Failure.invalid }
+                    evidence = proof
+                } else if row.stress != nil { throw LanguagePipe.Failure.invalid }
                 try lock.withLock {
                     guard generation == epoch else { throw LanguagePipe.Failure.interrupted }
                     usage.end(at: now, completedOn: day)
                     status = sample
                 }
                 return Answer(choice: choice, aim: aim, model: model.name,
-                              line: request.dialogue == nil ? nil : row.line)
+                              line: request.dialogue == nil ? nil : row.line, argument: row.argument, policyEvidence: evidence)
             }
         } catch {
             failed(epoch)

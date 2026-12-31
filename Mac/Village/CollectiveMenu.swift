@@ -24,7 +24,9 @@ extension CollectiveLedger {
         }
         var best: CollectiveIssue?
         if let draft = need(for: person, in: state, at: now) {
-            best = draft.issue([.propose, .wait], priority: draft.repair ? 93 : 90)
+            let wear = state.places.sites.first { $0.kind == draft.kind }?.wear ?? 0
+            let priority = state.council.priority(draft, wear: wear, recent: recentOrders.first?.street)
+            best = draft.issue([.propose, .wait], priority: (draft.repair ? 93 : 90) + priority / 3)
         }
         for item in projects where item.status == .debating && state.neighbourhood.district.visible.contains(item.street) {
             guard events.last(where: { $0.id == item.id && $0.actor.id == actor && $0.choice != nil })
@@ -43,7 +45,8 @@ extension CollectiveLedger {
                !given.contains(where: { state.lineage.person($0.id)?.home == person.home }),
                !projects.contains(where: { plan in plan.status == .debating &&
                    plan.contributors.contains { state.lineage.person($0.id)?.home == person.home } }),
-               Self.purse(actor, homes: state.homes, post: state.post) != nil {
+               let index = Self.purse(actor, homes: state.homes, post: state.post),
+               state.council.allows(state.homes.accounts[index], recent: recentOrders, season: state.season) {
                 if item.suppliers.isEmpty { choices.append(.supply) }
                 if !item.repair && item.funders.isEmpty { choices.append(.fund) }
                 if !choices.isEmpty { score = max(96, score) }
@@ -65,6 +68,11 @@ extension CollectiveLedger {
             if choices.isEmpty { continue }
             // Once everyone has spoken, only an occasional reconsideration.
             if score < 90 && !date.hour.isMultiple(of: 4) { continue }
+            if state.council.mode != .off && score >= 90 {
+                let wear = state.places.sites.first { $0.kind == item.kind }?.wear ?? 0
+                let boost = state.council.priority(item, wear: wear, recent: recentOrders.first?.street)
+                score = min(107, score + boost / 2)
+            }
             let issue = item.issue(choices + [.wait], priority: score)
             if score > best?.priority ?? 0 { best = issue }
         }

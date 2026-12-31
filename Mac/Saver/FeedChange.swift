@@ -11,11 +11,14 @@ struct FeedChange: Equatable {
         case commitment = "Commitment"
         case negotiation = "Negotiation"
         case project = "Shared project"
+        case council = "Council"
+        case councilModel = "Council AI"
 
         var priority: Int {
             switch self {
-            case .commitment: return 4
-            case .negotiation: return 3
+            case .commitment: return 5
+            case .negotiation: return 4
+            case .council, .councilModel: return 3
             case .project: return 2
             case .plan: return 1
             default: return 0
@@ -54,6 +57,16 @@ struct FeedChange: Equatable {
         event.hasModel ? Self(event.tick, .project, event.headline) : nil
     }
 
+    /// Only an accepted language-model choice earns the AI heading.
+    /// An election result or policy review belongs to the whole village.
+    static func council(_ event: CouncilEvent) -> Self? {
+        if event.choice != nil {
+            guard LanguageReading.models.contains(event.source) else { return nil }
+            return Self(event.tick, .councilModel, event.headline)
+        }
+        return event.hasModel ? Self(event.tick, .council, event.headline) : nil
+    }
+
     static func lesson(_ event: LearningEvent, in line: Lineage) -> Self? {
         line.person(event.actor).map { Self(event.tick, .learning, event.lesson(for: $0.name)) }
     }
@@ -78,7 +91,8 @@ struct FeedTrace {
                 let changed = state.social.events.last != prior.social.events.last
                 let negotiated = state.social.turns.last?.tick != prior.social.turns.last?.tick
                 let proposal = state.collective.events.last != prior.collective.events.last
-                if step == 0 && !newPlan && !newReflection && !changed && !negotiated && !proposal { return cards }
+                let council = state.council.events.last != prior.council.events.last
+                if step == 0 && !newPlan && !newReflection && !changed && !negotiated && !proposal && !council { return cards }
                 let tick = revision * NeighbourShift.midpoint
                 if step == 1 && latest?.tick != tick {
                     let entry = FeedChange.decision(state, at: tick)
@@ -113,6 +127,12 @@ struct FeedTrace {
                     let unseen = state.social.events.reversed().prefix { $0 != prior.social.events.last }
                     for item in unseen.reversed() {
                         if let row = FeedChange.commitment(item, in: state.lineage) { append(row) }
+                    }
+                }
+                if council {
+                    let unseen = state.council.events.reversed().prefix { $0 != prior.council.events.last }
+                    for event in unseen.reversed() {
+                        if let row = FeedChange.council(event) { append(row) }
                     }
                 }
                 self.prior = state
@@ -165,6 +185,7 @@ extension FeedChange {
         }
         for plan in state.thoughts.suffix(2) { add(localPlan(plan)) }
         for event in state.collective.events { add(project(event)) }
+        for event in state.council.events { add(council(event)) }
         for turn in state.social.turns.suffix(2) { add(negotiation(turn, in: state.lineage)) }
         for event in state.social.events {
             add(commitment(event, in: state.lineage))

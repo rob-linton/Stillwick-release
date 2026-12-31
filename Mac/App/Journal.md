@@ -4,9 +4,9 @@ Open **Village Journal…** from the companion’s leaf menu. **Live** follows t
 
 ## Watch the village
 
-Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections, negotiations, changes of character, changes to arrangements and public projects. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
+Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections, negotiations, changes of character, changes to arrangements, council minutes and public projects. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
 
-The [timeline](JournalLiveHistory.swift) keeps a report, a public project and a personal decision together when they coincide. A map marks project entries. Live keeps the last project update at a given tick. The separate [Proposals page](#follow-a-proposal) shows all retained turns. A brain marks an accepted reflection or a change to an arrangement. When a decision creates, accepts or declines a proposal, the change takes that line. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
+The [timeline](JournalLiveHistory.swift) keeps a report, a public project, council minutes and a personal decision together when they coincide. An accepted council choice appears once, with the source recorded at the time. A map marks project entries. Live keeps the last project update at a given tick. The separate [Proposals page](#follow-a-proposal) shows all retained turns. A brain marks an accepted reflection or a change to an arrangement. When a decision creates, accepts or declines a proposal, the change takes that line. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
 
 Scroll back or choose **Hold page** to keep reading without losing your place. **New entries** appears when the village has moved on. **Follow latest** returns to the current reports and reflections. The running village can replace older entries while you read.
 
@@ -27,6 +27,10 @@ While the model is thinking, the [status line](../Village/CognitionDisplay.swift
 **LLM active** gives the [share of the past sixty seconds](../Village/InferenceTelemetry.swift) spent processing requests, including ongoing and interrupted work. It excludes loading the model. The saver’s GPU dial measures separate forecast batches. Neither reading gives system-wide GPU utilisation.
 
 **MLX active** shows memory allocated by MLX at the latest sample. **MLX peak** shows the highest allocation since this local worker started. Both use mebibytes (MiB) and cover only the worker’s MLX allocations. Older recordings with only a peak measurement omit the active column. A dash marks an unavailable reading. The journal requests no model work and stores no transcript.
+
+## Community
+
+Choose **Community** for representatives, deliberations, policies, forecasts, reviews and changes in household conditions across watched dates. [Read the council pages](Community.md) for the difference between a target and a model forecast, the dates of each measurement and the reproducible offscreen check.
 
 ## Follow village life
 

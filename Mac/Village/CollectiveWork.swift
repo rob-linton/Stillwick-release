@@ -8,13 +8,13 @@ extension CollectiveLedger {
     }
 
     mutating func gather(_ tick: Int, life: inout VillageLife, town: Neighbourhood,
-                         post: inout PostOffice, stories: VillageStories, places: VillagePlaces) {
+                         post: inout PostOffice, stories: VillageStories, places: VillagePlaces, council: VillageCouncil = .init(mode: .off)) {
         let hour = VillageDate(ticks: tick).hour, line = life.lineage
         guard enabled, (7...17).contains(hour), hour * 60 + 30 < VillageSeason(day: line.day).sunset,
               stories.current == nil, places.call == nil,
               life.appointment?.milestone == nil, life.appointment?.occasion != .lesson,
               post.call == nil || [9, 14, 16].contains(hour) else { return }
-        for plan in projects where plan.status == .debating && plan.inspected == nil &&
+        for plan in inspectionOrder(council, places: places) where plan.status == .debating && plan.inspected == nil &&
             town.district.visible.contains(plan.street) {
             let people = [plan.leader] + (plan.opponents + plan.supporters).filter { $0 != plan.leader }
             let cast = people.compactMap { person -> Int? in

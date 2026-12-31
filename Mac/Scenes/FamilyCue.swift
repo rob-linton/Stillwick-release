@@ -42,6 +42,7 @@ struct FamilyCue: Equatable {
 
 extension FamilyMarch {
     func cue(_ track: FamilyTrack, at tick: Int) -> FamilyCue {
+        if let meeting = scene.assembly { return assemblyCue(track, meeting: meeting, at: tick) }
         if scene.gathering != nil { return gatheringCue(track, at: tick) }
         if let place = scene.place { return placeCue(place, track, at: tick) }
         if let post = scene.post { return postCue(post, track, at: tick) }

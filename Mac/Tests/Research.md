@@ -1,6 +1,6 @@
 # Comparing synthetic villages
 
-[Stage 20 project comparison](#stage-20--what-does-collective-planning-change) · [Stage 19 local model check](#stage-19-local-model-check)
+[Stage 21 governance comparison](#stage-21--who-sets-the-rules) · [Stage 20 project comparison](#stage-20--what-does-collective-planning-change) · [Stage 19 local model check](#stage-19-local-model-check)
 
 ## Stage 19
 
@@ -149,3 +149,25 @@ With `--projects`, protocol 3 adds [project measurements](../Research/ProjectMea
 | 213 | 7 / 6 | 19 / 8 | 50 / 1,407 | 30 | 16 | 13 | 12 | 15 | 10 / 16 |
 
 The last six columns describe the projects arm. All 47 orders followed an inspection. One paid order had unfinished work at the cutoff. Original kits, post deliveries and the opening bench can also affect the site totals. With resident proposals the villages recorded fewer repairs and more time with closed sites on all three seeds. Seed 213 also ended with one fewer built site. A previous development run before changes to eligibility and winter inspection times ended with seven built sites on every seed. These are small, coupled comparisons of the complete policies. The response generator can choose an objection or withdrawal as readily as any other available action. The results cannot establish a Qwen effect or isolate the cost of one rule. [A separate local trial](Organisation.md) measures actual model choices.
+
+## Stage 21 · Who sets the rules?
+
+Run from the root after the [ordinary setup](../../REBUILD.md).
+
+```sh
+bash Mac/Research/run.sh --days 30 --seeds 71,142,213 --governance --verify --json
+```
+
+Protocol 4 preserves the four original controls, the Stage 20 projects arm and two new arms. **Memory** records public outcomes and increases priority for a closed facility after prolonged closures. **Governance** gives those same neighbours elections, recall, assemblies, debate and reversible policy trials. The extra adaptive arm keeps individual negotiation separate from earlier social initiative. Without the flag, the original four-arm protocol and the `--projects` five-arm protocol remain available.
+
+These runs use deterministic indexed choices for the selected speaker and the village’s own rules for unused opportunities. No language model runs. An added public question can displace a private judgement. The [governance measurements](../Research/GovernanceMeasures.swift) sample each half-hour, before long histories roll over. Elections count entrants into seats. Switches count changes in position. A completed review can also end a trial early. Public memory counters apply only where that ledger is enabled. Use the common [project measurements](../Research/ProjectMeasures.swift) to compare site outcomes across all arms.
+
+**31 December 2026, M3 Pro.** All seven arms on each seed matched the rerun with daily JSON reloads in state and measurements. The three values in the first two result columns are Stage 20 projects, public memory, and governance in that order. A closed site contributes one unit per half-hour. The remaining columns refer to governance.
+
+| Seed | Repairs | Closed site half-hours | Seats gained | Changed votes | Trials started | Reviews | Targets met |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 71 | 11 / 9 / 11 | 610 / 730 / 566 | 7 | 12 | 7 | 6 | 3 |
+| 142 | 13 / 13 / 12 | 433 / 433 / 628 | 10 | 12 | 7 | 6 | 3 |
+| 213 | 8 / 7 / 9 | 1,407 / 1,212 / 1,388 | 11 | 9 | 7 | 7 | 2 |
+
+Relative to projects, governance reduced closure by 22 and 9.5 summed site-hours in two villages, and increased it by 97.5 hours in the other. The three villages together recorded 32 repairs under each of those two arrangements. All nine policies appeared somewhere in the governance arm. The 19 reviews concerned trials with different goals and different initial conditions. These small coupled comparisons establish neither a general improvement nor a causal effect of any one rule or argument. [Separate Qwen trials](Governance.md) exercise genuine language decisions.

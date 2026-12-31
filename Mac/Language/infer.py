@@ -45,6 +45,14 @@ def plan(request, model, tokenizer):
     letters = "ABCDEFGHI"[:len(options)]
     menu = "\n".join(letter + ". " + options[index] for letter, index in zip(letters, order))
     civic = request.get("civic")
+    stress = None
+    policy = request.get("policy")
+    if policy is not None:
+        if civic or public or request.get("forecast") or not reflection:
+            raise ValueError()
+        reserve = 1.9
+        stress = policy_scores(policy)
+        menu += policy_comparison(policy, stress)
     if civic:
         # Comparison rows add prefill and a project can run alongside
         # another GPU client. Reserve the two constrained selections.
@@ -95,6 +103,10 @@ def plan(request, model, tokenizer):
         cues = ("What the village needs and what I can afford:",
                 "\nMy strongest objection and the competing use of my resources:",
                 "\nWhich terms could work, including the cost of waiting:")
+    if policy is not None:
+        cues = ("How the options affect households and services:",
+                "\nHow the forecast could fail, including who bears the cost:",
+                "\nWhich rule I would support or question and why:")
     if public and reasoning_limit >= 68:
         cues = cues[:2] + ("\nBased on past outcomes, how might the other person respond and what could go wrong?",) + cues[2:]
     if reflection and not public and reasoning_limit >= 68:
@@ -118,7 +130,7 @@ def plan(request, model, tokenizer):
             logits = forward([token])
             count += 1
             rate = round(count * 10 / (decoding + time.monotonic() - decode))
-            if civic and count >= 4:
+            if (civic or policy is not None) and count >= 4:
                 reserve = min(2.5, max(1.35, 0.65 + 84 / max(1, rate)))
             elif reserve > 2 and count >= 4:
                 # Size the separate voice pass for this GPU under its current
@@ -148,6 +160,11 @@ def plan(request, model, tokenizer):
 
     choice = select("\nChosen action letter:", letters)
     aim = select(" " + letters[choice] + "\nNext intention (A provide, B connect, C learn, D support, E create). Letter:", "ABCDE")
+    argument = None
+    if order[choice] in (request.get("debates") or []):
+        code = select(" " + "ABCDE"[aim] + "\nWhich public concern do I raise? "
+                      "A closed facilities, B repeat contributors, C food shortages, D failed plans. Letter:", "ABCD")
+        argument = ["access", "contributions", "food", "delivery"][code]
     # Report the idle allocation after dropping the per-request draft.
     del logits, cache
     selected = order[choice]
@@ -168,7 +185,7 @@ def plan(request, model, tokenizer):
         line = speak(public, selected, AIMS[aim], tokenizer, forward, lambda x: int(mx.argmax(x).item()),
                      request["tokens"] - count, deadline, advance)
         del cache
-    report("ready", choice=selected, aim=AIMS[aim], line=line)
+    report("ready", choice=selected, aim=AIMS[aim], line=line, stress=stress, argument=argument)
 
 def serve():
     path = Path(sys.argv[1]).resolve(strict=True)
@@ -202,4 +219,5 @@ if __name__ == "__main__":
     from dialogue import speak
     from forecast import scores
     from civic import comparison
+    from policy import comparison as policy_comparison, scores as policy_scores
     serve()

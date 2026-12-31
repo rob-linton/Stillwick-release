@@ -47,6 +47,7 @@ if [[ "$movie" == yes ]]; then
 fi
 if [[ $size != off ]]; then
     [[ -r "$script" ]] || fail "This companion has no bundled language worker."
+    cmp -s Mac/Language/policy.py "${script%/*}/policy.py" || fail "Rebuild the companion with the current policy module."
     cmp -s Mac/Language/civic.py "${script%/*}/civic.py" || fail "Rebuild the companion with the current civic module."
     cmp -s Mac/Language/forecast.py "${script%/*}/forecast.py" || fail "Rebuild the companion with the current forecast module."
     cmp -s Mac/Language/dialogue.py "${script%/*}/dialogue.py" || fail "Rebuild the companion with the current dialogue module."

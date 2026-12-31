@@ -6,6 +6,10 @@ Build in this order. Keep a dated evidence record for each gate with the commit,
 
 Follow the [rebuild guide](../REBUILD.md) in a separate checkout with no previous build, personal save, model cache or project dependencies. Test the ordinary Git build and the LFS production workflow separately. Record the exact environment, the input versions and the output checks in Git. Keep unique records private and exercise restoration on a duplicate. A new build input that lives only in a working directory needs to be preserved or given a tested recipe before the stage is complete.
 
+## Stage 21 engineering checkpoint
+
+Follow [the governance checks](../Mac/Tests/Governance.md). Use a verified format 14 backup on a disposable copy. Review the ballot at the owner and on a delayed second screen, the journal and all four street activities. Compare a real worker trial with reproducible controls. Inspect the signed pair independently of an installed test. Keep the earlier pair and its matching backup for reversal.
+
 ## Stage 20 engineering checkpoint
 
 Follow [the project checks](../Mac/Tests/Organisation.md) with a verified format 13 backup and a disposable upgrade. Test cold and warm choices, competing orders, interruptions either side of payment, advance and delayed projections, reserve protection and project histories after reload. Inspect all three streets. Check the signed pair separately from the installed host. Retain the matching Stage 19 pair and backup for reversal.

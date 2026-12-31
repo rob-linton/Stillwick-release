@@ -30,6 +30,7 @@ enum CivicJournal {
 
     static func checkRules() {
         var town = VillageState(seed: 71, streets: streets), trace = FeedTrace()
+        town.useStage20Policy()
         for _ in 0..<(48 * 4) {
             town.advance(half, streets: streets)
             precondition(!trace.read(town).contains { $0.source == .project })
@@ -44,6 +45,7 @@ enum CivicJournal {
 
     static func replay() throws -> (open: VillageState, delay: VillageState, finished: VillageState) {
         var town = VillageState(seed: 71, streets: streets), trace = FeedTrace()
+        town.useStage20Policy()
         town.setPace(.generations)
         var open: VillageState?, delay: VillageState?, finished: VillageState?
         var count = 0, best = 0

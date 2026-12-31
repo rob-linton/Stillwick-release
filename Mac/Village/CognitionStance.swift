@@ -1,10 +1,13 @@
 /// Stable labels make an inferred preference replayable and keep every
 /// scheduling, consent and payment check with the existing village rules.
 enum CognitionKind: String, Codable, Sendable, CaseIterable {
-    case civic, negotiation, initiative, response, exchange, reply, household, setback, loss, purpose, consolidation, tomorrow
+    case council, civic, negotiation, initiative, response, exchange, reply, household, setback, loss, purpose, consolidation, tomorrow
+
+    var isPublicDecision: Bool { self == .civic || self == .council }
 
     var title: String {
         switch self {
+        case .council: return "Council deliberation"
         case .civic: return "Planning public work"
         case .negotiation: return "Working out an agreement"
         case .initiative: return "Making a proposal"
@@ -22,6 +25,7 @@ enum CognitionKind: String, Codable, Sendable, CaseIterable {
 
     var stances: [CognitionStance] {
         switch self {
+        case .council: return CouncilChoice.allCases.map(\.stance)
         case .civic: return CollectiveChoice.allCases.map(\.stance)
         case .negotiation:
             return [.reschedule, .relocate, .shorten, .delegate, .acceptTask, .requestFee, .payFee, .agree,
@@ -38,6 +42,11 @@ enum CognitionKind: String, Codable, Sendable, CaseIterable {
 }
 
 enum CognitionStance: String, Codable, Sendable {
+    case councilNominate, councilAccept, councilDecline, councilElect
+    case councilReject, councilChallenge, councilRecall, councilRetain
+    case councilReserve, councilMaintenance, councilEmergency, councilRotation, councilFairness
+    case councilThrift, councilWinter, councilFestival, councilTeaching
+    case councilSupport, councilOppose, councilRepeal, councilWait
     case civicPostpone, civicAgree, civicDecline
     case civicPropose, civicBack, civicObject, civicFund, civicSupply, civicWork, civicWithdraw, civicWait
     case invite, offer, distance, welcome, returnHelp, postpone, decline
@@ -48,6 +57,27 @@ enum CognitionStance: String, Codable, Sendable {
 
     var phrase: String {
         switch self {
+        case .councilNominate: return CouncilChoice.nominate.label
+        case .councilAccept: return CouncilChoice.accept.label
+        case .councilDecline: return CouncilChoice.decline.label
+        case .councilElect: return CouncilChoice.elect.label
+        case .councilReject: return CouncilChoice.reject.label
+        case .councilChallenge: return CouncilChoice.challenge.label
+        case .councilRecall: return CouncilChoice.recall.label
+        case .councilRetain: return CouncilChoice.retain.label
+        case .councilReserve: return CouncilChoice.reserve.label
+        case .councilMaintenance: return CouncilChoice.maintenance.label
+        case .councilEmergency: return CouncilChoice.emergency.label
+        case .councilRotation: return CouncilChoice.rotation.label
+        case .councilFairness: return CouncilChoice.fairness.label
+        case .councilThrift: return CouncilChoice.thrift.label
+        case .councilWinter: return CouncilChoice.winter.label
+        case .councilFestival: return CouncilChoice.festival.label
+        case .councilTeaching: return CouncilChoice.teaching.label
+        case .councilSupport: return CouncilChoice.support.label
+        case .councilOppose: return CouncilChoice.oppose.label
+        case .councilRepeal: return CouncilChoice.repeal.label
+        case .councilWait: return CouncilChoice.wait.label
         case .civicPostpone: return "ask to delay the order by one day"
         case .civicAgree: return "accept a later order and keep the pledge"
         case .civicDecline: return "decline the delay and release the pledge"
@@ -93,6 +123,8 @@ extension CognitionRecord {
     func text(in lineage: Lineage) -> String? {
         guard let name = lineage.person(actor)?.name else { return nil }
         switch kind {
+        case .council:
+            return "\(name) considered the council question and chose “\(stance.phrase)”."
         case .civic:
             guard let agreement else { return nil }
             return "On proposal #\(agreement), \(name) chose to \(stance.phrase)."

@@ -37,15 +37,15 @@ struct JournalLanguage: View {
             .background(JournalInk.margin)
             .help("Speed measures output tokens per second. Inference time excludes model loading. MLX reports its active memory at the latest sample and its peak since the worker started. A dash means no measurement is available.")
             if let context = reading.reading.cognition {
-                activity(CognitionDisplay(context, live: active), live: active)
+                activity(CognitionDisplay(context, live: active), task: context.task, live: active)
             }
             JournalRule()
         }
     }
 
-    private func activity(_ summary: CognitionDisplay, live: Bool) -> some View {
+    private func activity(_ summary: CognitionDisplay, task: CognitionTask?, live: Bool) -> some View {
         HStack(spacing: 16) {
-            Text(summary.focus)
+            Text(task.map { $0.displayName + (live ? "  ·  " + summary.focus : "") } ?? summary.focus)
                 .fontWeight(.semibold)
                 .foregroundStyle(live ? JournalInk.pine : JournalInk.lacquer)
             Spacer(minLength: 0)

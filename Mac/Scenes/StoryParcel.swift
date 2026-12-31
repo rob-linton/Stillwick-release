@@ -18,19 +18,23 @@ import AppKit
               books: [Int: SpriteBook]) {
         let lantern = march.scene.place?.action == .celebrate
         let plan = march.scene.gathering?.kind
+        let assembly = march.scene.assembly
         let story = march.scene.post == .visit ? StoryKind.share : march.scene.story
         let carries = story.map { [.share, .repay, .flowers, .traveller].contains($0) } ?? false
-        guard lantern || carries || plan != nil, march.tracks.count >= 2 else { return }
+        guard lantern || carries || plan != nil || assembly != nil, march.tracks.count >= 2 else { return }
         let exchange = story != .traveller, half = march.scene.start + NeighbourShift.midpoint
+        if assembly?.occasion == .notice && tick >= half { clear(); return }
         let id = exchange && tick < half ? 0 : 1
         let track = march.tracks[id], cue = march.cue(track, at: tick)
         guard let book = books[id], cue.clip != "outside" else { clear(); return }
         if moving, active == cue, item.superlayer === actors[id].stage { return }
         active = moving ? cue : nil
         item.removeAllAnimations()
-        item.name = plan == nil ? "Stillwick.Parcel" : "Stillwick.SitePlan"
+        item.name = assembly != nil ? "Stillwick.Document" : plan == nil ? "Stillwick.Parcel" : "Stillwick.SitePlan"
         if item.contents == nil {
-            if let plan {
+            if let assembly {
+                item.contents = AssemblyPaper.drawing(assembly)
+            } else if let plan {
                 item.contents = GatheringPlan.sheet(plan)
             } else if lantern {
                 item.contents = StoryInk.lantern()
@@ -52,7 +56,7 @@ import AppKit
             // The turn book changes its nearest hand when facing the
             // viewer. Follow the far wrist in the mirrored first half so
             // the rolled plan stays on the same side of the coat.
-            let turning = plan != nil && cue.clip == "turn" && frame.index > 0
+            let turning = (plan != nil || assembly != nil) && cue.clip == "turn" && frame.index > 0
             let cell = strip[turning ? max(frame.index, strip.count - 1 - frame.index) : frame.index]
             let hand = book.palm?[cell] ?? CGPoint(x: book.sheet.pivot, y: book.sheet.foot - 94)
             let unit = frame.foot.height / 200

@@ -17,6 +17,8 @@ struct FamilyAppearance: Equatable {
     var commitment = false
     var cooperation: Cooperation?
     var gathering: CollectiveCall?
+    var assembly: AssemblyCall?
+    var cartAtMeeting = false
 
     enum Cooperation { case rearranged, delivery }
 }
@@ -52,6 +54,8 @@ extension VillageState {
                                  occasion: call.occasion, people: call.cast.compactMap(lineage.person),
                                  story: stories.current?.kind, place: places.call, post: post.call?.action,
                                  ambition: post.call?.goal.flatMap { target in post.goals.first { $0.id == target }?.kind },
-                                 commitment: meeting != nil, cooperation: cooperation, gathering: collective.call)]
+                                 commitment: meeting != nil, cooperation: cooperation, gathering: collective.call,
+                                 assembly: council.assembly,
+                                 cartAtMeeting: council.assembly != nil && neighbourhood.cartRun?.street == call.street)]
     }
 }

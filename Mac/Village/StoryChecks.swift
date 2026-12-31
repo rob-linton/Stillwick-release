@@ -44,6 +44,9 @@ extension VillageStories {
             // Public inspections have a separate pinned cast and site.
             // Legacy evening appointments can also lack a story.
             guard last != settlement else { return false }
+            if let group = state.council.assembly {
+                return call?.occasion == .visit && group.cast == call?.cast && group.street == call?.street
+            }
             if let group = state.collective.call {
                 return call?.occasion == .visit && group.cast == call?.cast && group.street == call?.street
             }

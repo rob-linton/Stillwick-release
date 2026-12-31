@@ -16,6 +16,10 @@ enum ResidentContext {
             if let event = state.social.learning.history.last(where: { $0.actor == mind.person }) {
                 lines.append("Your last change. \(event.reason.title). \(event.quality.title) \(event.before) to \(event.after).")
             }
+            if let motion = issue.council {
+                lines.append(motion.briefing(in: state.council))
+                lines.append("Decide independently. Consider who bears the cost, other views and what earlier trials showed. You can disagree or wait.")
+            }
             if let project = issue.civic { lines.append(project.brief(in: state)) }
             if let negotiation = issue.negotiation { lines.append(negotiation.context) }
         }

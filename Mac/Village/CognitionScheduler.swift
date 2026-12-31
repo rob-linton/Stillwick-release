@@ -69,7 +69,7 @@ final class CognitionScheduler {
             reason = "Waiting for next decision"
             guard permitted(), revision == attempted, CognitionBudget.canPublish(at: state.elapsed),
                   let record = event.makeRecord(in: state, choice: answer.choice,
-                                                aim: answer.aim, model: answer.model, line: answer.line) else { return false }
+                                                aim: answer.aim, model: answer.model, line: answer.line, policyEvidence: answer.policyEvidence, argument: answer.argument) else { return false }
             return agent.accept(record)
         }
         guard task == nil else { return false }
@@ -99,7 +99,7 @@ final class CognitionScheduler {
         started = start
         reason = "Preparing a thought"
         task = Task { [weak self] in
-            let answer = await engine.reflect(event, subject: subject, revision: revision, deadline: start + window)
+            let answer = await engine.reflect(event, subject: subject, revision: revision, deadline: start + window, snapshot: state)
             guard !Task.isCancelled, let self else { return }
             let end = self.now
             self.account(start: start, end: end)

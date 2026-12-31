@@ -39,7 +39,7 @@ enum FeedGauge {
         let model = FeedModel(reading)
         pen.saveGState()
         if let sample = reading.cognition {
-            activity(CognitionDisplay(sample, live: model.live), live: model.live, in: pen)
+            activity(CognitionDisplay(sample, live: model.live), task: sample.task, live: model.live, in: pen)
             pen.translateBy(x: 0, y: FeedGauge.activityHeight)
         }
         modelHeader(model, in: pen)
@@ -47,7 +47,7 @@ enum FeedGauge {
         pen.setFillColor(FeedDrawing.gold.copy(alpha: 0.4)!)
         pen.fill(CGRect(x: 18, y: 72, width: 264, height: 0.5))
         line(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", 15, jade), at: 54, in: pen)
-        let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No forecast yet"
+        let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No personal outlook yet"
         line(FeedDrawing.ink(goal, "Georgia", 14, FeedDrawing.cream), at: 35, in: pen)
         line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", 13.5,
                              reading.searching ? jade : FeedDrawing.cream), at: 16, in: pen)
@@ -82,9 +82,10 @@ enum FeedGauge {
         pen.restoreGState()
     }
 
-    private static func activity(_ summary: CognitionDisplay, live: Bool, in pen: CGContext) {
+    private static func activity(_ summary: CognitionDisplay, task: CognitionTask?, live: Bool, in pen: CGContext) {
         let accent = live ? jade : FeedDrawing.gold
-        let focus = FeedDrawing.ink(summary.focus, "AvenirNext-DemiBold", 14, accent)
+        let title = task.map { $0.displayName + (live ? " · " + summary.focus : "") } ?? summary.focus
+        let focus = FeedDrawing.ink(title, "AvenirNext-DemiBold", 14, accent)
         let words = CTLineCreateWithAttributedString(focus)
         let clipped = CTLineCreateTruncatedLine(words, 300, .end, CTLineCreateWithAttributedString(
             FeedDrawing.ink("…", "AvenirNext-DemiBold", 14, accent))) ?? words

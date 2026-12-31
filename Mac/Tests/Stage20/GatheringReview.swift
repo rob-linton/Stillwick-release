@@ -10,6 +10,7 @@ import AppKit
 
     static func examples() -> [Visit: Sequence] {
         var town = VillageState(seed: 71, streets: streets)
+        town.useStage20Policy()
         town.setPace(.generations)
         var visits = [Int: VillageState](), result = [Visit: Sequence]()
         for _ in 0..<(24 * 70) {

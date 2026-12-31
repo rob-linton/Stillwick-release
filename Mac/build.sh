@@ -79,7 +79,7 @@ package() {
         -o "$bundle/Contents/MacOS/$module"
     if [[ "$module" == Stillwick ]]; then
         mkdir -p "$bundle/Contents/Resources/Language"
-        cp Mac/Language/{infer,dialogue,forecast,civic}.py "$bundle/Contents/Resources/Language/"
+        cp Mac/Language/{infer,dialogue,forecast,civic,policy}.py "$bundle/Contents/Resources/Language/"
     fi
     codesign --force --sign - --timestamp=none "$bundle"
     codesign --verify --strict "$bundle"

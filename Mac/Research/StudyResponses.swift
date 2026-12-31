@@ -77,7 +77,7 @@ struct InferenceSample: Codable, Equatable {
             let seconds = try await window(for: state.elapsed)
             let start = now
             guard let result = await engine.reflect(job, subject: job.kind.title,
-                    revision: revision, deadline: start + seconds), normalizedLoad() != nil
+                    revision: revision, deadline: start + seconds, snapshot: state), normalizedLoad() != nil
             else { throw StudyFailure("Local inference was interrupted or rejected. No comparison issued.") }
             let end = now
             workload.record(seconds: end - start, finished: end)
@@ -101,7 +101,7 @@ struct InferenceSample: Codable, Equatable {
             answer = LanguageEngine.Answer(choice: choice, aim: aim, model: LanguageReading.models[0])
         }
         guard let record = job.makeRecord(in: state, choice: answer.choice, aim: answer.aim,
-                                         model: answer.model, line: answer.line)
+                                         model: answer.model, line: answer.line, policyEvidence: answer.policyEvidence, argument: answer.argument)
         else { throw StudyFailure("A synthetic village rejected the selected option at revision \(revision).") }
         return record
     }

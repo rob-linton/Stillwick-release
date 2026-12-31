@@ -17,6 +17,12 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. Record [how to rebuild everything](REBUILD.md) from a clean checkout. |
 
+## Stage 21 · A village that governs itself
+
+Can neighbours improve the rules they live by? Follow a [council seat](Mac/Village/Council.md) from nomination through consent and a vote. Give residents a chance to contest a seat, challenge a proposal, switch sides after a counterargument and end a trial early. Let the next generation judge the results in the [Community journal](Mac/App/Journal.md).
+
+Protect meals, consent, paid work and the single delivery cart under every rule. Show public notices, petitions, meetings and handovers on the actual streets. Evaluate [possible futures on this Mac](Mac/Tests/Governance.md), keep the predictions separate from observed outcomes and compare against earlier villages on the same seeds.
+
 ## Stage 20 · A village that organises itself
 
 Who decides what the village builds? A fisher can call for a pier while the teacher wants a lending shelf. Give neighbours their own reasons to support, oppose or leave a plan. Let each household decide what it can offer. A resident can request more time before the order goes through. Show the [discussion on the street](Mac/Scenes/Gatherings.md), then follow the order and the actual shifts in [Places → Proposals](Mac/App/Journal.md).

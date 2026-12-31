@@ -5,6 +5,7 @@ struct JournalActivity: View {
     let book: JournalBook
     let performance: AIPerformance?
     let showProposal: (Int) -> Void
+    let showCouncil: (Int) -> Void
 
     var body: some View {
         let town = book.state
@@ -68,7 +69,7 @@ struct JournalActivity: View {
     }
 
     private func decision(_ row: CognitionRecord) -> some View {
-        let item = row.kind == .civic ? nil : book.state.social.commitments.last {
+        let item = row.kind == .civic || row.kind == .council ? nil : book.state.social.commitments.last {
             $0.id == row.tick || $0.agreement == row.tick || $0.id == row.agreement ||
                 ($0.status == .declined && $0.updated == row.tick && $0.partner == row.actor && $0.actor == row.partner)
         }
@@ -81,7 +82,19 @@ struct JournalActivity: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(book.reflectionText(row) ?? "\(book.name(row.actor))  ·  \(row.kind.title)")
                     .font(JournalInk.prose(16)).fixedSize(horizontal: false, vertical: true)
-                if row.kind == .civic {
+                if row.kind == .council {
+                    if let evidence = row.policyEvidence {
+                        JournalNote("Policy forecast  ·  " + evidence.summary)
+                    }
+                    if book.councilDecision(row) != nil {
+                        Button { showCouncil(row.tick) } label: {
+                            Label("Read the deliberation", systemImage: "arrow.right.circle")
+                                .font(.callout).foregroundStyle(JournalInk.pine)
+                        }.buttonStyle(.plain).help("Open the decision in Community")
+                    } else {
+                        JournalNote("The detailed minutes have left the recent history.")
+                    }
+                } else if row.kind == .civic {
                     if let project = book.state.collective.projects.first(where: { $0.id == row.agreement }) {
                         Button { showProposal(project.id) } label: {
                             Label(project.kind.title + "  ·  " + project.status.journalLabel, systemImage: "arrow.right.circle")
@@ -100,6 +113,6 @@ struct JournalActivity: View {
                     JournalNote("Follow-up  ·  " + row.aim.title)
                 }
             }
-        }.accessibilityElement(children: row.kind == .civic ? .contain : .combine)
+        }.accessibilityElement(children: row.kind == .civic || row.kind == .council ? .contain : .combine)
     }
 }

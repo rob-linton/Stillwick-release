@@ -2,13 +2,15 @@ extension CollectiveLedger {
     /// A pledge has no monetary effect until the entire order can be
     /// fulfilled. Allocate at most one cart load per watched day.
     mutating func open(_ tick: Int, life: VillageLife, town: Neighbourhood, places: inout VillagePlaces,
-                       homes: inout HouseholdEconomy, post: PostOffice) {
+                       homes: inout HouseholdEconomy, post: PostOffice, council: VillageCouncil = .init(mode: .off)) {
         call = nil
         guard enabled else { return }
         let date = VillageDate(ticks: tick)
         let line = life.lineage
+        let prior = recentOrders
         for i in projects.indices where projects[i].status.active {
-            reconsider(i, at: tick, line: line, places: places, homes: homes, post: post)
+            reconsider(i, at: tick, line: line, places: places, homes: homes, post: post,
+                       council: council, prior: prior)
         }
         guard (7...17).contains(date.hour), town.trade?.condition == .ready,
               !projects.contains(where: { $0.authorised.map { VillageDate(ticks: $0).day == date.day } == true })
@@ -22,8 +24,9 @@ extension CollectiveLedger {
             guard !plan.repair || wear >= 2 else { continue }
             let votes = plan.supporters.count - plan.opponents.count
             let score = 4 * votes + 2 * elapsed + (wear == 3 ? 9 : 0) + reputation(plan.leader.id)
+            let adjusted = score + council.priority(plan, wear: wear, recent: prior.first?.street)
             competing.append(i)
-            if score > high { winner = i; high = score }
+            if adjusted > high { winner = i; high = adjusted }
         }
         guard let i = winner else { return }
         let plan = projects[i]
@@ -55,17 +58,26 @@ extension CollectiveLedger {
         for index in accounts { homes.spend(1, at: index) }
         projects[i].status = .approved
         projects[i].authorised = tick
-        let cost = plan.repair ? "One household paid one coin." : "Two households paid one coin each."
+        let rebate = plan.repair && council.reserve(in: prior) > 0 && homes.fund > 24 &&
+            places.sites.contains { $0.kind == plan.kind && $0.wear == 3 }
+        if rebate, let donor = accounts.first {
+            homes.pay(1, to: donor)
+            projects[i].reimbursed = true
+        }
+        var cost = plan.repair ? "One household paid one coin." : "Two households paid one coin each."
+        if rebate { cost += " The repair reserve repaid the household." }
+        let rule = council.policy.map { " Under " + $0.title.lowercased() + "." } ?? ""
         for j in competing where j != i {
             log(j, at: tick, "waited for the next cart",
-                "\(plan.kind.title) took today’s load after comparing votes, urgency, time waiting and past results. No charge here.")
+                "\(plan.kind.title) took today’s load after comparing votes, urgency, time waiting and past results. No charge here.\(rule)")
         }
         log(i, at: tick, "secured the order",
-            "\(plan.supporters.count) for, \(plan.opponents.count) against. \(cost) \(worker.name) offered the work.")
+            "\(plan.supporters.count) for, \(plan.opponents.count) against. \(cost) \(worker.name) offered the work.\(rule)")
     }
 
     private mutating func reconsider(_ i: Int, at tick: Int, line: Lineage, places: VillagePlaces,
-                                     homes: HouseholdEconomy, post: PostOffice) {
+                                     homes: HouseholdEconomy, post: PostOffice,
+                                     council: VillageCouncil, prior: [CollectiveProject]) {
         let plan = projects[i]
         // A trade can change hands during an order. Ask the new holder
         // independently, even if a kit has already reached the site.
@@ -98,6 +110,7 @@ extension CollectiveLedger {
             let expired = plan.request == actor && tick - (plan.requested ?? tick) >= SocialLedger.day
             let moved = plan.pledgedHomes[actor.id] != homes.account(for: actor.id)?.home
             if !expired && !moved, let index = Self.purse(actor.id, homes: homes, post: post),
+               council.allows(homes.accounts[index], recent: prior, season: VillageSeason(day: line.day)),
                payers.insert(index).inserted { continue }
             projects[i].release(actor)
             log(i, at: tick, actor: actor, "had a pledge released",

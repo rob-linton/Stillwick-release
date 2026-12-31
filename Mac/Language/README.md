@@ -1,6 +1,18 @@
-# Stage 20 · Local language inference
+# Stage 21 · Local language inference
 
 Stillwick can use one local language model for [resident reflections](../Village/Reflection.md), appointments and follow-up intentions. It also runs a [Metal comparison of the available actions](../Village/MetalStrategy.md). The existing [forecast](../Village/Foresight.md) still estimates the consequences of each choice. No extra display starts another planner.
+
+## Comparing a proposed rule
+
+[Council choices](../Village/CouncilAgenda.swift) share the serial owner queue with projects and social choices. On external power the [scheduler](../Village/CognitionScheduler.swift) admits a real resident question first. A representative can offer several policies. A voter sees the actual motion, public facts and alternatives, including waiting. A resident has one position on that ballot and can reconsider it once after someone expresses a contrary view. A later speaker sees the [public argument](../Village/PolicyArgument.swift) and their own impression of the speaker. No one receives another resident’s private model draft.
+
+The worker starts a [study](../Village/PolicyStudy.swift) for a policy question. It holds the rule fixed on copies of the village. Each path starts with the same seed, clock, households, projects and street layout. The ordinary simulation advances 144 half-hours. Its forecasting path suppresses learning, new council decisions and reporting. Resident-led project rules continue to operate. These projections assume immediate adoption. There is no attempt to predict the outcome of the ballot itself.
+
+Only aggregate totals per day enter [policy.py](policy.py). The local GPU applies the same 8⁶ combinations of cart disruption, worker absence, site wear, food demand, lost wages and relief to each path. Compare completed jobs and combined closed site half-hours from the paths with additional backlog and household pressure under stress. The paths can tie. The levels and weights are prototype sensitivity parameters without empirical probabilities. They cannot predict how many families will go hungry. [Verify](../Tests/Stage21/policy_test.py) every count on a fixed test grid by independent enumeration.
+
+The worker shuffles the allowed action letters and chooses one action and one personal intention. When voting on policy with historical evidence, a separate constrained selection can identify which public concern to raise. Swift renders the selected facts from the ledger. This increases the variety of evidence without treating model prose as a vote. No private analysis is returned. Council grants, assignments and votes are never parsed from text. [Evidence](../Village/PolicyEvidence.swift) is advisory. [The journal](../App/Community.md) shows choices and outcomes.
+
+The [task label](../Village/CognitionTaskTitle.swift) follows the request from the first forecast until inference ends. It can change faster than the UI samples. Measured request occupancy includes the serial rollouts, comparison and model pass. The worker’s milliseconds cover prompt and inference work including its Metal comparison, excluding Swift rollouts. Decode speed excludes prefill. MLX allocation, elapsed time and the existing GPU samples are different measurements. No extra model, timer, listener or GPU measurement loop is started. See [reproduction and results](../Tests/Governance.md).
 
 ## Considering public work
 
