@@ -75,3 +75,9 @@ The ordinary queue remained hypothetical. This one match cannot establish foreca
 ### Scope
 
 These trials did not install Stage 21, migrate the live village, exercise a hot corner on physical displays, judge audible playback or measure sustained power draw. The targeted checks did not run the entire historical test script in sequence. The two model runs used accelerated disposable villages. Request times exclude idle waits. The MLX peak covers the worker’s tracked allocations, not total system memory.
+
+## Installed check, 1 January 2027
+
+The signed pair from [`b8cc7ec`](https://github.com/rob-linton/Stillwick-release/commit/b8cc7ecd630d39be165408ac7e510a459e9c8b58) ran on the M3 Pro in Generations. Before installation a verified format 14 backup passed 30 save and reload cycles with 1,427 fixture decisions on a copy. The same village then advanced in format 15 with one writer. The first launch was dismissed during startup. Two short runs followed. A subsequent session ran for 108 seconds without a logout. Core Media reported advancing displayed counts with zero drops in the sampled intervals on Skygarden (1728 × 1117) and East (3440 × 1440). One audio queue fed the built-in speakers. Both AI meters and the Skygarden journal reported visible.
+
+The village rules nominated Theo. The local Qwen3 14B worker subsequently recorded a deferral on the nomination. This verifies a live council handoff. It does not establish why the nominee waited or what caused the short launches to end. The inactivity setting was retained. No sustained energy measurement was made.
