@@ -15,21 +15,34 @@ struct JournalLiveLine: Identifiable, Equatable {
         text = entry.text
     }
 
-    private init?(_ record: CognitionRecord, in line: Lineage) {
-        guard let description = record.text(in: line) else { return nil }
-        tick = record.tick
+    private init(_ at: Int, heading: String, text: String) {
+        tick = at
         category = nil
         date = "Watched day \(VillageDate(ticks: tick).day)"
-        heading = "Reflection   ·   " + record.kind.title + "   ·   " + record.model
-        text = description
+        self.heading = heading
+        self.text = text
     }
 
     static func reflections(_ state: VillageState) -> [Self] {
         // A recorded change takes the place of its intention. Multiple
         // calendar updates in one tick share a single entry.
         var rows = [Int: Self]()
+        for event in state.social.learning.history.suffix(Bulletin.limit) {
+            if let person = state.lineage.person(event.actor) {
+                rows[event.tick] = Self(event.tick, heading: "Character   ·   " + event.quality.title,
+                                        text: event.lesson(for: person.name))
+            }
+        }
         for record in state.reflections.suffix(Bulletin.limit) {
-            rows[record.tick] = Self(record, in: state.lineage)
+            if let text = record.text(in: state.lineage) {
+                let heading = "Reflection   ·   " + record.kind.title + "   ·   " + record.model
+                rows[record.tick] = Self(record.tick, heading: heading, text: text)
+            }
+        }
+        for turn in state.social.turns.suffix(Bulletin.limit) {
+            if let text = turn.decisionText(in: state.lineage) {
+                rows[turn.tick] = Self(turn.tick, heading: "Negotiation", text: text)
+            }
         }
         for event in state.social.events.suffix(Bulletin.limit) {
             if let item = Self(event, in: state.lineage) { rows[event.tick] = item }
@@ -39,11 +52,7 @@ struct JournalLiveLine: Identifiable, Equatable {
 
     private init?(_ event: CommitmentEvent, in line: Lineage) {
         guard let description = event.shortSummary(in: line) else { return nil }
-        tick = event.tick
-        category = nil
-        date = "Watched day \(VillageDate(ticks: tick).day)"
-        heading = "Commitment   ·   " + event.status.label
-        text = description
+        self.init(event.tick, heading: "Commitment   ·   " + event.status.label, text: description)
     }
 }
 

@@ -1,14 +1,15 @@
 import Foundation
 
 /// Secondary lane on the existing owner clock. Scheduled decisions get first
-/// refusal. A single private appraisal can use a free half hour, including
-/// during the night. Only the next owner sample may apply the result.
+/// refusal. Reuse spare time for independent residents and replies.
+/// A failed request cannot retry until the world changes. Only the next owner sample may apply the result.
 @MainActor
 final class CognitionScheduler {
     private var queue = CognitionQueue()
     private var task: Task<Void, Never>?
     private var ready: (CognitionOpportunity, LanguageEngine.Answer)?
     private var attempted: Int?
+    private var prior: Int?
     private var started: Double?
     private var workload = AIWorkload()
     private var reason = "Waiting for playback"
@@ -61,6 +62,9 @@ final class CognitionScheduler {
         let state = agent.state
         let revision = state.neighbourhood.revision
         if let (event, answer) = ready {
+            if revision == attempted, let last = state.reflections.last,
+               last.tick / NeighbourShift.midpoint == revision,
+               state.elapsed - last.tick < CognitionRecord.spacing { return false }
             ready = nil
             reason = "Waiting for next decision"
             guard permitted(), revision == attempted, CognitionBudget.canPublish(at: state.elapsed),
@@ -71,22 +75,25 @@ final class CognitionScheduler {
         guard task == nil else { return false }
         if reserved {
             queue = CognitionQueue()
-            attempted = revision
             reason = "Comparing futures"
             return false
         }
-        guard attempted != revision, CognitionRecord.available(revision, in: state) else {
+        guard attempted != revision || prior != state.reflections.last?.tick,
+              CognitionRecord.available(revision, in: state, preparing: true) else {
             reason = "Waiting for next decision"
             return false
         }
         queue.refresh(state)
         guard queue.count > 0 else { reason = "Waiting for an event"; return false }
-        guard let window = CognitionBudget.reflectionWindow(tick: state.elapsed, remaining: remaining) else {
+        let speed = engine.reading.tenthsPerSecond
+        guard let window = CognitionBudget.reflectionWindow(tick: state.elapsed, remaining: remaining,
+                                                            warmRate: speed) else {
             reason = remaining < CognitionBudget.minimumWindow ? "Minute budget reached" : "Waiting for next decision"
             return false
         }
         guard engine.reading.phase == "ready", permitted(), let event = queue.take() else { return false }
         attempted = revision
+        prior = state.reflections.last?.tick
         let subject = (state.lineage.person(event.actor)?.name ?? "Resident") + " · " + event.kind.title
         let start = now
         started = start

@@ -31,8 +31,8 @@ struct PlanningHeadroom {
 
     static func seconds(load: Double) -> Double {
         guard load.isFinite, load >= 0, load < 0.85 else { return 0 }
-        // Max 85% of the minute. Reduce the planner's claim as the Mac
+        // Max 90% of the minute. Reduce the planner's claim as the Mac
         // becomes busy, leaving room for booked decisions at high loads.
-        return 51 - 31 * max(0, (load - 0.52) / 0.33)
+        return 54 - 34 * max(0, (load - 0.50) / 0.35)
     }
 }

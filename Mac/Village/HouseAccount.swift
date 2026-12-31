@@ -30,9 +30,12 @@ struct HouseTransfer: Codable, Equatable {
 
     let kind: Kind
     let day, tick, from, to, coins, portions: Int
+    // A sponsored gift moves food from giver to recipient. Its coin, if
+    // agreed, travels from the original sponsor to that same giver.
+    var sponsor: Int?
 
     private enum CodingKeys: String, CodingKey {
-        case kind = "k", day = "d", tick = "t", from = "f", to = "r", coins = "c", portions = "p"
+        case kind = "k", day = "d", tick = "t", from = "f", to = "r", coins = "c", portions = "p", sponsor = "s"
     }
 }
 

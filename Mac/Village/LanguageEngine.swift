@@ -17,6 +17,7 @@ final class LanguageEngine: @unchecked Sendable {
         let reflection: Bool
         let budgetMillis: Int
         let dialogue: DialogueCue?
+        let forecast: AgreementForecast?
     }
 
     let model: LanguageModel
@@ -106,11 +107,13 @@ final class LanguageEngine: @unchecked Sendable {
 
     func reflect(_ event: CognitionOpportunity, subject: String, revision: Int, deadline: Double) async -> Answer? {
         await submit(context: event.context, options: event.options, subject: subject,
-                     revision: revision, deadline: deadline, reflection: true, dialogue: event.dialogue)
+                     revision: revision, deadline: deadline, reflection: true, dialogue: event.dialogue,
+                     forecast: event.forecast, turn: event.turn)
     }
 
     private func submit(context: String, options: [String], subject: String, revision: Int,
-                        deadline: Double, reflection: Bool, dialogue: DialogueCue? = nil) async -> Answer? {
+                        deadline: Double, reflection: Bool, dialogue: DialogueCue? = nil,
+                        forecast: AgreementForecast? = nil, turn: Int = 0) async -> Answer? {
         guard !Task.isCancelled, (0...1_111_111_111).contains(revision),
               (2...9).contains(options.count), Set(options).count == options.count,
               let epoch = lock.withLock({ () -> Int? in
@@ -125,9 +128,10 @@ final class LanguageEngine: @unchecked Sendable {
                 let tokens = CognitionBudget.tokens(size: self.model.size, seconds: seconds,
                                                     reflective: reflection, night: NightReflection.isNight(date),
                                                     previousRate: self.reading.tenthsPerSecond)
-                let request = Request(id: reflection ? 2_000_000_000 + revision : revision,
+                let request = Request(id: reflection ? 2_000_000_000 * (1 + turn) + revision : revision,
                                       context: context, options: options, tokens: tokens,
-                                      reflection: reflection, budgetMillis: Int(seconds * 1000), dialogue: dialogue)
+                                      reflection: reflection, budgetMillis: Int(seconds * 1000),
+                                      dialogue: dialogue, forecast: forecast)
                 let answer = self.run(request, subject: subject, day: date.day, deadline: deadline, epoch: epoch)
                 self.lock.withLock { if self.generation == epoch { self.occupied = false } }
                 continuation.resume(returning: answer)

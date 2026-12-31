@@ -43,8 +43,23 @@ extension SocialLedger {
     }
 
     mutating func outcome(_ item: SocialCommitment, kept: Bool, tick: Int, line: Lineage) {
-        for actor in item.cast {
-            let other = actor == item.actor ? item.partner : item.actor
+        if kept, let helper = item.helper {
+            revise(item.actor, helper, tick: tick, line: line) { tie in
+                tie.gratitude = min(100, tie.gratitude + (item.fee == 0 ? 9 : 4))
+                tie.reliability = min(100, tie.reliability + 4)
+            }
+            revise(item.partner, item.actor, tick: tick, line: line) { tie in
+                tie.reliability = min(100, tie.reliability + 3)
+            }
+            if item.fee > 0 {
+                revise(helper, item.actor, tick: tick, line: line) { tie in
+                    tie.trust = min(100, tie.trust + 3)
+                }
+            }
+        }
+        let pair = kept ? item.performers : item.cast
+        for actor in pair {
+            let other = actor == pair[0] ? item.partner : pair[0]
             revise(actor, other, tick: tick, line: line) { tie in
                 guard kept else {
                     // Repeated timetable conflicts are weaker evidence than
@@ -69,6 +84,28 @@ extension SocialLedger {
                     tie.attraction = min(100, tie.attraction + tie.compatibility / 10)
                 }
             }
+        }
+    }
+}
+
+extension SocialLedger {
+    mutating func withdraw(_ actor: Int, from other: Int, at tick: Int, line: Lineage) {
+        revise(other, actor, tick: tick, line: line) { feeling in
+            feeling.reliability = max(0, feeling.reliability - 4)
+            feeling.trust = max(0, feeling.trust - 2)
+            feeling.resentment = min(100, feeling.resentment + 3)
+        }
+    }
+
+    mutating func reconcile(_ actor: Int, with other: Int, at tick: Int, line: Lineage) {
+        // Forgiveness is the listener's decision. Reliability must still be
+        // earned by completing a later visit.
+        revise(actor, other, tick: tick, line: line) { feeling in
+            feeling.resentment = max(0, feeling.resentment - 3)
+            feeling.trust = min(100, feeling.trust + 1)
+        }
+        revise(other, actor, tick: tick, line: line) { feeling in
+            feeling.respect = min(100, feeling.respect + 2)
         }
     }
 }

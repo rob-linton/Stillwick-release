@@ -6,17 +6,35 @@ struct SocialLedger: Codable, Equatable {
     var plans = [SocialPlan]()
     var relationships = [SocialTie]()
     var knowledge = [SocialFact]()
+    var adaptive = true
+    var learning = LearningLedger()
+    var turns = [NegotiationTurn]()
 
     static let limit = 32
     static let hours = [7, 8, 11, 12, 13, 16, 17]
     static let day = ThoughtRecord.day
     static let half = NeighbourShift.midpoint
 
+    func obligations(_ actor: Int) -> Int {
+        commitments.reduce(0) { count, item in
+            guard item.status.open else { return count }
+            if item.involves(actor) || item.helper == actor { return count + 1 }
+            // Count a requested substitution until it is declined or lapses.
+            if item.blocker != nil, let lead = round(for: item), lead.helper == actor,
+               [.delegate, .acceptTask, .requestFee, .payFee].contains(lead.stance) { return count + 1 }
+            return count
+        }
+    }
+
     func appointment(at settlement: Int) -> SocialCommitment? {
         commitments.last { $0.due == settlement && ($0.status == .scheduled || $0.status == .kept) }
     }
 
     mutating func record(_ record: CognitionRecord, in state: VillageState) {
+        if record.kind == .negotiation {
+            negotiate(record, in: state)
+            return
+        }
         plan(record, in: state)
         guard record.kind.isConversation, let other = record.partner else { return }
         contact(record, other: other, line: state.lineage)
@@ -42,8 +60,18 @@ struct SocialCommitment: Codable, Equatable {
     var due: Int?
     var attempts = 0
     var agreement: Int?
+    var blocker: MeetingBlock?
+    var terms: MeetingTerms?
 
+    // A replacement supplier joins the arrangement only on unanimous
+    // consent. Keep the two original signatories in the historical record.
     var cast: [Int] { [actor, partner] }
+    var performers: [Int] { [helper ?? actor, partner] }
+    var helper: Int? { terms?.helper }
+    var street: Visit? { terms?.street }
+    var fee: Int { terms?.fee ?? 0 }
+    var shortened: Bool { terms?.shortened ?? false }
+    var activity: StoryKind { shortened ? .wave : kind }
     func involves(_ person: Int) -> Bool { actor == person || partner == person }
 }
 
@@ -52,6 +80,14 @@ struct CommitmentEvent: Codable, Equatable {
     let kind: StoryKind
     let status: CommitmentStatus
     let due: Int?
+    var blocker: MeetingBlock?
+    var terms: MeetingTerms?
+
+    var helper: Int? { terms?.helper }
+    var street: Visit? { terms?.street }
+    var fee: Int { terms?.fee ?? 0 }
+    var shortened: Bool { terms?.shortened ?? false }
+    var activity: StoryKind { shortened ? .wave : kind }
 }
 
 enum PlanHorizon: String, Codable, CaseIterable {

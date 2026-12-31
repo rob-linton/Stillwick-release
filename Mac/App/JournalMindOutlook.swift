@@ -95,21 +95,24 @@ struct JournalMindScale: View {
 }
 
 struct JournalMindCharacter: View {
+    let book: JournalBook
     let mind: ResidentMind
 
     var body: some View {
-        let values = mind.values, traits = mind.traits
+        let values = mind.values, traits = book.state.social.adapted(mind)
         VStack(alignment: .leading, spacing: 18) {
+            JournalMindScale(title: "Personality today", values: [
+                ("Generosity", traits.generosity), ("Sociability", traits.sociability), ("Curiosity", traits.curiosity),
+                ("Loyalty", traits.loyalty), ("Caution", traits.caution), ("Ambition", traits.ambition)
+            ])
+            JournalLessons(book: book, person: mind.person)
+            JournalRule()
             JournalMindScale(title: "Values", values: [
                 ("Family", values.family), ("Security", values.security), ("Friendship", values.friendship),
                 ("Community", values.community), ("Mastery", values.mastery)
             ])
             JournalRule()
-            JournalMindScale(title: "Personality", values: [
-                ("Generosity", traits.generosity), ("Sociability", traits.sociability), ("Curiosity", traits.curiosity),
-                ("Loyalty", traits.loyalty), ("Caution", traits.caution), ("Ambition", traits.ambition)
-            ])
-            JournalNote("Values describe what matters to this resident. Personality describes their lasting tendencies. Each score has its own scale.")
+            JournalNote("Personality can change with experience. Values describe what matters to this resident. Each score has its own scale.")
         }
     }
 }

@@ -94,6 +94,16 @@ private struct JournalObjectives: View {
         if !plans.isEmpty {
             JournalNote("Progress comes from recorded events. Plans can change while earlier arrangements are still in the diary.")
         }
+        if let mind = book.state.minds.mind(person) {
+            let values = book.state.social.values(mind)
+            JournalMindScale(title: "What matters to \(book.name(person)) today", values: [
+                ("Security", values.security), ("Fairness", values.fairness),
+                ("Curiosity", values.curiosity), ("Belonging", values.belonging),
+                ("Tradition", values.tradition), ("Ambition", values.ambition),
+                ("Independence", values.independence)
+            ])
+            JournalNote("These current priorities help shape a choice. See Mind → Character for the experiences that changed this villager.")
+        }
     }
 }
 

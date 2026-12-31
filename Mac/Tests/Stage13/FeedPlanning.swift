@@ -71,7 +71,7 @@ extension FeedChecks {
         precondition(SceneSignal(.performance, object: packet)?.reading == reading)
         precondition(agent.state.elapsed == state.elapsed && agent.state.valid)
         var trace = FeedTrace()
-        precondition(trace.read(agent.state).isEmpty)
+        precondition(trace.read(agent.state).allSatisfy { $0.source == .learning })
         for second in 1...30 {
             agent.update(Double(second))
             _ = trace.read(agent.state)

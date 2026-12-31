@@ -58,7 +58,7 @@ struct StoryInk {
         oval(x,y+0.11*r,0.23*r,0.23*r,gold)
     }
 
-    static func parcel(_ kind: StoryKind) -> CGImage? {
+    static func parcel(_ kind: StoryKind, delivery: Bool = false) -> CGImage? {
         drawing(CGSize(width: 48, height: 48), density: 3) { pen in
             let ink = pen.ink, gold = pen.gold, cream = pen.cream
             if kind == .flowers {
@@ -96,6 +96,7 @@ struct StoryInk {
                 pen.line(-5,35,4,35,5,ink)
                 pen.line(-5,35,4,35,3,gold)
                 pen.shape([(0,35),(-11,41),(-10,45),(0,40),(8,45),(10,41)],silk)
+                if delivery { pen.deliverySash() }
             }
         }
     }

@@ -13,7 +13,7 @@ struct JournalCommitments: View {
                         JournalLabel("Arrangements").padding(.leading, 10).padding(.bottom, 6)
                         ForEach(list, id: \.id) { item in
                             SocietyIndexRow(title: people(item),
-                                            detail: item.kind.promiseTitle + "  ·  " + item.status.label,
+                                            detail: item.activity.promiseTitle + "  ·  " + item.status.label,
                                             selected: current.id == item.id) { choice = item.id }
                         }
                     }.padding(14)
@@ -34,14 +34,14 @@ struct JournalCommitments: View {
     private func detail(_ item: SocialCommitment) -> some View {
         let trail = book.state.social.events.reversed().filter { $0.id == item.id }
         let story = book.state.stories.history.first {
-            $0.tick == item.due && $0.cast == item.cast && $0.kind == item.kind
+            $0.tick == item.due && $0.cast == item.performers && $0.kind == item.activity
         }
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 6) {
                         JournalLabel(people(item))
-                        Text(item.kind.promiseTitle).font(JournalInk.title(27))
+                        Text(item.activity.promiseTitle).font(JournalInk.title(27))
                     }
                     Spacer()
                     JournalLabel(item.status.label, JournalInk.silk)
@@ -68,7 +68,7 @@ struct JournalCommitments: View {
                                 Text(JournalBook.watched(step.tick)).font(.caption).monospacedDigit()
                                     .foregroundStyle(JournalInk.faint)
                             }
-                            Text(step.summary(first: book.socialName(step.actor), second: book.socialName(step.partner)))
+                            Text(book.summary(of: step))
                                 .font(JournalInk.prose(16)).lineSpacing(2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -79,7 +79,7 @@ struct JournalCommitments: View {
     }
 }
 
-private extension CommitmentStatus {
+extension CommitmentStatus {
     var symbol: String {
         switch self {
         case .kept: return "checkmark.seal"

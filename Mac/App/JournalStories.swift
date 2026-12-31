@@ -51,7 +51,10 @@ enum JournalFilter: String, CaseIterable {
 }
 
 extension StoryEvent {
-    var source: String { learned ? "On-device model" : "Village rules" }
+    var source: String {
+        if sponsor != nil { return "Agreed delivery" }
+        return learned ? "On-device model" : "Village rules"
+    }
 
     var dateline: String {
         let time = VillageDate(ticks: tick)
@@ -94,6 +97,10 @@ extension JournalBook {
         case .escort: return "\(a) accompanied \(b) on an outing."
         case .flowers: return "\(a) brought flowers to \(b)."
         case .share:
+            if let id = event.sponsor {
+                let paid = event.agreedFee == 1 ? " \(name(id)) paid \(a) one coin." : ""
+                return "\(a) brought \(b) the food \(name(id)) had promised.\(paid)"
+            }
             if let first = earlierGift(event) {
                 return "On \(Self.date(first.day)), \(name(first.cast[0])) shared food with \(a). \(a) later brought a portion from home to \(b)."
             }

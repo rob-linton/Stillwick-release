@@ -28,11 +28,14 @@ struct PublicExchange: Identifiable {
     }
 
     func outcome(in state: VillageState) -> SocialCommitment? {
-        let ticks = Set(turns.map(\.tick))
-        return state.social.commitments.last {
-            Pair($0.actor, $0.partner) == id &&
-                (ticks.contains($0.id) || $0.agreement.map(ticks.contains) == true)
+        for turn in turns.reversed() {
+            let agreement = state.reflections.last { $0.tick == turn.tick }?.agreement
+            if let match = state.social.commitments.last(where: {
+                $0.id == agreement || $0.id == turn.tick || $0.agreement == turn.tick ||
+                    ($0.status == .declined && $0.updated == turn.tick && Pair($0.actor, $0.partner) == id)
+            }) { return match }
         }
+        return nil
     }
 }
 
@@ -74,7 +77,7 @@ struct JournalConversationPage: View {
                 Text(title(item)).font(JournalInk.title(26))
                 Spacer()
                 if let outcome = item.outcome(in: book.state) {
-                    JournalLabel(outcome.kind.promiseTitle + "  ·  " + outcome.status.label, JournalInk.pine)
+                    JournalLabel(outcome.activity.promiseTitle + "  ·  " + outcome.status.label, JournalInk.pine)
                 }
             }.padding(.horizontal, 24).padding(.vertical, 12)
             JournalRule()

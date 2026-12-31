@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for individual and shared choices where context can change a later action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 19 trial
+
+Run one warm model for the owner. Give each person an independent menu and compare viable proposals with the same 8,192 GPU scenarios per option. Test up to three different residents in a free half hour, with appointment priority, clock margins and load limits. Check private and public inputs, real inference time and the effect of experience on otherwise identical decisions. [Repeat the trials](../Mac/Tests/Adaptation.md) and preserve the original controls.
+
 ## Stage 18 trial
 
 Give one local model the chance to propose, answer from the other side and revisit the outcome. Separate each decision, its private evaluation and the short public wording. A person can refuse. A promised visit still requires a legal hour and the right people and supplies. Preserve the power vetoes while testing [adaptive capacity](../Mac/Language/README.md#when-work-stops). Compare [rules, reflections and resident initiatives](../Mac/Tests/Research.md) with fixed answers and with actual inference in separate runs. A larger model remains a separate memory, speed and energy experiment.

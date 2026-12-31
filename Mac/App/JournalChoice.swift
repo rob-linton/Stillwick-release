@@ -43,7 +43,9 @@ struct JournalChoice: View {
             if trail.first?.cause != nil {
                 JournalNote("An earlier gift has dropped out of the recent record.")
             }
-            if visit.learned {
+            if visit.sponsor != nil {
+                JournalNote("The helper supplied food from home. Follow the request and each response in Society → Decisions while the arrangement is on record.")
+            } else if visit.learned {
                 JournalNote("The model ranked available choices. The journal cannot tell which input mattered most.")
             } else {
                 JournalNote("The village followed its ordinary schedule. The recorded occasion was \(visit.reason).")

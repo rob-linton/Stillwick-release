@@ -2,7 +2,7 @@ import Foundation
 
 /// Elapsed time of ranking and planning attempts that finished in the last
 /// minute, including rejected work. Retain only monotonic times and durations.
-/// A decision window can open at most once per 15 seconds of playback.
+/// One serial owner shares the allowance across all displays.
 struct AIWorkload {
     private var samples: [(end: TimeInterval, duration: TimeInterval)] = []
 

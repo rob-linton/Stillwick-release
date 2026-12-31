@@ -2,7 +2,7 @@ import Foundation
 
 extension CognitionKind {
     var isConversation: Bool {
-        self == .initiative || self == .response || self == .exchange || self == .reply
+        self == .negotiation || self == .initiative || self == .response || self == .exchange || self == .reply
     }
 }
 
@@ -16,7 +16,9 @@ struct DialogueCue: Equatable, Encodable, Sendable {
     init?(issue: CognitionIssue, voice: MindTraits, choices: [CognitionStance],
           actor: Int, in state: VillageState) {
         guard issue.kind.isConversation, let partner = issue.partner else { return nil }
-        if let signal = issue.signal {
+        if let negotiation = issue.negotiation {
+            topic = negotiation.topic
+        } else if let signal = issue.signal {
             let invitation = state.social.commitments.last {
                 $0.actor == partner && $0.partner == actor && $0.status == .proposed &&
                     $0.evidence == issue.evidence?.tick
@@ -56,6 +58,16 @@ struct DialogueCue: Equatable, Encodable, Sendable {
                     }
                 }
                 return prompts
+            case .reschedule: return ["any": "Ask a question about finding another time. Leave the day open."]
+            case .relocate: return ["any": "Suggest another street. Ask a question."]
+            case .shorten: return ["any": "Offer just a quick hello instead. Mention hello. Ask a question."]
+            case .delegate: return ["any": "Ask if someone else can bring their food. Mention someone else. Ask a question."]
+            case .acceptTask: return ["any": "Say yes. Offer to bring them some of your spare food. Use the word them."]
+            case .requestFee: return ["any": "Ask for one coin on delivery to the other neighbour. Ask a question."]
+            case .payFee: return ["any": "Say yes. Agree to pay one coin on delivery."]
+            case .agree: return ["any": "Say yes to the change without adding details. Start with Yes."]
+            case .forgive: return ["any": "Say you forgive them."]
+            case .withdraw, .apologise, .wait: return ["any": "Politely " + stance.phrase + "."]
             case .welcome: return ["any": "Say yes with pleasure. Start with Yes."]
             case .postpone: return ["any": "Accept but request another day."]
             case .decline: return ["any": "Politely decline their suggestion."]
@@ -68,7 +80,8 @@ struct DialogueCue: Equatable, Encodable, Sendable {
     /// Public dialogue is presentation only. Keep malformed text out of the
     /// UI, save and local acknowledgement. A missing line never creates one.
     static func accepts(_ text: String, for stance: CognitionStance) -> Bool {
-        guard [.invite, .offer, .welcome, .returnHelp, .postpone, .decline].contains(stance),
+        guard [.invite, .offer, .welcome, .returnHelp, .postpone, .decline].contains(stance) ||
+                (CognitionKind.negotiation.stances.contains(stance) && stance != .distance),
               (4...180).contains(text.utf8.count), let last = text.last, ".!?".contains(last),
               text.first?.isLetter == true,
               text.allSatisfy({ $0.isLetter || " ,’'-–—.!?".contains($0) }),

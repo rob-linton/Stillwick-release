@@ -55,6 +55,8 @@ Pause display links, sprite ticks, water, smoke, particles, cloth, shader time a
 
 ## Bound every worker
 
+**Stage 19 on external power.** On a lightly loaded Mac try a ceiling of 54 seconds per rolling minute across all attempted planning. Taper above a normalised load of 0.50. Retain vetoes on battery, thermal or memory pressure, foreground work, motion limits and high or unknown load. Measure the fraction of time actually in requests separately. Treat 80–90% on busy scenes as a target to investigate. Never invent a decision to fill the minute.
+
 **Stage 18 on external power.** Test budgeting up to 51 seconds of attempted planning per rolling minute with one model and spare capacity. Aim for 70–85% request time on a busy, eligible village. Measure how often the Mac has that capacity, report time below target and keep idle, battery, accessibility, thermal and load vetoes. Separate MLX activity, measured Metal batch time and system power. See [trial design and observations](../Mac/Tests/Initiative.md).
 
 **Stage 17 on external power.** Let one eligible model stay ready during watched nights. Use the existing owner samples, recheck pressure and stop on pause. Trial 42 seconds of attempted planning in a rolling minute with MLX configured. Keep the 16-second allowance for the CPU planner without MLX. Reserve scheduled searches first. Give a free half hour up to 12 seconds for one [resident decision](../Mac/Village/Reflection.md). Measure the duration of actual requests separately, including partial work. Retain the still desktop on battery. [The trial](../Mac/Tests/Cognition.md) leaves wattage, fanless thermals and sustained duty open.

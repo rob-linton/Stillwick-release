@@ -12,11 +12,14 @@ enum CognitionBudget {
         NeighbourShift.midpoint - tick % NeighbourShift.midpoint > 2 * VillageClock.rate
     }
 
-    static func reflectionWindow(tick: Int, remaining: TimeInterval) -> TimeInterval? {
+    static func reflectionWindow(tick: Int, remaining: TimeInterval, warmRate: Int = 0) -> TimeInterval? {
         let ticks = NeighbourShift.midpoint - tick % NeighbourShift.midpoint
         let room = Double(ticks) / Double(VillageClock.rate) - 2.5
         let window = min(maximumWindow, room, remaining)
-        return window >= minimumWindow ? window : nil
+        // A fast warm decoder can finish a short second opinion in the
+        // tail of a slot. Never shorten the projection or power margin.
+        let minimum = warmRate >= 160 ? 4.5 : minimumWindow
+        return window >= minimum ? window : nil
     }
 
     /// Generation is bounded twice: by the request's time allowance and a

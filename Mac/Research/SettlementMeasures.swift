@@ -55,7 +55,7 @@ struct SettlementTrace {
 
     mutating func observe(_ state: VillageState) {
         let tick = state.elapsed
-        for transfer in state.homes.transfers where transfer.tick == tick && transfer.kind == .gift {
+        for transfer in state.homes.transfers where transfer.tick == tick && transfer.kind == .gift && transfer.coins == 0 {
             gift(from: transfer.from, to: transfer.to, at: tick)
         }
         if let event = state.stories.history.last, event.tick == tick {

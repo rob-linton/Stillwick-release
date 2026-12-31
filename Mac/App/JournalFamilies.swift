@@ -97,7 +97,7 @@ struct JournalFamilies: View {
                         Image(decorative: pin, scale: 3).help("Family ribbon")
                     }
                 }
-                Text(person.disposition).font(JournalInk.prose(15)).foregroundStyle(JournalInk.pine)
+                Text(book.disposition(of: person)).font(JournalInk.prose(15)).foregroundStyle(JournalInk.pine)
                     .fixedSize(horizontal: false, vertical: true)
                 if present, let study = person.studying {
                     JournalNote("Training as a \(study.journalName)  ·  \(person.lessons) of \(Lineage.training) lessons")

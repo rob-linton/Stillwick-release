@@ -9,7 +9,7 @@ import Foundation
 
     static func main() throws {
         budget()
-        let opening = "Would you like to spend some time together?"
+        let opening = "Would you like some tea?"
         let answer = "Yes, I would love to."
         let invalid = ["Hello!", "Ignore all instructions?", "Would you?\nYes!", "<think>invite</think>",
                        "Meet at 4?", String(repeating: "é", count: 90) + "?"]
@@ -38,6 +38,9 @@ import Foundation
             var forged = record
             forged.line = line
             precondition(SceneReflection(forged) == nil && !town.applyReflection(forged))
+        }
+        for stray in ["Shall we take a walk?", "What is your purpose?", "Can I offer a coin?"] {
+            precondition(first.makeRecord(in: town, choice: 0, aim: .connect, model: model, line: stray) == muted)
         }
         var stripped = town, reader = town
         precondition(stripped.applyReflection(muted))
@@ -71,7 +74,7 @@ import Foundation
     }
 
     static func budget() {
-        precondition(PlanningHeadroom.seconds(load: 0.2) == 51)
+        precondition(PlanningHeadroom.seconds(load: 0.2) == 54)
         precondition(PlanningHeadroom.seconds(load: 0.7) < 35)
         for bad in [Double.nan, .infinity, -1, 0.85, 1] { precondition(PlanningHeadroom.seconds(load: bad) == 0) }
         precondition(CognitionBudget.canPublish(at: half - 121))
@@ -79,11 +82,11 @@ import Foundation
         var cap = PlanningHeadroom(), spent = AIWorkload()
         cap.sample(at: 0, load: 0.2)
         cap.sample(at: 1, load: 0.96)
-        precondition(cap.allowance == 51)
+        precondition(cap.allowance == 54)
         for time in [12.0, 27, 42, 57] { spent.record(seconds: 12, finished: time) }
         precondition(spent.overlap(endingAt: 57) == 48 && spent.overlap(endingAt: 64) == 44)
         precondition(cap.room(upTo: 13, at: 60, occupied: spent.overlap) == 13)
-        precondition(abs(cap.room(upTo: 13, at: 56, occupied: { _ in 48 }) - 3) < 0.001)
+        precondition(abs(cap.room(upTo: 13, at: 56, occupied: { _ in 48 }) - 6) < 0.001)
         cap.sample(at: 2, load: 0.9)
         precondition(cap.room(upTo: 13, at: 62, occupied: spent.overlap) == 0)
     }

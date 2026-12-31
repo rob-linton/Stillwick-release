@@ -41,9 +41,12 @@ struct StoryEvent: Codable, Equatable {
     let learned: Bool
     let cause: Int?
     let street: Visit
+    var sponsor: Int?
+    var agreedFee: Int?
     var reason: String { kind.reason }
 
     enum CodingKeys: String, CodingKey {
+        case sponsor = "a", agreedFee = "f"
         case id = "i", day = "d", tick = "t", cast = "p", kind = "k", learned = "l", cause = "c", street = "s"
     }
 }

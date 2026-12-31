@@ -13,7 +13,7 @@ def speak(cue, choice, aim, tokenizer, forward, next_token, room, deadline, repo
     if not ask or room < 12 or time.monotonic() > deadline - 2.3:
         return None
     instructions = ("Speak as a villager in one English sentence under ten words. "
-                    "No greetings, names, places or dates.")
+                    "Say the specific action plainly. No greetings, names, places or dates.")
     tone = cue["tone"] if "Say yes" not in ask else "warm"
     direction = f'{cue["topic"]} Be {tone}. {ask}'
     text = tokenizer.apply_chat_template(

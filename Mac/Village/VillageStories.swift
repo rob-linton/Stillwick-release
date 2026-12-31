@@ -24,15 +24,18 @@ struct VillageStories: Codable, Equatable {
     }
 
     mutating func reserve(_ agreement: SocialCommitment, at tick: Int, street: Visit, life: inout VillageLife) {
-        life.appointment = FamilyCall(street: street, occasion: agreement.kind.occasion, cast: agreement.cast)
+        life.appointment = FamilyCall(street: street, occasion: agreement.activity.occasion, cast: agreement.performers)
         current = StoryEvent(id: (history.last?.id ?? 0) + 1, day: life.lineage.day, tick: tick,
-                             cast: agreement.cast, kind: agreement.kind, learned: true, cause: nil, street: street)
+                             cast: agreement.performers, kind: agreement.activity, learned: true, cause: nil, street: street,
+                             sponsor: agreement.helper == nil ? nil : agreement.actor,
+                             agreedFee: agreement.helper == nil ? nil : agreement.fee)
     }
 
     mutating func complete(at tick: Int, homes: inout HouseholdEconomy) {
         guard let event = current, event.tick == tick, history.last?.id != event.id else { return }
         if event.kind.transfers {
-            guard homes.give(from: event.cast[0], to: event.cast[1], tick: tick) else { return }
+            guard homes.give(from: event.cast[0], to: event.cast[1], tick: tick,
+                             sponsor: event.sponsor, fee: event.agreedFee ?? 0) else { return }
         }
         history.append(event)
         if history.count > Self.capacity { history.removeFirst() }

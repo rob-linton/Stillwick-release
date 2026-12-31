@@ -25,7 +25,7 @@ git branch -a
 git rev-parse HEAD
 ```
 
-Stage 18 development uses `stage-18/a-village-of-its-own`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-18/a-village-of-its-own`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
+Stage 19 development uses `stage-19/a-village-that-adapts`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-19/a-village-that-adapts`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
 
 ### Get the editable masters
 
@@ -96,6 +96,8 @@ Use the Python installed above, or a separate CPython 3.12.11 environment with N
 To regenerate, omit `--check` in a disposable checkout, then inspect `git diff -- 'Mac/Village/*Weights.swift'`. Compare the generated tables before accepting any floating-point differences. See the [tea training notes](Mac/Tools/TeaTraining/README.md) for the reference environment and scoring method.
 
 ## Regenerate evidence
+
+For Stage 19, use [the adaptation recipe](Mac/Tests/Adaptation.md) after building both bundles. The three isolated worker modules [infer](Mac/Language/infer.py), [dialogue](Mac/Language/dialogue.py) and [forecast](Mac/Language/forecast.py) ship only in the companion. They use the same [pinned runtime and model files](Mac/Language/README.md). No new weights or artwork are required. The [gesture clips](Mac/Scenes/Cooperation.md), seeded ledgers, studies, gallery and measured trials rebuild from Git and the documented assets. The only unique history is the [personal village and preferences](Mac/Recovery/README.md). Keep a verified format 12 backup if returning to Stage 18.
 
 For Stage 18, build both bundles first. The [meeting and inference checks](Mac/Tests/Initiative.md) give the complete recipe for the seed, optional model, backup rehearsal and previews. Both worker modules and all prompts are in Git. The new motion uses the same packed poses. No additional weights, art or saved history are needed. The review movie requires FFmpeg.
 

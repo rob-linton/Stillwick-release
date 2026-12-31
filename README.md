@@ -121,6 +121,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 19** lets residents [renegotiate a disrupted plan](Mac/Village/Negotiation.md), find another supplier, ask for payment or make amends. Follow one arrangement in **Village Journal → Society → Decisions**. See how [learning](Mac/Village/Learning.md) affects later choices, [reproduce the experiments](Mac/Tests/Adaptation.md) or [preview the new gestures](Mac/Scenes/Cooperation.md).
+
 **Stage 18** lets residents [make their own arrangements](Mac/Village/Society.md). Follow both sides in **Village Journal → Society**, see who actually turned up and trace the source of a report. See [the local model and animation checks](Mac/Tests/Initiative.md) and [what changed across three controlled villages](Mac/Tests/Research.md).
 
 **Stage 17** gives residents [separate views of shared encounters](Mac/Village/Reflection.md). A friend can remember a favour differently, reply to a suggestion and reconsider what matters overnight. See [the on-device tests](Mac/Tests/Cognition.md), the [live meter](Mac/Saver/Feed.md) and **Village Journal → Mind → Reflections**.

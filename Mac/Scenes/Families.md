@@ -40,6 +40,10 @@ The outgoing worker passes the key to the successor. A pupil studies
 the book held by the teacher. The wedding arch and memorial wreath are
 small reusable [paintings](FamilyInk.swift) behind the participants.
 
+## Stage 19 negotiated visits
+
+[Review a rearranged visit, a shorter greeting and a delivery](Cooperation.md). The original promise determines who pays. The agreed performers determine whose feet and hands appear on the street.
+
 ## Stage 11 social visits
 
 When an appointment carries a story, [StoryWalk](StoryWalk.swift) sets

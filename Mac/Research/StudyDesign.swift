@@ -6,19 +6,24 @@ struct StudyFailure: Error, CustomStringConvertible {
 }
 
 enum Policy: String, Codable, CaseIterable {
-    case rules, reflections, society
+    case rules, reflections, society, adaptive
+
+    var initiative: Bool { self == .society || self == .adaptive }
 }
 
 struct StudyDesign {
     static let usage = """
     bash Mac/Research/run.sh [--days N] [--seeds 71,142,213] [--json] [--verify]
+        [--turns-per-slot 1|2|3] [--shortage-days N]
     bash Mac/Research/run.sh --mlx 8|14 [--requests N] [--days N] [--seeds 71] [--json]
 
     Fixtures default to 30 watched days and three seeds. --verify repeats each arm.
+    --turns-per-slot permits extra decisions for the adaptive fixture arm only.
+    --shortage-days removes savings and reserves before wages on the first N fixture days.
     MLX defaults to 2 days and 2 social turns per active arm for seed 71.
     Only the optional MLX trial needs a local model and external power.
     """
-    let days: Int
+    let days, turnsPerSlot, shortageDays: Int
     let seeds: [UInt64]
     let size: Int?
     let limit: Int?
@@ -32,7 +37,7 @@ struct StudyDesign {
             guard flags.insert(word).inserted else { throw invalid }
             switch word {
             case "--verify", "--json": continue
-            case "--days", "--seeds", "--mlx", "--requests":
+            case "--days", "--seeds", "--mlx", "--requests", "--turns-per-slot", "--shortage-days":
                 guard let value = words.next() else { throw invalid }
                 values[word] = value
             default: throw invalid
@@ -42,6 +47,7 @@ struct StudyDesign {
         verify = flags.contains("--verify")
         if let model = values["--mlx"] {
             guard ["8", "14"].contains(model), !verify,
+                  values["--turns-per-slot"] == nil, values["--shortage-days"] == nil,
                   let n = Int(values["--requests"] ?? "2"), (1...1000).contains(n) else { throw invalid }
             size = Int(model)
             limit = n
@@ -53,6 +59,10 @@ struct StudyDesign {
         guard let n = Int(values["--days"] ?? (size == nil ? "30" : "2")), (1...1000).contains(n)
         else { throw invalid }
         days = n
+        guard let turns = Int(values["--turns-per-slot"] ?? "1"), (1...CognitionRecord.maximumPerSlot).contains(turns),
+              let shortage = Int(values["--shortage-days"] ?? "0"), (0..<days).contains(shortage) else { throw invalid }
+        turnsPerSlot = turns
+        shortageDays = shortage
         let list = values["--seeds"] ?? (size == nil ? "71,142,213" : "71")
         seeds = try list.split(separator: ",", omittingEmptySubsequences: false).map {
             guard let v = UInt64($0), v > 0 else { throw invalid }

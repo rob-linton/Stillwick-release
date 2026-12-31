@@ -85,9 +85,19 @@ import SQLite3
         fields.removeValue(forKey: "thoughts")
         let missing = try JSONSerialization.data(withJSONObject: fields)
         precondition((try? JSONDecoder().decode(VillageState.self, from: missing)) == nil)
+        // A current village already has learned traits after twelve hours.
+        // A version 9 village has no such evidence. Compare every field and
+        // require empty defaults for all three later ledgers.
         fields["schema"] = 9
+        fields.removeValue(forKey: "social")
+        fields.removeValue(forKey: "reflections")
         let migrated = try JSONDecoder().decode(VillageState.self, from: JSONSerialization.data(withJSONObject: fields))
-        precondition(migrated == state && migrated.valid)
+        fields["schema"] = VillageState.currentSchema
+        fields["thoughts"] = [String]()
+        fields["reflections"] = [String]()
+        fields["social"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SocialLedger()))
+        let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(migrated)) as! NSDictionary
+        precondition(migrated.valid && current.isEqual(to: fields))
         let (plan, brief, scores) = comparison(state, margin: 1.25)
         let baseline = plan.resolve(scores)!
         precondition(baseline.label == 1 && baseline.language == nil && baseline.visit != nil)

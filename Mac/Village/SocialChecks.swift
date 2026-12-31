@@ -3,6 +3,9 @@ extension SocialLedger {
         guard let other = record.partner, let actor = state.lineage.person(record.actor),
               let partner = state.lineage.person(other), Self.mobile(actor, day: state.lineage.day),
               Self.mobile(partner, day: state.lineage.day) else { return false }
+        if record.kind == .negotiation {
+            return turns.last?.matches(record) == true
+        }
         if record.kind == .initiative {
             guard actor.home != partner.home, record.stance != .offer || state.homes.canGive(from: actor.id, to: partner.id)
             else { return false }
@@ -18,7 +21,9 @@ extension SocialLedger {
 
     func valid(in state: VillageState) -> Bool {
         guard commitments.count <= Self.limit, events.count <= 64, plans.count <= 72,
-              relationships.count <= 144, knowledge.count <= 64, validPromises(in: state) else { return false }
+              relationships.count <= 144, knowledge.count <= 64, turns.count <= Self.turnLimit,
+              validPromises(in: state), validNegotiations(in: state),
+              learning.valid(in: state) else { return false }
         let ids = 0..<state.lineage.nextID
         let times = 0...state.elapsed
         guard Set(plans.map { [$0.actor, PlanHorizon.allCases.firstIndex(of: $0.horizon)!] }).count == plans.count,

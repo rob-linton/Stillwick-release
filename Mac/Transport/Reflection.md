@@ -1,8 +1,8 @@
-# Stage 18 companion and saver
+# Stage 19 companion and saver
 
 The companion owns the village and runs the model. All displays in one
 saver presentation share a read-only projection. The initial envelope
-(artwork 18) includes the accepted reflections and social ledger. Reopening the
+(artwork 19) includes the accepted reflections and social ledger. Reopening the
 saver starts from that history without playing old decisions again.
 
 ## Delivering an accepted decision
@@ -12,7 +12,7 @@ eligible pulse. This relies on the owner accepting at most one new record
 between two pulses. Keep that limit if the inference schedule changes,
 or change the handoff to carry a bounded batch.
 
-The Stage 18 channel uses `com.rob-linton.stillwick.stage18.scene.v3`
+The Stage 19 channel uses `com.rob-linton.stillwick.stage19.scene.v3`
 followed by the message kind. The acknowledgement has the form
 `ticket.pulse[.decision][.rRECORD]`. A regular appointment and a reflection
 can travel together. `RECORD` is standard Base64 of a sorted-key JSON
@@ -20,7 +20,11 @@ can travel together. `RECORD` is standard Base64 of a sorted-key JSON
 encoding. The entire message fits in 1,104 UTF-8 bytes. The decoder checks
 the allowed fields and values by validating and re-encoding the record.
 The payload includes the village ID, resident IDs, tick, model and compact
-choice and evidence references. An optional public sentence uses key
+choice and evidence references. Key `d` identifies the original agreement
+for negotiations. Key `c` records the ordered alternatives for new conversations.
+The owner can issue up to three decisions per half hour. They belong to
+different residents and are separated by at least 121 ticks within that slot.
+Each acceptance requires another pulse and a newly evaluated menu. An optional public sentence uses key
 `q` and at most 180 UTF-8 bytes. Keep prompts and private drafts out of it.
 Readers reapply the typed decision and derive the same arrangement without
 interpreting the words. The owner reserves two seconds for clock drift

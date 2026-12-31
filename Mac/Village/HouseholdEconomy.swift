@@ -41,22 +41,30 @@ struct HouseholdEconomy: Codable, Equatable {
     /// One public handover per settlement. Duplicate acknowledgements and
     /// stale projections cannot spend a second portion.
     @discardableResult
-    mutating func give(from: Int, to: Int, tick: Int) -> Bool {
+    mutating func give(from: Int, to: Int, tick: Int, sponsor: Int? = nil, fee: Int = 0) -> Bool {
         guard tick == revision * NeighbourShift.midpoint, !revision.isMultiple(of: 2),
               transfers.last(where: { $0.kind == .gift })?.tick != tick,
               let a = index(from), let b = index(to), a != b,
               accounts[a].spare > 0, accounts[b].room > 0 else { return false }
+        if let sponsor {
+            guard let payer = index(sponsor), payer != a, payer != b, (0...1).contains(fee),
+                  accounts[payer].coins >= fee else { return false }
+            accounts[payer].coins -= fee
+            accounts[payer].expenses += fee
+            accounts[a].coins += fee
+            accounts[a].income += fee
+        } else if fee != 0 { return false }
         accounts[a].portions -= 1
         accounts[b].portions += 1
-        record(.gift, tick: tick, from: from, to: to, portions: 1)
+        record(.gift, tick: tick, from: from, to: to, coins: fee, portions: 1, sponsor: sponsor)
         return true
     }
 
     mutating func record(_ kind: HouseTransfer.Kind, tick: Int, from: Int, to: Int,
-                         coins: Int = 0, portions: Int = 0) {
+                         coins: Int = 0, portions: Int = 0, sponsor: Int? = nil) {
         if transfers.count == Self.history { transfers.removeFirst() }
         transfers.append(HouseTransfer(kind: kind, day: day, tick: tick, from: from, to: to,
-                                       coins: coins, portions: portions))
+                                       coins: coins, portions: portions, sponsor: sponsor))
     }
 
     /// Follow the owner's existing half-hour settlements. A Generations

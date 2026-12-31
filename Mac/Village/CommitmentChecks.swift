@@ -9,7 +9,8 @@ extension SocialLedger {
         for event in events {
             guard event.tick >= previous, event.valid(in: state) else { return false }
             if let last = latest[event.id] {
-                guard event.tick > last.tick, last.actor == event.actor, last.partner == event.partner,
+                guard event.tick > last.tick || event.blocker == .withdrawal && event.tick == last.tick,
+                      last.actor == event.actor, last.partner == event.partner,
                       last.kind == event.kind, event.follows(last) else { return false }
             }
             if latest[event.id] == nil, event.status != .proposed,
@@ -26,7 +27,8 @@ extension SocialLedger {
             if let tick = item.due, !due.insert(tick).inserted { return false }
             if let latest = latest[item.id] {
                 guard latest.tick == item.updated, item.actor == latest.actor, item.partner == latest.partner,
-                      latest.kind == item.kind, latest.status == item.status, latest.due == item.due else { return false }
+                      latest.kind == item.kind, latest.status == item.status, latest.due == item.due,
+                      latest.terms == item.terms, latest.blocker == item.blocker else { return false }
             } else if events.count < 64 || item.updated > events[0].tick { return false }
             previous = item.id
         }
@@ -50,10 +52,29 @@ private extension CommitmentEvent {
                   kind != .share || VillageDate(ticks: due).hour > 7 else { return false }
         }
         if status != .proposed && id == tick { return false }
+        if let terms {
+            guard id < terms.confirmed, terms.confirmed <= tick, !shortened || kind != .share,
+                  [.deferred, .scheduled, .kept, .broken, .departed].contains(status),
+                  (0...1).contains(terms.fee) else { return false }
+            if let helper {
+                guard ids.contains(helper), helper != actor && helper != partner, kind == .share else { return false }
+            } else if fee != 0 { return false }
+        }
+        if let blocker {
+            guard status == .broken || status == .deferred else { return false }
+            if blocker == .withdrawal { return status == .broken && due == nil }
+            if blocker == .missed { return status == .broken && due == tick }
+            guard tick.isMultiple(of: NeighbourShift.duration),
+                  SocialLedger.hours.contains(VillageDate(ticks: tick).hour) else { return false }
+        }
         if status == .kept {
             let history = state.stories.history
             guard history.count == VillageStories.capacity && tick < history[0].tick ||
-                history.contains(where: { $0.tick == tick && $0.kind == kind && $0.cast == [actor, partner] && $0.learned })
+                history.contains(where: {
+                    $0.tick == tick && $0.kind == activity && $0.cast == [helper ?? actor, partner] && $0.learned &&
+                        $0.sponsor == (helper == nil ? nil : actor) && ($0.agreedFee ?? 0) == fee &&
+                        (street == nil || street == $0.street)
+                })
             else { return false }
         }
         switch status {
@@ -62,7 +83,8 @@ private extension CommitmentEvent {
         case .deferred: return (due ?? 0) > tick + SocialLedger.half
         case .declined: return tick - id < SocialLedger.day && due == nil
         case .departed: return due == nil && tick.isMultiple(of: NeighbourShift.duration) &&
-            VillageDate(ticks: tick).hour == 0 && (state.lineage.person(actor) == nil || state.lineage.person(partner) == nil)
+            VillageDate(ticks: tick).hour == 0 && (state.lineage.person(actor) == nil ||
+                state.lineage.person(partner) == nil || helper.map { state.lineage.person($0) == nil } == true)
         case .expired: return due == nil && tick - id >= SocialLedger.day && tick.isMultiple(of: NeighbourShift.duration)
         case .scheduled: return due == tick + SocialLedger.half
         case .kept: return due == tick
@@ -71,6 +93,11 @@ private extension CommitmentEvent {
     }
 
     func follows(_ earlier: Self) -> Bool {
+        if terms?.confirmed == tick || blocker == .withdrawal {
+            return earlier.status == .deferred && earlier.blocker != nil && earlier.helper == nil &&
+                (earlier.due ?? 0) > tick + SocialLedger.half
+        }
+        guard terms == earlier.terms else { return false }
         switch earlier.status {
         case .proposed: return [.accepted, .declined, .deferred, .expired, .departed].contains(status)
         case .accepted, .deferred:
@@ -85,7 +112,7 @@ private extension CommitmentEvent {
 private extension SocialCommitment {
     func valid(in state: VillageState) -> Bool {
         let entry = CommitmentEvent(id: id, tick: updated, actor: actor, partner: partner,
-                                    kind: kind, status: status, due: due)
+                                    kind: kind, status: status, due: due, blocker: blocker, terms: terms)
         guard entry.valid(in: state), (0...32).contains(attempts),
               (stance == .offer && kind != .tea) || (stance == .invite && kind != .share) else { return false }
         if state.remembers(id) {
@@ -111,12 +138,13 @@ private extension SocialCommitment {
         } else if ![.proposed, .expired, .declined, .departed].contains(status) { return false }
         if status.open {
             guard state.lineage.person(actor) != nil && state.lineage.person(partner) != nil else { return false }
+            if let helper, state.lineage.person(helper) == nil { return false }
             if let due, due <= state.elapsed { return false }
         }
         switch status {
         case .accepted: return agreement == updated && attempts == 0
         case .scheduled:
-            guard let call = state.stories.current, call.tick == due, call.kind == kind, call.cast == cast,
+            guard let call = state.stories.current, call.tick == due, matches(call),
                   state.post.call == nil, state.places.call == nil else { return false }
         case .declined:
             if state.remembers(updated) {
@@ -133,7 +161,7 @@ private extension SocialCommitment {
     }
 }
 
-private extension VillageState {
+extension VillageState {
     func remembers(_ tick: Int) -> Bool {
         reflections.count < CognitionRecord.limit || tick >= (reflections.first?.tick ?? 0)
     }

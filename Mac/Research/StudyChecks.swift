@@ -10,6 +10,14 @@ enum StudyChecks {
               network.closedTriples == 3, network.triples == 4, network.retainedPairDays == 2,
               network.survivingPairDays == 3 else { throw StudyFailure("Network fixture failed.") }
 
+        var conditions = AdaptationTrace()
+        let short = HouseAccount(home: 0, members: [1, 2], portions: 1)
+        for _ in 0..<4 { conditions.sample([short]) }
+        conditions.sample([HouseAccount(home: 2, members: [1], portions: 1)])
+        guard conditions.counts.prolongedShortages == 2, conditions.counts.recoveredShortages == 1,
+              conditions.counts.deficitPortions == 4, conditions.counts.shortDays == 8,
+              conditions.counts.residentDays == 9 else { throw StudyFailure("Shortage fixture failed.") }
+
         var trace = SettlementTrace()
         trace.gift(from: 1, to: 2, at: 1)
         trace.gift(from: 2, to: 1, at: 2)

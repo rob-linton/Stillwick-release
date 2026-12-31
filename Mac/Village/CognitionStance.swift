@@ -1,10 +1,11 @@
 /// Stable labels make an inferred preference replayable and keep every
 /// scheduling, consent and payment check with the existing village rules.
 enum CognitionKind: String, Codable, Sendable, CaseIterable {
-    case initiative, response, exchange, reply, household, setback, loss, purpose, consolidation, tomorrow
+    case negotiation, initiative, response, exchange, reply, household, setback, loss, purpose, consolidation, tomorrow
 
     var title: String {
         switch self {
+        case .negotiation: return "Working out an agreement"
         case .initiative: return "Making a proposal"
         case .response: return "Considering an offer"
         case .exchange: return "A recent meeting"
@@ -20,6 +21,9 @@ enum CognitionKind: String, Codable, Sendable, CaseIterable {
 
     var stances: [CognitionStance] {
         switch self {
+        case .negotiation:
+            return [.reschedule, .relocate, .shorten, .delegate, .acceptTask, .requestFee, .payFee, .agree,
+                    .withdraw, .apologise, .forgive, .distance, .wait]
         case .initiative, .exchange: return [.invite, .offer, .distance]
         case .reply, .response: return [.welcome, .returnHelp, .postpone, .decline]
         case .household: return [.supply, .company, .learn]
@@ -35,9 +39,23 @@ enum CognitionStance: String, Codable, Sendable {
     case invite, offer, distance, welcome, returnHelp, postpone, decline
     case supply, company, learn, support, create
     case retain, release
+    case reschedule, relocate, shorten, delegate, acceptTask, requestFee, payFee
+    case agree, withdraw, apologise, forgive, wait
 
     var phrase: String {
         switch self {
+        case .reschedule: return "suggest a different time"
+        case .relocate: return "suggest a different street"
+        case .shorten: return "suggest a brief greeting instead"
+        case .delegate: return "ask a neighbour to bring a spare portion"
+        case .acceptTask: return "volunteer a portion of food"
+        case .requestFee: return "ask for one coin to supply the food"
+        case .payFee: return "agree to pay one coin"
+        case .agree: return "accept the revised plan"
+        case .withdraw: return "call off the arrangement"
+        case .apologise: return "offer an apology"
+        case .forgive: return "accept the apology"
+        case .wait: return "keep the existing plan"
         case .invite: return "suggest another meeting"
         case .offer: return "offer help when possible"
         case .distance: return "leave some space"
@@ -60,7 +78,7 @@ extension CognitionRecord {
     func text(in lineage: Lineage) -> String? {
         guard let name = lineage.person(actor)?.name else { return nil }
         switch kind {
-        case .initiative, .response, .exchange, .reply:
+        case .negotiation, .initiative, .response, .exchange, .reply:
             guard let other = partner.flatMap(lineage.person)?.name else { return nil }
             return "Thinking of \(other), \(name) would \(stance.phrase)."
         case .consolidation:
