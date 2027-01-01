@@ -83,3 +83,7 @@ During one repeat while other builds were running, the power and load guard stop
 ### Scope
 
 The checks used isolated worlds, test hosts and offscreen artwork. They leave installation, a physical two-display saver run with sound, sustained power, thermal soak, and lower-memory Mac performance for separate verification.
+
+### Subsequent installation on 1 January 2027
+
+The signed pair from [`59c6322`](https://github.com/rob-linton/Stillwick-release/commit/59c6322e66842406a1fa7056c5f9f465c2aa6d19) ran on the M3 Pro after a fresh backup. The final pre-upgrade copy matched field for field and passed 30 saves and reloads with 1,435 fixture choices. The installed companion resumed the same Generations village in format 16. The native saver reported Skygarden at 1728 × 1117 and East at 3440 × 1440. Both reported advancing frames and a visible AI meter. Skygarden started a shared stereo 48 kHz audio queue with advancing timestamps. The owner accepted a Qwen3 14B overnight reflection. macOS dismissed the saver after about 27 seconds of playback. This short check did not reach daylight debate or establish sustained energy use.
