@@ -4,7 +4,9 @@
 
 ## Keep one council across displays
 
-The companion records decisions and comparisons. The screens share a projection and one sound mix. Run detailed policy rollouts and GPU sensitivities in the existing planning allowance, off the animation thread. Preserve the static battery presentation and the existing thermal, load and accessibility limits. On upgrade use a matching format 15 pair after a [verified backup](../Mac/Recovery/README.md).
+The companion records decisions and comparisons. The screens share a projection and one sound mix. Run detailed policy rollouts and GPU sensitivities in the existing planning allowance, off the animation thread. Preserve the static battery presentation and the existing thermal, load and accessibility limits. On upgrade use a matching format 16 pair after a [verified backup](../Mac/Recovery/README.md).
+
+When power and headroom allow, give a real pending question a [14-day local comparison](../Mac/Language/README.md). Apply an identical set of disruptions to all variants. Keep eligibility checks active while doing the work. Subsequent observations belong on the village clock. A second display needs neither its own model nor its own history.
 
 ## Keep changes local
 

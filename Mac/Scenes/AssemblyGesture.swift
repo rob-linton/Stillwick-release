@@ -25,8 +25,10 @@ extension FamilyMarch {
         until(arrival - travel, "outside", false)
         until(arrival, "walk", false)
         if faceBack { until(arrival + 30, "turn", false) }
-        switch meeting.occasion {
-        case .council:
+        switch (meeting.encounter, meeting.occasion) {
+        case (let detail?, _):
+            detail.gestures(i, against: against, play: gesture)
+        case (_, .council):
             // A cautionary hand or a small nod in answer to each speaker.
             let turn = [688, 805, 978, 905][i]
             if i > 0 { gesture(691 + 10*i, 742 + 10*i, "bow", nod: true) }
@@ -34,7 +36,7 @@ extension FamilyMarch {
             gesture(turn, turn + (against ? 117 : 89), "wave")
             if i < 2 { gesture(945 + 41*i, 1028 + 41*i, against ? "wave" : "bow", nod: !against) }
             if i == 0 { gesture(1060, 1133, "bow") }
-        case .notice:
+        case (_, .notice):
             if i == 0 {
                 gesture(676, 760, "bow", nod: true)
                 gesture(797, 939, "give")
@@ -44,7 +46,7 @@ extension FamilyMarch {
                 gesture(923, 1027, "bow")
                 gesture(1047, 1118, "bow", nod: true)
             }
-        case .petition, .handover:
+        case (_, .petition), (_, .handover):
             let formal = meeting.occasion == .handover
             if i == 0 {
                 gesture(670, 772, formal ? "bow" : "wave")

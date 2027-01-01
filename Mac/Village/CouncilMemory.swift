@@ -5,6 +5,7 @@ struct CouncilDay: Codable, Equatable {
     var samples = 0, closedHalfHours = 0, completions = 0, failures = 0, orders = 0
     var shortages = 0, households = 0, wealthGap = 0, trust = 50, approvals = 0
     var shopped = false
+    var season: VillageSeason?
     var ordersByStreet = [0, 0, 0]
     var payers = [Int](), participants = [Int]()
     var contributors: Int { payers.count }
@@ -25,6 +26,7 @@ extension VillageCouncil {
             }
             today = CouncilDay(day: date.day)
         }
+        if mode.usesAmendments { today.season = state.season }
         today.samples += 1
         let sites = state.places.sites
         for site in sites where site.built {
@@ -68,18 +70,18 @@ extension VillageCouncil {
     }
 
     /// One shared baseline, known before a vote. A later review uses
-    /// three complete watched dates. No counterfactual is claimed here.
-    func goal(_ rule: CouncilPolicy) -> Int {
+    /// two or three complete watched dates. No counterfactual is claimed here.
+    func goal(_ rule: CouncilPolicy, days: Int = 3) -> Int {
         let count = max(1, history.suffix(3).count)
         switch rule {
-        case .maintenance: return max(1, recent(\.repairs) * 3 / count)
-        case .emergency: return max(0, recent(\.closedHalfHours) * 3 / count - 1)
+        case .maintenance: return max(1, recent(\.repairs) * days / count)
+        case .emergency: return max(0, recent(\.closedHalfHours) * days / count - 1)
         case .rotation: return 2
         case .fairness: return 0
         case .reserve: return 1
-        case .thrift, .winter: return max(0, recent(\.shortages) * 3 / count - 1)
-        case .teaching: return min(144, recent(\.libraryHours) * 3 / count + 24)
-        case .festival: return min(144, recent(\.festivalHours) * 3 / count + 24)
+        case .thrift, .winter: return max(0, recent(\.shortages) * days / count - 1)
+        case .teaching: return min(48 * days, recent(\.libraryHours) * days / count + 24)
+        case .festival: return min(48 * days, recent(\.festivalHours) * days / count + 24)
         }
     }
 }
@@ -102,8 +104,8 @@ extension CouncilPolicy {
         }
     }
 
-    func forecast(_ target: Int) -> String {
-        "In three full days, \(limit ? "at most" : "at least") \(target) \(unit)."
+    func forecast(_ target: Int, days: Int = 3) -> String {
+        "In \(days == 2 ? "two" : "three") full days, \(limit ? "at most" : "at least") \(target) \(unit)."
     }
 
     func assess(_ days: [CouncilDay], target: Int) -> (Bool, String) {

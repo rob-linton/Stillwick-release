@@ -2,6 +2,10 @@
 
 [Design guide](../DESIGN.md) · [Art and sound plan](../PLANS/06-art-and-sound.md)
 
+## Following a compromise
+
+Show the [balance, reading glass, paired pages and village woodcut](../Mac/Scenes/Encounters.md) only for the corresponding public discussion or lesson. Use the existing walking and handover poses, screen geometry and sound mix. Let journal entries explain the decision behind a gesture. Keep private deliberation off the street.
+
 ## Watching the council
 
 Let spectators recognise a meeting from the table and speakers, a petition from the shared paper, a notice from the posted sheet and a leadership handover from the ledger passing between two residents. Use the [scheduled assembly](../Mac/Scenes/Assembly.md) and the existing street masks, daylight and character gestures. Keep public words in the journal and leave the village ambience undisturbed.

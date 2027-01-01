@@ -13,6 +13,7 @@ struct AssemblyCall: Codable, Equatable {
     let cast: [Int]
     let policy: CouncilPolicy?
     let dissenters: [Int]
+    var encounter: AssemblyEncounter?
 }
 
 extension VillageCouncil {
@@ -21,28 +22,10 @@ extension VillageCouncil {
             return lastAssembly == nil && lastAssemblyEvent == nil && assembly == nil
         }
         let hour = NeighbourShift.duration
-        guard mode == .governance, start > 0, start <= state.elapsed, start.isMultiple(of: hour),
+        guard mode.hasCouncil, start > 0, start <= state.elapsed, start.isMultiple(of: hour),
               (8...17).contains(VillageDate(ticks: start).hour), source >= 0, source < start,
               start - source <= 24 * hour else { return false }
         guard let call = assembly else { return state.elapsed - start >= hour }
-        // Keep a physical transfer tied to the actual two office holders,
-        // including when an election and its handover share a timestamp.
-        guard events.contains(where: { event in
-            guard event.tick == source && event.policy == call.policy else { return false }
-            switch call.occasion {
-            case .handover:
-                return event.kind == .succession && call.cast.first == event.actor.id &&
-                    call.cast.last == event.partner
-            case .notice:
-                return event.kind == .election || event.kind == .enacted ||
-                    event.kind == .vote && (event.choice == nil || event.choice == .decline)
-            case .petition:
-                return event.kind == .vote && event.choice != nil &&
-                    event.choice != .decline && event.choice != .wait
-            case .council:
-                return [.argument, .vote, .review].contains(event.kind) && event.choice != .wait
-            }
-        }) else { return false }
         let appointment = state.life.appointment
         return start == call.start && source == call.event && state.elapsed - start < hour &&
             appointment?.occasion == .visit && appointment?.milestone == nil &&
@@ -56,6 +39,28 @@ extension VillageCouncil {
             Set(call.dissenters).count == call.dissenters.count &&
             state.date.hour * 60 + 30 < state.season.sunset &&
             state.collective.call == nil && state.stories.current == nil &&
-            state.post.call == nil && state.places.call == nil
+            state.post.call == nil && state.places.call == nil && sourced(call)
+    }
+
+    private func sourced(_ call: AssemblyCall) -> Bool {
+        if let encounter = call.encounter { return encounter.matches(call, in: self) }
+        // Keep a physical transfer tied to the actual two office holders,
+        // including when an election and its handover share a timestamp.
+        return events.contains { event in
+            guard event.tick == call.event && event.policy == call.policy else { return false }
+            switch call.occasion {
+            case .handover:
+                return event.kind == .succession && call.cast.first == event.actor.id &&
+                    call.cast.last == event.partner
+            case .notice:
+                return event.kind == .election || event.kind == .enacted ||
+                    event.kind == .vote && (event.choice == nil || event.choice == .decline)
+            case .petition:
+                return event.kind == .vote && event.choice != nil &&
+                    event.choice != .decline && event.choice != .wait
+            case .council:
+                return [.argument, .vote, .review].contains(event.kind) && event.choice != .wait
+            }
+        }
     }
 }

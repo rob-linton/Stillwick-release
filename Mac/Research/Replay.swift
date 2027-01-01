@@ -12,6 +12,7 @@ struct ArmResult: Codable, Equatable {
     let society: SocietyMeasures
     let works: ProjectMeasures?
     let governance: GovernanceMeasures?
+    let compromise: CompromiseMeasures?
     let adaptation: AdaptationMeasures
     let inference: InferenceSample?
 }
@@ -23,12 +24,13 @@ struct ArmResult: Codable, Equatable {
 
     func run(_ initial: VillageState, policy: Policy, reload: Bool = false) async throws -> (ArmResult, VillageState) {
         var state = initial
-        if policy == .memory { state.studyPublicMemory() }
+        if policy.mode != .off { state.studyCouncil(policy.mode) }
         if policy == .projects { state.useStage20Policy() }
         if policy == .adaptive { state.useStage19Policy() }
         if !policy.learning { state.useStage18Policy() }
         var works = design.projects ? ProjectMeasures() : nil
         var government = design.governance ? GovernanceMeasures() : nil
+        var talks = design.compromise ? CompromiseMeasures() : nil
         let empty = state.social
         let turns = policy.learning ? design.turnsPerSlot : 1
         var experiment = AdaptationTrace()
@@ -74,6 +76,7 @@ struct ArmResult: Codable, Equatable {
             state.advance(slot * half - state.elapsed, streets: Self.streets)
             works?.observe(state)
             government?.observe(state)
+            talks?.observe(state)
             experiment.observe(state)
             try society.observe(state)
             activity.observe(state)
@@ -118,6 +121,6 @@ struct ArmResult: Codable, Equatable {
         return (ArmResult(policy: policy, familyDay: state.lineage.day, appointments: ranks, reflections: kinds,
                           publicLines: lines, network: network, encounters: activity.counts,
                           economy: EconomicMeasures(state.homes), society: society,
-                          works: works, governance: government, adaptation: experiment.counts, inference: responses.sample), state)
+                          works: works, governance: government, compromise: talks, adaptation: experiment.counts, inference: responses.sample), state)
     }
 }

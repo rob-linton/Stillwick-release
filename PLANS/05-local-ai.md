@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for individual and shared choices where context can change a later action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 22 trial
+
+Give the resident their own priorities, remembered consequences, the other speaker’s public position and the actual terms. Compare the rule with its amendment and ordinary practice. At 3, 7 and 14 days measure public access, completed work and household strain. Reserve the model’s final choice for a validated action. Preserve a dated observation even if a law has since expired. Check [independent enumeration and the real model](../Mac/Tests/Deliberation.md) separately from the [matched controls](../Mac/Tests/Research.md).
+
 ## Stage 21 trial
 
 Ask about a [bounded set of community rules](../Mac/Village/CouncilAgenda.swift). Give the resident a private viewpoint and other speakers’ public arguments. Keep the motion, its revision and the ordered menu with every receipt. For a policy choice, run the ordinary solver on copies for 144 half-hour boundaries per alternative, then compare 262,144 matched stresses per path in [MLX](../Mac/Language/policy.py). A stress count is a sensitivity measure. Record the goal, outcome, source of the vote and any switch separately. Repeat the [seven-arm comparison](../Mac/Tests/Research.md) with daily reloads.

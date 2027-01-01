@@ -13,6 +13,7 @@ struct FeedChange: Equatable {
         case project = "Shared project"
         case council = "Council"
         case councilModel = "Council AI"
+        case views = "Civic views"
 
         var priority: Int {
             switch self {
@@ -21,6 +22,7 @@ struct FeedChange: Equatable {
             case .council, .councilModel: return 3
             case .project: return 2
             case .plan: return 1
+            case .views: return -1
             default: return 0
             }
         }
@@ -70,6 +72,10 @@ struct FeedChange: Equatable {
     static func lesson(_ event: LearningEvent, in line: Lineage) -> Self? {
         line.person(event.actor).map { Self(event.tick, .learning, event.lesson(for: $0.name)) }
     }
+
+    static func views(_ change: BeliefChange) -> Self {
+        Self(change.tick, .views, change.headline)
+    }
 }
 
 /// A reflection or plan can arrive between village revisions. The
@@ -92,7 +98,14 @@ struct FeedTrace {
                 let negotiated = state.social.turns.last?.tick != prior.social.turns.last?.tick
                 let proposal = state.collective.events.last != prior.collective.events.last
                 let council = state.council.events.last != prior.council.events.last
-                if step == 0 && !newPlan && !newReflection && !changed && !negotiated && !proposal && !council { return cards }
+                let seen = prior.council.outlook?.changes.last?.tick
+                let views = seen != state.council.outlook?.changes.last?.tick
+                if step == 0 && !newPlan && !newReflection && !changed && !negotiated && !proposal && !council && !views { return cards }
+                if views, let changes = state.council.outlook?.changes {
+                    for change in changes.suffix(2) where change.tick > (seen ?? -1) {
+                        append(.views(change))
+                    }
+                }
                 let tick = revision * NeighbourShift.midpoint
                 if step == 1 && latest?.tick != tick {
                     let entry = FeedChange.decision(state, at: tick)
@@ -189,6 +202,9 @@ extension FeedChange {
         for turn in state.social.turns.suffix(2) { add(negotiation(turn, in: state.lineage)) }
         for event in state.social.events {
             add(commitment(event, in: state.lineage))
+        }
+        if let changes = state.council.outlook?.changes {
+            for change in changes.suffix(2) where rows[change.tick] == nil { add(.views(change)) }
         }
         return rows.values.sorted { $0.tick < $1.tick }
     }

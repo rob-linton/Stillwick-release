@@ -4,6 +4,7 @@ extension CouncilTests {
     static func funds() {
         var village = VillageState(seed: 71, streets: all)
         village.useStage20Policy()
+        village.useStage21Policy()
         village.setPace(.generations)
         for _ in 0..<(60 * 48) {
             let before = village
@@ -13,7 +14,7 @@ extension CouncilTests {
                   let site = before.places.sites.firstIndex(where: { $0.kind == order.kind }),
                   !before.collective.recentOrders.isEmpty, before.homes.fund > 24 else { continue }
             func run(_ policy: CouncilPolicy?, wear: Int, limit: Bool = false) -> (Bool, Bool) {
-                var council = VillageCouncil()
+                var council = VillageCouncil(mode: .governance)
                 council.simulate(policy)
                 var ledger = before.collective, places = before.places, homes = before.homes
                 places.sites[site].wear = wear
@@ -50,7 +51,7 @@ extension CouncilTests {
             precondition(off.priority(order, wear: 3, recent: nil) == 0)
             var household = before.homes.accounts[home]
             household.coins = household.need + 3
-            var rule = VillageCouncil()
+            var rule = VillageCouncil(mode: .governance)
             rule.simulate(.thrift)
             precondition(!rule.allows(household, recent: [], season: .spring))
             rule.simulate(.winter)

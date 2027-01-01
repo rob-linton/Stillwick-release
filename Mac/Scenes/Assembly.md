@@ -1,6 +1,6 @@
 # Stage 21 · The council on the street
 
-[Public records](../Village/Council.md) · [Inspecting work](Gatherings.md) · [Companion journal](../App/Journal.md) · [Build guide](../../REBUILD.md)
+[Public records](../Village/Council.md) · [Stage 22 encounters](Encounters.md) · [Inspecting work](Gatherings.md) · [Companion journal](../App/Journal.md) · [Build guide](../../REBUILD.md)
 
 A representative leaving office bows, brings the red ledger forward and waits while the new representative takes hold. At half past the incoming representative has the book. Look for the gold clasp and the teal ribbon as they turn to leave.
 
@@ -11,6 +11,8 @@ The [booking](../Village/AssemblySchedule.swift) draws on public events from the
 Allow up to one appointment before noon and one from noon onwards, at least four village hours apart. Use visible streets in rotation. Leave the half-hour contact before sunset. Preserve ceremonies, lessons, promised visits, building work and site inspections. A planned but unspent postal shift can yield at 08:00, 13:00 or 16:00. Its letter and scheduled flight continue under their own rules. The ordinary family and memory systems record the encounter.
 
 The [call](../Village/AssemblyCall.swift) keeps the cast, opponents, topic, location and source tick for the whole hour. A change in the vote or display arrangement after departure cannot change a handover. The next appointment can use the new layout. Different displays share the appointment and a single simulation.
+
+Stage 22 can reserve the same table and handover routes for a [debate, question, amendment or lesson](Encounters.md). An older appointment without the additional source record plays through in its original form. The counts below describe the Stage 21 run. Later versions can select different people, streets and meetings on the same seed.
 
 ## How the meeting moves
 

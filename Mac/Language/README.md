@@ -1,4 +1,4 @@
-# Stage 21 · Local language inference
+# Stage 22 · Local language inference
 
 Stillwick can use one local language model for [resident reflections](../Village/Reflection.md), appointments and follow-up intentions. It also runs a [Metal comparison of the available actions](../Village/MetalStrategy.md). The existing [forecast](../Village/Foresight.md) still estimates the consequences of each choice. No extra display starts another planner.
 
@@ -6,9 +6,17 @@ Stillwick can use one local language model for [resident reflections](../Village
 
 [Council choices](../Village/CouncilAgenda.swift) share the serial owner queue with projects and social choices. On external power the [scheduler](../Village/CognitionScheduler.swift) admits a real resident question first. A representative can offer several policies. A voter sees the actual motion, public facts and alternatives, including waiting. A resident has one position on that ballot and can reconsider it once after someone expresses a contrary view. A later speaker sees the [public argument](../Village/PolicyArgument.swift) and their own impression of the speaker. No one receives another resident’s private model draft.
 
-The worker starts a [study](../Village/PolicyStudy.swift) for a policy question. It holds the rule fixed on copies of the village. Each path starts with the same seed, clock, households, projects and street layout. The ordinary simulation advances 144 half-hours. Its forecasting path suppresses learning, new council decisions and reporting. Resident-led project rules continue to operate. These projections assume immediate adoption. There is no attempt to predict the outcome of the ballot itself.
+## Comparing an amendment
 
-Only aggregate totals per day enter [policy.py](policy.py). The local GPU applies the same 8⁶ combinations of cart disruption, worker absence, site wear, food demand, lost wages and relief to each path. Compare completed jobs and combined closed site half-hours from the paths with additional backlog and household pressure under stress. The paths can tie. The levels and weights are prototype sensitivity parameters without empirical probabilities. They cannot predict how many families will go hungry. [Verify](../Tests/Stage21/policy_test.py) every count on a fixed test grid by independent enumeration.
+[The study](../Village/PolicyStudy.swift) takes value copies of the same village, household balances, clock and street layout. It tests current practice, new proposals, any offered change and the ordinary queue, deduplicating by rule and condition. Policy rollouts start immediately for two or three days, followed by ordinary rules to day fourteen. There are no speculative elections or repeat adoptions. Public projects and costs continue. Rollouts run serially under the request deadline with cancellation checks at each half-hour. The policy paths can tie.
+
+The companion sends daily aggregates and the deciding resident’s own household margin to [policy_stress.py](policy_stress.py). A margin is coins minus meal shortfall. The job transmits no list of other families' finances. The isolated worker reads at most 32,768 bytes per line, with a 2,048-byte response limit. It retains the 1,536-token prompt ceiling and the same installed weights.
+
+The Metal grid shares six eight-level axes across every alternative. They represent cart delay, crew absence, wear, food demand, lost earnings and relief. Each block covers 262,144 combinations. With at least six seconds after the rollouts, add temporary parts shortages. With nine seconds or more, include the interaction with extra food demand after day three. The largest grid covers 1,048,576 combinations per path and five paths at most. Each combination gives three cumulative readings in the same pass. The displayed count includes a combination once per path.
+
+The model receives predicted cumulative site closures and finished jobs, stress share, the latest post-shop shortfalls, repeat payments and personal margin. It can consider the objection, a workable alternative and what evidence might change its view. Counts under artificial stresses are sensitivity measurements. They have no calibrated probability interpretation. See the [independent integer enumeration](../Tests/Stage22/stress_test.py) and the [observed trial](../Tests/Deliberation.md).
+
+The historical [Stage 21 worker](policy.py) still handles a three-day study with the original six axes. The [old test](../Tests/Stage21/policy_test.py) exercises that path.
 
 The worker shuffles the allowed action letters and chooses one action and one personal intention. When voting on policy with historical evidence, a separate constrained selection can identify which public concern to raise. Swift renders the selected facts from the ledger. This increases the variety of evidence without treating model prose as a vote. No private analysis is returned. Council grants, assignments and votes are never parsed from text. [Evidence](../Village/PolicyEvidence.swift) is advisory. [The journal](../App/Community.md) shows choices and outcomes.
 

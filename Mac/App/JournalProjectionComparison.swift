@@ -30,7 +30,15 @@ struct JournalProjectionComparison: View {
                         .fontWeight(.bold).foregroundStyle(JournalInk.pine)
                 }
             }.font(.system(size: 13, weight: .medium)).monospacedDigit()
-            JournalNote("The forecast assumes the rule starts immediately. Observations include any wait for the vote to close. The public target uses three full days after adoption.")
+            if complete {
+                let error = abs(projection.proposed.closed - projection.closed)
+                JournalNote("Forecast error  ·  " + String(format: "%.1f site-hours closed", Double(error) / 2))
+            }
+            let length = projection.proposed.condition?.days == 2 ? "two" : "three"
+            JournalNote("The forecast assumes an immediate start. Observations include any wait for a vote. The public target covers \(length) full days after adoption.")
+            if projection.proposed.horizons != nil {
+                JournalPolicyForecast(projection: projection)
+            }
         }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
             .background(JournalInk.margin, in: RoundedRectangle(cornerRadius: 8))
     }

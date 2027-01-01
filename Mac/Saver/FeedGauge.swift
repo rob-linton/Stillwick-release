@@ -21,6 +21,13 @@ enum FeedGauge {
                       Double(gpu.microseconds) / 1000)
     }
 
+    /// One measured stress grid per policy path. Reuse across horizons
+    /// doesn't make it three batches, and the dial times a separate job.
+    static func policyText(_ reading: AIReading) -> String? {
+        guard let count = reading.cognition?.comparisons else { return nil }
+        return "Last policy · \(count.formatted()) cases"
+    }
+
     static func cpuText(_ reading: AIReading) -> String {
         if reading.searching {
             let count = reading.liveFutures
@@ -46,11 +53,18 @@ enum FeedGauge {
         pen.restoreGState()
         pen.setFillColor(FeedDrawing.gold.copy(alpha: 0.4)!)
         pen.fill(CGRect(x: 18, y: 72, width: 264, height: 0.5))
-        line(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", 15, jade), at: 54, in: pen)
+        let policy = policyText(reading)
+        let compact = policy != nil
+        line(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", compact ? 13.5 : 15, jade),
+             at: compact ? 59 : 54, in: pen)
         let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No personal outlook yet"
-        line(FeedDrawing.ink(goal, "Georgia", 14, FeedDrawing.cream), at: 35, in: pen)
-        line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", 13.5,
-                             reading.searching ? jade : FeedDrawing.cream), at: 16, in: pen)
+        line(FeedDrawing.ink(goal, "Georgia", compact ? 12.5 : 14, FeedDrawing.cream),
+             at: compact ? 44 : 35, in: pen)
+        if let policy {
+            line(FeedDrawing.ink(policy, "AvenirNext-DemiBold", 12.5, FeedDrawing.gold), at: 29, in: pen)
+        }
+        line(FeedDrawing.ink(cpuText(reading), "AvenirNext-Medium", compact ? 12.5 : 13.5,
+                             reading.searching ? jade : FeedDrawing.cream), at: compact ? 14 : 16, in: pen)
         dial(movingParts ? trace.dialPosition(for: reading.gpu) : nil, in: pen)
         if let gpu = reading.gpu {
             line(FeedDrawing.ink("#\(gpu.batch)", "AvenirNext-DemiBold", 11, FeedDrawing.gold),

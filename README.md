@@ -121,6 +121,8 @@ The sky above the bridge is empty. Under the bakery lantern, there’s a letter 
 
 ## Where the project stands
 
+**Stage 22** gives residents [individual civic priorities](Mac/Village/Beliefs.md). They can [negotiate amendments](Mac/Village/Compromise.md), seek evidence and pass on lessons. Watch [four new encounters](Mac/Scenes/Encounters.md) and follow changes in **Village Journal → Community → Civic views**. Compare forecasts with observed results under **Policies**. See the [local trial and rebuild instructions](Mac/Tests/Deliberation.md).
+
 **Stage 21** lets residents [elect representatives and try rules for public work](Mac/Village/Council.md). Follow the discussion, the policy forecast and the eventual result in **Village Journal → Community**. The [trial record](Mac/Tests/Governance.md) separates on-device Qwen decisions from controlled comparisons.
 
 **Stage 20** lets neighbours [organise public work](Mac/Village/Collective.md). Follow the proposed site, competing bids for the cart, dissent, offers of money or skilled work, a request for time and the completed job in **Village Journal → Places → Proposals**. See the [local inference and project checks](Mac/Tests/Organisation.md).

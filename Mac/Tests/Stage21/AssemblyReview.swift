@@ -8,6 +8,7 @@ import AppKit
 
     static func examples(_ recording: Bool) -> [Kind: VillageState] {
         var state = VillageState(seed: 71, streets: streets)
+        state.useStage21Policy()
         state.setPace(.generations)
         var visited = Set<Visit>(), counts = [Kind: Int]()
         var result = [Kind: VillageState]()

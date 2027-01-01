@@ -32,6 +32,7 @@ enum Community {
 
     static func council() throws -> (motion: VillageState, review: VillageState) {
         var state = VillageState(seed: 71, streets: streets)
+        state.useStage21Policy()
         state.setPace(.generations)
         var trace = FeedTrace(), best: VillageState?
         var score = -1, ballots = 0, changed = 0

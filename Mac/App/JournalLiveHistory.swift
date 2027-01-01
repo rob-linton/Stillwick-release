@@ -75,6 +75,13 @@ struct JournalLiveLine: Identifiable, Equatable {
         for event in state.social.events.suffix(Bulletin.limit) {
             if let item = Self(event, in: state.lineage) { rows[event.tick] = item }
         }
+        // Show one explanation per change. Keep the public decision if
+        // it shares this instant. Civic views retains the full sequence.
+        for change in (state.council.outlook?.changes ?? []).suffix(Bulletin.limit)
+            where rows[change.tick] == nil && !minutes.contains(where: { $0.tick == change.tick }) {
+            rows[change.tick] = Self(change.tick, heading: "Civic views   ·   " + change.origin,
+                                     text: change.text + "  ·  \(change.before) → \(change.after)")
+        }
         let changes = Array(rows.values) + projects.values + council
         return Array(changes.sorted { $0.id < $1.id }.suffix(Bulletin.limit))
     }

@@ -2,6 +2,9 @@ extension VillageCouncil {
     func ballot(_ motion: CouncilMotion, _ person: Villager, traits: MindTraits, in state: VillageState,
                 at tick: Int) -> CouncilIssue? {
         let selfID = PlacePerson(person)
+        if let amendment = motion.amendment, amendment.pending {
+            return consent(motion, offer: amendment, sponsor: person, traits: traits, in: state, at: tick)
+        }
         guard motion.sponsor != selfID else { return nil }
         if motion.kind == .nomination {
             guard selfID == motion.candidate else { return nil }
@@ -12,7 +15,8 @@ extension VillageCouncil {
                          choices: [.accept, .decline], priority: 109, preferred: busy ? .decline : .accept)
         }
         guard motion.candidate != selfID else { return nil }
-        let previous = events.last { $0.id == motion.id && $0.actor == selfID && $0.choice != nil }
+        let reset = motion.condition == nil ? 0 : (motion.amendment?.decided ?? 0)
+        let previous = events.last { $0.tick > reset && $0.id == motion.id && $0.actor == selfID && $0.choice != nil }
         if let previous, tick - previous.tick < NeighbourShift.duration { return nil }
         let votes = motion.supporters.count + motion.opponents.count
         let yes = motion.supporters.contains(selfID), no = motion.opponents.contains(selfID)
@@ -43,8 +47,13 @@ extension VillageCouncil {
             con = .oppose
             let repeal = motion.kind == .repeal
             score = (affinity - 50) / 3 + (repeal ? 16 - value : value - 18)
-            let benefit = policy.effect
-            let risk = policy.cost
+            let terms = repeal ? term?.condition : motion.condition
+            if let terms {
+                let adjustment = (interest(terms, traits: traits, in: state) - 48) / 4
+                score += repeal ? -adjustment : adjustment
+            }
+            let benefit = policy.effect + (terms.map { " " + $0.effect } ?? "")
+            let risk = policy.cost + (terms.map { " " + $0.cost } ?? "")
             caseFor = repeal ? risk : benefit
             caseAgainst = repeal ? benefit : risk
         }
@@ -53,13 +62,15 @@ extension VillageCouncil {
         let reconsidering = yes || no
         let other = events.reversed().first {
             $0.id == motion.id && $0.actor != selfID && $0.kind == .argument &&
-                $0.tick > (previous?.tick ?? 0) && (($0.choice == con && !no) || ($0.choice == pro && !yes))
+                $0.tick > (previous?.tick ?? reset) && (($0.choice == con && !no) || ($0.choice == pro && !yes))
         }
         if reconsidering && (other == nil || motion.reconsidered.contains(person.id)) { return nil }
         let listener = other?.actor ?? peer
         if let other {
             let relation = state.social.inference(person.id, about: listener.id, at: tick)
-            let pull = (relation.reliability + traits.curiosity) / 20
+            let pull = mode.usesPersuasion ?
+                influence(of: listener.id, on: person.id, policy: motion.policy, in: state) :
+                (relation.reliability + traits.curiosity) / 20
             score += other.choice == pro ? pull : -pull
         }
         let reason = "\(caseFor)\n\(caseAgainst)"
@@ -67,6 +78,10 @@ extension VillageCouncil {
         if let other { detail += " \(other.actor.name) \(other.action)." }
         if reconsidering { detail += " You voted \(yes ? "for" : "against"). Wait to keep your vote." }
         detail += " " + publicFacts
+        if mode.usesPersuasion && motion.kind == .policy && !reconsidering {
+            return negotiation(motion, resident: selfID, traits: traits, score: score, detail: detail,
+                               reason: reason, in: state, at: tick)
+        }
         let choices = yes ? [con] : no ? [pro] : [pro, con]
         let best = score >= 0 ? pro : con
         return issue(person.id, slot: state.neighbourhood.revision, peer: listener, topic: motion.title + "?", detail: detail, choices: choices,

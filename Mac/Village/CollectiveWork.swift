@@ -14,7 +14,7 @@ extension CollectiveLedger {
               stories.current == nil, places.call == nil,
               life.appointment?.milestone == nil, life.appointment?.occasion != .lesson,
               post.call == nil || [9, 14, 16].contains(hour) else { return }
-        for plan in inspectionOrder(council, places: places) where plan.status == .debating && plan.inspected == nil &&
+        for plan in inspectionOrder(council, places: places, season: VillageSeason(day: line.day)) where plan.status == .debating && plan.inspected == nil &&
             town.district.visible.contains(plan.street) {
             let people = [plan.leader] + (plan.opponents + plan.supporters).filter { $0 != plan.leader }
             let cast = people.compactMap { person -> Int? in

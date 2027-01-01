@@ -26,11 +26,11 @@ struct FeedGPUTrace {
         }
         let raw = FeedGauge.fraction(sample.microseconds)
         let previous = trend ?? raw
-        let filtered = previous + (raw - previous) / 3
+        let filtered = previous + (raw - previous) / 4
         trend = filtered
         let origin = position ?? raw
-        // A single outlier can move the target by at most half a major mark.
-        position = origin + min(0.0625, max(-0.0625, (filtered - origin) / 3))
+        // A single outlier can move the target by at most 5% of the arc.
+        position = origin + min(0.05, max(-0.05, (filtered - origin) / 4))
         latest = sample
         if times.count == Self.capacity { times.removeFirst() }
         times.append(sample.microseconds)

@@ -12,6 +12,7 @@ import Foundation
         var original = VillageState(seed: 71, streets: streets)
         original.setPace(.generations)
         try validateUpgrade(original)
+        original.useStage21Policy()
         var state = original
         let model = LanguageReading.models[1]
         let days = CommandLine.arguments.contains("--long") ? 90 : 12

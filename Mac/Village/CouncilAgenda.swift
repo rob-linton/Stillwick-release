@@ -34,6 +34,8 @@ enum CouncilChoice: String, Codable, CaseIterable {
     case nominate, accept, decline, elect, reject, challenge, recall, retain
     case maintenance, emergency, rotation, fairness, reserve, thrift, winter, festival, teaching
     case support, oppose, repeal, wait
+    case amendEmergency, amendMeals, amendWinter, amendReview, acceptTerms, refuseTerms
+    case askEvidence, askCost, askDissent, abstain
 
     var policy: CouncilPolicy? { CouncilPolicy(rawValue: rawValue) }
     var label: String {
@@ -49,6 +51,12 @@ enum CouncilChoice: String, Codable, CaseIterable {
         case .support: return "Back the motion"
         case .oppose: return "Oppose the motion"
         case .repeal: return "Propose ending the rule"
+        case .acceptTerms: return "Accept terms and reopen voting"
+        case .refuseTerms: return "Keep the original terms"
+        case .amendEmergency, .amendMeals, .amendWinter, .amendReview:
+            return "Propose " + (condition?.title.lowercased() ?? "a change")
+        case .askEvidence, .askCost, .askDissent: return question?.title ?? "Ask for evidence"
+        case .abstain: return "Abstain from this ballot"
         case .wait: return "Wait"
         default: return policy?.title ?? ""
         }
@@ -64,4 +72,6 @@ struct CouncilIssue: Equatable {
     let peer: PlacePerson
     let preferred: CouncilChoice
     let reason: String
+    var condition: CouncilCondition?
+    var alternative: CouncilCondition?
 }

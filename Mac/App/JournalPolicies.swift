@@ -19,6 +19,9 @@ struct JournalPolicies: View {
         if let last = council.reviews.last(where: { $0.term.policy == rule }) {
             return "Reviewed on day \(VillageDate(ticks: last.tick).day)"
         }
+        if let last = council.outlook?.archive.last(where: { $0.policy == rule }) {
+            return "Archived on day \(VillageDate(ticks: last.tick).day)"
+        }
         if council.events.contains(where: { $0.policy == rule }) { return "In the minutes" }
         return "Available"
     }
@@ -33,7 +36,7 @@ struct JournalPolicies: View {
                         JournalLabel("Policy register").padding(.horizontal, 12).padding(.bottom, 5)
                         ForEach(list, id: \.self) { policy in
                             SocietyIndexRow(title: policy.title, detail: status(policy), selected: current == policy) {
-                                bookmark.policy = policy
+                                bookmark.follow(policy)
                             }.id(policy)
                         }
                     }.padding(14)
@@ -48,12 +51,34 @@ struct JournalPolicies: View {
                         Text(current.effect).font(JournalInk.prose(15)).fixedSize(horizontal: false, vertical: true)
                     }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                         .foregroundStyle(JournalInk.paper).background(JournalInk.indigo, in: RoundedRectangle(cornerRadius: 10))
+                    let history = council.outlook?.archive.reversed().filter { $0.policy == current } ?? []
+                    let tracking = council.outlook?.forecasts.reversed().filter { $0.policy == current } ?? []
+                    if !history.isEmpty || !tracking.isEmpty {
+                        DisclosureGroup(isExpanded: $bookmark.archive) {
+                            JournalPolicyArchive(lessons: history, forecasts: tracking).padding(.top, 9)
+                        } label: {
+                            let reviews = history.count == 1 ? "1 review" : "\(history.count) reviews"
+                            let forecasts = tracking.count == 1 ? "1 forecast" : "\(tracking.count) forecasts"
+                            Text("Village memory  ·  " + reviews + (tracking.isEmpty ? "" : "  ·  " + forecasts))
+                                .foregroundStyle(JournalInk.pine)
+                                .font(.system(size: 14, weight: .semibold))
+                        }
+                    }
                     if let term = council.term, term.policy == current {
                         evidence(term, review: nil)
                     }
                     if let motion = council.motion, motion.policy == current {
-                        JournalLabel(motion.title + "  ·  Vote in progress")
-                        JournalCouncilVotes(supporters: motion.supporters, opponents: motion.opponents)
+                        if motion.kind == .repeal { JournalLabel(motion.title) }
+                        JournalCouncilTalks(talks: motion.talks, sponsor: motion.sponsor)
+                        if let offer = motion.amendment, offer.pending, let pending = offer.projection {
+                            JournalLabel("Offered terms  ·  Awaiting consent")
+                            JournalPolicyForecast(projection: pending)
+                        }
+                        if motion.condition != nil {
+                            JournalLabel("On the amended motion", JournalInk.pine)
+                        }
+                        JournalCouncilVotes(supporters: motion.supporters, opponents: motion.opponents,
+                                            abstainers: motion.abstainers)
                         if let projection = motion.projection {
                             JournalProjectionComparison(projection: projection)
                         }
@@ -65,7 +90,7 @@ struct JournalPolicies: View {
                     if let event = council.events.last(where: { $0.policy == current }) {
                         JournalCommunityLink(title: "Read the latest debate") { bookmark.trace(event.tick, motion: event.id) }
                     }
-                    if past.isEmpty && council.term?.policy != current {
+                    if history.isEmpty && tracking.isEmpty && past.isEmpty && council.term?.policy != current {
                         JournalNote("There is no recent review of this rule. When a policy is adopted, the journal records its target before measuring the outcome.")
                     }
                 }.padding(20)
@@ -91,7 +116,8 @@ struct JournalPolicies: View {
                 point("clock", heading: "Measuring the result",
                       text: "Review due on watched day \(term.reviewDay).", colour: JournalInk.pine)
             }
-            JournalCouncilVotes(supporters: term.supporters, opponents: term.opponents)
+            JournalCouncilVotes(supporters: term.supporters, opponents: term.opponents, abstainers: term.abstainers)
+            JournalCouncilTalks(talks: term.talks, sponsor: term.sponsor)
             if let projection = term.projection {
                 JournalProjectionComparison(projection: projection)
             }

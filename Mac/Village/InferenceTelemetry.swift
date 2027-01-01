@@ -10,6 +10,7 @@ struct InferenceTelemetry {
     private var day = 0
     private var runs = 0
     var task: CognitionTask?
+    var comparisons: Int?
     private var subject = ""
 
     mutating func begin(at now: Double, subject: String) {
@@ -38,6 +39,6 @@ struct InferenceTelemetry {
         return CognitionTelemetry(subject: subject, status: status, pending: pending,
                                   runs: day == self.day ? runs : 0,
                                   activePercent: min(100, Int((seconds * 100 / 60).rounded())),
-                                  ageSeconds: last.map { max(0, Int(now - $0)) }, task: task)
+                                  ageSeconds: last.map { max(0, Int(now - $0)) }, task: task, comparisons: comparisons)
     }
 }

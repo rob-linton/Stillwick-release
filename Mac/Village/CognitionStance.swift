@@ -47,6 +47,8 @@ enum CognitionStance: String, Codable, Sendable {
     case councilReserve, councilMaintenance, councilEmergency, councilRotation, councilFairness
     case councilThrift, councilWinter, councilFestival, councilTeaching
     case councilSupport, councilOppose, councilRepeal, councilWait
+    case councilAmendEmergency, councilAmendMeals, councilAmendWinter, councilAmendReview
+    case councilAcceptTerms, councilRefuseTerms, councilAskEvidence, councilAskCost, councilAskDissent, councilAbstain
     case civicPostpone, civicAgree, civicDecline
     case civicPropose, civicBack, civicObject, civicFund, civicSupply, civicWork, civicWithdraw, civicWait
     case invite, offer, distance, welcome, returnHelp, postpone, decline
@@ -77,6 +79,16 @@ enum CognitionStance: String, Codable, Sendable {
         case .councilSupport: return CouncilChoice.support.label
         case .councilOppose: return CouncilChoice.oppose.label
         case .councilRepeal: return CouncilChoice.repeal.label
+        case .councilAmendEmergency: return CouncilChoice.amendEmergency.label
+        case .councilAmendMeals: return CouncilChoice.amendMeals.label
+        case .councilAmendWinter: return CouncilChoice.amendWinter.label
+        case .councilAmendReview: return CouncilChoice.amendReview.label
+        case .councilAcceptTerms: return CouncilChoice.acceptTerms.label
+        case .councilRefuseTerms: return CouncilChoice.refuseTerms.label
+        case .councilAskEvidence: return CouncilChoice.askEvidence.label
+        case .councilAskCost: return CouncilChoice.askCost.label
+        case .councilAskDissent: return CouncilChoice.askDissent.label
+        case .councilAbstain: return CouncilChoice.abstain.label
         case .councilWait: return CouncilChoice.wait.label
         case .civicPostpone: return "ask to delay the order by one day"
         case .civicAgree: return "accept a later order and keep the pledge"

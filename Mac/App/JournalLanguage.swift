@@ -38,9 +38,28 @@ struct JournalLanguage: View {
             .help("Speed measures output tokens per second. Inference time excludes model loading. MLX reports its active memory at the latest sample and its peak since the worker started. A dash means no measurement is available.")
             if let context = reading.reading.cognition {
                 activity(CognitionDisplay(context, live: active), task: context.task, live: active)
+                if let cases = context.comparisons {
+                    policy(cases, gpu: snapshot ? nil : reading.reading.gpu)
+                }
             }
             JournalRule()
         }
+    }
+
+    private func policy(_ cases: Int, gpu: AIGPUReading?) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "chart.bar.xaxis").foregroundStyle(JournalInk.pine).accessibilityHidden(true)
+            Text("Latest policy forecast  ·  \(cases.formatted()) GPU stress cases")
+            Spacer(minLength: 0)
+            if let gpu {
+                Text("Personal goals  ·  Metal batch " + String(format: "%.3f ms", Double(gpu.microseconds) / 1000))
+            }
+        }
+        .font(.system(size: 13, weight: .medium)).monospacedDigit()
+        .foregroundStyle(JournalInk.pine).lineLimit(1).minimumScaleFactor(0.85)
+        .padding(.horizontal, 32).padding(.bottom, 10).background(JournalInk.margin)
+        .accessibilityElement(children: .combine)
+        .help("Policy cases count the last completed comparison. The Metal batch measures a separate forecast for personal goals. Neither measures system-wide GPU utilisation.")
     }
 
     private func activity(_ summary: CognitionDisplay, task: CognitionTask?, live: Bool) -> some View {

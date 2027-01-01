@@ -11,6 +11,10 @@ extension CouncilEvent {
         case .enacted: return "scroll"
         case .review: return "chart.bar"
         case .departure: return "figure.walk"
+        case .amendment: return "pencil.and.list.clipboard"
+        case .question: return "questionmark.bubble"
+        case .answer: return "text.bubble"
+        case .abstention: return "minus.circle"
         }
     }
 }
@@ -111,7 +115,9 @@ private struct JournalDebate: View {
         VStack(alignment: .leading, spacing: 13) {
             JournalLabel("Retained minutes")
             Text(title).font(JournalInk.title(25)).fixedSize(horizontal: false, vertical: true)
-            JournalNote("\(votes.count) decisions  ·  \(models) from local AI  ·  \(switches) changed votes")
+            let decisions = votes.count == 1 ? "1 decision" : "\(votes.count) decisions"
+            let changes = switches == 1 ? "1 changed vote" : "\(switches) changed votes"
+            JournalNote("\(decisions)  ·  \(models) from local AI  ·  \(changes)")
             if let rule = events.last(where: { $0.policy != nil })?.policy {
                 JournalCommunityLink(title: "Read the policy record") { bookmark.follow(rule) }
             }
@@ -135,6 +141,15 @@ private struct JournalDebate: View {
                 JournalNote(evidence + event.note).padding(.leading, 43)
             }
             if let decision { JournalNote("Goal  ·  " + decision.aim.title).padding(.leading, 43) }
+            if event.kind == .amendment, let condition = event.condition,
+               !event.note.contains(condition.effect) && !event.note.contains(condition.cost) {
+                JournalNote(condition.effect).padding(.leading, 43)
+            }
+            if event.choice != nil && book.state.council.hasProfile(event.actor) {
+                JournalCommunityLink(title: "\(book.socialName(event.actor.id))’s current views") {
+                    bookmark.views(of: event.actor)
+                }.padding(.leading, 43)
+            }
             if let evidence = decision?.policyEvidence {
                 JournalPolicyForecast(evidence: evidence).padding(.top, 5)
             }

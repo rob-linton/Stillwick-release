@@ -25,7 +25,7 @@ extension CollectiveLedger {
         var best: CollectiveIssue?
         if let draft = need(for: person, in: state, at: now) {
             let wear = state.places.sites.first { $0.kind == draft.kind }?.wear ?? 0
-            let priority = state.council.priority(draft, wear: wear, recent: recentOrders.first?.street)
+            let priority = state.council.priority(draft, wear: wear, recent: recentOrders.first?.street, season: state.season)
             best = draft.issue([.propose, .wait], priority: (draft.repair ? 93 : 90) + priority / 3)
         }
         for item in projects where item.status == .debating && state.neighbourhood.district.visible.contains(item.street) {
@@ -70,7 +70,7 @@ extension CollectiveLedger {
             if score < 90 && !date.hour.isMultiple(of: 4) { continue }
             if state.council.mode != .off && score >= 90 {
                 let wear = state.places.sites.first { $0.kind == item.kind }?.wear ?? 0
-                let boost = state.council.priority(item, wear: wear, recent: recentOrders.first?.street)
+                let boost = state.council.priority(item, wear: wear, recent: recentOrders.first?.street, season: state.season)
                 score = min(107, score + boost / 2)
             }
             let issue = item.issue(choices + [.wait], priority: score)

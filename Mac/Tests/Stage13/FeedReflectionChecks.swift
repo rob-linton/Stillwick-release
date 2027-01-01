@@ -8,13 +8,16 @@ extension FeedChecks {
         town.advance(NeighbourShift.midpoint + 10, streets: streets)
         var trace = FeedTrace()
         let before = trace.read(town)
-        var history = JournalLiveHistory(town.bulletins)
+        // Morning shopping may already have changed a civic priority.
+        let earlier = JournalLiveLine.reflections(town)
+        precondition(earlier.allSatisfy { $0.heading.hasPrefix("Civic views") })
+        var history = JournalLiveHistory(town.bulletins, reflections: earlier)
         let existing = history.lines
         history.hold()
         let event = CognitionOpportunity.candidates(in: town).first { !$0.kind.isConversation && $0.kind != .civic }!
         let record = event.makeRecord(in: town, choice: 0, aim: .connect, model: "Qwen3 14B")!
         // A live subject or even a valid proposal is insufficient.
-        precondition(trace.read(town) == before && JournalLiveLine.reflections(town).isEmpty)
+        precondition(trace.read(town) == before && JournalLiveLine.reflections(town) == earlier)
         precondition(town.applyReflection(record))
         let cards = trace.read(town)
         let text = record.text(in: town.lineage)!
@@ -31,7 +34,7 @@ extension FeedChecks {
         let simultaneous = Bulletin(tick: record.tick, day: town.lineage.day, street: nil,
                                     kind: .work, text: "Independent report")
         history.receive([simultaneous])
-        precondition(history.lines.map(\.text) == [simultaneous.text, text])
+        precondition(history.lines.map(\.text) == earlier.map(\.text) + [simultaneous.text, text])
         precondition(Set(history.lines.map(\.id)).count == history.lines.count)
         let sample = CognitionTelemetry(subject: "Kiri · A recent meeting", status: "Waiting for next decision",
                                         pending: 6, runs: 1, activePercent: 12, ageSeconds: 8)

@@ -43,7 +43,7 @@ final class LanguagePipe {
     }
 
     func send(_ data: Data) throws {
-        guard data.count < 16_384 else { throw Failure.invalid }
+        guard data.count < 32_768 else { throw Failure.invalid }
         try request.fileHandleForWriting.write(contentsOf: data + [10])
     }
 

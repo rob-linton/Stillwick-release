@@ -1,51 +1,69 @@
-/// A choice of rules and the existing rule. The list is part of the
-/// revalidated opportunity. The worker never sees the underlying save.
+/// Each ballot binds its proposals and optional amendment in this order.
+/// A condition can change the simulation even if the policy name is unchanged.
 struct PolicyStudy: Equatable, Sendable {
-    let options: [CouncilPolicy?]
+    let choices: [PolicyVariant]
     let review: Bool
     let debates: [Int]
+    let actor: Int
+    let extended: Bool
+    var options: [CouncilPolicy?] { choices.map(\.rule) }
 
     init(_ issue: CouncilIssue, in state: VillageState) {
+        actor = issue.actor
+        extended = state.council.mode.usesBeliefs
         debates = state.council.history.isEmpty ? [] : issue.choices.indices.filter {
             issue.choices[$0] == .support || issue.choices[$0] == .oppose
         }
         let offered = issue.choices.compactMap(\.policy)
         let repeal = issue.choices.contains(.repeal) || state.council.motion?.kind == .repeal
         review = repeal || issue.choices.contains(.recall) || issue.choices.contains(.challenge)
-        guard !offered.isEmpty || repeal || issue.policy != nil else { options = []; return }
-        var rules = [state.council.policy]
-        for option in offered + [issue.policy].compactMap({ $0 }) where !rules.contains(option) {
-            rules.append(option)
+        guard !offered.isEmpty || repeal || issue.policy != nil else { choices = []; return }
+        var variants = [PolicyVariant(rule: state.council.policy, condition: state.council.condition)]
+        for rule in offered { variants.append(PolicyVariant(rule: rule)) }
+        if let rule = issue.policy {
+            variants.append(PolicyVariant(rule: rule, condition: issue.condition))
+            if let alternative = issue.alternative {
+                variants.append(PolicyVariant(rule: rule, condition: alternative))
+            }
         }
-        if !rules.contains(nil) { rules.append(nil) }
-        options = rules.count > 1 ? rules : []
+        variants.append(PolicyVariant(rule: nil))
+        var unique = [PolicyVariant]()
+        for variant in variants where !unique.contains(variant) { unique.append(variant) }
+        choices = unique.count > 1 ? unique : []
     }
 
-    /// Only the selected question reaches this path on the existing serial
-    /// inference queue. Fork the same clock, visible streets, people and
-    /// supplies for every alternative. No language calls in a projection.
+    func accepts(_ evidence: PolicyEvidence) -> Bool {
+        guard evidence.valid, evidence.rows.count == choices.count else { return false }
+        return zip(choices, evidence.rows).allSatisfy { variant, row in
+            variant.rule == row.policy && variant.condition == row.condition &&
+                extended == (row.horizons != nil)
+        }
+    }
+
+    /// Only the selected question reaches this path on the serial worker.
+    /// After one temporary trial, measure the effects that persist without
+    /// inventing subsequent votes or renewing the rule for another term.
     func paths(in source: VillageState, permitted: () -> Bool) -> [PolicyPath]? {
         var rows = [PolicyPath]()
-        for rule in options {
-            var copy = source.scenario(rule)
-            var path = PolicyPath(rule: rule)
-            for _ in 0..<3 {
+        for choice in choices {
+            var copy = source.scenario(choice.rule, condition: choice.condition)
+            var path = PolicyPath(rule: choice.rule, condition: choice.condition)
+            var shortfalls = source.council.today.shortages
+            for index in 0..<(extended ? 14 : 3) {
+                if index == (choice.condition?.days ?? 3) { copy = copy.scenario(nil) }
                 var day = PolicyPath.Day()
                 let before = copy.elapsed
                 for _ in 0..<48 {
                     guard permitted() else { return nil }
+                    let prior = copy.council.today
                     copy.advance(NeighbourShift.midpoint, streets: source.neighbourhood.district, projecting: true)
+                    let settled = copy.council.today
+                    day.repeated += settled.repeatPayers - (settled.day == prior.day ? prior.repeatPayers : 0)
                     day.closed += copy.places.sites.filter { $0.built && $0.wear == 3 }.count
                     day.exposed = max(day.exposed, copy.homes.accounts.filter { $0.need > 0 }.count)
+                    if copy.date.hour == 6 && copy.date.minute >= 30 { shortfalls = copy.council.today.shortages }
                 }
-                for item in copy.collective.projects {
-                    if (item.authorised ?? 0) > before { day.orders += 1 }
-                    if item.updated > before && item.status == .completed { day.finished += 1 }
-                    if item.status.active { day.waiting += 1 }
-                }
-                day.worn = copy.places.sites.filter { $0.built && $0.wear >= 2 }.count
-                day.cushion = copy.homes.accounts.filter { $0.coins >= $0.need + 3 }.count
-                day.homes = copy.homes.accounts.count
+                day.settle(copy, since: before, actor: actor, shortages: shortfalls)
                 path.days.append(day)
             }
             rows.append(path)
@@ -54,19 +72,9 @@ struct PolicyStudy: Equatable, Sendable {
     }
 }
 
-struct PolicyPath: Encodable, Equatable, Sendable {
-    struct Day: Encodable, Equatable, Sendable {
-        var closed = 0, exposed = 0, waiting = 0, orders = 0, finished = 0
-        var worn = 0, cushion = 0, homes = 0
-    }
+struct PolicyVariant: Equatable, Sendable {
     let rule: CouncilPolicy?
-    let title: String
-    init(rule: CouncilPolicy?) {
-        self.rule = rule
-        title = rule?.title ?? "Ordinary queue"
-    }
-    private enum CodingKeys: String, CodingKey { case days, title }
-    var days = [Day]()
+    var condition: CouncilCondition? = nil
 }
 
 extension CognitionOpportunity {

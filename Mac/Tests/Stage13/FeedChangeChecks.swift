@@ -11,12 +11,18 @@ extension FeedChecks {
             let district = District(panels)
             var rules = VillageState(seed: 71, streets: district)
             rules.setPace(.generations)
-            var observed = 0
+            var observed = 0, opinions = 0
             for _ in 0..<(48 * 4) {
                 rules.advance(NeighbourShift.midpoint, streets: district)
                 let cards = trace.read(rules)
-                precondition(cards.allSatisfy { $0.source == .learning })
+                precondition(cards.allSatisfy { $0.source == .learning || $0.source == .views })
                 guard let row = cards.last, row.tick == rules.elapsed else { continue }
+                if row.source == .views {
+                    precondition(rules.council.outlook?.changes.last.map(FeedChange.views) == row)
+                    precondition(!row.text.isEmpty && row.text.utf8.count <= 144)
+                    opinions += 1
+                    continue
+                }
                 precondition(rules.social.learning.history.contains {
                     FeedChange.lesson($0, in: rules.lineage) == row
                 } || rules.minds.changes.contains {
@@ -25,7 +31,7 @@ extension FeedChecks {
                 precondition(row.text.utf8.count <= 96 && !row.text.isEmpty)
                 observed += 1
             }
-            precondition(observed > 0)
+            precondition(observed > 0 && opinions > 0)
         }
         var rows = [FeedChange](), sample = [FeedChange](), hours = Set<Int>()
         var prior: VillageState?
@@ -38,7 +44,7 @@ extension FeedChecks {
                 precondition(cards.first == previous && previous.tick < row.tick)
             }
             rows.append(row)
-            precondition(row.text.utf8.count <= 96 && !row.text.isEmpty)
+            precondition(row.text.utf8.count <= (row.source == .views ? 144 : 96) && !row.text.isEmpty)
             if row.source == .choice {
                 hours.insert(state.date.hour)
                 precondition(state.date.minute == 0)
@@ -121,7 +127,7 @@ extension FeedChecks {
         let token = owner.state.neighbourhood.society.invitation!.signal!
         var a = FeedTrace(), b = FeedTrace()
         let earlier = a.read(owner.state)
-        precondition(earlier.allSatisfy { $0.source == .learning } && b.read(saver.state) == earlier)
+        precondition(earlier.allSatisfy { $0.source == .learning || $0.source == .views } && b.read(saver.state) == earlier)
         for second in 1...30 {
             owner.update(Double(second))
             saver.update(Double(second))

@@ -7,7 +7,7 @@ extension VillageCouncil {
         assembly = nil
         let date = VillageDate(ticks: tick), hour = date.hour, line = life.lineage
         let streets = town.district.visible
-        guard mode == .governance, !streets.isEmpty, (8...17).contains(hour),
+        guard mode.hasCouncil, !streets.isEmpty, (8...17).contains(hour),
               hour * 60 + 30 < VillageSeason(day: line.day).sunset,
               stories.current == nil, places.call == nil, collective.call == nil,
               life.appointment?.milestone == nil, life.appointment?.occasion != .lesson,
@@ -21,7 +21,7 @@ extension VillageCouncil {
             $0.tick > after && $0.tick < tick && tick - $0.tick <= SocialLedger.day &&
                 $0.kind != .departure && $0.choice != .wait
         }
-        guard !fresh.isEmpty else { return }
+        guard !fresh.isEmpty || mode.usesHistory else { return }
         let workshop = town.trade?.pins == 1 || (hour == 17 && town.trade?.needsBoard == true)
         let free = line.people.filter {
             SocialLedger.mobile($0, day: line.day) && life.available($0, in: town) &&
@@ -29,25 +29,34 @@ extension VillageCouncil {
         }.map(\.id)
         guard free.count >= 2 else { return }
         let home = streets[(date.day + (hour < 12 ? 0 : 1)) % streets.count]
-        // A fresh appointment can supersede an older ballot. Pass the
-        // ledger only between the actual departing and incoming members.
-        let petition = fresh.first {
-            $0.id == motion?.id && $0.kind == .vote && $0.choice != nil && $0.choice != .decline
-        }
-        let chosen = fresh.first { $0.kind == .succession } ??
-            fresh.first { [.election, .enacted, .review].contains($0.kind) } ?? petition ?? fresh[0]
-        guard let call = appointment(for: chosen, at: tick, on: home, free: free) else { return }
+        guard let call = nextAssembly(fresh, at: tick, on: home, free: free) else { return }
         // As with an inspection, the proposed postal shift has not been
         // settled. No letter, payment, goal or scheduled flight changes.
         post.call = nil
         life.appointment = FamilyCall(street: home, occasion: .visit, cast: call.cast)
         assembly = call
         lastAssembly = tick
-        lastAssemblyEvent = chosen.tick
+        lastAssemblyEvent = call.event
     }
 
-    private func appointment(for event: CouncilEvent, at tick: Int, on street: Visit,
-                             free: [Int]) -> AssemblyCall? {
+    private func nextAssembly(_ fresh: [CouncilEvent], at tick: Int, on street: Visit,
+                              free: [Int]) -> AssemblyCall? {
+        // A fresh appointment can supersede an older ballot. Pass the
+        // ledger only between the actual departing and incoming members.
+        if let transfer = fresh.first(where: { $0.kind == .succession }) {
+            return appointment(for: transfer, at: tick, on: street, free: free)
+        }
+        if let call = encounter(fresh, at: tick, on: street, free: free) { return call }
+        let petition = fresh.first {
+            $0.id == motion?.id && $0.kind == .vote && $0.choice != nil && $0.choice != .decline
+        }
+        guard let chosen = fresh.first(where: { [.election, .enacted, .review].contains($0.kind) }) ??
+            petition ?? fresh.first(where: { $0.kind == .vote || $0.kind == .argument }) else { return nil }
+        return appointment(for: chosen, at: tick, on: street, free: free)
+    }
+
+    func appointment(for event: CouncilEvent, at tick: Int, on street: Visit,
+                     free: [Int], encounter: AssemblyEncounter? = nil) -> AssemblyCall? {
         var cast = [Int]()
         func invite(_ id: Int?) {
             if let id, free.contains(id), !cast.contains(id) { cast.append(id) }
@@ -67,7 +76,10 @@ extension VillageCouncil {
             guard !cast.isEmpty else { return nil }
             let start = tick / NeighbourShift.duration % free.count
             for id in free[start...] + free[..<start] { invite(id) }
-            if event.kind == .enacted || event.kind == .election ||
+            if let encounter {
+                kind = encounter.occasion
+                guard cast.count >= kind.places.lowerBound else { return nil }
+            } else if event.kind == .enacted || event.kind == .election ||
                 event.kind == .vote && (event.choice == nil || event.choice == .decline) {
                 kind = .notice
             } else if event.kind == .vote && event.id == motion?.id {
@@ -85,6 +97,6 @@ extension VillageCouncil {
             return [.oppose, .reject, .retain].contains(choice)
         }
         return AssemblyCall(occasion: kind, street: street, start: tick, event: event.tick,
-                            cast: cast, policy: event.policy, dissenters: against)
+                            cast: cast, policy: event.policy, dissenters: against, encounter: encounter)
     }
 }

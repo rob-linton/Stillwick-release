@@ -31,7 +31,9 @@ struct JournalCouncil: View {
                 VStack(alignment: .leading, spacing: 14) {
                     introduction
                     if let motion = council.motion {
-                        JournalCouncilVotes(supporters: motion.supporters, opponents: motion.opponents)
+                        JournalCouncilVotes(supporters: motion.supporters, opponents: motion.opponents,
+                                            abstainers: motion.abstainers)
+                        JournalCouncilTalks(talks: motion.talks, sponsor: motion.sponsor, brief: true)
                         if let rule = motion.policy {
                             JournalCommunityLink(title: "Explore the proposed change") { bookmark.follow(rule) }
                         }
@@ -91,6 +93,9 @@ struct JournalCouncil: View {
             JournalNote("Term  ·  Days \(start)–\(end)")
             if !seat.backers.isEmpty {
                 JournalNote("Backed by " + seat.backers.map(\.name).joined(separator: ", "))
+            }
+            if council.hasProfile(seat.person) {
+                JournalCommunityLink(title: "Civic views") { bookmark.views(of: seat.person) }
             }
             if let event = council.events.last(where: { $0.id == seat.id && $0.kind == .election }) {
                 JournalCommunityLink(title: "Election record") { bookmark.trace(event.tick, motion: seat.id) }

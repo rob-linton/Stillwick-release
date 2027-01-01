@@ -19,7 +19,9 @@ enum CompareVillages {
                 var initial = VillageState(seed: seed, streets: Replay.streets)
                 initial.setPace(.generations)
                 var arms = [ArmResult]()
-                for policy in Policy.allCases where !policy.publicWork || design.governance || (design.projects && policy == .projects) {
+                for policy in Policy.allCases {
+                    if policy.mode.usesBeliefs && !design.compromise { continue }
+                    if policy.publicWork && !design.governance && !(design.projects && policy == .projects) { continue }
                     let first = try await replay.run(initial, policy: policy)
                     if design.verify {
                         let repeatRun = try await replay.run(initial, policy: policy, reload: true)

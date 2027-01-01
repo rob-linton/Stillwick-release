@@ -1,6 +1,6 @@
 # Comparing synthetic villages
 
-[Stage 21 governance comparison](#stage-21--who-sets-the-rules) · [Stage 20 project comparison](#stage-20--what-does-collective-planning-change) · [Stage 19 local model check](#stage-19-local-model-check)
+[Stage 22 compromise comparison](#stage-22--can-a-compromise-help) · [Stage 21 governance comparison](#stage-21--who-sets-the-rules) · [Stage 20 project comparison](#stage-20--what-does-collective-planning-change) · [Stage 19 local model check](#stage-19-local-model-check)
 
 ## Stage 19
 
@@ -171,3 +171,34 @@ These runs use deterministic indexed choices for the selected speaker and the vi
 | 213 | 8 / 7 / 9 | 1,407 / 1,212 / 1,388 | 11 | 9 | 7 | 7 | 2 |
 
 Relative to projects, governance reduced closure by 22 and 9.5 summed site-hours in two villages, and increased it by 97.5 hours in the other. The three villages together recorded 32 repairs under each of those two arrangements. All nine policies appeared somewhere in the governance arm. The 19 reviews concerned trials with different goals and different initial conditions. These small coupled comparisons establish neither a general improvement nor a causal effect of any one rule or argument. [Separate Qwen trials](Governance.md) exercise genuine language decisions.
+
+## Stage 22 · Can a compromise help?
+
+Use [the same checkout](../../REBUILD.md) for all arms. Run on isolated two-street villages with one indexed response opportunity per eligible slot.
+
+```sh
+mkdir -p Build/Stage22
+bash Mac/Research/run.sh --days 30 --seeds 71,142,213 --compromise --verify --json > Build/Stage22/study.json
+```
+
+Protocol 5 retains all seven earlier arms, then adds five more. **Beliefs** adds individual priorities and direct experience. **Persuasion** adds listener-specific judgements, evidence requests and abstention. **Amendments** adds conditional legislation to persuasion. **History** adds the longer public memory and teaching to persuasion. **Compromise** includes both extensions. The last two single extensions branch from the same persuasion arm. Compare each against that parent before attributing a difference to its new behaviour.
+
+[Measurements](../Research/CompromiseMeasures.swift) count actual ballot actions in each settled half-hour. A question can close unanswered. A sponsor accepting terms resets the vote. A new majority is still needed. Time contested measures half-hours with a recorded opponent. Speaking share is the largest single resident’s share of all recorded turns up to the last full date. Daily measures include the maximum minus minimum household balance, average trust over available ties and homes short of a meal at 06:30. Retained lessons count entries in the public archive. A former sponsor may have left the village. Sparse recent records cannot establish a family-wide effect.
+
+**1 January 2027, M3 Pro.** All 36 seed and arm pairs reproduced both final state and measures with daily JSON reloads. The table gives closed site half-hours summed over the 30 dates. One unavailable site contributes one unit per half-hour.
+
+| Seed | Governance | Beliefs | Persuasion | Amendments | History | Compromise |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 71 | 566 | 973 | 854 | 537 | 217 | 548 |
+| 142 | 628 | 802 | 781 | 1,225 | 1,095 | 1,206 |
+| 213 | 1,388 | 1,040 | 1,330 | 957 | 1,176 | 1,155 |
+
+The final combined arm produced the following records.
+
+| Seed | Questions | Abstentions | Proposed changes | Accepted | Enacted | Lessons from a neighbour | Lessons from history | Reviews meeting target |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 71 | 10 | 14 | 7 | 4 | 2 | 24 | 24 | 2 of 6 |
+| 142 | 12 | 14 | 6 | 4 | 3 | 26 | 24 | 3 of 7 |
+| 213 | 5 | 9 | 3 | 2 | 2 | 26 | 26 | 4 of 7 |
+
+Closures fell on two seeds and nearly doubled on seed 142 compared with governance. Recorded repeat charges across the three seeds rose from 10 to 14. A change in the order of opportunities can also displace a social decision. These are small paired, deterministic runs with indexed replies and the ordinary resident rules. They establish that the mechanisms change trajectories. They give no general welfare guarantee. Stress cases and forecast samples are zero here because no inference worker ran. For real local model choices see the [separate evidence](Deliberation.md).

@@ -18,7 +18,7 @@ enum ResidentContext {
             }
             if let motion = issue.council {
                 lines.append(motion.briefing(in: state.council))
-                lines.append("Decide independently. Consider who bears the cost, other views and what earlier trials showed. You can disagree or wait.")
+                lines.append(motion.perspective(in: state))
             }
             if let project = issue.civic { lines.append(project.brief(in: state)) }
             if let negotiation = issue.negotiation { lines.append(negotiation.context) }

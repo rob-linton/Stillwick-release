@@ -2,11 +2,17 @@
 
 [Design guide](../DESIGN.md) · [Village simulation](../PLANS/04-village-life.md) · [Local AI](../PLANS/05-local-ai.md)
 
+## Let an objection change the proposal
+
+Give each person independent priorities. A shared household can produce different opinions. Let a resident [ask for evidence](../Mac/Village/Compromise.md), decline to vote, change the terms or disagree. A conditional offer needs the sponsor’s consent and a fresh vote. Keep each household’s final say over pledges. A listener can learn one lesson from an older neighbour and still grow up to disagree.
+
+Record actual changes in **Community → Civic views**. Distinguish personal experience, a lesson and a public review. A later shortage or repair can change which compromise is acceptable.
+
 ## Let neighbours change the rules
 
 Give up to three [representatives](../Mac/Village/Council.md) short terms. A nomination requires a willing candidate. A majority with at least three supporters can change a rule for public work. Preserve public facts across succession and let new neighbours disagree. The record should show who changed their vote, whose counterargument preceded it and whether a measurable goal was met. A vote change alone cannot establish that a particular argument caused it.
 
-Run a trial through three complete watched dates. Count closures at every half-hour. A leap in family age cannot add evidence for dates nobody saw. A review can change public confidence and later choices. Check what happens if supplies run low, a representative leaves, the last vote arrives late or a display disappears.
+Run a trial through three complete watched dates, or two if a shorter review was voted in. Count closures at every half-hour. A leap in family age cannot add evidence for dates nobody saw. A review can change public confidence and later choices. Check what happens if supplies run low, a representative leaves, the last vote arrives late or a display disappears.
 
 ## Give neighbours a say in public work
 

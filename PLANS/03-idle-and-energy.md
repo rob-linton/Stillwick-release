@@ -55,6 +55,8 @@ Pause display links, sprite ticks, water, smoke, particles, cloth, shader time a
 
 ## Bound every worker
 
+**Stage 22 on external power.** Budget the full 14-day rollout, matched Metal grid and private decision together. Under the existing limits, run one, two or four blocks per variant, up to 1,048,576 stress cases. The [meter](../Mac/Saver/Feed.md) distinguishes completed comparisons from current load. Retain the battery still, stop on a loss of eligibility and verify acceptable playback separately from throughput. The [stage trial](../Mac/Tests/Deliberation.md) measures a short burst.
+
 **Stage 21 on external power.** Use the same warm model and rolling ceiling of 54 seconds per minute at low load. Give real decisions priority. Run the three-day copies only after the scheduler admits an eligible policy question. Stop between simulated half-hours on cancellation. Use the remaining deadline for matched GPU stresses and a local response. A second display must not repeat this work. Keep the meter’s task, decode rate, request time and GPU samples distinct.
 
 **Stage 20 on external power.** Project comparisons share the same worker, deadline, rolling allowance and cancellation path. Keep the full 54-second allowance on a lightly loaded Mac. Give way under load and discard replies that miss the timing or consent checks. A second display shares the result. It never runs a second planner.

@@ -39,8 +39,11 @@ import Foundation
         guard engine.reading.phase == "ready" else { throw TrialError.expired }
         print(model.name, "loaded in", Int((now - began) * 1000), "ms")
         var capacity = PlanningHeadroom(), spent = AIWorkload(), state = VillageState(seed: 71, streets: streets)
+        #if !STILLWICK_COMPROMISE
+        state.useStage21Policy()
+        #endif
         state.setPace(.generations)
-        var runs = 0, inputs = 0, outputs = 0, milliseconds = 0, rows = 0
+        var runs = 0, inputs = 0, outputs = 0, milliseconds = 0, rows = 0, cases = 0, deferred = 0
         let mature = env["STILLWICK_MATURE_COUNCIL"] == "1"
         let first = mature ? 12 * 48 : 0
         if mature {
@@ -85,6 +88,13 @@ import Foundation
             let reading = engine.reading
             precondition(proof.rows.count == study.options.count && proof.valid)
             rows += proof.rows.count
+            cases += proof.comparisons
+            if record.stance == .councilWait { deferred += 1 }
+            print("Compared", proof.comparisons, "matched cases in", proof.rows.first?.horizons?.count ?? 1,
+                  "windows, owner+worker", Int(1000 * (now - start)), "ms, wire", packet.token.count)
+            #if STILLWICK_COMPROMISE
+            precondition(proof.rows.allSatisfy { $0.horizons?.count == 3 })
+            #endif
             print(proof.summary)
             runs += 1
             inputs += reading.input
@@ -107,6 +117,6 @@ import Foundation
         for review in follow.council.reviews where review.tick > state.elapsed {
             if let comparison = review.term.projection { print(review.term.policy.title, comparison.summary) }
         }
-        print(runs, "applied choices,", rows, "policies × 262144,", inputs, "input,", outputs, "output,", milliseconds, "ms")
+        print(runs, "applied choices,", rows, "paths,", cases, "stress combinations,", deferred, "waits,", inputs, "input,", outputs, "output,", milliseconds, "ms")
     }
 }
