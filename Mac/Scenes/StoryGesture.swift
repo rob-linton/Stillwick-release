@@ -22,11 +22,25 @@ extension FamilyMarch {
             until(start+length, action, lead)
         }
 
-        until(620-travel, "outside", false)
-        until(620, kind == .escort ? "linked" : "walk", false)
-        if kind == .escort { until(644, "unlink", false) }
-        until(676, lead ? "turn" : "stand", false)
-        if index >= 2 {
+        if scene.commitment && actor {
+            let greeting = CommitmentGreeting(travel: travel)
+            until(greeting.arrival-travel, "outside", false)
+            until(greeting.arrival, "walk", false)
+            until(greeting.facing, "turn", false)
+            until(greeting.wave, "stand", true)
+            // The parcel is attached to this palm. A bow keeps a meal
+            // below shoulder height while its carrier greets the visitor.
+            until(676, kind == .share ? "bow" : "wave", true)
+        } else {
+            let arrival = scene.commitment ? 663 : 620
+            until(arrival-travel, "outside", false)
+            until(arrival, kind == .escort ? "linked" : "walk", false)
+            if kind == .escort { until(644, "unlink", false) }
+            until(676, lead ? "turn" : "stand", false)
+        }
+        if scene.cooperation != nil && index < 2 {
+            cooperate(kind, lead: actor, until: until, play: play)
+        } else if index >= 2 {
             play("wave", 697 + 25*(index-2), 76)
             play("bow", 804 + index*24, 80)
             play("wave", 1082 - index*23, 76)
@@ -66,9 +80,10 @@ extension FamilyMarch {
             }
         }
         let turned = !actor && kind == .rivalry
-        until(1120, "stand", lead || turned)
-        until(1160, lead || turned ? "stand" : "turn", lead || turned)
-        until(1160+travel, "walk", true)
+        let exit = scene.cooperation == .rearranged && kind == .wave ? 972 : 1160
+        until(exit-40, "stand", lead || turned)
+        until(exit, lead || turned ? "stand" : "turn", lead || turned)
+        until(exit+travel, "walk", true)
         until(NeighbourShift.duration, "outside", true)
         return found!
     }

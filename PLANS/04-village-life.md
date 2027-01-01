@@ -12,7 +12,25 @@ The [Stage 06 prototype](../Mac/Village/README.md#the-market-day) now reaches te
 
 The [Stage 08 implementation](../Mac/Village/Generations/README.md) starts with 18 people. The first succession follows Pip at Otto’s oven. Six new occupations have their own work gestures. The original eight household accounts still handle the market, while family households track care, relationships and personal property. An inheritance transfers keepsakes. A new shopkeeper assumes the existing counter and stock. The [Stage 10 market](../Mac/Village/Trade.md) now connects grain, flour and bread, cloth and sack linings, aprons and wedding embroidery, iron and repairs, timber and stall boards. Existing adults take spare shifts. Household meals draw on shared reserves. Outside supplies are recorded. The claims below about other trades, a wider price system and private ownership remain proposals.
 
-[Stage 13](../Mac/Village/Places.md) keeps eight fixed addresses, a bounded set of place memories and a short record of events. Test the death of a founder, a remembered companion, an absent display, a delayed repair and an interrupted build. Reserve meals first. Live entries follow recorded facts while the longer journal sections remain snapshots.
+[Stage 23](../Mac/Village/Inquiries.md) follows a public question from petition to independent assessment, recommendation or dismissal and review. Keep individual [predictions, votes and later evidence](../Mac/Village/Research.md) distinct. Check the same village after a generation changes and after a save is restored.
+
+[Stage 22](../Mac/Village/Compromise.md) adds conditional proposals, new ballots, abstention and timed requests for evidence. [Nine civic priorities](../Mac/Village/Beliefs.md) develop through private experiences, public reviews and lessons across generations. Test the outcomes against the same village without each mechanism.
+
+[Stage 21](../Mac/Village/Council.md) adds elections, eight-day terms, a public history and reversible rules. Cover independent nominations and refusals, opposing arguments, changed votes, expiring seats, transfer of responsibility and the end of a trial. Compare observed closure and completed work with the forecast captured at the ballot. Test the original policy, public memory alone and governance separately.
+
+[Stage 20](../Mac/Village/Collective.md) puts proposals for new sites and repairs on the same calendar as work, meetings and correspondence. Require a majority, three supporters, an inspection, a volunteer in the right trade and affordable contributions. Compare the original funding policy with independent votes and one shared cart. Check delay requests, broken pledges, missing streets and a change of worker after payment.
+
+[Stage 19](../Mac/Village/Negotiation.md) gives an interrupted appointment a reason and a new round of consent. Check proposed changes of time, street and duration, volunteers, fees and apologies. Trace a kept delivery through the giver’s own stock, the household receiving it and any sponsoring household. Compare [learned and original traits](../Mac/Village/Learning.md) on identical options.
+
+[Stage 18](../Mac/Village/Society.md) follows proposals from separate points of view through acceptance, delay, refusal or completion. Test conflicts with work, food and changes of generation. Track goals at three horizons, directed trust and the confidence of public reports. Compare later visits using the [same starting people](../Mac/Tests/Research.md).
+
+[Stage 17](../Mac/Village/Reflection.md) adds responses to shared events, reviews of personal and household priorities and overnight decisions about memories. Compare two possible replies to the same meeting against a later legal menu. Require both people to remember their side. Do not count an intention as a delivery, a debt or a visit.
+
+[Stage 16](../Mac/Village/Thought.md) retains an accepted proposal and a follow-up purpose for the deciding person. Check later action selection with and without that intention. A remembered plan must never create an appointment, claim a transfer or give private knowledge to a successor.
+
+[Stage 15](../Mac/Village/Cognition.md) attaches memories, beliefs, feelings and intentions to the person across changes of household or work. Verify that a successor inherits no private observations, a predicted meeting adds no experience, and a day skipped by the family calendar teaches no lessons.
+
+[Stage 13](../Mac/Village/Places.md) keeps eight fixed addresses, a bounded set of place memories and a short record of events. Test the death of a founder, a remembered companion, an absent display, a delayed repair and an interrupted build. Reserve meals first. Live entries follow recorded facts while the longer journal sections remain snapshots. Use the saver’s two banners to distinguish applied model decisions from their effects. Check the same schedule with the model disabled, with delayed answers and after a break in viewing.
 
 [Stage 12](../Mac/Village/MorningPost.md) links a named pair over several watched dates. Follow a goal through a decision, delivery, optional reply and meeting. Compare choices under pressure on the household purse and verify the final cost, effects and unfinished plans after a calendar jump. Keep skipped dates free of invented letters.
 

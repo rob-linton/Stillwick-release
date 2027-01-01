@@ -7,10 +7,17 @@ struct JournalView: View {
     let refresh: () -> Void
     var connect: JournalConnection = { _ in }
     var bundle: Bundle = .main
+    var sample: AIPerformance?
     @State var tab: JournalTab = .chronicle
     @State var selection: Int?
     @State var filter = JournalFilter.all
     @State var chapter = JournalChapter.home
+    @State var lens = JournalMindLens.outlook
+    @State var society = SocietySection.conversations
+    @State var places = JournalPlacesPage.Chapter.places
+    @State var proposal: Int?
+    @State var community = JournalCommunityBookmark()
+    @State var study = JournalStudyBookmark()
     @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
@@ -32,7 +39,7 @@ struct JournalView: View {
             case .live:
                 JournalLivePage(book: book, connect: connect, day: $liveDay)
             case .places:
-                JournalPlacesPage(book: book)
+                JournalPlacesPage(book: book, bundle: bundle, chapter: $places, proposal: $proposal)
             case .chronicle:
                 JournalChronicle(book: book, quarter: $quarter, filter: $filter, inspect: inspect) { id in
                     selection = id
@@ -47,8 +54,30 @@ struct JournalView: View {
                                    bookmark: $bookmark, follow: follow)
             case .trade:
                 JournalMarket(book: book)
+            case .mind:
+                JournalMind(book: book, bundle: bundle, selection: $selection, lens: $lens)
+            case .society:
+                JournalSociety(book: book, bundle: bundle, page: $society, selection: $selection,
+                               sample: sample, showCouncil: { tick in
+                    community.trace(tick)
+                    tab = .community
+                }) { id in
+                    proposal = id
+                    places = .proposals
+                    tab = .places
+                }
+            case .community:
+                JournalCommunity(book: book, bundle: bundle, bookmark: $community) { id in
+                    selection = id
+                    chapter = .home
+                    tab = .families
+                }
             case .research:
-                JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
+                JournalStudy(book: book, bundle: bundle, aiEnabled: aiEnabled, selection: $study,
+                             encounter: $encounter, follow: follow) { policy in
+                    community.follow(policy, archive: true)
+                    tab = .community
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -68,6 +97,7 @@ struct JournalView: View {
 
     private func inspect(_ id: Int) {
         encounter = id
+        study.page = .notes
         tab = .research
     }
 

@@ -19,7 +19,12 @@ final class ScenePublisher {
     private var published = false
     private var confirmed: UInt64 = 0
     var invitation: (() -> Int?)?
+    var reflection: (() -> CognitionRecord?)?
+    var reading: (() -> AIReading?)?
+    private var lastReading: AIReading?
     private var label: Int?
+    private var reflectedThrough = -1
+    private var confirmation: SceneReflection?
     private var repeated = false
     private lazy var deadline = SceneDeadline { [weak self] in self?.revoke() }
     private lazy var signals = SceneSignals(channel: channel, listen: [.request, .pulse, .repeatAck, .finish, .abandon]) {
@@ -61,6 +66,7 @@ final class ScenePublisher {
             guard !closed else { return }
             guard let scene = take(ticket, streets, now), !closed else { retire(ticket); return }
             lease = scene
+            reflectedThrough = scene.state.reflections.last?.tick ?? -1
             deadline.arm(now)
             writes.async { [weak self, file] in
                 let ok = (try? file.publish(scene)) != nil
@@ -90,7 +96,7 @@ final class ScenePublisher {
             guard signal.number == confirmed, !repeated else { return }
             guard deadline.accepts(now), eligible(scene.streets) else { revoke(); return }
             repeated = true
-            signals.send(.ack, ticket, number: confirmed, invitation: label)
+            signals.send(.ack, ticket, number: confirmed, invitation: label, reflection: confirmation)
             return
         }
         guard kind == .pulse, signal.number - 1 == confirmed else { return }
@@ -101,7 +107,24 @@ final class ScenePublisher {
         advance(scene, now, false)
         if lease?.ticket == ticket {
             label = invitation?()
-            signals.send(.ack, ticket, number: confirmed, invitation: label)
+            // The reader must get this confirmation before it can send
+            // another pulse. Cache the accepted record for that repeat only.
+            confirmation = nil
+            if let record = reflection?(), record.tick > reflectedThrough, record.tick >= scene.state.elapsed {
+                guard record.village == scene.state.village, let packet = SceneReflection(record) else {
+                    revoke()
+                    return
+                }
+                confirmation = packet
+                reflectedThrough = record.tick
+            }
+            signals.send(.ack, ticket, number: confirmed, invitation: label, reflection: confirmation)
+            // An optional hint, independent of the acknowledgement. Older
+            // savers ignore it. Never wake the host just to obtain a value.
+            if let current = reading?(), current != lastReading {
+                lastReading = current
+                signals.send(.performance, ticket, number: confirmed, reading: current)
+            }
         }
     }
 
@@ -127,6 +150,8 @@ final class ScenePublisher {
         let active = confirmed > 0
         confirmed = 0
         label = nil
+        confirmation = nil
+        lastReading = nil
         if active { advance(scene, end, true) }
         NotificationCenter.default.post(name: Self.reservationChanged, object: self)
     }

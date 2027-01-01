@@ -1,4 +1,44 @@
-# Stage 13 · A village that remembers
+# Stage 23 · A village that questions itself
+
+[Public inquiries](Inquiries.md) cover evidence, expertise and votes. [Research](Research.md) explains personal estimates, dated forecasts, alternate cart orders and records across generations. See the [journal](../App/Research.md), [street scenes](../Scenes/Fieldwork.md) and [verification guide](../Tests/Review.md).
+
+## Stage 22 · A village that learns to compromise
+
+[Political memory](Beliefs.md) explains personal values, persuasion, the public archive and longer forecasts. [Compromise](Compromise.md) covers questions, new ballots and policy conditions. See the [journal](../App/Community.md), [street meetings](../Scenes/Encounters.md) and [verification guide](../Tests/Deliberation.md).
+
+## Stage 21 · A village that governs itself
+
+[Council](Council.md) explains temporary representatives, debate, policy effects and review. [Local inference](../Language/README.md) covers the matched policy comparisons. [Reproduce the trials](../Tests/Governance.md) on disposable villages.
+
+## Stage 20 · A village that organises itself
+
+[Public work](Collective.md) ties proposed construction and repairs to voluntary contributions, independent decisions, [site meetings](../Scenes/Gatherings.md) and actual work shifts. [Project trials](../Tests/Organisation.md) cover the local worker, projection, migration and outcomes.
+
+## Stage 19 · A village that adapts
+
+[Negotiation](Negotiation.md) links each response to a particular interrupted agreement. [Learning](Learning.md) updates personal values, traits and estimates from settled experiences. [Local inference](../Language/README.md) can use a GPU comparison of the same proposals under different conditions. Format 13 retains the existing ledger and adds a bounded history of changes. See the [checks and previews](../Tests/Adaptation.md) and the [four-policy comparison](../Tests/Research.md).
+
+## Stage 18 · A village of its own
+
+[Resident initiatives](Society.md) can lead to independent replies, reserved visits and lasting changes in how people see one another. The [owner](../Playback/TeaWorker.swift) budgets the local model. The [second process](../Transport/Reflection.md) reproduces accepted decisions. Format 12 adds a bounded social ledger while keeping earlier history. See [tests and previews](../Tests/Initiative.md) and [the three-policy study](../Tests/Research.md).
+
+## Stage 17 · A village that thinks
+
+[Resident reflection](Reflection.md) lets people draw different conclusions from the same event. [The scheduler](CognitionScheduler.swift) shares the language worker with the village planner and the [relay](../Transport/Reflection.md) keeps the saver in step. Format 11 adds up to 48 typed records and reads earlier villages with no invented history. See [checks and measured request time](../Tests/Cognition.md).
+
+## Stage 16 · The thinking village
+
+The [local language worker](../Language/README.md) receives a [bounded brief](Thought.md). A separate [Metal comparison](MetalStrategy.md) weighs acting now against waiting. [StrategicPlanning](StrategicPlanning.swift) combines those results with the completed CPU rounds. The owner and saver must accept the same opportunity before displaying a saved plan. Format 10 keeps up to 24 records and reads earlier villages with an empty plan list. See the [tests](../Tests/Thinking.md).
+
+## Stage 15 · A mind of their own
+
+Follow [personal evidence and reflection](Cognition.md), [individual choices across seasons](Strategy.md) and [overnight forecasts](Outlook.md) into the [journal](../App/Journal.md). The [Stage 15 measurements](../Tests/Minds.md) compare fixed menus, two diverging villages and full search on external power. Format 9 starts past villages with new private profiles and preserves existing histories.
+
+## Stage 14 · A village that plans ahead
+
+[Local planning](Foresight.md) compares several days of possible consequences on this Mac. Only the validated choice reaches the village. The [checks](../Tests/Foresight.md) compare the result with direct model rankings and follow an accepted decision into the saver.
+
+## Stage 13 · A village that remembers
 
 [Places](Places.md) explains community projects, care, memories and the morning walk. The [Live journal](../App/Journal.md) receives the twelve most recent entries. Format 8 reads the existing register and post, and records new projects from the first daylight shift after upgrade. See the [checks](../Tests/Places.md).
 
@@ -111,7 +151,7 @@ Version 2 added household balances, bounded pair histories, the current appointm
 
 The writer checks the previous state inside its transaction. The [checkpoint checks](DeliveryCheckpoint.swift) verify stock and retained receipts on restore. An outing can change while it is still pending. It cannot change an already recorded transfer time. Even after an earlier schedule has been discarded, its offer and pickup must allow the smith time to reach the tray. A failed restore or save pauses the app and leaves the previous checkpoint intact. A successful explicit restore is required before the writer can continue.
 
-While the app is open, the system saver requests a projection for its active display set. The request and replies carry a generation identifier. The agent checks the full-screen session, input age, screen layout and power separately. The [reader](../Transport/SceneReader.swift) validates a single private scene file of at most 64 KiB and signals that the read succeeded. The app checks eligibility again. Only after its acknowledgement can the saver start the films and sound and derive the same deterministic poses without a database connection.
+While the app is open, the system saver requests a projection for its active display set. The request and replies carry a generation identifier. The agent checks the full-screen session, input age, screen layout and power separately. The [reader](../Transport/SceneReader.swift) validates a single private scene file of at most 260 KiB and signals that the read succeeded. The app checks eligibility again. Only after its acknowledgement can the saver start the films and sound and derive the same deterministic poses without a database connection.
 
 Host callbacks renew the request for the entire display set. The reader sends one numbered [pulse](../Transport/SceneSignal.swift) at a time. Each ticket starts at one. The app accepts only the next number and echoes it in its acknowledgement. Repeated and skipped numbers earn no time. The reader accepts only the reply to the outstanding pulse. The [versioned notification names](../Transport/SceneSignals.swift) keep older peers from reserving a scene. Install a matching pair to resume playback.
 

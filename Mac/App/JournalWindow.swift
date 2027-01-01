@@ -8,6 +8,7 @@ final class JournalWindow: NSObject, NSWindowDelegate {
         let state: VillageState
         let archive: VillageStore.Archive?
         let aiEnabled: Bool
+        var performance: AIPerformance?
     }
 
     private var window: NSWindow?
@@ -73,7 +74,7 @@ final class JournalWindow: NSObject, NSWindowDelegate {
                                    connect: { [weak self] reader in
                                        self?.reader = reader
                                        self?.updateReader()
-                                   })
+                                   }, sample: sample.performance)
             if let host = window.contentView as? NSHostingView<JournalView> {
                 host.rootView = page
             } else {

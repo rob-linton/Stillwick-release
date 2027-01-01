@@ -12,7 +12,7 @@ extension VillageLedger {
         private let previousRefill: Int
 
         init(_ state: VillageState, bytes: Data) throws {
-            guard state.valid, (1...65536).contains(bytes.count) else { throw Failure.invalid }
+            guard state.valid, (1...VillageState.byteLimit).contains(bytes.count) else { throw Failure.invalid }
             self.state = state
             self.bytes = bytes
             let plan = state.schedule

@@ -2,6 +2,40 @@
 
 [Design guide](../DESIGN.md) · [Village simulation](../PLANS/04-village-life.md) · [Local AI](../PLANS/05-local-ai.md)
 
+## Let residents question their own conclusions
+
+A vote can express a value even when the voter doubts the proposal will succeed. Save the two separately. Compare earlier estimates with actual events on the same clock. An early repeal leaves the target untested. Distinguish a second source from a repeated report and let a person's record on the subject influence how much weight their view receives. Keep a route to dismissal and a route to a new vote. [Follow an inquiry](../Mac/Village/Inquiries.md) or [trace a forecast](../Mac/Village/Research.md).
+
+## Let an objection change the proposal
+
+Give each person independent priorities. A shared household can produce different opinions. Let a resident [ask for evidence](../Mac/Village/Compromise.md), decline to vote, change the terms or disagree. A conditional offer needs the sponsor’s consent and a fresh vote. Keep each household’s final say over pledges. A listener can learn one lesson from an older neighbour and still grow up to disagree.
+
+Record actual changes in **Community → Civic views**. Distinguish personal experience, a lesson and a public review. A later shortage or repair can change which compromise is acceptable.
+
+## Let neighbours change the rules
+
+Give up to three [representatives](../Mac/Village/Council.md) short terms. A nomination requires a willing candidate. A majority with at least three supporters can change a rule for public work. Preserve public facts across succession and let new neighbours disagree. The record should show who changed their vote, whose counterargument preceded it and whether a measurable goal was met. A vote change alone cannot establish that a particular argument caused it.
+
+Run a trial through three complete watched dates, or two if a shorter review was voted in. Count closures at every half-hour. A leap in family age cannot add evidence for dates nobody saw. A review can change public confidence and later choices. Check what happens if supplies run low, a representative leaves, the last vote arrives late or a display disappears.
+
+## Give neighbours a say in public work
+
+[Stage 20](../Mac/Village/Collective.md) connects unmet needs and worn sites to proposals. Preserve the right to object, wait, withdraw or ask for a later order. Show who pays, who works and what changed at the site. Keep rival projects alive when the cart is busy. Give completed work a chance to affect trust in the organiser and the tradesperson. When someone declines a contribution, leave the household's resources alone.
+
+## Let experience shape behaviour
+
+[Stage 19](../Mac/Village/Negotiation.md) lets a resident propose another hour, street or a shorter visit. Keep changing a plan separate from accepting it. Give a neighbour the choice to supply food, ask for a coin or refuse. Let someone apologise without assuming forgiveness. Look for the [effect of experience](../Mac/Village/Learning.md) on later behaviour.
+
+[Stage 18](../Mac/Village/Society.md) lets a resident act on a goal, take the initiative and ask a neighbour. Keep an invitation, consent, a booking and a kept promise distinct. Remember which resident heard a report, where it came from and how certain they are. Let an observer follow an agreement through the journal and see the two participants meet on a visible street.
+
+[Stage 17](../Mac/Village/Reflection.md) lets both people respond to an encounter if they each remember it. A reply can influence a later invitation. A resident can also rethink a household priority or decide how much weight to give an experience overnight. Show accepted changes of mind separately from actions. Keep consent, payments and the family register with the ordinary simulation.
+
+When [local language inference](../Mac/Language/README.md) is available, let one person recall their own experiences. Where several people are proposing different actions, give the model only the public choices. Keep [follow-up plans](../Mac/Village/Thought.md) with the person who made them. Show the viewer a proposal when it is adopted and an outcome only when it happens.
+
+Give each resident a [private account](../Mac/Village/Cognition.md) of a meeting. Keep what they believe about another household distinct from what the household owns. A person can remember a kindness and still misjudge a friend. Let a plan persist across seasons, make progress through actual events and lose priority when it stalls. Follow the same person through a change of work. A successor has their own history.
+
+Keep the street readable without the journal. On the saver put the latest two decisions or changes in one quiet stack beneath the AI meter by default. Use the [Mind pages](../Mac/App/Journal.md) for detail. When a prediction encourages someone to seek company, measure the outcome and acknowledge that the prediction itself may have influenced it.
+
 ## Make work visible
 
 The butcher wraps a parcel, a market trader weighs fruit, a baker opens the shutters and a blacksmith repairs a cart. Follow the goods to the next person. Add growers, carriers, carpenters, tailors, cobblers and other shopkeepers as the town grows. Give people places to meet, sit down and do nothing.
@@ -16,7 +50,9 @@ Give the other neighbours equally legible moments. Watch the baker draw a hot lo
 
 Give the streets different work according to which views are open. Keep the two halves of a meeting together. Let a visit finish out of sight when a screen disappears and use the new layout for the next hour. Keep the [market rules](../Mac/Village/README.md#the-market-day) deterministic.
 
-**Stage 13 places.** Give the street a history of its own. Keep an address when its founder is gone or a display is unplugged. Reserve the family's next meal before buying supplies. A shared bench, a familiar garden or a tree dedicated to someone the village knew can draw a resident back. Only report [events the village recorded](../Mac/Village/Places.md).
+**Stage 14 foresight.** Let local models try the available actions in copies of the current village. Give each option the same chance to show how it affects meals, friendships, plans and familiar places. Keep only the accepted appointment. A projected consequence stays out of the journal until it happens in the real village. Check whether the [planner](../Mac/Village/Foresight.md) changes a decision and whether the difference lasts.
+
+**Stage 13 places.** Give the street a history of its own. Keep an address when its founder is gone or a display is unplugged. Reserve the family's next meal before buying supplies. A shared bench, a familiar garden or a tree dedicated to someone the village knew can draw a resident back. Only report [events the village recorded](../Mac/Village/Places.md). In the saver banners, show which decisions the local AI made and how they changed the village. Distinguish a choice of guest from a later change in affection. Compare recorded values before and after a meeting, and leave the cause of a choice open unless the evidence establishes it.
 
 **Stage 12 plans.** Give a person a reason to keep trying on a later date. A [plan](../Mac/Village/MorningPost.md) should survive a busy counter, an empty purse and a pause in playback. Give the letter a sender and recipient, let a sale wait for a meal and let an unfinished plan lapse if a participant leaves. Keep the facts behind fulfilment, delay and abandonment available in the journal.
 

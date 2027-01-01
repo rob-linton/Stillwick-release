@@ -2,23 +2,27 @@
 
 *A village that wakes when your Mac rests.*
 
-**Rob Linton** · [Build on your Mac](MAC.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md) · [Source licence](LICENSE) · [Art and sound](CREDITS.md)
+**Rob Linton** · [Build on your Mac](MAC.md) · [Rebuild from source](REBUILD.md) · [Design guide](DESIGN.md) · [Development plans](PLANS/README.md) · [Source licence](LICENSE) · [Art and sound](CREDITS.md)
 
 ## Introduction
 
-**Stillwick is an AI research project about real-time village life.** The tea keeper has one spare stool and five neighbours are free. Can you tell, just by watching who comes to tea, which encounters the tea keeper remembers?
+**Stillwick is an AI research project about real-time village life on Apple silicon.** The village lives on your desktop and in your screen saver. Its residents remember favours, make plans, elect a council and investigate decisions that went wrong.
+
+Ida wants each street to have a turn with the village cart. Aya wants closed sites to go first. In [one experiment with Qwen3 14B](Mac/Tests/Deliberation.md#one-real-negotiation), Ida accepted Aya’s amendment and reopened the vote. Fourteen watched days later, the village had finished eight jobs. Its sites had spent no time closed.
+
+The forecast for the ordinary queue was 176.5 hours of closure and five completed jobs. Only the amended rule went into effect. How much time did the village save? **That run alone can’t tell us.**
 
 Stillwick’s [visual design and themes](DESIGN/art-and-sound.md#visual-references) draw on the warmth of Studio Ghibli’s films and the improbable machinery of *Howl’s Moving Castle*. In the market, a post boat with hinged wings banks over the rooftops to carry a fisher’s request for new tackle.
 
 A village day takes twelve minutes of active viewing. Follow a sack of flour to the bakery, watch the apprentice carry rolls to the forge and return to see who sits together. There are no quests, scores or chores.
 
-The [research question](DESIGN/village.md) is whether viewers can recognise a resident’s experiences in the choices a small on-device model makes for them. The engineering goal is to make those choices persist across days and displays while giving the Mac priority when its owner returns to work.
+The [first experiment](#tea-invitations) asked whether you could tell which encounters the tea keeper remembered by watching who came to tea. [Stage 23](#what-can-a-vote-tell-us) asks another question. If a resident votes for a rule, do they expect it to work? In 51 of 231 recorded judgements, the vote and the prediction pointed in different directions. The simulation made those predictions with explicit rules. You can [repeat the experiment](#repeat-the-scripted-stage-23-comparison) without a language model.
 
 ## Design summary
 
 The companion app owns one clock and one saved village. The simulation determines who is free, what each resident knows and which goods can change hands. Five small models can rank destinations for a walk, morning plans, social visits, offers of bread and guests for tea. The village rules reserve time, move goods and settle each exchange.
 
-In [Stage 11](#households-and-favours), one gift can prompt another on a different street. In [Stage 12](#a-plan-that-lasts-until-tomorrow), a fisher can write for new tackle and wait days for a reply. [Stage 13](#places-that-outlast-their-makers) follows a bench from its first carpenter to the people who care for it a generation later.
+A resident can challenge a public decision, ask another witness what happened and propose a remedy. The village keeps a record of the vote, the forecast and the outcome. [One optional language model](#a-local-language-model) can help residents choose between the actions available to them. The simulation checks consent, stock, money and time before it accepts a choice.
 
 The app and screen saver draw these events over three painted streets. A [local film](Motion/index.html) shows the street and its soundscape. The [native application](MAC.md#first-build) adds the residents, their decisions and the journal that lets you follow an event back to its cause.
 
@@ -26,8 +30,8 @@ The app and screen saver draw these events over three painted streets. A [local 
 
 1. [Architecture and ownership](#architecture-and-ownership) · [Live journal](#the-live-journal)
 2. [The village simulation](#the-village-simulation) · [Households and favours](#households-and-favours) · [The morning post](#a-plan-that-lasts-until-tomorrow) · [Places](#places-that-outlast-their-makers)
-3. [Memory and on-device decisions](#memory-and-on-device-decisions)
-4. [Research notes](#research-notes) · [Paired comparisons](#how-earlier-events-change-a-ranking) · [Performance](#playback-measurements)
+3. [Memory and on-device decisions](#memory-and-on-device-decisions) · [Qwen3 and MLX](#a-local-language-model) · [From plans to inquiries](#from-plans-to-inquiries)
+4. [Research notes](#research-notes) · [Votes and predictions](#what-can-a-vote-tell-us) · [Reproduce the results](#repeat-the-scripted-stage-23-comparison) · [Paired comparisons](#how-earlier-events-change-a-ranking) · [Performance](#playback-measurements)
 5. [Rendering and sound](#rendering-and-sound)
 6. [Playback and power](#playback-and-power)
 7. [Visit the village](#visit-the-village)
@@ -44,8 +48,12 @@ The [development plans](PLANS/README.md) set an early test for the system.
 flowchart TB
     views["Visible streets and playback policy"] --> owner["Companion app and village clock"]
     owner --> sim["Calendar, households, market, post and places"]
-    sim -->|Eligible choices| worker["One CPU worker for five models"]
-    worker -->|Proposal| sim
+    sim -->|Eligible choices| worker["CPU rankings and planning"]
+    worker -->|Candidate actions| sim
+    sim -->|Legal menu and evidence| local["Optional local Qwen3 via MLX"]
+    sim -->|Copies of the village| forecast["Swift forecasts and Metal comparisons"]
+    forecast -->|Aggregate estimates| local
+    local -->|Proposed choice| sim
     sim -->|Validated changes| save["SQLite state and receipts"]
     save --> journal["Village Journal"]
     owner -->|Recent events while visible| journal
@@ -61,11 +69,11 @@ When the saver takes over, the desktop pauses its movies and sound. The [scene p
 
 ### The live journal
 
-At each half hour the [village record](Mac/Village/Bulletin.swift) selects at most one fact from the events that just settled. Quiet intervals can pass without an entry. The last twelve entries share the same saved snapshot as the households and projects.
+In the leaf menu, open **Village Journal… → Live**. The [timeline](Mac/App/Journal.md#watch-the-village) puts the last twelve village reports alongside negotiations, decisions and commitments. Scroll back to read an exchange. **Follow latest** catches up. Other pages show a snapshot until you choose **Refresh**.
 
-Open **Village Journal… → Live** in the leaf menu. The [Live page](Mac/App/Journal.md#watch-the-village) listens to the companion only while visible. Scroll back or choose **Hold page** to read. **Follow latest** catches up with the current twelve. The other pages use snapshots. Choose **Refresh** to update them. Browsing leaves the clock and the residents’ memories alone.
+Under **Research → Inquiries**, select a case by its opening date. **Policy record** takes you to the proposal. Under **Residents**, compare one person’s vote with their prediction. Under **Forecasts → Ballots**, compare the forecasts with observations at the same checkpoint. [Reading the research journal](Mac/App/Research.md)
 
-The [full screen saver](Mac/Saver/Feed.md) can show one entry on the display with the welcome scroll. It accepts entries under three seconds old and shows each for eight seconds, including the fades, with at least five seconds clear between them. Clear **Show live journal entries** in the saver’s **Options** to hide them. The desktop and settings preview stay clear.
+The [screen saver](Mac/Saver/Feed.md) can show the latest two entries under a local AI meter. In **Screen Saver Overlays** you can repeat the banners or the meter on other streets. All displays share one worker’s measurements.
 
 ## The village simulation
 
@@ -75,7 +83,7 @@ The [Stage 06 neighbourhood](Mac/Village/README.md) began with ten people and a 
 
 [Stage 10](Mac/Village/Trade.md) connects the grower, miller and baker through a shared cart. When an axle pin breaks, grain stays in the field. The fruit seller waits. The smith uses an iron blank to make a pin and the carpenter fits it. Only then can the cart deliver the grain to the mill. The [trade book](Mac/Village/TradeBook.swift) records the repair and the delay.
 
-Open **Village Journal… → Market** to follow a single repair. **Field Notes** shows the baker’s latest choice and which memories were available. A separate replay tests their effect.
+Open **Village Journal… → Market** to follow a single repair. **Research → Field Notes** shows the baker’s latest choice and which memories were available. A separate replay tests their effect.
 
 ### Families and seasons
 
@@ -89,7 +97,7 @@ In [Stage 11](Mac/Village/Households.md), eighteen founders share fifteen purses
 
 Follow the red parcel Jules takes to Flora at the market. Flora returns the favour on East. Later Jules takes food to Theo on West. In this [three-visit review](Motion/stories/README.md), the ordinary rules choose all three meetings. The [social calendar](Mac/Village/Stories.md) leaves room for visits at 10:00, 15:00 and 18:00 around work and family milestones. At half past, when the hands meet, a gift moves one portion between homes. The donor must still have enough for outstanding suppers and tomorrow’s breakfast.
 
-Choose **Village Journal… → Chronicle → Favours** to trace an earlier gift to a return or a gift passed on to someone else. **Families → Household** shows the purse and pantry. The [journal](Mac/App/Journal.md#follow-a-favour) retains 32 encounters and the last 12 household transfers. Field Notes flags a missing link when the earlier record has expired.
+Choose **Village Journal… → Chronicle → Favours** to trace an earlier gift to a return or a gift passed on to someone else. **Families → Household** shows the purse and pantry. The [journal](Mac/App/Journal.md#follow-a-favour) retains 32 encounters and the last 12 household transfers. **Research → Field Notes** flags a missing link when the earlier record has expired.
 
 ### A plan that lasts until tomorrow
 
@@ -131,11 +139,76 @@ At 06:00 the village checks that the walker is still free and the destination st
 
 At 11:30 the [lunch planner](Mac/Village/HelpPlan.swift) checks the shelf and household pantries. If exactly one eligible household has an empty pantry, the rules send the loaf there. Otherwise the model can rank eligible choices. The village rechecks the proposal. For a visit, the bakery reserves one loaf at noon and hands it over at 12:30.
 
-Only the companion runs the [worker](Mac/Playback/TeaWorker.swift). A request needs motion permission, nominal temperature, at least 120 seconds of inactivity and a load average below 0.85 per active processor. For a morning plan, the request must start before 06:45. The answer must arrive within 1.25 real seconds and before 06:50 village time. A tie, cancellation or missed deadline leaves the ordinary schedule in charge.
+The [companion](Mac/Playback/TeaWorker.swift) schedules work when conditions permit. A tie, a cancelled request or a late answer can leave the ordinary schedule in charge. Turning off **On-Device AI for Plans, Visits and Mutual Aid** still lets a neighbour remember a gift and return the favour.
 
-The leaf menu’s **On-Device AI for Plans, Visits and Mutual Aid** starts enabled. Turning it off leaves future choices to the rules. A neighbour can still remember a gift and return the favour.
+### A local language model
+
+Stillwick can run **Qwen3 8B or 14B in four-bit form** on Apple silicon through MLX. The companion loads one model at a time. The app and saver also run without Python or downloaded weights. The [setup guide](Mac/Language/README.md#rebuild-the-local-model-from-a-clean-mac) lists the pinned revisions, file hashes, offline installation and recovery steps.
+
+| Optional model | Minimum unified memory for admission | Model files | Install from the repository root |
+| --- | ---: | ---: | --- |
+| Qwen3 8B | 16 GiB | 4.3 GiB | `bash Mac/Language/setup.sh 8` |
+| Qwen3 14B | 32 GiB | 7.8 GiB | `bash Mac/Language/setup.sh 14` |
+
+Quit the companion before setup. The first online installation downloads the runtime and weights. **Local Language Model → Automatic** prefers the largest compatible installed model. **Off** leaves the local planner available. The memory thresholds are admission checks. Other workloads can still leave too little free memory.
+
+To watch a decision, relaunch the companion, plug in the Mac and leave **On-Device AI for Plans, Visits and Mutual Aid** on. The [worker](Mac/Playback/TeaWorker.swift) waits for at least 120 seconds of desktop inactivity or two seconds with the full saver confirmed. It also checks load, temperature and power. The 30-second desktop preview shows motion. To see what a resident chose, open **Village Journal… → Mind → Plans** after a session.
+
+For a [council inquiry](Mac/Language/README.md#reviewing-a-decision-on-external-power), the same model can consider six perspectives in succession, from resident through reviewer. They share a cache and one deadline. Swift supplies a legal menu and can compare up to eight paths from copies of the same village. A Metal kernel tests how each path responds to the same disruptions. The speaker can request more evidence or wait when the menu permits. The simulation checks the returned choice before recording it.
+
+The [weights stay fixed](Mac/Language/Models.json). Residents change through their own memories, changing relationships, the public record and the outcomes of earlier decisions. A private draft never becomes a council vote.
+
+### From plans to inquiries
+
+| Stages | What changed | What to look for |
+| --- | --- | --- |
+| [14](Mac/Tests/Foresight.md) and [15](Mac/Tests/Minds.md) | Residents compare possible futures and form personal estimates. | A giver and recipient can draw different lessons from the same loaf. |
+| [16](Mac/Tests/Thinking.md) and [17](Mac/Tests/Cognition.md) | Local Qwen3, Metal comparisons and separate reflections enter the planner. | A suggestion can change an intention. A booked visit can still fall through. |
+| [18](Mac/Tests/Initiative.md) and [19](Mac/Tests/Adaptation.md) | Residents initiate meetings, negotiate new terms and adapt to the outcome. | A neighbour can decline, suggest another time or offer help. |
+| [20](Mac/Tests/Organisation.md) and [21](Mac/Tests/Governance.md) | Households pledge resources to projects. Residents elect representatives and vote on trial rules. | An offer of money, an inspected order and a completed job happen separately. |
+| [22](Mac/Tests/Deliberation.md) and [23](Mac/Tests/Review.md) | Residents amend proposals, investigate complaints and revisit predictions. | A second witness may change a recommendation. The council still has to vote. |
 
 ## Research notes
+
+### What can a vote tell us?
+
+A resident might vote to protect household savings and still expect the rule to miss its target. [Stillwick records both judgements](Mac/Village/Research.md). When a rule takes effect, the engine estimates each voter’s expectation using their views, their vote and prior experience. A trial that ends early receives no prediction score.
+
+In the combined experiment, **51 of 231 predictions differed from the vote** and **145 of 231 matched the outcome**. Several people could judge the same trial. These counts describe the behaviour of the simulation’s prediction rules. They cannot tell us how accurately Qwen predicts an outcome.
+
+### Did inquiries help the village?
+
+The [controlled comparison](Mac/Tests/Research.md#stage-23--what-changes-when-residents-review-decisions) ran eight versions of the village from each of three seeds for 100 watched days. The table shows three of the eight. The first allowed compromise. The second added inquiries. The combined version also added personal reflection, longer records, alternative cart orders and earned expertise. Each run used scripted choices from the available menu. The language model and Metal forecast grid stayed off.
+
+| Across the three seeds | Compromise | Compromise with inquiries | Combined |
+| --- | ---: | ---: | ---: |
+| Trials meeting their target / completed trials | 40 / 54 | 34 / 53 | 24 / 48 |
+| Trials ending early, excluded above | 11 | 9 | 15 |
+| Completed projects | 211 | 206 | 207 |
+| Failed projects | 71 | 65 | 51 |
+| Half-hours of closure summed across sites | 11,128 | 12,992 | 12,491 |
+
+The combined village had fewer failed projects in total, yet sites spent longer closed. It met fewer trial targets on each of the three seeds. The kinds of policy tried also changed. For example, the combined village tried seven emergency policies and the compromise village tried two. A given menu position could lead to a different action in each village.
+
+Of 55 petitions in the combined runs, 32 led to investigations and 22 recommendations reached the agenda. Only four cases closed with a measured remedy. One met its target. With inquiries alone added to compromise, two of four measured remedies met their target. Four cases in each version are too few to judge effectiveness. That leaves the most interesting question open. When a resident identifies a real problem, how often does the remedy address its cause?
+
+### What did the language model actually do?
+
+In the [Stage 16 comparison](Mac/Tests/Thinking.md#what-changed-a-decision), the 14B suggestion changed Taro’s first plan from requesting fishing tackle to checking in on Flora. The 8B suggestion agreed with the original plan. The histories diverged immediately. Four inferences per model on that seed give little basis for ranking them.
+
+In a separate [Stage 23 trial](Mac/Tests/Review.md#installation-and-follow-up) on an M3 Pro with 36 GiB of memory, four-bit Qwen3 14B completed two petitions, two commissions and two reports. The worker decoded 13.2–14.1 tokens per second and reached 8,592 MiB of peak MLX allocation. An earlier 8B trial completed one inquiry and stopped during the second request under memory pressure. Another worker was active at the time, so the two runs cannot establish relative speed.
+
+Across those six choices the worker compared 48 forecast paths under 201,326,592 combinations of path and synthetic stress. These count sensitivity checks across a fixed grid. They carry no probability estimate. The trial tested whether six decisions made it through the system. It did not measure the quality of a proposed remedy.
+
+### Repeat the scripted Stage 23 comparison
+
+From the repository root on Apple silicon, run the following with the Apple toolchain installed. The [research runner](Mac/Research/run.sh) uses disposable villages. This command uses scripted choices and skips Qwen and the Metal grid. It leaves your saved village alone.
+
+```sh
+bash Mac/Research/run.sh --review --days 100 --seeds 71,142,213 --verify --json
+```
+
+For a quick check, use `--days 3 --seeds 71` instead. Verification repeats each run with a save and reload every night. All 24 full runs matched their uninterrupted counterparts in final state and measurements. That establishes reproducibility for these inputs. It leaves the broader question of village welfare open. [Results by seed and policy (CSV)](Mac/Tests/Stage23/Comparison.csv) · [Full results and method](Mac/Tests/Research.md#stage-23--what-changes-when-residents-review-decisions) · [Model and hardware checks](Mac/Tests/Review.md#metal-tokenizer-and-live-model)
 
 ### Tea invitations
 
@@ -250,16 +323,18 @@ Use an Apple silicon Mac with macOS 15 or later and Apple’s Command Line Tools
 
 **Quit the companion and back up `~/Library/Application Support/Stillwick` before upgrading. Upgrade the app and saver together.**
 
-Stage 13 uses a new scene channel and writes [save format 8](Mac/Village/VillageState.swift). A mixed pair can leave the saver on a silent painting. Formats 1 through 7 can upgrade. Existing families, funds, stories, correspondence and bookings carry over. Projects and live entries start empty. Saves from before Stage 12 start with an empty post office. Villages from before Stage 11 gain household accounts at the saved tick. Earlier builds cannot read the upgraded save. Restore the matching backup before reverting. See the [setup and upgrade notes](MAC.md#before-trying-a-new-build).
+Stage 23 opens save formats 1–16 and writes [format 17](Mac/Village/VillageState.swift). A mixed pair can leave the saver on a silent painting. Earlier builds cannot read the upgraded save. Keep both previous bundles and a [verified backup](Mac/Recovery/README.md#preserve-a-village) for rollback. See the [upgrade notes](MAC.md#before-trying-a-new-build).
 
 Double-click **Build-Stillwick.command**. Connect power and choose **Try Motion for 30 Seconds** from the leaf menu. Choose **Install Screen Saver…** or open **Build/Stillwick.saver** to install the system saver. Keep the companion running for saved progress. To watch a plan unfold, choose **Generations** from the date menu and follow the resident in **Village Journal… → Stories**.
 
-Build and test from the repository root without opening the menu app. These commands leave the optional upgrade inputs unset so the tests use disposable villages.
+Alternatively, to build and test without launching the app, quit any companion running from this checkout or use a separate checkout. These commands replace both bundles under `Build/`. Use a clean shell with optional snapshot, GPU and model test variables unset.
 
 ```sh
 bash Mac/build.sh
-env -u STILLWICK_STAGE10_SNAPSHOT -u STILLWICK_STAGE11_SNAPSHOT -u STILLWICK_STAGE12_SNAPSHOT bash Mac/test.sh
+bash Mac/test.sh --parallel
 ```
+
+For the focused [Stage 23 checks](Mac/Tests/Review.md#rebuild-and-check), run `bash Mac/Tests/Stage23/check.sh --long`. The [rebuild guide](REBUILD.md) separates the playable build, optional model files, editable masters and private village backup.
 
 ### Review films and checks
 
@@ -281,7 +356,7 @@ On mains power, run `bash Mac/test-live.sh --places` to pause and resume a const
 
 ## Development and credits
 
-The [Stage 11 branch](https://github.com/rob-linton/Stillwick-release/tree/stage-11/village-of-stories) preserves the household and social experiments. The [Stage 12 checkpoint](https://github.com/rob-linton/Stillwick-release/tree/stage-12-checkpoint) records the postal system before the [Stage 13 branch](https://github.com/rob-linton/Stillwick-release/tree/stage-13/a-village-that-remembers) introduced permanent places. The release history retains the original dates and merge order. Public author addresses and updated research links change the commit identifiers.
+The [Stage 11 branch](https://github.com/rob-linton/Stillwick-release/tree/stage-11/village-of-stories) preserves the household and social experiments. The [Stage 12 checkpoint](https://github.com/rob-linton/Stillwick-release/tree/stage-12-checkpoint) records the postal system before the [Stage 13 branch](https://github.com/rob-linton/Stillwick-release/tree/stage-13/a-village-that-remembers) introduced permanent places. Follow the [first Qwen3 integration](https://github.com/rob-linton/Stillwick-release/tree/stage-16/the-thinking-village), [council experiments](https://github.com/rob-linton/Stillwick-release/tree/stage-21/a-village-that-governs-itself) and [Stage 23 inquiry work](https://github.com/rob-linton/Stillwick-release/tree/stage-23/a-village-that-questions-itself) in the release history. The release history retains the original dates and merge order. Public author addresses and updated research links change the commit identifiers.
 
 1. [The experience](PLANS/01-product.md)
 2. [macOS integration and distribution](PLANS/02-macos.md)

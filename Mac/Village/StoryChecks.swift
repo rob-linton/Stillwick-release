@@ -23,7 +23,8 @@ extension VillageStories {
         for item in state.homes.transfers where item.kind == .gift {
             if let first = history.first, item.tick >= first.tick || history.count < Self.capacity {
                 guard history.contains(where: { $0.kind.transfers && $0.tick == item.tick &&
-                    $0.day == item.day && $0.cast[0] == item.from && $0.cast[1] == item.to }) else { return false }
+                    $0.day == item.day && $0.cast[0] == item.from && $0.cast[1] == item.to &&
+                    $0.sponsor == item.sponsor && ($0.agreedFee ?? 0) == item.coins }) else { return false }
             } else if history.isEmpty { return false }
         }
         let cutoff = state.homes.transfers.count == HouseholdEconomy.history ? state.homes.transfers.first?.tick ?? 0 : 0
@@ -40,9 +41,15 @@ extension VillageStories {
         let mid = NeighbourShift.midpoint
         let settlement = state.elapsed / (mid * 2) * (mid * 2) + mid
         guard let event = current else {
-            // A pre-upgrade stroll can still be underway. Only the legacy
-            // evening appointment can have a visit or help without a story.
+            // Public inspections have a separate pinned cast and site.
+            // Legacy evening appointments can also lack a story.
             guard last != settlement else { return false }
+            if let group = state.council.assembly {
+                return call?.occasion == .visit && group.cast == call?.cast && group.street == call?.street
+            }
+            if let group = state.collective.call {
+                return call?.occasion == .visit && group.cast == call?.cast && group.street == call?.street
+            }
             if call?.occasion == .visit || call?.occasion == .help {
                 return state.date.hour == 20 && call?.cast.count == 2
             }
@@ -52,6 +59,9 @@ extension VillageStories {
               event.tick == settlement,
               event.cast == call?.cast, event.street == call?.street, event.kind.occasion == call?.occasion,
               event.cast.allSatisfy({ state.lineage.person($0) != nil }) else { return false }
+        if SocialLedger.hours.contains(state.date.hour) {
+            guard let item = state.social.appointment(at: event.tick), item.matches(event) else { return false }
+        }
         if event.tick <= state.elapsed {
             guard history.last == event else { return false }
             return !event.kind.transfers || state.homes.transfers.contains {
@@ -60,6 +70,11 @@ extension VillageStories {
         }
         if let cause = event.cause, causes.contains(cause) || !linked(event, to: cause) { return false }
         guard prior + 1 == event.id else { return false }
+        if let item = state.social.appointment(at: event.tick) {
+            return item.status == .scheduled && item.matches(event) &&
+                event.learned && event.cause == nil && item.canMeet(state.life, town: state.neighbourhood,
+                                                                 homes: state.homes, hour: state.date.hour)
+        }
         let plan = StoryPlan(life: state.life, town: state.neighbourhood, homes: state.homes,
                              recent: history, tick: state.elapsed)
         let proposal = StoryProposal(kind: event.kind, cast: event.cast, cause: event.cause)
@@ -81,10 +96,17 @@ private extension StoryEvent {
         guard (1...1_200_000_000).contains(id), (0...state.lineage.day).contains(day),
               (0...1_000_000_000_000).contains(tick),
               tick % NeighbourShift.duration == NeighbourShift.midpoint,
-              StoryPlan.hours.contains(VillageDate(ticks: tick).hour),
+              StoryPlan.hours.contains(VillageDate(ticks: tick).hour) ||
+                (SocialLedger.hours.contains(VillageDate(ticks: tick).hour) &&
+                    [.tea, .walk, .wave, .share].contains(kind) && learned && cause == nil),
               (2...4).contains(cast.count), cast.count == 2 || kind.gathering,
               Set(cast).count == cast.count, cast.allSatisfy({ (0..<state.lineage.nextID).contains($0) })
         else { return false }
+        if let sponsor {
+            guard kind == .share, SocialLedger.hours.contains(VillageDate(ticks: tick).hour),
+                  (0..<state.lineage.nextID).contains(sponsor), !cast.contains(sponsor),
+                  let agreedFee, (0...1).contains(agreedFee) else { return false }
+        } else if agreedFee != nil { return false }
         if kind.gathering {
             guard !learned, kind == VillageEvents.celebration(on: day, hour: VillageDate(ticks: tick).hour)
             else { return false }

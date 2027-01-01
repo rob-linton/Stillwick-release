@@ -9,10 +9,14 @@ struct StoryWalk {
     let tracks: [FamilyTrack]
     let travel: Int
 
-    init(_ kind: StoryKind, lane: NeighbourSite.Lane, people: [Villager], pages: [FamilyPage], day: Int) {
+    init(_ kind: StoryKind, lane: NeighbourSite.Lane, people: [Villager], pages: [FamilyPage], day: Int,
+         atSite: Bool = false) {
         let scales = people.map { FamilyPage.scale($0, on: day) }
-        let marks = pages.indices.map { i in
-            Self.offset(kind, i, scales)
+        let marks = pages.indices.map { i -> CGPoint in
+            // The third neighbour looks over the reader's shoulder. Keep the
+            // proposer in front on the way in and last on the way home.
+            if atSite && i == 2 { return CGPoint(x: -134, y: -21) }
+            return Self.offset(kind, i, scales)
         }
         let gate = lane.gate
         let front = marks.map(\.x).max() ?? 0

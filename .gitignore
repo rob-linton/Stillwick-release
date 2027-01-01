@@ -14,5 +14,13 @@
 # Local village state, migration fixtures and Python environments
 Village.sqlite
 Village.sqlite-*
+*.sqlite
+*.sqlite-*
+*.safetensors
+*.gguf
+*.mlpackage/
+*.mlmodelc/
+StillwickModels/
+Stillwick Backups/
 .venv/
 __pycache__/

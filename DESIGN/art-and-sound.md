@@ -2,6 +2,26 @@
 
 [Design guide](../DESIGN.md) · [Art and sound plan](../PLANS/06-art-and-sound.md)
 
+## Following an investigation
+
+Let the bell, measuring instrument, book, two reports, findings chart, revised notice and lesson mark [different stages of the case](../Mac/Scenes/Fieldwork.md). Use the actual participants and street. Keep the scale common to both bars, including a tie or a zero reading. Leave the street ambience audible and allow a quiet dismissal without a staged celebration.
+
+## Following a compromise
+
+Show the [balance, reading glass, paired pages and village woodcut](../Mac/Scenes/Encounters.md) only for the corresponding public discussion or lesson. Use the existing walking and handover poses, screen geometry and sound mix. Let journal entries explain the decision behind a gesture. Keep private deliberation off the street.
+
+## Watching the council
+
+Let spectators recognise a meeting from the table and speakers, a petition from the shared paper, a notice from the posted sheet and a leadership handover from the ledger passing between two residents. Use the [scheduled assembly](../Mac/Scenes/Assembly.md) and the existing street masks, daylight and character gestures. Keep public words in the journal and leave the village ambience undisturbed.
+
+## Discussing public work
+
+For a [site meeting](../Mac/Scenes/Gatherings.md), make the plan legible as it passes between hands. Keep the project drawing, the speakers and the street tied to that particular proposal. Preserve their stride and stagger arrivals. Let a dissenting participant respond cautiously. Use the existing street soundscape.
+
+## Recognising a promise
+
+For an agreed walk, tea or handover, keep each walker's original stride and ground contact. [Give the host a head start](../Mac/Scenes/CommitmentGreeting.swift) and time the wave to the visitor's approach. Keep the agreed action on the same beat even if a viewer resumes mid-visit. Read the exchange in the companion. The street retains its ambient soundtrack without voices. [Review three streets](../Mac/Tests/Initiative.md).
+
 ## Visual references
 
 | Reference | What to carry forward |

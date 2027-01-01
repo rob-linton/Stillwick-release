@@ -8,6 +8,7 @@ struct FamilyCue: Equatable {
     let returning: Bool
     var nod = false
     var exposures = 24
+    var sharePlan = false
 
     func frame(_ track: FamilyTrack, at tick: Int) -> NeighbourCue.Frame {
         let offset = min(end-start, max(0, tick-start))
@@ -18,6 +19,13 @@ struct FamilyCue: Equatable {
         if nod {
             let exposure = min(11, offset * 12 / (end-start))
             return .init(foot: track.stop, index: min(exposure, 11-exposure))
+        }
+        if sharePlan {
+            // Keep the wrists together while both read. Use the handoff
+            // drawings at their original speed on each side of the hold.
+            let reach = min(12, offset * 12 / 36)
+            let release = max(0, 12 - (end - tick) * 12 / 36)
+            return .init(foot: track.stop, index: min(23, reach + release))
         }
         let count: Int
         switch clip {
@@ -34,6 +42,8 @@ struct FamilyCue: Equatable {
 
 extension FamilyMarch {
     func cue(_ track: FamilyTrack, at tick: Int) -> FamilyCue {
+        if let meeting = scene.assembly { return assemblyCue(track, meeting: meeting, at: tick) }
+        if scene.gathering != nil { return gatheringCue(track, at: tick) }
         if let place = scene.place { return placeCue(place, track, at: tick) }
         if let post = scene.post { return postCue(post, track, at: tick) }
         if let kind = scene.story { return storyCue(kind, track, at: tick) }

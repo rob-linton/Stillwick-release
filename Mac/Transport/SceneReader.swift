@@ -11,12 +11,17 @@ final class SceneReader {
     private var pending = false
     private var prepared: SceneEnvelope?
     var invitation: ((Int) -> Void)?
+    var reflection: ((CognitionRecord) -> Void)?
+    private var village: UUID?
+    private var reflectedThrough = -1
+    private(set) var reading: AIReading?
+    private var readingPulse: UInt64 = 0
     private lazy var deadline = SceneDeadline { [weak self] in self?.fail() }
     private var requested = District()
     private var lastPulse = 0.0
     private var number: UInt64 = 0
     private var askedAgain = false
-    private lazy var signals = SceneSignals(channel: channel, listen: [.ready,.ack,.revoke]) {
+    private lazy var signals = SceneSignals(channel: channel, listen: [.ready,.ack,.revoke,.performance]) {
         [weak self] signal in self?.handle(signal)
     }
 
@@ -42,15 +47,31 @@ final class SceneReader {
         // A queued reply can arrive after expiry but before the next
         // eligible host callback. It cannot revive an expired generation.
         let now = ProcessInfo.processInfo.systemUptime
+        if kind == .performance {
+            // Timing cannot grant playback, change a decision or extend a
+            // lease. Ignore superseded values from the same presentation.
+            guard deadline.accepts(now), signal.number <= number, signal.number > readingPulse else { return }
+            readingPulse = signal.number
+            reading = signal.reading
+            return
+        }
         guard kind != .revoke, deadline.accepts(now) else { fail(); return }
         if kind == .ack && signal.number == number && lastPulse > deadline.last {
             // A slow reply must not extend the lease by its transit time.
             deadline.arm(lastPulse)
             if let prepared {
                 self.prepared = nil
+                village = prepared.state.village
+                reflectedThrough = max(prepared.state.elapsed - 1, prepared.state.reflections.last?.tick ?? -1)
                 receive(prepared)
             }
-            if let code = signal.invitation { invitation?(code) }
+            // A projection callback may dismiss the view or replace the ticket.
+            if ticket == token, let code = signal.invitation { invitation?(code) }
+            if ticket == token, let record = signal.reflection,
+               record.village == village, record.tick > reflectedThrough {
+                reflectedThrough = record.tick
+                reflection?(record)
+            }
         } else if kind == .ready && pending {
             pending = false
             Task { [weak self, file] in
@@ -117,7 +138,10 @@ final class SceneReader {
         ticket = nil
         pending = false
         prepared = nil
+        village = nil
         lastPulse = 0
         number = 0
+        readingPulse = 0
+        reading = nil
     }
 }

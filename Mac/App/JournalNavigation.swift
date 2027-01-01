@@ -3,7 +3,7 @@ import SwiftUI
 enum JournalTab: String, CaseIterable {
     case live = "Live", chronicle = "Chronicle", families = "Families", trade = "Market", places = "Places"
     case stories = "Stories", ambitions = "Ambitions", post = "Post Office"
-    case research = "Field Notes"
+    case mind = "Mind", society = "Society", community = "Community", research = "Research"
 
     var icon: String {
         switch self {
@@ -15,6 +15,9 @@ enum JournalTab: String, CaseIterable {
         case .stories: return "text.book.closed"
         case .ambitions: return "flag"
         case .post: return "envelope"
+        case .mind: return "brain.head.profile"
+        case .society: return "bubble.left.and.bubble.right"
+        case .community: return "building.columns"
         case .research: return "magnifyingglass"
         }
     }
@@ -27,28 +30,43 @@ struct JournalNavigation: View {
     let refresh: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            ViewThatFits(in: .horizontal) {
-                tabs(icons: true).fixedSize()
-                tabs(icons: false).fixedSize()
-            }
-            Spacer(minLength: 0)
-            Button(action: refresh) {
-                Label("Refresh", systemImage: "arrow.clockwise").font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(JournalInk.pine).padding(.vertical, 6)
-            }.fixedSize().buttonStyle(.plain).keyboardShortcut("r")
-                .help("Refresh the journal. Only the Live page updates automatically.")
-        }.padding(.horizontal, 24).background(JournalInk.paper)
+        ViewThatFits(in: .horizontal) {
+            row(icons: true, spacing: 13)
+            row(icons: true, spacing: 7)
+            row(icons: false, spacing: 13)
+            row(icons: false, spacing: 9)
+            row(icons: false, spacing: 7, compact: true)
+            row(icons: false, spacing: 5, compact: true)
+        }.background(JournalInk.paper)
     }
 
-    private func tabs(icons: Bool) -> some View {
-        HStack(spacing: icons ? 13 : 16) {
+    private func row(icons: Bool, spacing: CGFloat, compact: Bool = false) -> some View {
+        HStack(spacing: 10) {
+            tabs(icons: icons, spacing: spacing).fixedSize()
+            Spacer(minLength: 0)
+            Button(action: refresh) {
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.clockwise")
+                    if !compact { Text("Refresh") }
+                }.font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(JournalInk.pine).padding(.vertical, 6)
+            }.fixedSize().buttonStyle(.plain).keyboardShortcut("r")
+                .accessibilityLabel("Refresh")
+                .help("Refresh the journal. Only the Live page updates automatically.")
+        }.padding(.horizontal, compact ? 14 : 24)
+    }
+
+    private func tabs(icons: Bool, spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) {
             ForEach(JournalTab.allCases, id: \.self) { item in
                 Button { tab = item } label: {
-                    HStack(spacing: 6) {
-                        if icons { Image(systemName: item.icon).accessibilityHidden(true) }
+                    HStack(spacing: spacing < 10 ? 4 : 6) {
+                        if icons {
+                            Image(systemName: item.icon).font(.system(size: spacing < 10 ? 12 : 14))
+                                .accessibilityHidden(true)
+                        }
                         Text(item.rawValue)
-                    }.font(.system(size: 14, weight: .semibold))
+                    }.font(.system(size: spacing < 7 ? 12 : (icons || spacing > 7 ? 14 : 13), weight: .semibold))
                         .foregroundStyle(tab == item ? JournalInk.lacquer : JournalInk.indigo)
                         .frame(height: 50).contentShape(Rectangle())
                         .overlay(alignment: .bottom) {

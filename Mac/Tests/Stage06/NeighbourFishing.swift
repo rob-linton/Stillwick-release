@@ -2,7 +2,8 @@ import Foundation
 
 extension NeighbourTests {
     static func fishing() throws {
-        // Day five's missed iron cart leaves the tackle broken until the next repair.
+        // As in EconomyTests.interruptions, no replacement rod bridges
+        // the gap between day five's missed iron cart and the next repair.
         let cases: [(day: Int, hour: Int, call: MarketCall, task: NeighbourTask, trip: FishingTrip?)] = [
             (1, 7, .cast, .work, .landing),
             (1, 9, .landing, .deliver, nil),
@@ -18,7 +19,7 @@ extension NeighbourTests {
         ]
         for bits in 0...7 where bits != District.marketHidden.rawValue {
             let district = District(rawValue: bits)
-            var state = VillageState(seed: 71, streets: district)
+            var state = VillageState(seed: 10, streets: district)
             for test in cases {
                 let start = (24 * (test.day - 1) + test.hour - 6) * hour
                 state.advance(start - state.elapsed, streets: district)

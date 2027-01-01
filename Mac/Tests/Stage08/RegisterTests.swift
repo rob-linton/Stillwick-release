@@ -112,10 +112,26 @@ enum RegisterTests {
         life["lineage"] = try json(town)
         life["recent"] = try json(town.events)
         snapshot["life"] = life
+        // This fixture bypasses midnight admission. Give only the added
+        // residents fresh minds, preserving all first-hand history.
+        var minds = state.minds
+        for person in town.people where minds.mind(person.id) == nil {
+            minds.residents.append(ResidentMind(person, day: town.day, seed: state.seed))
+        }
+        snapshot["minds"] = try json(minds)
         var homes = state.homes
         homes.move(town, tick: state.elapsed)
         snapshot["homes"] = try json(homes)
         state = try JSONDecoder().decode(VillageState.self, from: JSONSerialization.data(withJSONObject: snapshot))
+        // The newcomers arrived just after the midnight council update.
+        // Run its normal roster reconciliation without discarding any votes.
+        let previous = state.council.outlook!.profiles
+        var council = state.council
+        council.observePolitics(state.elapsed, in: state)
+        precondition(previous.allSatisfy { council.outlook?.profile($0.resident.id) == $0 })
+        snapshot["council"] = try json(council)
+        state = try JSONDecoder().decode(VillageState.self, from: JSONSerialization.data(withJSONObject: snapshot))
+        precondition(state.valid && state.council.outlook?.profiles.count == town.people.count)
         try VillageLedger(directory: root).commit(state, events: receipts)
         while state.lineage.day < 90 {
             let before = state.advance(day - 1, streets: streets)

@@ -6,6 +6,11 @@ struct VillageAgent {
     private(set) var state: VillageState
     private(set) var clock = VillageClock()
     private(set) var streets: District
+    private var waitingReflection: CognitionRecord?
+    private var proposal: LanguageDecision?
+    var languageSignal: Int? {
+        proposal?.revision == state.neighbourhood.revision ? proposal?.signal : nil
+    }
 
     init(_ state: VillageState, streets: District) {
         self.state = state
@@ -25,7 +30,29 @@ struct VillageAgent {
     @discardableResult
     mutating func update(_ now: Double, pausing: Bool = false) -> [Receipt] {
         let ticks = pausing ? clock.pause(now) : clock.sample(now)
-        return state.advance(ticks, streets: streets)
+        let events = state.advance(ticks, streets: streets)
+        if let record = waitingReflection, record.tick <= state.elapsed {
+            waitingReflection = nil
+            _ = state.applyReflection(record)
+        }
+        return events
+    }
+
+    @discardableResult
+    mutating func accept(_ record: CognitionRecord) -> Bool {
+        clock.living && record.tick == state.elapsed && state.applyReflection(record)
+    }
+
+    /// An acknowledgement can arrive before the next projection sample.
+    /// Do not advance the clock to catch up with a network message.
+    mutating func projectReflection(_ record: CognitionRecord) {
+        guard clock.living, record.village == state.village, record.wireValid,
+              record.tick > (state.reflections.last?.tick ?? -1) else { return }
+        if record.tick <= state.elapsed {
+            _ = state.applyReflection(record)
+        } else if record.tick - state.elapsed <= 120 {
+            waitingReflection = record
+        }
     }
 }
 extension VillageAgent {
@@ -60,7 +87,32 @@ extension VillageAgent {
         return true
     }
 
+    mutating func accept(_ request: OutlookRequest, mask: Int) -> Bool {
+        guard clock.living, request == OutlookRequest(state), request.permits(mask) else { return false }
+        state.record(request, mask: mask)
+        return true
+    }
+
+    mutating func accept(_ decision: LanguageDecision, menu: VillageDecision) -> Bool {
+        guard clock.living, let record = decision.record(menu, in: state),
+              record.tick > (state.thoughts.last?.tick ?? 0),
+              menu.apply(to: &self, label: decision.label, visit: decision.visit) else { return false }
+        state.remember(record)
+        proposal = decision
+        return true
+    }
+
     mutating func project(_ token: Int) {
+        if let decision = LanguageDecision.read(token) {
+            guard decision.revision == state.neighbourhood.revision, let menu = VillageDecision(state) else { return }
+            _ = accept(decision, menu: menu)
+            return
+        }
+        if let reply = OutlookRequest.read(token) {
+            guard reply.revision == state.neighbourhood.revision, let request = OutlookRequest(state) else { return }
+            _ = accept(request, mask: reply.mask)
+            return
+        }
         if let reply = PlaceChoice.read(token) {
             guard reply.revision == state.neighbourhood.revision, let request = PlaceRequest(state) else { return }
             _ = accept(request, label: reply.label)

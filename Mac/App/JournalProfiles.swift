@@ -1,18 +1,24 @@
-/// Describe stable traits without displaying numerical scores. For archived
-/// residents only the original disposition and dated records are reliable.
+/// For archived residents only the original disposition and dated
+/// records are reliable. Living residents can change through experience.
 extension Villager {
-    var disposition: String {
+    var disposition: String { disposition(today: nil) }
+
+    func disposition(today: MindTraits?) -> String {
         func trait(_ level: Int, _ low: String, _ middle: String, _ high: String) -> String {
-            level < 5 ? low : (level < 8 ? middle : high)
+            level < 50 ? low : (level < 80 ? middle : high)
         }
-        let company = trait(sociability, "Reserved", "Companionable", "Outgoing")
-        let kindness = trait(generosity, "careful with supplies", "willing to share", "generous")
-        let novelty = trait(curiosity, "fond of routine", "open to new things", "inquisitive")
+        let company = trait(today?.sociability ?? sociability * 10, "Reserved", "Companionable", "Outgoing")
+        let kindness = trait(today?.generosity ?? generosity * 10, "careful with supplies", "willing to share", "generous")
+        let novelty = trait(today?.curiosity ?? curiosity * 10, "fond of routine", "open to new things", "inquisitive")
         return "\(company), \(kindness) and \(novelty)."
     }
 }
 
 extension JournalBook {
+    func disposition(of person: Villager) -> String {
+        person.disposition(today: state.minds.mind(person.id).map(state.social.adapted))
+    }
+
     /// The first ten positions change hands. Only their current occupants
     /// can have memories in the live market ledger.
     func memories(of id: Int) -> [Recollection] {

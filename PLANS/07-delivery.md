@@ -2,6 +2,54 @@
 
 Build in this order. Keep a dated evidence record for each gate with the commit, hardware, OS build, settings, test seed, trace and known failures. These are planned checks. No device has qualified yet.
 
+## Reconstruct each release
+
+Follow the [rebuild guide](../REBUILD.md) in a separate checkout with no previous build, personal save, model cache or project dependencies. Test the ordinary Git build and the LFS production workflow separately. Record the exact environment, the input versions and the output checks in Git. Keep unique records private and exercise restoration on a duplicate. A new build input that lives only in a working directory needs to be preserved or given a tested recipe before the stage is complete.
+
+## Sequential releases
+
+The [local release procedure](../Mac/Recovery/Stages.md) applies to the development Mac. Complete testing, confirm both published revisions and verify the matched installation before moving to the next numbered branch. Keep the calendar on Generations and both Stillwick sound preferences enabled. Playback remains under the owner’s control. Keep manual observations distinct from unattended checks.
+
+## Stage 23 engineering checkpoint
+
+[Rehearse format 16 to 17](../Mac/Tests/Review.md) using a verified copy. Check four dated readings, eight matched paths, delayed receipts and long-term retention. Exercise all inquiry scenes and the Research pages. Report separate results for deterministic replay, real local inference, installation and sustained power.
+
+## Stage 22 engineering checkpoint
+
+[Rehearse format 15 to 16](../Mac/Tests/Deliberation.md) on a copy. Check sponsor consent, amendment expiry, follow-ups, forecast identity, the three horizon counts and delayed handoff. Review the new street meetings, journal and meter. Compare the same seeds under all twelve arms. Report field checks, sustained energy and installation separately.
+
+## Stage 21 engineering checkpoint
+
+Follow [the governance checks](../Mac/Tests/Governance.md). Use a verified format 14 backup on a disposable copy. Review the ballot at the owner and on a delayed second screen, the journal and all four street activities. Compare a real worker trial with reproducible controls. Inspect the signed pair independently of an installed test. Keep the earlier pair and its matching backup for reversal.
+
+## Stage 20 engineering checkpoint
+
+Follow [the project checks](../Mac/Tests/Organisation.md) with a verified format 13 backup and a disposable upgrade. Test cold and warm choices, competing orders, interruptions either side of payment, advance and delayed projections, reserve protection and project histories after reload. Inspect all three streets. Check the signed pair separately from the installed host. Retain the matching Stage 19 pair and backup for reversal.
+
+## Stage 19 engineering checkpoint
+
+Verify a format 12 backup before rehearsing the format 13 upgrade on a disposable copy. Test the [village that adapts](../Mac/Tests/Adaptation.md) with scripted and real local choices, delayed projections, a full journal and an interrupted arrangement. Review all three streets with the matching companion and saver. Keep the original backup for rollback.
+
+## Stage 18 engineering checkpoint
+
+Rehearse [a format 11 upgrade and restart](../Mac/Tests/Initiative.md) on a verified copy. Check proposals, commitment outcomes, transmitted reports and both public turns across the owner and projection. Review the rendered journal, scroll and greeting. Rebuild both bundles and repeat the [controlled study](../Mac/Tests/Research.md). Keep installed playback and sustained energy trials separate from isolated tests.
+
+## Stage 17 engineering checkpoint
+
+Use a verified format 10 backup for [migration and replay](../Mac/Tests/Cognition.md). Rebuild both components and run the scheduler, hidden-meter handoff and private evidence checks. Repeat the [14B gallery](../Mac/Tests/RecreateGallery.md) on AC with a disposable village. Keep installed playback, both displays, audio, cancellation and sustained energy measurements as separate acceptance checks.
+
+## Stage 16 engineering checkpoint
+
+Check [language inference, conditional prompts, Metal scores and replay](../Mac/Tests/Thinking.md). Verify the two local models independently, the absence of model files, rejection of stale answers and recovery after losing power eligibility. Compare a CPU and Metal decision with the exact same scenarios plus the language suggestion. Keep a copy of the format 9 ledger and test migration on a duplicate. Installed displays, sustained playback and watts remain separate gates.
+
+## Stage 15 engineering checkpoint
+
+Check the [migration, replays, Mind pages and overnight forecast](../Mac/Tests/Minds.md). Exercise both sides of a confirmed renewal, interrupted predictions and the first real meeting after a forecast. Verify that projections cannot modify the saved village. Review [CPU and Metal evidence](../Mac/Tests/RankBenchmark.md) before choosing a scoring backend. Keep the installed two-display, thermal and battery checks separate from engine throughput.
+
+## Stage 14 engineering checkpoint
+
+Run the [forecast checks](../Mac/Tests/Foresight.md). Check cancellation, partial rounds, desktop and saver admission, saved outcomes and measured work across the owner and reader. Compare the direct and planning policies on disposable data. Verify power transitions, live animation and thermals on target hardware separately.
+
 ## Stage 13 engineering checkpoint
 
 Use [the migration and replay checks](../Mac/Tests/Places.md) on a copy of the prior register. Verify the handoff, project settlement, subscriptions, project sounds, recovery and resting layers. Record the difference between offscreen checks and an installed session on physical displays.

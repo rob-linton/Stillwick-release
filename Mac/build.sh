@@ -77,6 +77,10 @@ package() {
     cp -R "$work/MotionPages" "$bundle/Contents/Resources/"
     "${compiler[@]}" -module-name "$module" Mac/{Shared,Resident,Village,Village/Generations,Routes,Scenes,Transport,Playback}/*.swift "$@" \
         -o "$bundle/Contents/MacOS/$module"
+    if [[ "$module" == Stillwick ]]; then
+        mkdir -p "$bundle/Contents/Resources/Language"
+        cp Mac/Language/{infer,dialogue,forecast,civic,policy,policy_stress,research_grid,review}.py "$bundle/Contents/Resources/Language/"
+    fi
     codesign --force --sign - --timestamp=none "$bundle"
     codesign --verify --strict "$bundle"
 }

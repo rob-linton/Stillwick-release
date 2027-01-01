@@ -70,10 +70,10 @@ Three short cuts from a [fish splash](audio/splash.mp3) generated with Sound pla
 
 ## Build locally
 
-Viewing the supplied movies needs no tools. For a new export install Node.js 20 or newer and FFmpeg with libx264 and AAC. Fetch the PNG masters and their sources with Git LFS before testing or rendering them. Run these commands from this folder with the rest of the repository present.
+Viewing the supplied movies needs no tools. For a new export install Node.js 20 or newer and FFmpeg with libx264 and AAC. Fetch the PNG masters and their sources with Git LFS before testing or rendering them. Run these commands from this folder with the rest of the repository present. The [rebuild guide](../ASSETS/Rebuild.md) covers the sources. The [lockfile](package-lock.json) pins the renderer and platform packages. The cold install used Node.js 22.16.0 and npm 11.4.2.
 
 ```sh
-npm ci --ignore-scripts
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 node build/render.cjs --still 18 /tmp/sky-test.png
 node build/render.cjs --still 0 /tmp/sky-review.jpg
@@ -96,7 +96,8 @@ With Git LFS installed, initialise a clone and inspect staged masters from the r
 ```sh
 git lfs install --local
 git lfs pull
-git check-attr filter -- Masters/Skygarden/Morning.wav
+git lfs fsck --objects --pointers
+git check-attr filter -- Masters/Street/Morning.png
 git lfs status
 ```
 

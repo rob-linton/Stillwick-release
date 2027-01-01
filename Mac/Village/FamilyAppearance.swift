@@ -14,6 +14,13 @@ struct FamilyAppearance: Equatable {
     var place: PlaceCall? = nil
     var post: PostAction? = nil
     var ambition: AmbitionKind? = nil
+    var commitment = false
+    var cooperation: Cooperation?
+    var gathering: CollectiveCall?
+    var assembly: AssemblyCall?
+    var cartAtMeeting = false
+
+    enum Cooperation { case rearranged, delivery }
 }
 
 extension VillageState {
@@ -32,9 +39,23 @@ extension VillageState {
     var familyScene: [FamilyAppearance] {
         guard let call = life.appointment else { return [] }
         let start = elapsed / NeighbourShift.duration * NeighbourShift.duration
+        let meeting = social.appointment(at: start + NeighbourShift.midpoint).flatMap {
+            $0.performers == call.cast && $0.activity == stories.current?.kind ? $0 : nil
+        }
+        var cooperation: FamilyAppearance.Cooperation?
+        if let meeting {
+            if meeting.helper != nil {
+                cooperation = .delivery
+            } else if meeting.terms != nil {
+                cooperation = .rearranged
+            }
+        }
         return [FamilyAppearance(panel: call.street.panel, start: start, end: start + NeighbourShift.duration,
                                  occasion: call.occasion, people: call.cast.compactMap(lineage.person),
                                  story: stories.current?.kind, place: places.call, post: post.call?.action,
-                                 ambition: post.call?.goal.flatMap { target in post.goals.first { $0.id == target }?.kind })]
+                                 ambition: post.call?.goal.flatMap { target in post.goals.first { $0.id == target }?.kind },
+                                 commitment: meeting != nil, cooperation: cooperation, gathering: collective.call,
+                                 assembly: council.assembly,
+                                 cartAtMeeting: council.assembly != nil && neighbourhood.cartRun?.street == call.street)]
     }
 }

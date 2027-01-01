@@ -2,11 +2,57 @@
 
 The smith has a spare half hour. Three visits are plausible. A friend recently lost a partner, a former apprentice has opened a shop and the smith's sister is selling apples. A useful model picks a visit that fits this particular smith's history. The viewer sees a familiar figure take a different lane and sit beside a friend.
 
-**The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for occasional choices where context changes an observable action. No generated speech, chat interface, cloud fallback or model call per animation frame.
+**The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for individual and shared choices where context can change a later action. No generated speech, chat interface, cloud fallback or model call per animation frame.
+
+## Stage 23 trial
+
+Use [one local model](../Mac/Language/README.md) to consider a resident's needs, trade-offs, objections, historical evidence, risks and possible revisions. Permit a later assessment on the village clock. Compare up to eight policy paths over 3, 7, 14 and 30 watched days. Test individual mechanisms and their combination on [identical starting villages](../Mac/Tests/Review.md). Count mistakes and delayed outcomes. Any improvement remains a research question.
+
+## Stage 22 trial
+
+Give the resident their own priorities, remembered consequences, the other speaker’s public position and the actual terms. Compare the rule with its amendment and ordinary practice. At 3, 7 and 14 days measure public access, completed work and household strain. Reserve the model’s final choice for a validated action. Preserve a dated observation even if a law has since expired. Check [independent enumeration and the real model](../Mac/Tests/Deliberation.md) separately from the [matched controls](../Mac/Tests/Research.md).
+
+## Stage 21 trial
+
+Ask about a [bounded set of community rules](../Mac/Village/CouncilAgenda.swift). Give the resident a private viewpoint and other speakers’ public arguments. Keep the motion, its revision and the ordered menu with every receipt. For a policy choice, run the ordinary solver on copies for 144 half-hour boundaries per alternative, then compare 262,144 matched stresses per path in [MLX](../Mac/Language/policy.py). A stress count is a sensitivity measure. Record the goal, outcome, source of the vote and any switch separately. Repeat the [seven-arm comparison](../Mac/Tests/Research.md) with daily reloads.
+
+## Stage 20 trial
+
+Give the local model a [different brief for each resident](../Mac/Village/CivicReasoning.swift). Ask what they can afford, which competing use matters and what could change their mind. Compare the offered terms under [65,536 matched conditions](../Mac/Language/civic.py) per choice. Check the counts against scalar enumeration before using them in prompts. Measure individual choices, authorised orders and completed sites separately. The shared ledger admits at most one public project response each half hour. Private replies and interrupted agreements still have their own opportunities.
+
+## Stage 19 trial
+
+Run one warm model for the owner. Give each person an independent menu and compare viable proposals with the same 8,192 GPU scenarios per option. Test up to three different residents in a free half hour, with appointment priority, clock margins and load limits. Check private and public inputs, real inference time and the effect of experience on otherwise identical decisions. [Repeat the trials](../Mac/Tests/Adaptation.md) and preserve the original controls.
+
+## Stage 18 trial
+
+Give one local model the chance to propose, answer from the other side and revisit the outcome. Separate each decision, its private evaluation and the short public wording. A person can refuse. A promised visit still requires a legal hour and the right people and supplies. Preserve the power vetoes while testing [adaptive capacity](../Mac/Language/README.md#when-work-stops). Compare [rules, reflections and resident initiatives](../Mac/Tests/Research.md) with fixed answers and with actual inference in separate runs. A larger model remains a separate memory, speed and energy experiment.
+
+## Stage 17 trial
+
+Give the local model useful work between scheduled decisions, including overnight. Rank [unresolved questions](../Mac/Village/Reflection.md) by significance and how recently someone had a turn. Compare a first preference with an alternative and consider the consequences. Store only a validated choice and purpose with a reference to the evidence. Never persist the draft. Test the effect of a reply on future behaviour separately from [how long the model is active](../Mac/Tests/Cognition.md).
+
+## Stage 16 trial
+
+Use [local MLX inference](../Mac/Language/README.md) with the [same legal actions](../Mac/Village/Thought.md) as the CPU planner. Offer Qwen3 14B and 8B in 4-bit form on Macs with adequate memory. Include the strongest compatible installed model by default on external power. Separate the effect of a new suggestion from an earlier intention and the [Metal comparison](../Mac/Village/MetalStrategy.md). Compare actual choices, preserved evidence, decode speed and memory under [controlled conditions](../Mac/Tests/Thinking.md). Revisit weights and thresholds after longer observations. The original small-model work below remains a separate research proposal for lower-memory hardware.
+
+## Stage 15 trial
+
+Give each resident [private evidence](../Mac/Village/Cognition.md) and a [four-season decision](../Mac/Village/Strategy.md). Test personal preferences on identical menus and identical simulated outcomes. Then let the villages diverge. Measure gifts, repayments, provisions and delayed commitments as well as forecast accuracy. Compare with a simple policy and exclude meetings that predate the forecast. The current [CPU search](../Mac/Tests/Minds.md) uses the [Stage 15 power trial](03-idle-and-energy.md). The Stage 15 trial predates the Stage 16 language worker.
+
+### Live forecast on Metal
+
+Use [a batched four-season model](../Mac/Village/GPU.md) to estimate how many current goals could succeed. Verify completion counts against an independent CPU calculation on the same scenarios. Report dedicated GPU command times separately from frame rendering, the [CPU search](../Mac/Village/Foresight.md) and whole-device usage. A meter reading must never cause a booking or write any state. Retain the [small-menu experiment](../Mac/Tests/RankBenchmark.md) as evidence for CPU scoring of those menus.
+
+## Stage 14 trial
+
+Use the [local models and the village simulation](../Mac/Village/Foresight.md) together. On external power compare choices across multiple watched days. Spend spare CPU on complete comparisons. Compare one owner with one, two and three streets. Measure how often another option wins, meeting variety, relief and the evening food gap. Check the [handoff and replays](../Mac/Tests/Foresight.md) separately from rendering, energy and the later language model trials.
 
 ## Stage 13 trial
 
 Compare [eligible destinations](../Mac/Village/PlaceChoice.swift) at dawn. For each menu use a second score with familiarity, childhood, shared company and family connections removed. Report unique winners separately from ties and fallback appointments. [These tests](../Mac/Tests/Places.md) cannot show whether someone watching recognises the reason for a visit.
+
+Show the [latest local ranking duration](../Mac/App/Journal.md#local-ai) on the Live page and with the full saver’s optional journal. Count only accepted decisions in the last-decision reading and session average. The original Stage 13 dial also included time spent ranking options the village declined. Keep that measurement for workload limits. The [current dial](../Mac/Saver/Feed.md) shows dedicated GPU batch times, with progress during CPU searches in a separate row. Use the worker’s existing monotonic timing and keep measurements outside the village save. Never initiate a choice for the display. Evaluate playback, total CPU usage and energy separately.
 
 ## Stage 12 trial
 

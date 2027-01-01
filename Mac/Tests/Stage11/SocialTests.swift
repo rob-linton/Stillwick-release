@@ -62,7 +62,7 @@ enum SocialTests {
                 if state.date.hour == 5 && state.date.minute == 0 {
                     let data = try JSONEncoder().encode(state)
                     let copy = try JSONDecoder().decode(VillageState.self, from: data)
-                    precondition(copy == state && data.count < 65536)
+                    precondition(copy == state && data.count < VillageState.byteLimit)
                     peak = max(peak, data.count)
                 }
                 guard let visit = state.stories.current, visit.tick == state.elapsed else { continue }

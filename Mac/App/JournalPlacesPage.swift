@@ -3,12 +3,31 @@ import SwiftUI
 /// A snapshot page. A reader can stay with one place without losing
 /// their position when the village or the Live column moves on.
 struct JournalPlacesPage: View {
-    enum Chapter: String, CaseIterable { case places = "Places", projects = "Projects", legacy = "Legacy" }
+    enum Chapter: String, CaseIterable {
+        case places = "Places", proposals = "Proposals", projects = "Projects", legacy = "Legacy"
+    }
     let book: JournalBook
+    let bundle: Bundle
+    @Binding var chapter: Chapter
+    @Binding var proposal: Int?
     @State var focus: Int?
-    @State var chapter = Chapter.places
 
     var body: some View {
+        VStack(spacing: 0) {
+            Picker("Place details", selection: $chapter) {
+                ForEach(Chapter.allCases, id: \.self) { item in Text(item.rawValue).tag(item) }
+            }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: .infinity)
+                .padding(.horizontal, 22).padding(.vertical, 13).background(JournalInk.margin)
+            JournalRule()
+            if chapter == .proposals {
+                JournalProposals(book: book, bundle: bundle, selection: $proposal)
+            } else {
+                addresses
+            }
+        }
+    }
+
+    @ViewBuilder private var addresses: some View {
         let sites = book.state.places.sites
         if let chosen = sites.first(where: { $0.id == focus }) ?? sites.first {
             JournalSplit {
@@ -35,36 +54,40 @@ struct JournalPlacesPage: View {
                     }.padding(18)
                 }
             } page: {
-                VStack(spacing: 0) {
-                    Picker("Place details", selection: $chapter) {
-                        ForEach(Chapter.allCases, id: \.self) { item in Text(item.rawValue).tag(item) }
-                    }.pickerStyle(.segmented).labelsHidden().padding(.horizontal, 28).padding(.vertical, 16)
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 15) {
-                            HStack(spacing: 20) {
-                                if let stamp = PlaceInk(chosen, season: book.state.season).still(
-                                    hour: book.state.date.hour, minute: book.state.date.minute, lit: chosen.lit) {
-                                    Image(decorative: stamp, scale: 1).resizable().scaledToFit()
-                                        .frame(width: 126, height: 120)
-                                }
-                                VStack(alignment: .leading, spacing: 9) {
-                                    JournalLabel(chosen.street.panel.rawValue)
-                                    Text(chosen.kind.title).font(JournalInk.title(28))
-                                    JournalNote(chosen.condition)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 15) {
+                        HStack(spacing: 20) {
+                            if let stamp = PlaceInk(chosen, season: book.state.season).still(
+                                hour: book.state.date.hour, minute: book.state.date.minute, lit: chosen.lit) {
+                                Image(decorative: stamp, scale: 1).resizable().scaledToFit()
+                                    .frame(width: 126, height: 120)
+                            }
+                            VStack(alignment: .leading, spacing: 9) {
+                                JournalLabel(chosen.street.panel.rawValue)
+                                Text(chosen.kind.title).font(JournalInk.title(28))
+                                JournalNote(chosen.condition)
+                                if let latest = book.state.collective.projects.last(where: { $0.kind == chosen.kind }) {
+                                    Button {
+                                        proposal = latest.id
+                                        chapter = .proposals
+                                    } label: {
+                                        Label("Follow the latest proposal", systemImage: "arrow.right.circle")
+                                            .font(.callout).foregroundStyle(JournalInk.pine)
+                                    }.buttonStyle(.plain)
                                 }
                             }
-                            JournalRule()
-                            JournalPlaceEntry(book: book, site: chosen, chapter: chapter)
-                        }.frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 30).padding(.bottom, 24)
-                    }.id("\(chosen.id)-\(chapter.rawValue)")
-                }
+                        }
+                        JournalRule()
+                        JournalPlaceEntry(book: book, site: chosen, chapter: chapter)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 30).padding(.vertical, 20)
+                }.id("\(chosen.id)-\(chapter.rawValue)")
             }
         } else {
             VStack(spacing: 14) {
                 Image(systemName: "map").font(.system(size: 30)).foregroundStyle(JournalInk.pine)
                 Text("The first project").font(JournalInk.title(26))
-                JournalNote("When a villager proposes a landmark, its story will begin here. Refresh after the next daylight shift.")
+                JournalNote("Open Proposals to see the villagers’ ideas. Refresh after the next daylight shift to check for a new site.")
             }.padding(28)
         }
     }

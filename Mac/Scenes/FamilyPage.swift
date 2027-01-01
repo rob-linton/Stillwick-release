@@ -80,6 +80,9 @@ extension FamilyAppearance {
     func costumes(on day: Int) -> [FamilyPage] {
         people.prefix(FamilyMarch.capacity).enumerated().map { index, person in
             let page = FamilyPage(person, on: day, occasion: occasion, index: index)
+            // Keep a speaking pose and accurate wrist marks for the plan.
+            // The traders' road books lack palm anchors.
+            if gathering != nil || assembly != nil, case .road = page { return page.offDuty }
             if let place { return PlaceWorkerPage(place).outfit(page) }
             if let post { return PostPage.outfit(page, post, index) }
             return story != nil && index < 2 ? page.offDuty : page

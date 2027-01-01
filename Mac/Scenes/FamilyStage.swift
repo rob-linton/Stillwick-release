@@ -9,6 +9,7 @@ final class FamilyStage {
     private let actors: [StreetFigure]
     private let props = FamilyProps()
     private let venue = StoryVenue()
+    private let assembly = AssemblyVenue()
     private let parcel = StoryParcel()
     private let post = PostFurniture()
     private var march: FamilyMarch?
@@ -22,12 +23,13 @@ final class FamilyStage {
         actors = (0..<FamilyMarch.capacity).map { StreetFigure("Stillwick.Family.\($0)", size: size) }
     }
 
-    var layers: [CALayer] { actors.map(\.stage) + props.layers + [venue.stage, post.stage] }
+    var layers: [CALayer] { actors.map(\.stage) + props.layers + [venue.stage, post.stage, assembly.stage] }
 
     private func clear() {
         actors.forEach { $0.hide() }
         props.hide()
         venue.clear()
+        assembly.clear()
         parcel.clear()
         post.clear()
         active.removeAll()
@@ -44,7 +46,9 @@ final class FamilyStage {
         }
         if march?.scene.start != scene.start || march?.scene.occasion != scene.occasion || march?.scene.story != scene.story ||
             march?.scene.post != scene.post || march?.scene.place != scene.place ||
-            march?.scene.ambition != scene.ambition ||
+            march?.scene.ambition != scene.ambition || march?.scene.commitment != scene.commitment ||
+            march?.scene.cooperation != scene.cooperation || march?.scene.gathering != scene.gathering ||
+            march?.scene.assembly != scene.assembly || march?.scene.cartAtMeeting != scene.cartAtMeeting ||
             march?.tracks.map(\.person.id) != scene.people.map(\.id) {
             clear()
             march = FamilyMarch(scene, day: state.lineage.day, avoiding: occupied)
@@ -67,18 +71,31 @@ final class FamilyStage {
             guard let book = actor.last ?? images.motion?.costume(track.page) ?? loose?.books[track.page]
             else { continue }
             books[id] = book
+            // Put the new carrier's palm in front on the handoff tick,
+            // even when neither actor has crossed a gesture boundary.
+            let exchange = scene.gathering != nil || scene.assembly?.occasion == .handover ||
+                scene.assembly?.occasion == .petition
+            let receives = exchange && id == 1 && tick >= scene.start + NeighbourShift.midpoint
+            let nearer = scene.post == .together && track.stop.y > march.tracks[0].stop.y
+            let plane = march.lane.z + (nearer || receives ? 0.001 : -0.001) * CGFloat(id)
+            if actor.stage.zPosition != plane { actor.stage.zPosition = plane }
             if moving && active[id] == cue { continue }
             active[id] = moving ? cue : nil
-            let nearer = scene.post == .together && track.stop.y > march.tracks[0].stop.y
-            actor.stage.zPosition = march.lane.z + (nearer ? 0.001 : -0.001) * CGFloat(id)
             actor.show(book, named: track.page.name, clip: cue.clip,
                        timing: cue.start..<cue.end, at: tick, moving: moving,
                        images: images, lane: march.lane,
                        facing: march.lane.approach * (cue.returning ? -1 : 1),
                        ribbon: track.person.accent, frame: { cue.frame(track, at: $0) })
         }
-        if let place = scene.place {
-            if place.action == .celebrate {
+        if let meeting = scene.assembly {
+            assembly.show(march, meeting: meeting, at: tick, moving: moving)
+            if meeting.occasion != .council {
+                parcel.show(march, at: tick, moving: moving, actors: actors, books: books)
+                let contact = scene.start + NeighbourShift.midpoint
+                if tick < contact { delay = min(delay, contact - tick) }
+            }
+        } else if scene.place != nil || scene.gathering != nil {
+            if scene.place?.action == .celebrate || scene.gathering != nil {
                 parcel.show(march, at: tick, moving: moving, actors: actors, books: books)
                 let contact = scene.start + NeighbourShift.midpoint
                 if tick < contact { delay = min(delay, contact - tick) }

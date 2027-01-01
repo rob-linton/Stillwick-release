@@ -1,5 +1,7 @@
 # A village that remembers
 
+[Stage 20 public work](Collective.md) keeps these addresses, kits, work gestures, wear and care. After the first bench, residents can now choose the order of new projects, offer contributions, inspect sites and change the timing of a purchase. The original automatic orders below still apply to the opening bench and to earlier policy experiments.
+
 The first bench is an experiment. Can someone see why a villager returns there long after the carpenter has gone? Look for a shared visit, the passage of care to a new keeper and a familiar person returning alone. [Projects](../App/Journal.md#follow-a-place) records who paid. **Legacy** shows the people who still remember.
 
 ## One address, several lifetimes
@@ -26,6 +28,6 @@ Every third watched morning, [the menu](PlaceChoice.swift) can offer one eligibl
 
 ## What goes in the journal
 
-[Bulletin](Bulletin.swift) selects one recorded fact at a half-hour boundary. The [captions](BulletinText.swift) use saved names and events. They contain no generated dialogue. Quiet periods can produce no entry. The twelve-entry history, projects and memories share the existing village transaction. The [Live page](../App/Journal.md#watch-the-village) follows the owner while visible. The [saver strip](../Saver/Feed.md) samples the latest event on the existing host callback.
+[Bulletin](Bulletin.swift) selects one recorded fact at a half-hour boundary. The [captions](BulletinText.swift) use saved names and events. They contain no generated dialogue. Quiet periods can produce no entry. The twelve-entry history, projects and memories share the existing village transaction. The [Live page](../App/Journal.md#watch-the-village) follows the owner while visible. The [saver banners](../Saver/Feed.md) follow the model’s accepted choices and their consequences. The saver reads the same village state on the existing host callback without storing extra events.
 
 Format 8 reads formats 1 through 7. The first save after upgrade starts with no backfilled projects or feed entries. Existing correspondence and reservations retain their terms. Use the matching app and saver together. Earlier builds need the matching backup.

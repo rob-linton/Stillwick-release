@@ -97,7 +97,7 @@ struct JournalFamilies: View {
                         Image(decorative: pin, scale: 3).help("Family ribbon")
                     }
                 }
-                Text(person.disposition).font(JournalInk.prose(15)).foregroundStyle(JournalInk.pine)
+                Text(book.disposition(of: person)).font(JournalInk.prose(15)).foregroundStyle(JournalInk.pine)
                     .fixedSize(horizontal: false, vertical: true)
                 if present, let study = person.studying {
                     JournalNote("Training as a \(study.journalName)  ·  \(person.lessons) of \(Lineage.training) lessons")
@@ -129,6 +129,7 @@ struct JournalPortrait: View {
     let person: Villager
     let day: Int?
     let bundle: Bundle
+    var width: CGFloat = 101
     @State private var figure: CGImage?
 
     var body: some View {
@@ -138,10 +139,10 @@ struct JournalPortrait: View {
             if let figure {
                 Image(decorative: figure, scale: 1).resizable().scaledToFit().padding(5)
             } else {
-                Text(String(person.name.prefix(1))).font(.custom("Baskerville-SemiBoldItalic", size: 49))
+                Text(String(person.name.prefix(1))).font(.custom("Baskerville-SemiBoldItalic", size: width * 0.485))
                     .foregroundStyle(JournalInk.pine)
             }
-        }.frame(width: 101, height: 126).clipShape(Ellipse())
+        }.frame(width: width, height: width * 126 / 101).clipShape(Ellipse())
             .overlay(Ellipse().strokeBorder(JournalInk.gold, lineWidth: 1.5))
             .task(id: day) {
                 figure = nil

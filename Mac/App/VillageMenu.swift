@@ -11,7 +11,9 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let background = NSMenuItem()
     private let continuous = NSMenuItem()
     private let sound = NSMenuItem()
+    private let language = LanguageMenu()
     private let calendar = VillageCalendarMenu()
+    private let overlays = VillageOverlayMenu { VillageSession.shared.runtime.saverOverlays = $0 }
     private let journal = JournalWindow()
     private let invitations = NSMenuItem()
     private let trial = NSMenuItem()
@@ -19,11 +21,46 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         settings.register(defaults: ["localInvitations": true])
         VillageSession.shared.runtime.localInvitations = settings.bool(forKey: "localInvitations")
+        language.restore()
+        overlays.restorePreferences()
         VillageSession.shared.runtime.activate()
         journal.connect = { receive in
             let owner = VillageSession.shared.runtime
-            owner.liveJournal = receive
-            if let receive, owner.failure == nil { receive(owner.state.bulletins, owner.state.lineage.day) }
+            owner.liveJournal = receive?.entries
+            owner.performanceChanged = nil
+            if let receive, owner.failure == nil {
+                receive.entries(owner.state.bulletins, owner.state.lineage.day)
+                receive.performance(owner.performance)
+                receive.reflections(JournalLiveLine.reflections(owner.state))
+                var last = owner.state.reflections.last?.tick
+                var commitment = owner.state.social.events.last
+                var proposal = owner.state.collective.events.last
+                var council = owner.state.council.events.last
+                var inquiry = owner.state.council.inquiries?.events.last
+                var study = owner.state.council.research?.events.last
+                var views = owner.state.council.outlook?.changes.last?.tick
+                var learning = owner.state.social.learning.history.last
+                owner.performanceChanged = { [weak owner] sample in
+                    receive.performance(sample)
+                    guard let owner, last != owner.state.reflections.last?.tick ||
+                            commitment != owner.state.social.events.last ||
+                            proposal != owner.state.collective.events.last ||
+                            council != owner.state.council.events.last ||
+                            inquiry != owner.state.council.inquiries?.events.last ||
+                            study != owner.state.council.research?.events.last ||
+                            views != owner.state.council.outlook?.changes.last?.tick ||
+                            learning != owner.state.social.learning.history.last else { return }
+                    last = owner.state.reflections.last?.tick
+                    commitment = owner.state.social.events.last
+                    proposal = owner.state.collective.events.last
+                    council = owner.state.council.events.last
+                    inquiry = owner.state.council.inquiries?.events.last
+                    study = owner.state.council.research?.events.last
+                    views = owner.state.council.outlook?.changes.last?.tick
+                    learning = owner.state.social.learning.history.last
+                    receive.reflections(JournalLiveLine.reflections(owner.state))
+                }
+            }
         }
         calendar.restorePreference()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -70,8 +107,10 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(calendar.item)
         add(NSMenuItem(), "Village Journal…", #selector(showJournal))
         add(invitations, "On-Device AI for Plans, Visits and Mutual Aid", #selector(toggleInvitations))
+        menu.addItem(language.item)
         invitations.toolTip = "Use memories to guide plans, gifts, tea invitations and visits when the Mac is idle. Turn off to use village rules."
         menu.addItem(.separator())
+        menu.addItem(overlays.item)
         add(NSMenuItem(), "Install Screen Saver…", #selector(openSaver))
         menu.addItem(.separator())
         add(NSMenuItem(), "Quit Stillwick", #selector(quit), key: "q")
@@ -87,6 +126,7 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         let restriction = VillageSession.shared.runtime.failure ?? PowerPolicy.reason
+        language.refresh()
         calendar.refresh()
         state.title = restriction ?? desktop.summary
         background.state = desktop.enabled ? .on : .off
@@ -106,7 +146,8 @@ final class VillageMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         journal.show {
             let runtime = VillageSession.shared.runtime
             guard runtime.failure == nil else { return nil }
-            return .init(state: runtime.state, archive: runtime.archive, aiEnabled: runtime.localInvitations)
+            return .init(state: runtime.state, archive: runtime.archive, aiEnabled: runtime.localInvitations,
+                         performance: runtime.performance)
         }
     }
 

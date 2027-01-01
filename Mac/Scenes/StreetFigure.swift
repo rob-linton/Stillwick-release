@@ -31,8 +31,8 @@ final class StreetFigure {
         pin.clear()
     }
 
-    private func cropMask(_ full: CGImage) {
-        let rect = sprite.frame.insetBy(dx: -1, dy: -1).integral.intersection(stage.bounds)
+    private func cropMask(_ full: CGImage, margin: CGFloat) {
+        let rect = sprite.frame.insetBy(dx: -margin, dy: -1).integral.intersection(stage.bounds)
         defer { depth = nil }
         guard !rect.isEmpty, let context = CGContext(data: nil, width: Int(rect.width), height: Int(rect.height),
             bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
@@ -82,7 +82,9 @@ final class StreetFigure {
         pin.show(ribbon, on: sprite, at: lapel(sample), scale: sample.foot.height / 200)
         guard moving else {
             // Holding a cropped subimage alone would retain the entire page.
-            cropMask(images.mask(lane.depth))
+            // An open plan extends beyond the figure's palm. Keep the
+            // adjacent paving visible in a held copy of the exchange.
+            cropMask(images.mask(lane.depth), margin: clip == "give" ? sample.foot.height * 0.18 : 1)
             sprite.contents = images.restingCell(named: name, book: book, rect: cell(sample))
                 ?? RestingScene.copyCell(book.image, rect: cell(sample))
             sprite.contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)

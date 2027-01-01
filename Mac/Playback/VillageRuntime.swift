@@ -4,14 +4,27 @@ import AppKit
 /// projection. With the app closed it keeps its own unsaved demonstration.
 @MainActor
 final class VillageRuntime {
-    static let channel = "com.rob-linton.stillwick.stage13.scene"
+    static let channel = "com.rob-linton.stillwick.stage23.scene"
     static let appID = "com.rob-linton.stillwick.desktop"
     typealias Source = (file: SceneFile, channel: String)
     private let source: () throws -> Source?
     private var store: VillageStore?
     private var tea: TeaWorker?
+    private var lastLanguage: LanguageReading?
+    private var lastCognition: CognitionTelemetry?
+    var languageMode: LanguageMode = .automatic {
+        didSet {
+            guard oldValue != languageMode else { return }
+            tea?.configure(languageMode)
+            performanceChanged?(performance)
+        }
+    }
     var localInvitations = true {
-        didSet { if !localInvitations { tea?.stop() } }
+        didSet {
+            guard localInvitations != oldValue else { return }
+            if !localInvitations { tea?.stop() }
+            performanceChanged?(performance)
+        }
     }
     private var publisher: ScenePublisher?
     private var activity = SaverActivity()
@@ -19,6 +32,7 @@ final class VillageRuntime {
     private var lastSave = 0
     private var agent = VillageAgent(VillageState(seed: UInt64.random(in: 1...UInt64.max), streets: []), streets: [])
     private(set) var projection = false
+    var saverOverlays: SaverOverlays?
     private(set) var failure: String?
     private(set) var waiting = false
     var changed: (() -> Void)?
@@ -26,6 +40,12 @@ final class VillageRuntime {
     // Only the open Live page listens. Do not take a second simulation
     // sample, reload the archive or publish the whole state to a view.
     var liveJournal: (([Bulletin], Int) -> Void)?
+    var performanceChanged: ((AIPerformance?) -> Void)?
+    var performance: AIPerformance? {
+        guard let tea else { return nil }
+        return localInvitations ? tea.performance : AIPerformance(enabled: false)
+    }
+    var reading: AIReading? { projection ? reader?.reading : performance?.reading }
     var state: VillageState { agent.state }
     var archive: VillageStore.Archive? { store?.archive }
     var reserved: Bool { publisher?.busy == true || failure != nil }
@@ -79,7 +99,13 @@ final class VillageRuntime {
         let store = try VillageStore(support: support)
         let saved = try store.restore(streets: streets)
         self.store = store
-        tea = decisionWorker ?? TeaWorker()
+        let resources = StrategicPlanning(language: LanguageModel.installed(languageMode).map(LanguageEngine.init))
+        tea = decisionWorker ?? TeaWorker(planning: true, meter: IntentionMeter(), resources: resources, permitted: { [weak self] in
+            guard let self else { return false }
+            // Only a confirmed full saver lease qualifies for the shorter
+            // idle threshold. Ordinary motion while working keeps its wait.
+            return TeaWorker.Conditions.current.admits(activeSaver: self.publisher?.busy == true)
+        })
         lastSave = saved.elapsed
         agent = VillageAgent(saved, streets: streets)
         publisher = ScenePublisher(file: SceneFile(support: support), channel: channel,
@@ -90,15 +116,24 @@ final class VillageRuntime {
                 // the issue tick, before any window teardown work.
                 self.sample(now, pausing: true)
                 self.suspend?()
-                return SceneEnvelope(ticket: ticket, issued: now, streets: streets, state: self.state)
+                return SceneEnvelope(ticket: ticket, issued: now, streets: streets,
+                                     state: self.state, overlays: self.saverOverlays)
             }, advance: { [weak self] scene, now, stop in
                 guard let self else { return }
                 if !self.agent.clock.living { self.agent.start(scene.issued, streets: scene.streets) }
                 self.sample(now, pausing: stop)
             })
+        publisher?.reading = { [weak self] in
+            guard let self, self.saverOverlays?.meter != false else { return nil }
+            guard self.localInvitations, self.agent.clock.living else { return self.performance?.reading }
+            return self.tea?.saverReading(self.state)
+        }
+        publisher?.reflection = { [weak self] in self?.state.reflections.last }
         publisher?.invitation = { [weak self] in
             guard let self else { return nil }
+            if let signal = self.agent.languageSignal { return signal }
             let date = self.state.date, society = self.state.neighbourhood.society
+            if date.hour == 0, let signal = self.state.outlook.signal { return signal }
             if let place = self.state.places.pending { return place.signal }
             if let goal = self.state.post.pending { return goal.signal }
             if let social = self.state.stories.pending { return social.signal }
@@ -142,6 +177,7 @@ final class VillageRuntime {
                 reader = SceneReader(file: endpoint.file, channel: endpoint.channel) { [weak self] scene in
                     self?.receive(scene)
                 }
+                reader?.reflection = { [weak self] record in self?.agent.projectReflection(record) }
                 reader?.invitation = { [weak self] token in self?.agent.project(token) }
             } catch {
                 // The host must end its callbacks even when discovery fails
@@ -163,6 +199,7 @@ final class VillageRuntime {
     private func receive(_ scene: SceneEnvelope?) {
         waiting = false
         guard let scene else { suspend?(); return }
+        saverOverlays = scene.overlays
         agent = VillageAgent(scene.state, streets: scene.streets)
         agent.start(scene.issued, streets: scene.streets)
         changed?()
@@ -187,6 +224,13 @@ final class VillageRuntime {
     func sample(_ now: Double, pausing: Bool = false) {
         guard agent.clock.living else { return }
         let revision = state.neighbourhood.revision
+        let commitment = state.social.events.last
+        let lesson = state.social.learning.history.last
+        let proposal = performanceChanged == nil ? nil : state.collective.events.last
+        let councilEvent = performanceChanged == nil ? nil : state.council.events.last?.tick
+        let belief = performanceChanged == nil ? nil : state.council.outlook?.changes.last?.tick
+        let research = performanceChanged == nil ? nil : state.council.research?.events.last
+        let inquiry = performanceChanged == nil ? nil : state.council.inquiries?.events.last
         let stamp = liveJournal == nil ? nil : state.bulletins.last?.tick
         let day = state.lineage.day
         let events = agent.update(now, pausing: pausing)
@@ -195,6 +239,17 @@ final class VillageRuntime {
         }
         if pausing { tea?.stop() }
         let chosen = localInvitations && !pausing && state.elapsed > lastSave && tea?.sample(&agent, now: now) == true
+        if let performanceChanged, let performance {
+            let current = performance.reading.language
+            if chosen || commitment != state.social.events.last || lesson != state.social.learning.history.last ||
+                proposal != state.collective.events.last || councilEvent != state.council.events.last?.tick ||
+                research != state.council.research?.events.last || inquiry != state.council.inquiries?.events.last ||
+                belief != state.council.outlook?.changes.last?.tick || lastLanguage != current || lastCognition != performance.reading.cognition {
+                lastCognition = performance.reading.cognition
+                lastLanguage = current
+                performanceChanged(performance)
+            }
+        }
         guard let store, state.elapsed > lastSave,
               chosen || pausing || !events.isEmpty || revision != state.neighbourhood.revision || state.elapsed - lastSave >= 600 else { return }
         lastSave = state.elapsed
@@ -207,6 +262,7 @@ final class VillageRuntime {
         reader = nil
         waiting = false
         if projection {
+            saverOverlays = nil
             agent = VillageAgent(VillageState(seed: state.seed, streets: []), streets: [])
             projection = false
         }

@@ -1,5 +1,5 @@
-/// A short, immutable description of each feasible visit. No model ever
-/// receives a name or a person's ID, just these eight bounded features.
+/// A short, immutable description of each feasible visit. This ranker uses
+/// only eight bounded features. The optional LLM has its own ThoughtBrief.
 struct PersonalGoals: Equatable, Sendable {
     let bond, inclination, absence, need, grief, kin, gratitude, recent: Double
 
