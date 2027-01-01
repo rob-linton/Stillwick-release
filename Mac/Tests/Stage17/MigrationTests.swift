@@ -49,9 +49,10 @@ import SQLite3
         let data = Data(bytes: sqlite3_column_blob(query, 0)!, count: Int(sqlite3_column_bytes(query, 0)))
         let state = try ledger.restore()!
         var old = try JSONSerialization.jsonObject(with: data) as! [String: Any]
-        let version = old["schema"] as? Int
-        precondition(version == 10 || version == 11 || version == 12 || version == 13 || version == 14 || version == 15 || version == 16)
-        precondition((version == 12 || version == 13 || version == 14 || version == 15 || version == 16) == (old["social"] != nil))
+        guard let version = old["schema"] as? Int, (10...17).contains(version) else {
+            preconditionFailure("Add a field-level rehearsal for this save format before release.")
+        }
+        precondition((version >= 12) == (old["social"] != nil))
         old["schema"] = state.schema
         if version == 10 {
             precondition(old["reflections"] == nil && state.reflections.isEmpty)
@@ -63,8 +64,8 @@ import SQLite3
             precondition(Set(history.keys) == ["commitments", "events", "plans", "relationships", "knowledge"])
             for (key, value) in history { defaults[key] = value }
         }
-        if version != 13 && version != 14 && version != 15 && version != 16 { old["social"] = defaults }
-        if version != 14 && version != 15 && version != 16 {
+        if version < 13 { old["social"] = defaults }
+        if version < 14 {
             precondition(old["collective"] == nil && state.collective == CollectiveLedger())
             old["collective"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(CollectiveLedger()))
         }
@@ -74,9 +75,13 @@ import SQLite3
             precondition(state.council.research == nil && state.council.inquiries == nil)
             publicRecord["mode"] = "research"
             old["council"] = publicRecord
-        } else {
+        } else if version < 15 {
             precondition(old["council"] == nil && state.council == VillageCouncil())
             old["council"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(VillageCouncil()))
+        } else {
+            // A second installation must retain the whole Stage 23 ledger,
+            // including a partially completed inquiry. Compare it unchanged.
+            precondition(version == 17 && state.council.mode == .research)
         }
         let current = try JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) as! NSDictionary
         precondition(state.valid && state.schema == VillageState.currentSchema && current.isEqual(to: old))

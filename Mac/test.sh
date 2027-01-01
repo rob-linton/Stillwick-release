@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ $# -gt 1 || ( $# == 1 && "$1" != --bundles-only ) ]]; then
-    echo "Usage: bash Mac/test.sh [--bundles-only]" >&2
+if [[ $# -gt 1 || ( $# == 1 && "$1" != --bundles-only && "$1" != --parallel ) ]]; then
+    echo "Usage: bash Mac/test.sh [--bundles-only|--parallel]" >&2
     exit 2
 fi
 tmp="$(mktemp -d)"
@@ -48,6 +48,11 @@ cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.poses
 cmp Build/Stillwick.{app,saver}/Contents/Resources/Resting.cells
 diff -qr Build/Stillwick.{app,saver}/Contents/Resources/MotionPages
 swift=(xcrun --sdk macosx swiftc -target arm64-apple-macosx15.0 -swift-version 5 -parse-as-library -whole-module-optimization)
+"${swift[@]}" Mac/Recovery/PairHost.swift -o "$tmp/pair"
+"$tmp/pair" test
+bash -n Mac/Recovery/stage.sh
+bash -n Mac/Recovery/StageChecks.sh
+bash Mac/Tests/ReleaseChecks.sh
 "${swift[@]}" Mac/Shared/PowerPolicy.swift Mac/Desktop/DesktopPolicy.swift \
     Mac/Tests/DesktopPolicyTests.swift -o "$tmp/policy"
 "$tmp/policy"
@@ -71,6 +76,8 @@ if [[ ${1:-} == --bundles-only ]]; then
 fi
 
 engine=(Mac/Shared/StreetPanel.swift Mac/Routes/StreetTimes.swift Mac/Village/{,Generations/}*.swift)
+
+test_early_village() {
 "${swift[@]}" Mac/Village/VillageClock.swift Mac/Playback/MovieProgress.swift \
     Mac/Tests/Stage05/MovieProgressTests.swift -o "$tmp/movie-progress"
 "$tmp/movie-progress"
@@ -120,7 +127,9 @@ for suite in Decision InvitationRelay; do
         Mac/Tests/Stage08/VisitTests.swift "Mac/Tests/Stage07/${suite}Tests.swift" -o "$tmp/$suite"
     "$tmp/$suite"
 done
+}
 
+test_generations() {
 "${swift[@]}" -O Mac/Village/Generations/*.swift Mac/Tests/Stage08/Lineage*.swift -o "$tmp/lineage"
 "$tmp/lineage"
 "${swift[@]}" -O "${engine[@]}" Mac/Tests/Stage08/CalendarTests.swift -o "$tmp/calendar"
@@ -130,7 +139,9 @@ done
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
     Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage08/FamilyVisual*.swift -o "$tmp/families"
 "$tmp/families" "$PWD/Build/Stillwick.app"
+}
 
+test_seasons_to_post() {
 "${swift[@]}" "${engine[@]}" Mac/Tests/Stage09/SeasonLife*.swift -o "$tmp/seasons"
 "$tmp/seasons"
 "${swift[@]}" Mac/Shared/StreetPanel.swift Mac/{Resident,Routes,Village,Village/Generations,Scenes}/*.swift \
@@ -199,7 +210,9 @@ for suite in PostVisual Sky; do
         Mac/Playback/MarketAmbience.swift Mac/Tests/Stage06/Review{Target,Clip}.swift Mac/Tests/Stage12/PostShots.swift Mac/Tests/Stage12/"$suite"*.swift -o "$tmp/$suite"
     if [[ "$suite" == Sky ]]; then "$tmp/$suite"; else "$tmp/$suite" "$PWD/Build/Stillwick.app"; fi
 done
+}
 
+test_planning() {
 # Stage 13. Replay the family register on a disposable copy only.
 "${swift[@]}" -O "${engine[@]}" Mac/Transport/*.swift Mac/Shared/{PowerPolicy,InputAge}.swift \
     Mac/Playback/{SaverActivity,SaverHost,TeaWorker,VillageRuntime}.swift Mac/Tests/Stage13/Civic*.swift -o "$tmp/civic"
@@ -267,13 +280,16 @@ if [[ -n "${STILLWICK_TEST_LLM:-}" ]]; then
     # The two-process relay owns the gallery proof, including GPU packets.
     env -u STILLWICK_LANGUAGE_PROOF "$tmp/language"
 fi
+}
 
+test_later_stages() {
 # Stage 17. Personal judgements, reliable projection and rolling inference time.
 bash Mac/Tests/Stage17/check.sh
 bash Mac/Tests/Stage18/check.sh
 bash Mac/Tests/Stage19/check.sh
 bash Mac/Tests/Stage20/check.sh
 bash Mac/Tests/Stage20/CivicJournal.sh
+bash Mac/Tests/Stage20/Gathering.sh Build/Stillwick.app --stills
 bash Mac/Tests/Stage21/check.sh
 bash Mac/Tests/Stage21/Community.sh
 bash Mac/Tests/Stage22/check.sh
@@ -281,3 +297,6 @@ bash Mac/Tests/Stage22/Community.sh
 bash Mac/Tests/Stage23/check.sh
 bash Mac/Tests/Stage23/Journal.sh
 bash Mac/Tests/Stage23/Fieldwork.sh Build/Stillwick.app --stills
+}
+
+. Mac/Tests/RunGroups.sh

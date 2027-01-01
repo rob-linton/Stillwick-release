@@ -4,6 +4,8 @@
 
 There are three independent recovery inputs. A source snapshot recreates the software and its media. The optional model kit preserves the published weights and runtime installers. A **private village backup** preserves the particular people, family register, supplies, choices and settings in your account. Replaying a seed or selecting Generations cannot recreate that history.
 
+For paired upgrades, see [Release one Stillwick stage on a Mac](Stages.md). Keep the backup private.
+
 ## Make a portable source snapshot
 
 Use a clean checkout of the desired commit with Git LFS installed. From the repository root run the following.

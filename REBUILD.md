@@ -12,6 +12,8 @@ Start here on a new Mac or after losing the build directory. The only inputs for
 | Tests, screenshots, meter recording and clips | Matching bundles, optional weights, FFmpeg for clips | [Recreate the gallery](Mac/Tests/RecreateGallery.md) |
 | A particular village, its register and preferences | Private backup made before loss or upgrade | [Recover a village](Mac/Recovery/README.md#preserve-a-village) |
 
+The [stage release guide](Mac/Recovery/Stages.md) covers isolated builds, verification, paired installation and rollback.
+
 ## Choose the revision
 
 Keep the full Git commit ID with each release. Build the app, saver, helpers and tests from that **same revision**. A branch name can move. If the desired commit has only been saved locally, use that repository or its [portable source snapshot](Mac/Recovery/README.md#make-a-portable-source-snapshot). A fresh clone from GitHub can only recover published commits.
