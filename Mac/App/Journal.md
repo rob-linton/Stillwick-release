@@ -4,7 +4,7 @@ Open **Village Journal…** from the companion’s leaf menu. **Live** follows t
 
 ## Watch the village
 
-Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections, negotiations, changes of character or civic views, changes to arrangements, council minutes and public projects. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
+Choose **Live** to follow the last twelve village reports alongside up to twelve recent reflections, negotiations, changes of character or civic views, changes to arrangements, council minutes, inquiries, research updates and public projects. The newest line sits at the foot of the page in indigo. Each report gives the village time and family date, with the street when known. A visit, delivery or new project can share a moment with other activity. The [report](../Village/Bulletin.swift) selects one fact at that moment. It leaves quiet intervals blank.
 
 The [timeline](JournalLiveHistory.swift) keeps a report, a public project, council minutes and a personal decision together when they coincide. An accepted council choice appears once, with the source recorded at the time. A map marks project entries. Live keeps the last project update at a given tick. The separate [Proposals page](#follow-a-proposal) shows all retained turns. A brain marks an accepted reflection or a change to an arrangement. When a decision creates, accepts or declines a proposal, the change takes that line. It gives the watched day and time, since the family calendar can move faster in Generations. A reflection can record somebody’s preference even when the meeting they want never takes place.
 
@@ -28,11 +28,15 @@ While the model is thinking, the [status line](../Village/CognitionDisplay.swift
 
 **MLX active** shows memory allocated by MLX at the latest sample. **MLX peak** shows the highest allocation since this local worker started. Both use mebibytes (MiB) and cover only the worker’s MLX allocations. Older recordings with only a peak measurement omit the active column. A dash marks an unavailable reading. The journal requests no model work and stores no transcript.
 
+## Research
+
+Choose [Research](Research.md) to follow an inquiry, see how each resident judged an earlier policy, compare forecasts with observed results and browse the public archive. **Field Notes** is now the last section of Research. Links from Chronicle still open the relevant account.
+
 ## Community
 
 Choose **Community** for representatives, deliberations, policies, forecasts, reviews and changes in household conditions across watched dates. [Civic views](Community.md#civic-views) shows how a person’s experiences, neighbours and earlier public decisions shaped their priorities. Select a policy to see its amendments, questions, evidence and public record.
 
-**Latest policy forecast** on Live reports how many GPU stress cases the worker compared. The **Personal goals** time measures a separate Metal batch. [Read the council pages](Community.md) for the difference between a target and a model forecast, the dates of each measurement and the reproducible offscreen check.
+During a research task, the status line gives the [current phase](../Village/ResearchLedger.swift), the number of completed reviews used and, when available, the forecast horizon. **Latest policy forecast** on Live reports how many GPU stress cases the worker compared. The **Personal goals** time measures a separate Metal batch. [Read the council pages](Community.md) for the difference between a target and a model forecast, the dates of each measurement and the reproducible offscreen check.
 
 ## Follow village life
 
@@ -89,7 +93,7 @@ Choose **Stories** and open a plan. Pick a person from **All residents** to see 
 
 **Post Office** shows who sent each item, who should receive it and how far it got. The [envelope](JournalEnvelope.swift) carries the writing or packing date. The stamp uses the current season’s picture. The [route](../Village/MailDispatch.swift) appears at takeoff. Delivery and opening are separate entries. Links between letters require a [recorded reply](JournalPostFacts.swift) with the same plan and reversed correspondents. The journal keeps no invented dialogue.
 
-**Ambitions** puts open plans first. The [account](JournalAmbitionPage.swift) shows the quoted price until the visit settles the purchase. A family with enough saved when they write can still need that money for a meal later. Delays count recorded overnight deferrals. The log cannot explain every wait. **Field Notes** links to the latest plan. Its source describes the [morning choice](../Village/MorningPlans.swift) alone. Rules handle the post and visits.
+**Ambitions** puts open plans first. The [account](JournalAmbitionPage.swift) shows the quoted price until the visit settles the purchase. A family with enough saved when they write can still need that money for a meal later. Delays count recorded overnight deferrals. The log cannot explain every wait. **Research → Field Notes** links to the latest plan. Its source describes the [morning choice](../Village/MorningPlans.swift) alone. Rules handle the post and visits.
 
 The village keeps ten plans, including up to three underway, with their letters and replies. The [post log](../Village/PostOffice.swift) holds up to 60 steps shared across all ten. The journal flags missing beginnings. When an old plan leaves, its letters leave too. A [bookmark](JournalPostLinks.swift) for a missing entry leads to a notice and a way back to recent entries.
 
@@ -100,7 +104,7 @@ Choose **Chronicle → Favours**. Pick an entry with a return gift or a gift pas
 - **Chronicle** interleaves family milestones with the [32 most recent completed encounters](../Village/VillageStories.swift). Browse all years or choose a year and season. **Gatherings** includes arrivals by airship. A harvest feast also appears under **Favours** because the host shared one portion with the first guest. The four latest recorded quarters include fruit picked and delivered, fish landed and loaves given. Earlier quarters can still show family events.
 - **Families** lets you find someone by name or follow links from the chronicle. **Household** shows who shares a home, its balance and pantry, income and spending since midnight, relatives and teachers. The 12 most recent household transfers supply the individual’s list of exchanges. These credits circulate separately from the market tills. **Company** shows the resident’s three strongest surviving ties, their own market memories and recent encounters. **Life & work** includes public milestones and a filter for lessons, succession and retirement.
 - **Market** shows grain at the field and mill, sacks ready to travel, flour at the bakery and loaves on the counter. Choose **Recent work** for the last 36 entries or a repair number to follow the recorded steps in order. The [repair log](../Village/RepairLog.swift) keeps 64 linked entries in total. The oldest repair can be incomplete. The running village saves at short intervals. A tool advancing more than 36 market events between commits can lose older details.
-- **Field Notes** shows each recent encounter, [the baker’s midday choice](JournalHelp.swift), the latest recorded tea choice and surviving eyewitness memories. The source describes how the village selected an action. Model inputs alone cannot establish which input changed the decision. A separate rule controls [winter gifts](../Village/Seasons.md).
+- **Research → Field Notes** shows each recent encounter, [the baker’s midday choice](JournalHelp.swift), the latest recorded tea choice and surviving eyewitness memories. The source describes how the village selected an action. Model inputs alone cannot establish which input changed the decision. A separate rule controls [winter gifts](../Village/Seasons.md).
 
 ## What the records mean
 

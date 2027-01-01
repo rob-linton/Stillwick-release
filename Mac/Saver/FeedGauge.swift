@@ -22,10 +22,16 @@ enum FeedGauge {
     }
 
     /// One measured stress grid per policy path. Reuse across horizons
-    /// doesn't make it three batches, and the dial times a separate job.
+    /// doesn't multiply the case count, and the dial times a separate job.
     static func policyText(_ reading: AIReading) -> String? {
         guard let count = reading.cognition?.comparisons else { return nil }
         return "Last policy · \(count.formatted()) cases"
+    }
+
+    static func researchText(_ progress: ResearchProgress?) -> String? {
+        guard let progress else { return nil }
+        let records = progress.records == 1 ? "1 review" : "\(progress.records) reviews"
+        return progress.days > 0 ? "\(progress.days) days  ·  " + records : "History  ·  " + records
     }
 
     static func cpuText(_ reading: AIReading) -> String {
@@ -46,7 +52,7 @@ enum FeedGauge {
         let model = FeedModel(reading)
         pen.saveGState()
         if let sample = reading.cognition {
-            activity(CognitionDisplay(sample, live: model.live), task: sample.task, live: model.live, in: pen)
+            activity(CognitionDisplay(sample, live: model.live), label: sample.research?.phase ?? sample.task?.displayName, live: model.live, in: pen)
             pen.translateBy(x: 0, y: FeedGauge.activityHeight)
         }
         modelHeader(model, in: pen)
@@ -58,7 +64,8 @@ enum FeedGauge {
         line(FeedDrawing.ink(gpuText(reading.gpu), "AvenirNext-DemiBold", compact ? 13.5 : 15, jade),
              at: compact ? 59 : 54, in: pen)
         let goal = reading.gpu.map { "Goals in 4 seasons  ·  \($0.goalPercent)% est." } ?? "No personal outlook yet"
-        line(FeedDrawing.ink(goal, "Georgia", compact ? 12.5 : 14, FeedDrawing.cream),
+        let context = researchText(reading.cognition?.research) ?? goal
+        line(FeedDrawing.ink(context, "Georgia", compact ? 12.5 : 14, FeedDrawing.cream),
              at: compact ? 44 : 35, in: pen)
         if let policy {
             line(FeedDrawing.ink(policy, "AvenirNext-DemiBold", 12.5, FeedDrawing.gold), at: 29, in: pen)
@@ -96,9 +103,9 @@ enum FeedGauge {
         pen.restoreGState()
     }
 
-    private static func activity(_ summary: CognitionDisplay, task: CognitionTask?, live: Bool, in pen: CGContext) {
+    private static func activity(_ summary: CognitionDisplay, label: String?, live: Bool, in pen: CGContext) {
         let accent = live ? jade : FeedDrawing.gold
-        let title = task.map { $0.displayName + (live ? " · " + summary.focus : "") } ?? summary.focus
+        let title = label.map { $0 + (live ? " · " + summary.focus : "") } ?? summary.focus
         let focus = FeedDrawing.ink(title, "AvenirNext-DemiBold", 14, accent)
         let words = CTLineCreateWithAttributedString(focus)
         let clipped = CTLineCreateTruncatedLine(words, 300, .end, CTLineCreateWithAttributedString(

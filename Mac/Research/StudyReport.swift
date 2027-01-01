@@ -15,7 +15,7 @@ struct StudyReport: Encodable {
     var comparisons = [Comparison]()
 
     init(_ design: StudyDesign) {
-        protocolVersion = design.compromise ? 5 : design.governance ? 4 : design.projects ? 3 : 2
+        protocolVersion = design.review ? 6 : design.compromise ? 5 : design.governance ? 4 : design.projects ? 3 : 2
         watchedDays = design.days
         adaptiveTurnsPerSlot = design.turnsPerSlot
         shortageDays = design.shortageDays
@@ -61,6 +61,19 @@ struct StudyReport: Encodable {
                 bottom > 0 ? "\(top)/\(bottom)" : "—"
             }
             row("Policy") { $0.policy.rawValue }
+            if protocolVersion >= 6 {
+                row("Accurate / judged forecasts") { fraction($0.research!.correct, $0.research!.judged) }
+                row("Forecasts counter to vote") { String($0.research!.dissentingEstimates) }
+                row("Changed / alternate queues") { fraction($0.research!.differentQueues, $0.research!.trials) }
+                row("Archive retained / recorded") { fraction($0.research!.retained, $0.research!.histories) }
+                row("Inquiries opened / requested") { fraction($0.research!.hearings, $0.research!.petitions) }
+                row("Additional witness requests") { String($0.research!.extended) }
+                row("Early endings") { String($0.research!.endedEarly) }
+                row("Revised agendas") { String($0.research!.recommendations) }
+                row("Remedies met / tested") { fraction($0.research!.remediesMet, $0.research!.remediesTested) }
+                row("Public lessons") { String($0.research!.lessons) }
+                row("Residents with track records") { String($0.research!.expertsAtEnd) }
+            }
             if protocolVersion >= 5 {
                 row("Waits") { String($0.compromise!.waits) }
                 row("Abstentions") { String($0.compromise!.abstentions) }

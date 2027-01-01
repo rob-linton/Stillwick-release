@@ -2,7 +2,8 @@ extension CollectiveLedger {
     /// A pledge has no monetary effect until the entire order can be
     /// fulfilled. Allocate at most one cart load per watched day.
     mutating func open(_ tick: Int, life: VillageLife, town: Neighbourhood, places: inout VillagePlaces,
-                       homes: inout HouseholdEconomy, post: PostOffice, council: VillageCouncil = .init(mode: .off)) {
+                       homes: inout HouseholdEconomy, post: PostOffice, council: VillageCouncil = .init(mode: .off),
+                       archive: ((AlternativeTrial) -> Void)? = nil) {
         call = nil
         guard enabled else { return }
         let date = VillageDate(ticks: tick)
@@ -18,6 +19,7 @@ extension CollectiveLedger {
         else { return }
         var winner: Int?, high = Int.min
         var competing = [Int]()
+        var options = [AlternativeTrial.Bid]()
         for (i, plan) in projects.enumerated() where plan.status == .debating && plan.ready {
             let elapsed = date.day - VillageDate(ticks: plan.opened).day
             guard elapsed > 0, date.day >= (plan.earliestDay ?? 0), town.district.visible.contains(plan.street) else { continue }
@@ -26,6 +28,10 @@ extension CollectiveLedger {
             let votes = plan.supporters.count - plan.opponents.count
             let score = 4 * votes + 2 * elapsed + (wear == 3 ? 9 : 0) + reputation(plan.leader.id)
             let adjusted = score + council.priority(plan, wear: wear, recent: prior.first?.street, season: season)
+            if archive != nil, council.mode.usesAlternatives, !council.projection {
+                options.append(.init(id: plan.id, place: plan.kind, street: plan.street, repair: plan.repair,
+                                     wear: wear, score: score, actual: adjusted))
+            }
             competing.append(i)
             if adjusted > high { winner = i; high = adjusted }
         }
@@ -57,6 +63,10 @@ extension CollectiveLedger {
             places.sites.append(site)
         }
         for index in accounts { homes.spend(1, at: index) }
+        if options.count > 1 {
+            archive?(.init(tick: tick, selected: plan.id, options: options, recent: prior.first?.street,
+                           prolonged: council.recent(\.closedHalfHours) >= 48))
+        }
         projects[i].status = .approved
         projects[i].authorised = tick
         let rebate = plan.repair && council.reserve(in: prior, season: season) > 0 && homes.fund > 24 &&

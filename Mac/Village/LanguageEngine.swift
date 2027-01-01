@@ -23,6 +23,7 @@ final class LanguageEngine: @unchecked Sendable {
         let civic: CivicForecast?
         let policy: [PolicyPath]?
         let debates: [Int]?
+        let review: Bool
     }
 
     let model: LanguageModel
@@ -139,6 +140,10 @@ final class LanguageEngine: @unchecked Sendable {
                     guard self.generation == epoch else { return false }
                     self.usage.begin(at: self.now, subject: subject)
                     self.usage.task = needsStudy ? .forecast : task
+                    if let study, study.research {
+                        self.usage.research = ResearchProgress(phase: needsStudy ? "Comparing paths" : "Resident",
+                                                              days: needsStudy ? 30 : 0, records: study.records)
+                    }
                     return true
                 }) else { continuation.resume(returning: nil); return }
                 var paths: [PolicyPath]?
@@ -160,7 +165,8 @@ final class LanguageEngine: @unchecked Sendable {
                 let request = Request(id: reflection ? 2_000_000_000 * (1 + turn) + revision : revision,
                                       context: context, options: options, tokens: tokens,
                                       reflection: reflection, budgetMillis: Int(seconds * 1000),
-                                      dialogue: dialogue, forecast: forecast, civic: civic, policy: paths, debates: study?.debates)
+                                      dialogue: dialogue, forecast: forecast, civic: civic, policy: paths,
+                                      debates: study?.debates, review: study?.research == true)
                 let answer = self.run(request, task: task, day: date.day, deadline: deadline, epoch: epoch)
                 continuation.resume(returning: answer)
             }
@@ -178,7 +184,15 @@ final class LanguageEngine: @unchecked Sendable {
                 let row = try pipe.next(id: request.id, deadline: deadline) { self.current(epoch) }
                 let sample = row.reading(model: model.name)
                 if row.phase == "thinking" {
-                    lock.withLock { if generation == epoch { usage.task = task } }
+                    try lock.withLock {
+                        guard generation == epoch else { throw LanguagePipe.Failure.interrupted }
+                        usage.task = task
+                        if let stage = row.stage {
+                            guard request.review, let current = usage.research,
+                                  ResearchProgress.stages.contains(stage) else { throw LanguagePipe.Failure.invalid }
+                            usage.research = ResearchProgress(phase: stage, days: current.days, records: current.records)
+                        }
+                    }
                     try publish(sample, epoch)
                     continue
                 }

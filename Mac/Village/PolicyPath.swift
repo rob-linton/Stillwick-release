@@ -5,6 +5,8 @@ struct PolicyPath: Encodable, Equatable, Sendable {
         var closed = 0, exposed = 0, waiting = 0, orders = 0, finished = 0
         var worn = 0, cushion = 0, homes = 0, struggling = 0
         var ownMargin: Int?
+        var community: CommunityOutlook?
+        var correction: Int?
         var repairs = 0, repeated = 0
 
         mutating func settle(_ state: VillageState, since before: Int, actor: Int, shortages: Int) {

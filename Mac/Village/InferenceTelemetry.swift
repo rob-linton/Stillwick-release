@@ -1,7 +1,8 @@
 import Foundation
 
 /// Monotonic request wall time for one serial MLX process. Load, idle time,
-/// Metal forecasts and parallel CPU work are excluded. Intersect intervals
+/// unrelated forecasts and concurrent CPU work are excluded. The
+/// current request includes its copy simulations and Metal comparisons. Intersect intervals
 /// with the last minute, including a running or interrupted request.
 struct InferenceTelemetry {
     private var intervals: [(start: Double, end: Double)] = []
@@ -11,6 +12,7 @@ struct InferenceTelemetry {
     private var runs = 0
     var task: CognitionTask?
     var comparisons: Int?
+    var research: ResearchProgress?
     private var subject = ""
 
     mutating func begin(at now: Double, subject: String) {
@@ -23,6 +25,7 @@ struct InferenceTelemetry {
         guard let start = started else { return }
         started = nil
         task = nil
+        research = nil
         if now > start { intervals.append((start, now)) }
         guard let date else { return }
         if day != date { day = date; runs = 0 }
@@ -39,6 +42,7 @@ struct InferenceTelemetry {
         return CognitionTelemetry(subject: subject, status: status, pending: pending,
                                   runs: day == self.day ? runs : 0,
                                   activePercent: min(100, Int((seconds * 100 / 60).rounded())),
-                                  ageSeconds: last.map { max(0, Int(now - $0)) }, task: task, comparisons: comparisons)
+                                  ageSeconds: last.map { max(0, Int(now - $0)) }, task: task, comparisons: comparisons,
+                                  research: research)
     }
 }

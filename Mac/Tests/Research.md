@@ -1,6 +1,6 @@
 # Comparing synthetic villages
 
-[Stage 22 compromise comparison](#stage-22--can-a-compromise-help) · [Stage 21 governance comparison](#stage-21--who-sets-the-rules) · [Stage 20 project comparison](#stage-20--what-does-collective-planning-change) · [Stage 19 local model check](#stage-19-local-model-check)
+[Stage 23 inquiry comparison](#stage-23--what-changes-when-residents-review-decisions) · [Stage 22 compromise comparison](#stage-22--can-a-compromise-help) · [Stage 21 governance comparison](#stage-21--who-sets-the-rules) · [Stage 20 project comparison](#stage-20--what-does-collective-planning-change) · [Stage 19 local model check](#stage-19-local-model-check)
 
 ## Stage 19
 
@@ -202,3 +202,47 @@ The final combined arm produced the following records.
 | 213 | 5 | 9 | 3 | 2 | 2 | 26 | 26 | 4 of 7 |
 
 Closures fell on two seeds and nearly doubled on seed 142 compared with governance. Recorded repeat charges across the three seeds rose from 10 to 14. A change in the order of opportunities can also displace a social decision. These are small paired, deterministic runs with indexed replies and the ordinary resident rules. They establish that the mechanisms change trajectories. They give no general welfare guarantee. Stress cases and forecast samples are zero here because no inference worker ran. For real local model choices see the [separate evidence](Deliberation.md).
+
+## Stage 23 · What changes when residents review decisions?
+
+[Verification guide](Review.md) · [Public record](../Village/Research.md) · [Measures](../Research/ResearchMeasures.swift)
+
+Protocol 6 uses eight arms. Governance is the Stage 21 reference, compromise is the Stage 22 reference and each of the next five adds one mechanism to compromise. Research combines all five. The [runner](../Research/run.sh) uses the same Generations starting village on market and east for every arm within a seed. Replay with one indexed fixture choice per eligible slot. Do not use a personal save.
+
+```bash
+mkdir -p Build/Stage23
+bash Mac/Research/run.sh --review --days 100 --seeds 71,142,213 --verify --json > Build/Stage23/Comparison.json
+```
+
+The verification pass repeats every arm with a save and reload each night. The full state and measurements must agree with the uninterrupted pass. To split the work run once per seed with the same options. The figures below sum the individual seed records once each, excluding verification passes. The response fixture chooses an index on each available menu. Neither language inference nor a forecast grid runs here. The same index can select different actions when the menu changes. See [worker trials](Review.md#metal-tokenizer-and-live-model) for the separate model checks.
+
+### 1 January 2027 · M3 Pro
+
+All 24 runs matched their repeats over 100 watched dates each. The largest daily save across all arms was 208,257 bytes. Every arm recorded zero cart authorisations without inspection.
+
+| Arm | Targets met | All reviews | Ended early | Met / completed reviews |
+|---|---:|---:|---:|---:|
+| Governance | 37 | 69 | 10 | 37 / 59 |
+| Compromise | 40 | 65 | 11 | 40 / 54 |
+| Personal reflection | 37 | 65 | 6 | 37 / 59 |
+| Longer archive | 37 | 67 | 12 | 37 / 55 |
+| Alternate cart orders | 38 | 65 | 9 | 38 / 56 |
+| Public inquiries | 34 | 62 | 9 | 34 / 53 |
+| Earned expertise | 33 | 65 | 11 | 33 / 54 |
+| Combined research | 24 | 63 | 15 | 24 / 48 |
+
+The original governance measure counts all reviews, including early endings. The final column excludes early endings, as the individual estimate check does. Targets differ by policy. In these three samples the combined village met fewer targets than compromise on each seed. It recorded 51 failed projects against 71, 207 completions against 211 and 12,491 closed site half-hours against 11,128. The policy mix also changed. For example, the combined arm began seven emergency trials and eight fairness trials. Compromise began two and sixteen respectively. These small, dependent samples do not establish that the combined system improves welfare or that any individual mechanism caused a change.
+
+| Measure | Inquiries only | Combined |
+|---|---:|---:|
+| Initial petitions | 57 | 55 |
+| Commissioned inquiries | 31 | 32 |
+| Additional witness requests | 15 | 16 |
+| Recommendations reaching the agenda | 19 | 22 |
+| Closed cases with a measured remedy | 4 | 4 |
+| Measured remedies meeting their target | 2 | 1 |
+| Lessons passed on | 18 | 16 |
+
+An extra witness belongs to an existing case. A recommendation cannot enact a law. A lesson can also come from a dismissal. The final date can cut a case short. There are too few completed remedies to infer effectiveness.
+
+In the combined arm, 145 of 231 individual estimates matched the outcome, and 51 estimates differed from the direction of the vote. In the reflection arm the counts were 171 of 285 and 53. These predictions are local estimates tied to actual voters. A shared trial can have many voters. Eighteen of 37 contested cart orders in the combined arm had a different first-ranked bid in at least one replay. The alternatives arm had 20 of 42. Reranking fixed bids cannot show whether an unchosen project would have succeeded.

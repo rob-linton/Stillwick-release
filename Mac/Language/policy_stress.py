@@ -10,15 +10,15 @@ BLOCK = 8 ** 6
 HORIZONS = (3, 7, 14)
 
 
-def validate(paths):
-    if not isinstance(paths, list) or not 2 <= len(paths) <= 5:
+def validate(paths, days=14, maximum=5):
+    if not isinstance(paths, list) or not 2 <= len(paths) <= maximum:
         raise ValueError("policy count")
     limits = dict(LIMITS, struggling=64, repeated=64, repairs=10)
     names = set()
     for path in paths:
         name = path["title"]
         if (not isinstance(name, str) or not name.isprintable() or not 1 <= len(name) <= 96
-                or name in names or len(path["days"]) != 14):
+                or name in names or len(path["days"]) != days):
             raise ValueError("policy path")
         names.add(name)
         for d in path["days"]:

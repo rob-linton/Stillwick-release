@@ -3,8 +3,8 @@ import Foundation
 /// Every time is expressed in admitted ticks. A new session always
 /// establishes a fresh monotonic origin, even after a crash or reboot.
 struct VillageState: Codable, Equatable {
-    static let currentSchema = 16
-    static let byteLimit = 256 * 1024
+    static let currentSchema = 17
+    static let byteLimit = 512 * 1024
     static let firstFamilySchema = 4
     let schema: Int
     // A saved pre-upgrade booking can finish before the first trade hour.
@@ -64,7 +64,7 @@ struct VillageState: Codable, Equatable {
         case 1 where !values.contains(.neighbourhood):
             let streets = District([.market, job.visit.panel, job.smith.panel])
             neighbourhood = Neighbourhood(seed: seed, streets: streets, ticks: elapsed, inventory: goods, legacy: true)
-        case 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, Self.currentSchema:
+        case 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, Self.currentSchema:
             neighbourhood = try values.decode(Neighbourhood.self, forKey: .neighbourhood)
             if version == 2, !neighbourhood.migrateHistory() {
                 throw DecodingError.dataCorruptedError(forKey: .schema, in: values,
@@ -92,7 +92,9 @@ struct VillageState: Codable, Equatable {
         if version >= 14 { collective = try values.decode(CollectiveLedger.self, forKey: .collective) }
         if version >= 15 {
             council = try values.decode(VillageCouncil.self, forKey: .council)
-            if version == 15, council.mode == .governance { council.mode = .compromise }
+            if version == 15 && council.mode == .governance || version == 16 && council.mode == .compromise {
+                council.mode = .research
+            }
         }
         if version >= 11 { reflections = try values.decode([CognitionRecord].self, forKey: .reflections) }
         if version >= 10 { thoughts = try values.decode([ThoughtRecord].self, forKey: .thoughts) }
@@ -141,6 +143,7 @@ struct VillageState: Codable, Equatable {
               neighbourhood.valid(seed: seed, inventory: goods, tick: elapsed, familyDay: lineage.day),
               homes.valid(lineage: lineage, tick: elapsed, marketMeals: neighbourhood.market.homes.meals),
               minds.valid(lineage: life.lineage, tick: elapsed, seed: seed),
+              council.research?.valid(in: self) != false,
               council.outlook?.valid(in: self) != false,
               outlook.valid(in: self), social.valid(in: self), validReflections,
               thoughts.count <= ThoughtRecord.limit, thoughts.allSatisfy({ $0.valid(in: self) }),
@@ -259,6 +262,12 @@ struct VillageState: Codable, Equatable {
             let revision = neighbourhood.revision + 1
             let time = revision * NeighbourShift.midpoint
             let date = VillageDate(ticks: time)
+            // Compare the last fully settled slot before this boundary can
+            // change household balances, street assignments or membership.
+            if !projecting, council.mode.usesHistory, council.outlook != nil {
+                let settled = self
+                council.outlook?.followForecasts(time, in: settled)
+            }
             if revision.isMultiple(of: 2), date.hour == 0 {
                 life.midnight(in: &neighbourhood)
             }
@@ -272,8 +281,11 @@ struct VillageState: Codable, Equatable {
                 life.plan(neighbourhood, at: date)
                 stories.open(at: time, life: &life, town: neighbourhood, homes: homes)
                 post.open(time, life: &life, town: neighbourhood, homes: homes, stories: stories)
+                var contest: AlternativeTrial?
                 collective.open(time, life: life, town: neighbourhood, places: &places,
-                                homes: &homes, post: post, council: council)
+                                homes: &homes, post: post, council: council,
+                                archive: { contest = $0 })
+                if let contest { council.research?.keep(contest) }
                 places.open(time, life: &life, town: neighbourhood, homes: &homes, post: &post,
                             stories: stories, collective: collective)
                 social.open(time, life: &life, town: neighbourhood, homes: homes,
@@ -300,6 +312,10 @@ struct VillageState: Codable, Equatable {
             // Forecasts need the consequences of actions, but must never
             // learn from an imagined event or issue an imaginary bulletin.
             if projecting { continue }
+            if council.mode.usesResearch {
+                let facts = self
+                council.studyOutcomes(at: time, in: facts)
+            }
             minds.advance(at: time, life: life, town: neighbourhood, homes: homes,
                           stories: stories, post: post, places: places, seed: seed)
             social.observe(minds, homes: homes, at: time)
@@ -362,6 +378,7 @@ extension VillageState {
     mutating func useStage19Policy() { collective = CollectiveLedger(enabled: false); useStage20Policy() }
     mutating func useStage20Policy() { council = VillageCouncil(mode: .off) }
 
+    mutating func useStage22Policy() { council = VillageCouncil(mode: .compromise) }
     mutating func useStage21Policy() { council = VillageCouncil(mode: .governance) }
 
     /// Simulate on a value copy. Never expose a mutable live policy to the model.

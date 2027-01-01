@@ -39,7 +39,11 @@ import Foundation
         guard engine.reading.phase == "ready" else { throw TrialError.expired }
         print(model.name, "loaded in", Int((now - began) * 1000), "ms")
         var capacity = PlanningHeadroom(), spent = AIWorkload(), state = VillageState(seed: 71, streets: streets)
-        #if !STILLWICK_COMPROMISE
+        #if STILLWICK_REVIEW
+        precondition(state.council.mode == .research)
+        #elseif STILLWICK_COMPROMISE
+        state.useStage22Policy()
+        #else
         state.useStage21Policy()
         #endif
         state.setPace(.generations)
@@ -55,7 +59,8 @@ import Foundation
         for slot in first..<(first + 48 * 40) {
             state.advance(slot * half + 10 - state.elapsed, streets: streets)
             guard let job = CognitionOpportunity.candidates(in: state).first(where: {
-                $0.policyStudy?.options.isEmpty == false
+                $0.policyStudy?.options.isEmpty == false &&
+                (env["STILLWICK_INQUIRIES"] != "1" || $0.policyStudy?.investigating == true)
             }), let study = job.policyStudy, let id = job.agreement else { continue }
             let window = CognitionBudget.maximumWindow
             while true {
@@ -65,19 +70,30 @@ import Foundation
                 try await Task.sleep(nanoseconds: 250_000_000)
             }
             let start = now
-            let monitor = Task {
+            let sampleDay = state.date.day
+            let monitor = Task { () -> [String] in
+                var stages = [String]()
                 while !Task.isCancelled {
-                    do { try requirePower() } catch { engine.stop(); return }
-                    try? await Task.sleep(nanoseconds: 200_000_000)
+                    do { try requirePower() } catch { engine.stop(); break }
+                    if let progress = engine.measurement(day: sampleDay, reason: "", pending: 0).1.research,
+                       stages.last != progress.phase { stages.append(progress.phase) }
+                    try? await Task.sleep(nanoseconds: 50_000_000)
                 }
+                return stages
             }
             let reply = await engine.reflect(job, subject: "Motion #\(id)", revision: slot, deadline: start + window, snapshot: state)
             monitor.cancel()
+            let stages = await monitor.value
+            if !stages.isEmpty { print("Sampled", stages.joined(separator: " → ")) }
             try requirePower()
             guard let answer = reply, now <= start + window, answer.line == nil, let proof = answer.policyEvidence,
                   let record = job.makeRecord(in: state, choice: answer.choice, aim: answer.aim, model: answer.model,
                                               policyEvidence: proof, argument: answer.argument)
-            else { throw TrialError.expired }
+            else {
+                let reading = engine.reading
+                print("Stopped at", slot, reading.phase, reading.input, "in", reading.output, "out", reading.milliseconds, "ms")
+                throw TrialError.expired
+            }
             spent.record(seconds: now - start, finished: now)
             var screen = state
             precondition(state.applyReflection(record) && state.valid)
@@ -92,7 +108,9 @@ import Foundation
             if record.stance == .councilWait { deferred += 1 }
             print("Compared", proof.comparisons, "matched cases in", proof.rows.first?.horizons?.count ?? 1,
                   "windows, owner+worker", Int(1000 * (now - start)), "ms, wire", packet.token.count)
-            #if STILLWICK_COMPROMISE
+            #if STILLWICK_REVIEW
+            precondition(proof.rows.allSatisfy { $0.horizons?.count == 4 })
+            #elseif STILLWICK_COMPROMISE
             precondition(proof.rows.allSatisfy { $0.horizons?.count == 3 })
             #endif
             print(proof.summary)
@@ -110,7 +128,7 @@ import Foundation
             try JSONEncoder().encode(state).write(to: URL(fileURLWithPath: path), options: .atomic)
         }
         var follow = state
-        for _ in 0..<(6 * 48) {
+        for _ in 0..<((state.council.mode.usesResearch ? 30 : 6) * 48) {
             follow.advance(half, streets: streets)
             precondition(follow.valid)
         }

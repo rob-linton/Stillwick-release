@@ -14,6 +14,7 @@ struct AssemblyCall: Codable, Equatable {
     let policy: CouncilPolicy?
     let dissenters: [Int]
     var encounter: AssemblyEncounter?
+    var fieldwork: AssemblyFieldwork?
 }
 
 extension VillageCouncil {
@@ -43,11 +44,13 @@ extension VillageCouncil {
     }
 
     private func sourced(_ call: AssemblyCall) -> Bool {
+        if let fieldwork = call.fieldwork { return fieldwork.matches(call, in: self) }
         if let encounter = call.encounter { return encounter.matches(call, in: self) }
         // Keep a physical transfer tied to the actual two office holders,
         // including when an election and its handover share a timestamp.
         return events.contains { event in
-            guard event.tick == call.event && event.policy == call.policy else { return false }
+            guard event.tick == call.event && event.policy == call.policy,
+                  event.choice?.isInquiry != true else { return false }
             switch call.occasion {
             case .handover:
                 return event.kind == .succession && call.cast.first == event.actor.id &&

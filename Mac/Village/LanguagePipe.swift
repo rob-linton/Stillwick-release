@@ -6,6 +6,7 @@ final class LanguagePipe {
     struct Reply: Decodable {
         let id: Int
         let phase: String
+        let stage: String?
         let input, output, tenthsPerSecond, milliseconds, memoryMB: Int
         let activeMB: Int?
         let choice: Int?
@@ -43,7 +44,7 @@ final class LanguagePipe {
     }
 
     func send(_ data: Data) throws {
-        guard data.count < 32_768 else { throw Failure.invalid }
+        guard data.count < 98_304 else { throw Failure.invalid }
         try request.fileHandleForWriting.write(contentsOf: data + [10])
     }
 

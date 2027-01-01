@@ -77,6 +77,15 @@ extension VillageCouncil {
         var detail = "\(motion.supporters.count) for, \(motion.opponents.count) against. For. \(caseFor) Against. \(caseAgainst)"
         if let other { detail += " \(other.actor.name) \(other.action)." }
         if reconsidering { detail += " You voted \(yes ? "for" : "against"). Wait to keep your vote." }
+        if mode.usesExpertise, let policy = motion.policy {
+            detail += credentials(listener, on: policy)
+            let voters = motion.supporters + motion.opponents
+            let distinct = independentClaims(voters, on: motion)
+            detail += " Distinct cited public measures across \(voters.count) votes: \(distinct). Repeating a tally adds no evidence."
+        }
+        if let inquiry = inquiries?.active, inquiry.law == motion.id {
+            detail += " Inquiry #\(inquiry.id). " + (inquiry.finding ?? "")
+        }
         detail += " " + publicFacts
         if mode.usesPersuasion && motion.kind == .policy && !reconsidering {
             return negotiation(motion, resident: selfID, traits: traits, score: score, detail: detail,

@@ -4,6 +4,10 @@ The smith has a spare half hour. Three visits are plausible. A friend recently l
 
 **The village must work offline.** Run schedules, needs, skills, routes, relationships, succession and safe poses in the [Village Agent](04-village-life.md). Use an on-device model for individual and shared choices where context can change a later action. No generated speech, chat interface, cloud fallback or model call per animation frame.
 
+## Stage 23 trial
+
+Use [one local model](../Mac/Language/README.md) to consider a resident's needs, trade-offs, objections, historical evidence, risks and possible revisions. Permit a later assessment on the village clock. Compare up to eight policy paths over 3, 7, 14 and 30 watched days. Test individual mechanisms and their combination on [identical starting villages](../Mac/Tests/Review.md). Count mistakes and delayed outcomes. Any improvement remains a research question.
+
 ## Stage 22 trial
 
 Give the resident their own priorities, remembered consequences, the other speaker’s public position and the actual terms. Compare the rule with its amendment and ordinary practice. At 3, 7 and 14 days measure public access, completed work and household strain. Reserve the model’s final choice for a validated action. Preserve a dated observation even if a law has since expired. Check [independent enumeration and the real model](../Mac/Tests/Deliberation.md) separately from the [matched controls](../Mac/Tests/Research.md).

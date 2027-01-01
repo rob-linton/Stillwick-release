@@ -37,7 +37,7 @@ struct JournalLanguage: View {
             .background(JournalInk.margin)
             .help("Speed measures output tokens per second. Inference time excludes model loading. MLX reports its active memory at the latest sample and its peak since the worker started. A dash means no measurement is available.")
             if let context = reading.reading.cognition {
-                activity(CognitionDisplay(context, live: active), task: context.task, live: active)
+                activity(CognitionDisplay(context, live: active), context: context, live: active)
                 if let cases = context.comparisons {
                     policy(cases, gpu: snapshot ? nil : reading.reading.gpu)
                 }
@@ -62,12 +62,17 @@ struct JournalLanguage: View {
         .help("Policy cases count the last completed comparison. The Metal batch measures a separate forecast for personal goals. Neither measures system-wide GPU utilisation.")
     }
 
-    private func activity(_ summary: CognitionDisplay, task: CognitionTask?, live: Bool) -> some View {
+    private func activity(_ summary: CognitionDisplay, context: CognitionTelemetry, live: Bool) -> some View {
         HStack(spacing: 16) {
-            Text(task.map { $0.displayName + (live ? "  ·  " + summary.focus : "") } ?? summary.focus)
+            let label = context.research?.phase ?? context.task?.displayName
+            Text(label.map { $0 + (live ? "  ·  " + summary.focus : "") } ?? summary.focus)
                 .fontWeight(.semibold)
                 .foregroundStyle(live ? JournalInk.pine : JournalInk.lacquer)
             Spacer(minLength: 0)
+            if let run = context.research {
+                let window = run.days > 0 ? "\(run.days) days  ·  " : ""
+                Text(window + (run.records == 1 ? "1 review" : "\(run.records) reviews"))
+            }
             Text(summary.count)
             Text(summary.activity).fontWeight(.semibold).foregroundStyle(JournalInk.pine)
         }

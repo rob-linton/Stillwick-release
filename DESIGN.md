@@ -17,6 +17,12 @@ These are the standing design requirements. Each section links to examples and r
 | [Give the Mac priority](DESIGN/build-and-playback.md) | Support M-series MacBooks, including the Air, and Mac mini. Offer a screensaver and an optional desktop background. Use spare capacity. Let the desktop settle when work resumes by default. Offer motion on visible streets during work under the same power safeguards. |
 | [Build in sections](DESIGN/build-and-playback.md) | Keep sources small and independently editable. Show a working preview at each stage. Keep plans in separate files and large assets in Git LFS. Record [how to rebuild everything](REBUILD.md) from a clean checkout. |
 
+## Stage 23 · A village that questions itself
+
+What if the same families still pay for the cart after the council promises to spread the cost? A resident can [ask for an investigation](Mac/Village/Inquiries.md). Let a second resident examine the evidence, request another account or decide that the complaint does not justify a change. A proposed remedy still goes to a vote.
+
+Record [what people expected](Mac/Village/Research.md) before the result is known. Show a mistaken prediction, a useful old record and a lesson a new generation can question. Follow the case in [Research](Mac/App/Research.md) and on [the streets](Mac/Scenes/Fieldwork.md). Check the [forecasts and controls](Mac/Tests/Review.md) before drawing conclusions about learning.
+
 ## Stage 22 · A village that learns to compromise
 
 Can two residents who disagree find terms both can live with? A resident might support giving each street a turn with the cart, provided a closed clinic can still go first. Let them ask about the cost, hear dissent and [offer a change](Mac/Village/Compromise.md). Count the votes again. Show who changed their mind and what the village actually did.

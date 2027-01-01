@@ -64,6 +64,7 @@ extension VillageCouncil {
             guard mode.usesAmendments, let policy = event.policy, condition.permits(policy) else { return false }
         }
         if let choice = event.choice {
+            if choice.isInquiry { return mode.usesInquiries && event.kind == .vote && event.policy != nil }
             if choice.condition != nil || choice == .acceptTerms || choice == .refuseTerms {
                 return event.kind == .amendment && event.condition != nil &&
                     (choice.condition == nil || choice.condition == event.condition)

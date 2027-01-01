@@ -13,7 +13,15 @@ enum EncounterFolio {
     }
 
     static func sheet(_ call: AssemblyCall, detail: AssemblyEncounter) -> CGImage? {
-        let width = size.width * CGFloat(count), history = detail.kind == .lesson
+        let history = detail.kind == .lesson
+        return rollers(history: history) { pen in
+            if history { pen.history(call.policy) }
+            else { pen.drafts(call.policy, detail) }
+        }
+    }
+
+    static func rollers(history: Bool, paint: (StoryInk) -> Void) -> CGImage? {
+        let width = size.width * CGFloat(count)
         return StoryInk.drawing(CGSize(width: width, height: size.height)) { pen in
             for i in 0..<count {
                 let edge = 7 + CGFloat(i)*2.15
@@ -21,8 +29,7 @@ enum EncounterFolio {
                 pen.c.translateBy(x: size.width * (CGFloat(i) + 0.5) - width/2, y: 0)
                 pen.c.saveGState()
                 pen.c.clip(to: CGRect(x: -edge, y: 3, width: edge*2, height: 46))
-                if history { pen.history(call.policy) }
-                else { pen.drafts(call.policy, detail) }
+                paint(pen)
                 pen.c.restoreGState()
                 for x in [-edge,edge] {
                     pen.line(x,5,x,47,6.4,pen.ink)

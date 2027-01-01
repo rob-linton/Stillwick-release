@@ -14,15 +14,23 @@ extension VillageCouncil {
         let neighbour = seats.map(\.person).first { $0 != own } ??
             state.lineage.people.first { $0.id != actor && SocialLedger.mobile($0, day: state.lineage.day) }.map(PlacePerson.init)
         guard let neighbour else { return nil }
+        if mode.usesInquiries, let offer = inquiryMenu(person, traits: traits, in: state, at: now) {
+            return offer
+        }
         // A proposal is initiated by a representative, with other adults
         // free to support, oppose, challenge a seat or seek a repeal.
         if representative, term == nil, lastDebate != today.day {
             let scores = CouncilPolicy.allCases.map { ($0, weight($0, for: person, traits: traits, in: state)) }
-            let options = scores.sorted { $0.1 > $1.1 }.prefix(3).map { $0.0 }
+            var options = scores.sorted { $0.1 > $1.1 }.prefix(3).map { $0.0 }
+            var finding = ""
+            if let caseFile = inquiries?.active, caseFile.phase == .listed {
+                if !options.contains(caseFile.policy) { options[2] = caseFile.policy }
+                finding = " Inquiry #\(caseFile.id). " + (caseFile.finding ?? "")
+            }
             let menu = options.compactMap { CouncilChoice(rawValue: $0.rawValue) }
             let effects = options.map { "\($0.title). \($0.effect)" }.joined(separator: " ")
             return issue(actor, slot: state.neighbourhood.revision, peer: neighbour, topic: "Propose a temporary rule for public work.",
-                         detail: effects + " " + publicFacts, choices: menu, priority: 104,
+                         detail: effects + finding + " " + publicFacts, choices: menu, priority: 104,
                          preferred: menu[0], policy: nil)
         }
         if seats.count < 3 && lastNominated != today.day, let peer = candidate(for: person, in: state, at: now) {

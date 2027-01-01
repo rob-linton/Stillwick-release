@@ -12,6 +12,7 @@ struct ArmResult: Codable, Equatable {
     let society: SocietyMeasures
     let works: ProjectMeasures?
     let governance: GovernanceMeasures?
+    let research: ResearchMeasures?
     let compromise: CompromiseMeasures?
     let adaptation: AdaptationMeasures
     let inference: InferenceSample?
@@ -30,6 +31,7 @@ struct ArmResult: Codable, Equatable {
         if !policy.learning { state.useStage18Policy() }
         var works = design.projects ? ProjectMeasures() : nil
         var government = design.governance ? GovernanceMeasures() : nil
+        var research = design.review ? ResearchMeasures() : nil
         var talks = design.compromise ? CompromiseMeasures() : nil
         let empty = state.social
         let turns = policy.learning ? design.turnsPerSlot : 1
@@ -77,6 +79,7 @@ struct ArmResult: Codable, Equatable {
             works?.observe(state)
             government?.observe(state)
             talks?.observe(state)
+            research?.observe(state)
             experiment.observe(state)
             try society.observe(state)
             activity.observe(state)
@@ -121,6 +124,6 @@ struct ArmResult: Codable, Equatable {
         return (ArmResult(policy: policy, familyDay: state.lineage.day, appointments: ranks, reflections: kinds,
                           publicLines: lines, network: network, encounters: activity.counts,
                           economy: EconomicMeasures(state.homes), society: society,
-                          works: works, governance: government, compromise: talks, adaptation: experiment.counts, inference: responses.sample), state)
+                          works: works, governance: government, research: research, compromise: talks, adaptation: experiment.counts, inference: responses.sample), state)
     }
 }

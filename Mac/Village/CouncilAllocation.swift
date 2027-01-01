@@ -9,17 +9,21 @@ extension VillageCouncil {
     func priority(_ item: CollectiveProject, wear: Int, recent: Visit?, season: VillageSeason = .spring) -> Int {
         guard mode != .off else { return 0 }
         let memory = wear == 3 && self.recent(\.closedHalfHours) >= 48 ? 6 : 0
-        let bonus: Int
-        switch rule(in: season) {
-        case .maintenance: bonus = item.repair ? 24 : 0
-        case .emergency: bonus = wear == 3 ? 48 : 0
-        case .rotation: bonus = recent != nil && recent != item.street ? 18 : 0
-        case .winter: bonus = item.kind == .bakery || item.kind == .pier ? 18 : 0
-        case .festival: bonus = item.kind == .festival ? 24 : 0
-        case .teaching: bonus = item.kind == .library ? 24 : 0
-        default: bonus = 0
-        }
+        let bonus = Self.queueBonus(rule: rule(in: season), kind: item.kind, wear: wear, repair: item.repair,
+                                    differentStreet: recent != nil && recent != item.street)
         return memory + bonus + (condition == .emergency && wear == 3 ? 64 : 0)
+    }
+
+    static func queueBonus(rule: CouncilPolicy?, kind: PlaceKind, wear: Int, repair: Bool, differentStreet: Bool) -> Int {
+        switch rule {
+        case .maintenance: return repair ? 24 : 0
+        case .emergency: return wear == 3 ? 48 : 0
+        case .rotation: return differentStreet ? 18 : 0
+        case .winter: return kind == .bakery || kind == .pier ? 18 : 0
+        case .festival: return kind == .festival ? 24 : 0
+        case .teaching: return kind == .library ? 24 : 0
+        default: return 0
+        }
     }
 
     func allows(_ home: HouseAccount, recent: [CollectiveProject], season: VillageSeason) -> Bool {

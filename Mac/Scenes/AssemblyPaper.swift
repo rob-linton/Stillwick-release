@@ -3,7 +3,8 @@ import CoreGraphics
 /// Wrist-carried documents fit the 48-unit grip used by the street cast.
 enum AssemblyPaper {
     static func drawing(_ call: AssemblyCall) -> CGImage? {
-        StoryInk.drawing(CGSize(width: 48, height: 48)) { pen in
+        if call.fieldwork?.kind == .correction { return FieldPaper.revision(call.policy) }
+        return StoryInk.drawing(CGSize(width: 48, height: 48)) { pen in
             if call.occasion == .handover { pen.register() }
             else { pen.paper(call.policy, petition: call.occasion == .petition) }
         }

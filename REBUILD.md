@@ -25,7 +25,7 @@ git branch -a
 git rev-parse HEAD
 ```
 
-Stage 22 development uses `stage-22/a-village-that-learns-to-compromise`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-22/a-village-that-learns-to-compromise`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
+Stage 23 development uses `stage-23/a-village-that-questions-itself`. If that branch is present, select it with `GIT_LFS_SKIP_SMUDGE=1 git switch stage-23/a-village-that-questions-itself`. For a specific release, set `revision` to its full commit ID, then run `GIT_LFS_SKIP_SMUDGE=1 git switch --detach "$revision"`. Check `git rev-parse HEAD` against the recorded ID. From a portable archive, verify [its checksum and revision](Mac/Recovery/README.md#make-a-portable-source-snapshot) instead and enter the extracted directory. Run the remaining commands from the folder containing this guide.
 
 ### Get the editable masters
 
@@ -96,6 +96,8 @@ Use the Python installed above, or a separate CPython 3.12.11 environment with N
 To regenerate, omit `--check` in a disposable checkout, then inspect `git diff -- 'Mac/Village/*Weights.swift'`. Compare the generated tables before accepting any floating-point differences. See the [tea training notes](Mac/Tools/TeaTraining/README.md) for the reference environment and scoring method.
 
 ## Regenerate evidence
+
+For Stage 23 follow [the build and verification steps](Mac/Tests/Review.md), [street preview recipes](Mac/Scenes/Fieldwork.md) and [journal gallery](Mac/App/Research.md). All new art is drawn in Swift from the existing inputs. The [private review cues](Mac/Language/review.py), [Metal kernel](Mac/Language/research_grid.py) and [C++ reference](Mac/Tests/Stage23/grid_reference.cpp) are in Git. Use the same [pinned MLX environment and model manifest](Mac/Language/README.md). With that environment installed, run `"$HOME/Library/Application Support/StillwickModels/mlx/bin/python" -I -B Mac/Tests/Stage23/grid_test.py` on external power. Only [a private backup](Mac/Recovery/README.md) can recover a particular village. Pair format 16 with the Stage 22 binaries when rolling back.
 
 For Stage 22 follow the [compromise checks](Mac/Tests/Deliberation.md) to rebuild both bundles, all four street films, the scroll, comparison and journal previews, the worker trials and matched replays. The new [Metal grid](Mac/Language/policy_stress.py) ships inside the companion with the existing sources. The pinned MLX installation, weights and artwork are unchanged. All new drawings are source code. A [private format 15 snapshot](Mac/Recovery/README.md) and the matching Stage 21 app and saver are needed to undo a format 16 upgrade.
 

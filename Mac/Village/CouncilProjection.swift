@@ -4,6 +4,7 @@
 struct CouncilProjection: Equatable, Codable {
     let tick: Int
     let current, proposed: PolicyEvidence.Row
+    var alternatives: [PolicyEvidence.Row]?
     var samples = 0, closed = 0, finished = 0
 
     init?(tick: Int, evidence: PolicyEvidence, policy: CouncilPolicy, condition: CouncilCondition? = nil) {
@@ -12,6 +13,8 @@ struct CouncilProjection: Equatable, Codable {
         self.tick = tick
         current = first
         proposed = choice
+        // current is stored separately. Preserve independent alternatives on approval.
+        if choice.horizons?.count == 4 { alternatives = evidence.rows.dropFirst().filter { $0 != choice } }
     }
 
     var summary: String {
@@ -31,6 +34,8 @@ struct CouncilProjection: Equatable, Codable {
 
     func valid(rule: CouncilPolicy?, condition: CouncilCondition? = nil, through at: Int) -> Bool {
         tick > 0 && tick <= at && current.valid && current.policy == nil &&
+            (alternatives != nil) == (proposed.horizons?.count == 4) &&
+            PolicyEvidence(rows: [current, proposed] + (alternatives ?? [])).valid &&
             proposed.valid && proposed.policy != nil && proposed.policy == rule && proposed.condition == condition && current.condition == nil &&
             (0...144).contains(samples) && samples <= (at - tick) / NeighbourShift.midpoint &&
             (0...8 * samples).contains(closed) && (0...samples).contains(finished)

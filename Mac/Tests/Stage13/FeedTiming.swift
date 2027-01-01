@@ -8,6 +8,7 @@ enum FeedTiming {
     static func replay(days: Int, observe: (VillageState) -> Void) -> AIPerformance {
         let streets = District([.market, .east])
         var town = VillageState(seed: 71, streets: streets)
+        town.useStage22Policy()
         town.setPace(.generations)
         let worker = TeaWorker(permitted: { true })
         var samples = [Int]()

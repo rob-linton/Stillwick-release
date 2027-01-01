@@ -35,7 +35,7 @@ for name in Stillwick.app Stillwick.saver; do
         cmp "Motion/residents/$media" "Build/$name/Contents/Resources/$media"
     done
 done
-for worker in infer dialogue forecast civic policy policy_stress; do
+for worker in infer dialogue forecast civic policy policy_stress research_grid review; do
     cmp "Mac/Language/$worker.py" "Build/Stillwick.app/Contents/Resources/Language/$worker.py"
 done
 [[ ! -e Build/Stillwick.saver/Contents/Resources/Language ]]
@@ -278,3 +278,6 @@ bash Mac/Tests/Stage21/check.sh
 bash Mac/Tests/Stage21/Community.sh
 bash Mac/Tests/Stage22/check.sh
 bash Mac/Tests/Stage22/Community.sh
+bash Mac/Tests/Stage23/check.sh
+bash Mac/Tests/Stage23/Journal.sh
+bash Mac/Tests/Stage23/Fieldwork.sh Build/Stillwick.app --stills

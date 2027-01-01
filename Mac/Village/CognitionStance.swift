@@ -49,6 +49,7 @@ enum CognitionStance: String, Codable, Sendable {
     case councilSupport, councilOppose, councilRepeal, councilWait
     case councilAmendEmergency, councilAmendMeals, councilAmendWinter, councilAmendReview
     case councilAcceptTerms, councilRefuseTerms, councilAskEvidence, councilAskCost, councilAskDissent, councilAbstain
+    case councilExtendInquiry, councilOpenInquiry, councilEndorseInquiry, councilDeclineInquiry, councilRecommendRemedy, councilClearRecord
     case civicPostpone, civicAgree, civicDecline
     case civicPropose, civicBack, civicObject, civicFund, civicSupply, civicWork, civicWithdraw, civicWait
     case invite, offer, distance, welcome, returnHelp, postpone, decline
@@ -89,6 +90,12 @@ enum CognitionStance: String, Codable, Sendable {
         case .councilAskCost: return CouncilChoice.askCost.label
         case .councilAskDissent: return CouncilChoice.askDissent.label
         case .councilAbstain: return CouncilChoice.abstain.label
+        case .councilExtendInquiry: return CouncilChoice.extendInquiry.label
+        case .councilOpenInquiry: return CouncilChoice.openInquiry.label
+        case .councilEndorseInquiry: return CouncilChoice.endorseInquiry.label
+        case .councilDeclineInquiry: return CouncilChoice.declineInquiry.label
+        case .councilRecommendRemedy: return CouncilChoice.recommendRemedy.label
+        case .councilClearRecord: return CouncilChoice.clearRecord.label
         case .councilWait: return CouncilChoice.wait.label
         case .civicPostpone: return "ask to delay the order by one day"
         case .civicAgree: return "accept a later order and keep the pledge"

@@ -21,6 +21,10 @@ extension CouncilIssue {
             let weight = council.influence(of: peer.id, on: actor, policy: policy, in: state)
             lines.append("Your estimate of \(peer.name)'s influence on this question is \(weight)/18. Judge their claim independently.")
         }
+        if let book = council.research {
+            let details = book.brief(for: actor, policy: policy)
+            if !details.isEmpty { lines.append(details) }
+        }
         if let term = alternative {
             lines.append("Possible amendment. \(term.effect) \(term.cost)")
         }

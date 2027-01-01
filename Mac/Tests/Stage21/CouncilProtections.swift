@@ -66,7 +66,9 @@ extension CouncilTests {
         let sponsor = town.lineage.person(council.seats[0].person.id)!
         let proposal = council.issue(for: sponsor.id, in: town)!
         let rule = proposal.choices.first!.policy!
-        let rows = [PolicyPath(rule: nil), PolicyPath(rule: rule)]
+        var rows = [PolicyPath(rule: nil), PolicyPath(rule: rule)]
+        // The original policy receipt covers three days for each option.
+        for i in rows.indices { rows[i].days = Array(repeating: PolicyPath.Day(), count: 3) }
         let evidence = PolicyEvidence(paths: rows, totals: [[0,9,0], [0,8,0]])!
         from = town.elapsed
         council.record(proposal.choices[0], for: sponsor, issue: proposal, at: town.elapsed,

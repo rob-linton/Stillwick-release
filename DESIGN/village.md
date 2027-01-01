@@ -2,6 +2,10 @@
 
 [Design guide](../DESIGN.md) · [Village simulation](../PLANS/04-village-life.md) · [Local AI](../PLANS/05-local-ai.md)
 
+## Let residents question their own conclusions
+
+A vote can express a value even when the voter doubts the proposal will succeed. Save the two separately. Compare earlier estimates with actual events on the same clock. An early repeal leaves the target untested. Distinguish a second source from a repeated report and let a person's record on the subject influence how much weight their view receives. Keep a route to dismissal and a route to a new vote. [Follow an inquiry](../Mac/Village/Inquiries.md) or [trace a forecast](../Mac/Village/Research.md).
+
 ## Let an objection change the proposal
 
 Give each person independent priorities. A shared household can produce different opinions. Let a resident [ask for evidence](../Mac/Village/Compromise.md), decline to vote, change the terms or disagree. A conditional offer needs the sponsor’s consent and a fresh vote. Keep each household’s final say over pledges. A listener can learn one lesson from an older neighbour and still grow up to disagree.

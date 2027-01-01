@@ -16,7 +16,7 @@ struct FamilyMarch {
         let pages = scene.costumes(on: day)
         if let assembly = scene.assembly {
             lane = AssemblyWalk.lane(scene.panel, occupied: occupied, cart: scene.cartAtMeeting,
-                                     encounter: assembly.encounter != nil)
+                                     encounter: assembly.encounter != nil || assembly.fieldwork != nil)
             let route = AssemblyWalk(assembly, lane: lane, people: scene.people, pages: pages, day: day)
             tracks = route.tracks
             travel = route.travel

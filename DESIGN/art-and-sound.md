@@ -2,6 +2,10 @@
 
 [Design guide](../DESIGN.md) · [Art and sound plan](../PLANS/06-art-and-sound.md)
 
+## Following an investigation
+
+Let the bell, measuring instrument, book, two reports, findings chart, revised notice and lesson mark [different stages of the case](../Mac/Scenes/Fieldwork.md). Use the actual participants and street. Keep the scale common to both bars, including a tie or a zero reading. Leave the street ambience audible and allow a quiet dismissal without a staged celebration.
+
 ## Following a compromise
 
 Show the [balance, reading glass, paired pages and village woodcut](../Mac/Scenes/Encounters.md) only for the corresponding public discussion or lesson. Use the existing walking and handover poses, screen geometry and sound mix. Let journal entries explain the decision behind a gesture. Keep private deliberation off the street.

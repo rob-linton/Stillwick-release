@@ -40,7 +40,7 @@ import AppKit
 
     /// Ease into each hand at full reach and return to level. There is
     /// no vote tally in this motion. The beam follows the speakers.
-    static func pressure(_ tick: Int) -> CGFloat {
+    nonisolated static func pressure(_ tick: Int) -> CGFloat {
         func smooth(_ t: Int) -> CGFloat {
             let x = CGFloat(min(36, max(0,t))) / 36
             return x*x*(3 - 2*x)

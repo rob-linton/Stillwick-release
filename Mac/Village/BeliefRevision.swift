@@ -10,7 +10,6 @@ extension VillageCouncil {
             }
             outlook = record
         }
-        if mode.usesHistory { outlook?.followForecasts(tick, in: state) }
         if mode.usesHistory, let last = reviews.last, last.tick > (outlook?.archive.last?.tick ?? 0) {
             let previous = outlook?.archive.last?.tick ?? 0
             for report in reviews where report.tick > previous {

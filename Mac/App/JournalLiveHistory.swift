@@ -6,7 +6,7 @@ struct JournalLiveLine: Identifiable, Equatable {
     let date, heading, text: String
 
     private let slot: Int
-    var id: Int { tick * (Bulletin.limit + 3) + slot }
+    var id: Int { tick * (3 * Bulletin.limit + 3) + slot }
 
     init(_ entry: Bulletin) {
         slot = 0
@@ -17,8 +17,8 @@ struct JournalLiveLine: Identifiable, Equatable {
         text = entry.text
     }
 
-    private init(_ at: Int, heading: String, text: String, project: Bool = false) {
-        slot = project ? 1 : (Bulletin.limit + 2)
+    private init(_ at: Int, heading: String, text: String, project: Bool = false, position: Int? = nil) {
+        slot = position ?? (project ? 1 : Bulletin.limit + 2)
         tick = at
         category = project ? .place : nil
         date = "Watched day \(VillageDate(ticks: tick).day)"
@@ -82,7 +82,21 @@ struct JournalLiveLine: Identifiable, Equatable {
             rows[change.tick] = Self(change.tick, heading: "Civic views   ·   " + change.origin,
                                      text: change.text + "  ·  \(change.before) → \(change.after)")
         }
-        let changes = Array(rows.values) + projects.values + council
+        var changes = Array(rows.values) + projects.values + council
+        var previous: Int?
+        for note in (state.council.research?.events ?? []).suffix(Bulletin.limit) {
+            ordinal = previous == note.tick ? ordinal + 1 : 0
+            previous = note.tick
+            changes.append(Self(note.tick, heading: "Research   ·   " + note.title, text: note.text,
+                                position: Bulletin.limit + 3 + ordinal))
+        }
+        previous = nil
+        for event in (state.council.inquiries?.events ?? []).suffix(Bulletin.limit) {
+            ordinal = previous == event.tick ? ordinal + 1 : 0
+            previous = event.tick
+            changes.append(Self(event.tick, heading: "Inquiry #\(event.id)   ·   " + event.kind.title, text: event.summary,
+                                position: 2 * Bulletin.limit + 3 + ordinal))
+        }
         return Array(changes.sorted { $0.id < $1.id }.suffix(Bulletin.limit))
     }
 

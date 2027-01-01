@@ -3,7 +3,7 @@ import SwiftUI
 enum JournalTab: String, CaseIterable {
     case live = "Live", chronicle = "Chronicle", families = "Families", trade = "Market", places = "Places"
     case stories = "Stories", ambitions = "Ambitions", post = "Post Office"
-    case mind = "Mind", society = "Society", community = "Community", research = "Field Notes"
+    case mind = "Mind", society = "Society", community = "Community", research = "Research"
 
     var icon: String {
         switch self {

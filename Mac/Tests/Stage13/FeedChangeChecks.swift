@@ -10,6 +10,7 @@ extension FeedChecks {
         for panels: [StreetPanel] in [[.market], [.market, .east], StreetPanel.allCases] {
             let district = District(panels)
             var rules = VillageState(seed: 71, streets: district)
+            rules.useStage22Policy()
             rules.setPace(.generations)
             var observed = 0, opinions = 0
             for _ in 0..<(48 * 4) {

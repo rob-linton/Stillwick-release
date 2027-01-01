@@ -6,6 +6,8 @@ import AppKit
     let stage = CALayer()
     private let furniture = CALayer(), paper = CALayer()
     private let cups = [CALayer(), CALayer()]
+    private let previous = CALayer()
+    private var field: FieldInstruments?
     private var instrument: EncounterInstrument?
     private var playing = false
 
@@ -24,6 +26,10 @@ import AppKit
         stage.removeAllAnimations()
         instrument?.clear()
         instrument = nil
+        field?.clear()
+        field = nil
+        previous.contents = nil
+        previous.removeFromSuperlayer()
         for layer in [furniture, paper] + cups {
             layer.contents = nil
             layer.removeAllAnimations()
@@ -70,8 +76,23 @@ import AppKit
             if paper.contents == nil { paper.contents = AssemblyPaper.drawing(meeting) }
             paper.bounds = CGRect(x: 0, y: 0, width: unit*48, height: unit*48)
             paper.position = CGPoint(x: mark.x, y: base + 102*unit)
+            if meeting.fieldwork?.kind == .correction && previous.contents == nil {
+                previous.contents = FieldPaper.oldAgenda(meeting.policy)
+                previous.anchorPoint = paper.anchorPoint
+                previous.bounds = paper.bounds
+                previous.position = paper.position
+                stage.insertSublayer(previous, below: paper)
+            }
         } else {
-            if let detail = meeting.encounter {
+            if let detail = meeting.fieldwork {
+                if field == nil {
+                    let tools = FieldInstruments(detail, policy: meeting.policy)
+                    stage.addSublayer(tools.stage)
+                    field = tools
+                }
+                field?.show(at: CGPoint(x: mark.x, y: base + 89*unit), scale: unit,
+                            facing: march.lane.approach, offset: offset, moving: moving)
+            } else if let detail = meeting.encounter {
                 if instrument == nil {
                     let tools = EncounterInstrument(detail, policy: meeting.policy)
                     stage.addSublayer(tools.stage)

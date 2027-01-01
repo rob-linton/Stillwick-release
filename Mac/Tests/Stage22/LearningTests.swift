@@ -9,6 +9,7 @@ import Foundation
     static func main() throws {
         try meter()
         var state = VillageState(seed: 71, streets: streets)
+        state.useStage22Policy()
         state.setPace(.generations)
         var sources = Set<BeliefSource>(), options = Set<CouncilChoice>()
         var studies = 0, applied = 0, characters = 0, bytes = 0, measured = 0, completed = 0

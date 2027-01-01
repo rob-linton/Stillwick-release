@@ -52,7 +52,16 @@ extension VillageCouncil {
         // and the number of ignored alternatives temper the private score.
         let run = reviews.reversed().prefix { $0.term.policy == rule }.count
         let values = mode.usesBeliefs ? opinion(of: person.id, policy: rule) : 0
-        return score + learning + values - min(2, run) * (traits.curiosity / 6 + 5)
+        let prior = research?.weight(rule, for: person.id) ?? 0
+        var recommendation = 0
+        if let ledger = inquiries, let file = ledger.active, file.policy == rule,
+           let lead = file.investigator, file.phase == .listed || file.phase == .voting {
+            // A well-documented case earns an agenda slot more readily
+            // than a vote. Quotations of the same source add nothing.
+            let expertise = (ledger.skill(lead.id, for: rule) - 50) / 10
+            recommendation = (file.phase == .listed ? 6 : 2) * file.sources + expertise
+        }
+        return score + learning + values + prior + recommendation - min(2, run) * (traits.curiosity / 6 + 5)
     }
 
     func candidate(for person: Villager, in state: VillageState, at tick: Int) -> PlacePerson? {

@@ -15,6 +15,7 @@ import Foundation
 
     static func replay(seed: UInt64, days: Int, changing: Bool) throws {
         var village = VillageState(seed: seed, streets: all)
+        village.useStage22Policy()
         village.setPace(.generations)
         var other = village
         var peak = 0, replies = 0, proposals = 0, agreements = 0, refusals = 0, abstentions = 0

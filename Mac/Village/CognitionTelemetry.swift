@@ -16,9 +16,10 @@ struct CognitionTelemetry: Codable, Equatable, Sendable {
     var task: CognitionTask? = nil
 
     var comparisons: Int? = nil
+    var research: ResearchProgress? = nil
 
     var valid: Bool {
-        (0...5_242_880).contains(comparisons ?? 0) && [subject, status].allSatisfy {
+        (0...33_554_432).contains(comparisons ?? 0) && research?.valid != false && [subject, status].allSatisfy {
             $0.utf8.count <= 80 && $0.rangeOfCharacter(from: .controlCharacters.union(.newlines)) == nil
         } && (0...1024).contains(pending) && (0...100_000).contains(runs)
           && (0...100).contains(activePercent) && (0...1_000_000_000).contains(ageSeconds ?? 0)

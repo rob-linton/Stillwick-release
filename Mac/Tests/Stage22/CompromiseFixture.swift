@@ -4,7 +4,7 @@ import Foundation
 /// The other village clock supplies dates, people and economic facts.
 struct CompromiseFixture {
     var town: VillageState
-    var council = VillageCouncil()
+    var council = VillageCouncil(mode: .compromise)
 
     init(seed: UInt64 = 71) {
         town = VillageState(seed: seed, streets: CompromiseTests.all)

@@ -26,7 +26,7 @@ struct JournalPolicyForecast: View {
                 if !periods.isEmpty {
                     Picker("Forecast horizon", selection: $days) {
                         ForEach(periods, id: \.self) { Text("\($0) days").tag($0) }
-                    }.pickerStyle(.segmented).labelsHidden().frame(width: 220)
+                    }.pickerStyle(.segmented).labelsHidden().frame(width: periods.count > 3 ? 280 : 220)
                 }
             }
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {

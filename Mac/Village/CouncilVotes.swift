@@ -33,11 +33,16 @@ extension VillageCouncil {
         guard argument == nil || selected != nil else { return }
         let opening = motion == nil
         let proposal = choice.policy != nil || choice == .repeal || choice == .nominate || choice == .challenge
-        guard choice == .wait || opening == proposal else { return }
+        guard choice == .wait || opening == (proposal || choice.isInquiry) else { return }
         switch choice {
         case .wait:
             action = "held off deciding"
             note = issue.topic
+        case .openInquiry, .endorseInquiry, .declineInquiry, .recommendRemedy, .clearRecord, .extendInquiry:
+            guard permitsInquiry(choice, for: person, issue: issue, at: tick),
+                  let event = inquiries?.respond(choice, by: person, issue: issue, at: tick, source: source) else { return }
+            action = event.action(for: choice)
+            note = event.note
         case .nominate, .challenge:
             let nominate = choice == .nominate
             if nominate { lastNominated = today.day } else { lastChallenge = today.day }
@@ -84,6 +89,11 @@ extension VillageCouncil {
                                    sponsor: person, candidate: nil, policy: rule, supporters: [person],
                                    target: goal(rule))
             action = repeal ? "proposed ending “\(rule.title)”" : "proposed “\(rule.title)”"
+            if !repeal, inquiries?.active?.phase == .listed, inquiries?.active?.policy == rule {
+                inquiries?.active?.law = issue.id
+                inquiries?.active?.phase = .voting
+                inquiries?.active?.updated = tick
+            }
             note = repeal ? rule.cost : rule.effect + " " + rule.forecast(goal(rule))
         }
         if opening { next += 1 }

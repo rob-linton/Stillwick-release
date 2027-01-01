@@ -11,7 +11,7 @@ struct AssemblyWalk {
         let offsets: [CGPoint] = scales.indices.map { i in
             let side: CGFloat = i.isMultiple(of: 2) ? 1 : -1
             switch call.occasion {
-            case .council where call.encounter != nil && i < 2:
+            case .council where (call.encounter != nil || call.fieldwork != nil) && i < 2:
                 // Each speaker reaches a different brass catch. Account
                 // for an elder's shorter stride and their lower wrist.
                 return CGPoint(x: side * (31 + 44 * scales[i]), y: 102 * (scales[i]-1))

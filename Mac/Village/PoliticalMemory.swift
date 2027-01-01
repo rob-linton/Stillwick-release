@@ -80,7 +80,7 @@ struct PoliticalMemory: Codable, Equatable {
             (0..<state.lineage.nextID).contains(p.id) && (0..<256).contains(p.look) &&
                 state.lineage.person(p.id).map { $0.appearance == p.look } != false
         }
-        guard forecasts.count <= 8, forecasts.isEmpty || state.council.mode.usesHistory,
+        guard forecasts.count <= (state.council.mode.usesResearch ? 16 : 8), forecasts.isEmpty || state.council.mode.usesHistory,
               zip(forecasts, forecasts.dropFirst()).allSatisfy({ $0.tick < $1.tick }),
               forecasts.allSatisfy({ $0.valid(through: state.elapsed) }) else { return false }
         return state.council.mode.usesBeliefs && profiles.count == state.lineage.people.count &&

@@ -21,6 +21,7 @@ import AppKit
         }
 
         var state = VillageState(seed: 71, streets: streets)
+        state.useStage22Policy()
         state.setPace(.generations)
         for _ in 0..<(24*60) {
             state.advance(NeighbourShift.duration, streets: streets)

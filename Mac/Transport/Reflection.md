@@ -1,15 +1,15 @@
-# Stage 22 companion and saver
+# Stage 23 companion and saver
 
 The companion owns the village and runs the model. All displays in one
 saver presentation share a read-only projection. The initial envelope
-(artwork 22) includes the accepted reflections, social ledger and public work and council ledgers. Reopening the
+(artwork 23) includes the accepted reflections, social ledger and public work and council ledgers. Reopening the
 saver starts from that history without playing old decisions again.
 
 ## Policy decisions
 
-A council receipt uses a 2,048-byte ceiling, namespace-qualified motion number, revision and ordered choices. Optional field `g` is a closed public concern. Optional field `u` holds bounded summaries of the current rule and the alternative paths. The receiver checks the menu and rule identities against its own copy. A row can identify an amendment and carry outcomes and stress totals at 3, 7 and 14 days. A current proposal and a revision can share a policy name. Their conditions must match in order. The deciding household’s private margin stays off the receipt. No screen repeats the rollouts or model call. A late or duplicate council receipt fails closed. The disposition of the vote comes from the typed choice alone. No forecast can approve a payment.
+A council receipt uses a 6,144-byte ceiling, namespace-qualified motion number, revision and ordered choices. Optional field `g` is a closed public concern. Optional field `u` holds bounded summaries of the current rule and the alternative paths. The receiver checks the menu and rule identities against its own copy. A row can identify an amendment and carry outcomes and stress totals at 3, 7, 14 and 30 days for up to eight paths. A current proposal and a revision can share a policy name. Their conditions must match in order. The deciding household’s private margin stays off the receipt. No screen repeats the rollouts or model call. A late or duplicate council receipt fails closed. The disposition of the vote comes from the typed choice alone. No forecast can approve a payment.
 
-An optional seventh telemetry field names the current task. The five values are resident, community, forecast, evaluation and memory. It disappears between requests. An older six-field sample still decodes without a task. An optional eighth field carries the most recently completed policy comparison count, capped at 5,242,880. With no current task the seventh field stays empty. Timing never enters the save.
+An optional seventh telemetry field names the current task. The five values are resident, community, forecast, evaluation and memory. It disappears between requests. An older six-field sample still decodes without a task. An optional eighth field carries the most recently completed policy comparison count, capped at 33,554,432. With no current task the seventh field stays empty. During research the ninth through eleventh fields carry a bounded phase index, the horizon (0 or 30) and matching archive count (0–12). Empty task and comparison fields preserve positions. Timing never enters the save.
 
 ## Delivering an accepted decision
 
@@ -18,12 +18,12 @@ eligible pulse. This relies on the owner accepting at most one new record
 between two pulses. Keep that limit if the inference schedule changes,
 or change the handoff to carry a bounded batch.
 
-The Stage 22 channel uses `com.rob-linton.stillwick.stage22.scene.v3`
+The Stage 23 channel uses `com.rob-linton.stillwick.stage23.scene.v3`
 followed by the message kind. The acknowledgement has the form
 `ticket.pulse[.decision][.rRECORD]`. A regular appointment and a reflection
 can travel together. `RECORD` is standard Base64 of a sorted-key JSON
-`CognitionRecord` with unescaped slashes, limited to 2,048 bytes before
-encoding. The entire message fits in 2,812 UTF-8 bytes. The decoder checks
+`CognitionRecord` with unescaped slashes, limited to 6,144 bytes before
+encoding. The entire message fits in 8,272 UTF-8 bytes. The decoder checks
 the allowed fields and values by validating and re-encoding the record.
 The payload includes the village ID, resident IDs, tick, model and compact
 choice and evidence references. Key `d` identifies the original agreement

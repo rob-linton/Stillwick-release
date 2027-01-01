@@ -80,6 +80,7 @@ enum Community {
 
     static func replay() throws -> Gallery {
         var town = VillageState(seed: 71, streets: streets)
+        town.useStage22Policy()
         town.setPace(.generations)
         var trace = FeedTrace(), gallery = Gallery()
         var sources = Set<BeliefSource>()

@@ -1,4 +1,4 @@
-# Stage 22 · Local language inference
+# Stage 23 · Local language inference
 
 Stillwick can use one local language model for [resident reflections](../Village/Reflection.md), appointments and follow-up intentions. It also runs a [Metal comparison of the available actions](../Village/MetalStrategy.md). The existing [forecast](../Village/Foresight.md) still estimates the consequences of each choice. No extra display starts another planner.
 
@@ -6,11 +6,30 @@ Stillwick can use one local language model for [resident reflections](../Village
 
 [Council choices](../Village/CouncilAgenda.swift) share the serial owner queue with projects and social choices. On external power the [scheduler](../Village/CognitionScheduler.swift) admits a real resident question first. A representative can offer several policies. A voter sees the actual motion, public facts and alternatives, including waiting. A resident has one position on that ballot and can reconsider it once after someone expresses a contrary view. A later speaker sees the [public argument](../Village/PolicyArgument.swift) and their own impression of the speaker. No one receives another resident’s private model draft.
 
-## Comparing an amendment
+## Reviewing a decision on external power
+
+A research council question uses [one local session](infer.py). The [resident, analyst, critic, historian, forecaster and reviewer](review.py) are successive private cues to the same model. They share a key/value cache and one deadline. The resident may vote, request more evidence, decline or wait as the menu permits. An [investigator](../Village/Inquiries.md) may request another witness once. A later opportunity uses the updated evidence and a fresh cache. Only public actions, aggregate evidence and personal outcomes carry forward. The model weights stay fixed.
+
+[PolicyStudy](../Village/PolicyStudy.swift) keeps the legal menu unchanged. An investigation can compare up to eight distinct paths, led by the current practice and the specific remedy. It runs the rule for two or three days then restores ordinary rules through day 30, without inventing new votes. Each path uses the same origin, clock and visible streets. The worker receives aggregates and the speaker's own household margin. A request is under 98,304 bytes before the newline. Replies are capped at 2,048 bytes each. A research prompt may use up to 2,048 tokens. An eligible request gets at most 12.5 seconds including the Swift copies. The private draft adapts to throughput with a maximum of 124 tokens by day or 128 at night. A shorter window can skip later cues. The decision is restricted to the shuffled menu.
+
+[The MLX Metal kernel](research_grid.py) evaluates a matched grid of cart delay, labour shortage, wear, extra food demand, lost earnings and relief. Each axis has eight levels. The time remaining after the serial Swift rollouts determines the additional binary disruptions.
+
+| Time available | Disruptions added to the six axes | Cases per path |
+|---|---|---:|
+| Under 5 seconds | None | 262,144 |
+| 5 to under 7 seconds | Repair parts during days 1–3 and extra demand from day 4 | 1,048,576 |
+| 7 to under 9 seconds | Also fewer workers from day 8 | 2,097,152 |
+| 9 seconds or more | Also delayed relief from day 15 | 4,194,304 |
+
+The largest comparison covers 33,554,432 path-cases. It observes the same cases at days 3, 7, 14 and 30. The GPU counts an empty backlog, any household strain and cumulative closed site half-hours. The prompt shows the unshocked closures and jobs, share of cases with strain, final shortages, wealth gap, unfinished projects, own margin and signed historical adjustment. Artificial disruptions have no measured probability. Each thread handles eight cart levels. Each reduction covers 16,384 threads and stays below signed 32-bit capacity. Python combines partial totals with wider arithmetic. [Reproduce the integer comparison](../Tests/Review.md) independently of inference.
+
+The worker reports live cue changes to the [meter](../Saver/Feed.md) using the existing progress channel. A brief phase can pass between samples. Stress counts refer to the last completed comparison. Nothing runs per display. The existing power, memory, thermal, load and idle checks still apply.
+
+## Stage 22 comparison of an amendment
 
 [The study](../Village/PolicyStudy.swift) takes value copies of the same village, household balances, clock and street layout. It tests current practice, new proposals, any offered change and the ordinary queue, deduplicating by rule and condition. Policy rollouts start immediately for two or three days, followed by ordinary rules to day fourteen. There are no speculative elections or repeat adoptions. Public projects and costs continue. Rollouts run serially under the request deadline with cancellation checks at each half-hour. The policy paths can tie.
 
-The companion sends daily aggregates and the deciding resident’s own household margin to [policy_stress.py](policy_stress.py). A margin is coins minus meal shortfall. The job transmits no list of other families' finances. The isolated worker reads at most 32,768 bytes per line, with a 2,048-byte response limit. It retains the 1,536-token prompt ceiling and the same installed weights.
+The companion sends daily aggregates and the deciding resident’s own household margin to [policy_stress.py](policy_stress.py). A margin is coins minus meal shortfall. The job transmits no list of other families' finances. The historical comparison retains the 1,536-token prompt ceiling and the same installed weights.
 
 The Metal grid shares six eight-level axes across every alternative. They represent cart delay, crew absence, wear, food demand, lost earnings and relief. Each block covers 262,144 combinations. With at least six seconds after the rollouts, add temporary parts shortages. With nine seconds or more, include the interaction with extra food demand after day three. The largest grid covers 1,048,576 combinations per path and five paths at most. Each combination gives three cumulative readings in the same pass. The displayed count includes a combination once per path.
 

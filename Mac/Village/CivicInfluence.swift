@@ -30,9 +30,18 @@ extension VillageCouncil {
         let view = policy.map { abs(opinion(of: listener, policy: $0)) / 3 } ?? 0
         let side = motion?.supporters.contains { $0.id == speaker } ?? false
         let others = side ? motion?.supporters : motion?.opponents
-        let agreement = others?.filter { $0.id != speaker && $0.id != listener }.count ?? 0
+        let peers = others?.filter { $0.id != speaker && $0.id != listener } ?? []
+        var agreement = peers.count
+        var expertise = 0
+        if mode.usesExpertise, let motion, let policy {
+            let cited = independentClaims(peers + (others?.filter { $0.id == speaker } ?? []), on: motion)
+            let first = independentClaims(others?.filter { $0.id == speaker } ?? [], on: motion)
+            agreement = max(0, cited - first)
+            expertise = ((inquiries?.skill(speaker, for: policy) ?? 50) - 50) / 5
+        }
         let interest = motion?.sponsor.id == speaker ? 2 : 0
         let evidence = events.last { $0.id == motion?.id && $0.actor.id == speaker }?.argument == nil ? 0 : 2
-        return max(0, min(18, (tie.reliability + tie.affinity) / 14 + track + agreement + evidence - interest - view))
+        let weight = (tie.reliability + tie.affinity) / 14 + track + agreement + expertise
+        return max(0, min(18, weight + evidence - interest - view))
     }
 }

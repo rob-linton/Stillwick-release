@@ -3,6 +3,7 @@ extension CompromiseTests {
     /// purse. Check the actual payment path as well as agenda weights.
     static func funds() {
         var village = VillageState(seed: 71, streets: all)
+        village.useStage22Policy()
         village.setPace(.generations)
         for _ in 0..<(40 * 48) {
             let before = village
@@ -11,7 +12,7 @@ extension CompromiseTests {
                   let donor = order.suppliers.first, let index = before.homes.index(donor.id),
                   let last = before.collective.recentOrders.first, let paid = last.authorised,
                   last.reimbursed != true else { continue }
-            var trial = VillageCouncil()
+            var trial = VillageCouncil(mode: .compromise)
             trial.simulate(.rotation)
             let plain = trial.priority(order, wear: 3, recent: order.street)
             trial.simulate(.rotation, condition: .emergency)
@@ -32,7 +33,7 @@ extension CompromiseTests {
             precondition(trial.reserve(in: [last], season: .spring) == 0)
             func orderPaid(_ condition: CouncilCondition?, margin: Int) -> Bool {
                 var ledger = before.collective, homes = before.homes, places = before.places
-                var council = VillageCouncil()
+                var council = VillageCouncil(mode: .compromise)
                 council.simulate(.rotation, condition: condition)
                 homes.accounts[index].coins = homes.accounts[index].need + margin
                 let coins = homes.accounts[index].coins

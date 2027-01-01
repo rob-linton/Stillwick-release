@@ -14,9 +14,13 @@ struct FeedChange: Equatable {
         case council = "Council"
         case councilModel = "Council AI"
         case views = "Civic views"
+        case inquiry = "Inquiry"
+        case research = "Research"
 
         var priority: Int {
             switch self {
+            case .inquiry: return 7
+            case .research: return 6
             case .commitment: return 5
             case .negotiation: return 4
             case .council, .councilModel: return 3
@@ -30,8 +34,10 @@ struct FeedChange: Equatable {
     let tick: Int
     let source: Source
     let text: String
+    let caption: String
 
-    init(_ tick: Int, _ source: Source, _ text: String) {
+    init(_ tick: Int, _ source: Source, _ text: String, caption: String? = nil) {
+        self.caption = caption ?? source.rawValue
         self.tick = tick
         self.source = source
         self.text = text
@@ -100,7 +106,10 @@ struct FeedTrace {
                 let council = state.council.events.last != prior.council.events.last
                 let seen = prior.council.outlook?.changes.last?.tick
                 let views = seen != state.council.outlook?.changes.last?.tick
-                if step == 0 && !newPlan && !newReflection && !changed && !negotiated && !proposal && !council && !views { return cards }
+                let research = state.council.research?.events.last != prior.council.research?.events.last
+                let inquiry = state.council.inquiries?.events.last != prior.council.inquiries?.events.last
+                if step == 0 && !research && !inquiry &&
+                    !newPlan && !newReflection && !changed && !negotiated && !proposal && !council && !views { return cards }
                 if views, let changes = state.council.outlook?.changes {
                     for change in changes.suffix(2) where change.tick > (seen ?? -1) {
                         append(.views(change))
@@ -147,6 +156,14 @@ struct FeedTrace {
                     for event in unseen.reversed() {
                         if let row = FeedChange.council(event) { append(row) }
                     }
+                }
+                if research, let events = state.council.research?.events {
+                    let unseen = events.reversed().prefix { $0 != prior.council.research?.events.last }
+                    for update in unseen.reversed() { append(.research(update)) }
+                }
+                if inquiry, let events = state.council.inquiries?.events {
+                    let unseen = events.reversed().prefix { $0 != prior.council.inquiries?.events.last }
+                    for event in unseen.reversed() { append(.inquiry(event)) }
                 }
                 self.prior = state
                 return cards
@@ -206,6 +223,8 @@ extension FeedChange {
         if let changes = state.council.outlook?.changes {
             for change in changes.suffix(2) where rows[change.tick] == nil { add(.views(change)) }
         }
+        for update in state.council.research?.events ?? [] { add(.research(update)) }
+        for event in state.council.inquiries?.events ?? [] { add(.inquiry(event)) }
         return rows.values.sorted { $0.tick < $1.tick }
     }
 }

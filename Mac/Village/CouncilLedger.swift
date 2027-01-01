@@ -2,16 +2,25 @@
 /// resident reads the same facts but supplies their own assessment.
 enum CouncilMode: String, Codable {
     case off, memory, governance, beliefs, persuasion, amendments, history, compromise
+    case reflection, archive, alternatives, inquiries, expertise, research
+    var usesResearch: Bool { [.reflection, .archive, .alternatives, .inquiries, .expertise, .research].contains(self) }
+    var usesReflection: Bool { self == .reflection || self == .research }
+    var usesArchive: Bool { self == .archive || self == .research }
+    var usesAlternatives: Bool { self == .alternatives || self == .research }
+    var usesInquiries: Bool { self == .inquiries || self == .research }
+    var usesExpertise: Bool { self == .expertise || self == .research }
     var hasCouncil: Bool { self != .off && self != .memory }
     var usesBeliefs: Bool { hasCouncil && self != .governance }
     var usesPersuasion: Bool { usesBeliefs && self != .beliefs }
-    var usesAmendments: Bool { self == .amendments || self == .compromise }
-    var usesHistory: Bool { self == .history || self == .compromise }
+    var usesAmendments: Bool { self == .amendments || self == .compromise || usesResearch }
+    var usesHistory: Bool { self == .history || self == .compromise || usesResearch }
 }
 
 struct VillageCouncil: Codable, Equatable {
     var mode: CouncilMode
     var outlook: PoliticalMemory?
+    var inquiries: InquiryLedger?
+    var research: ResearchLedger?
     var seats = [CouncilSeat]()
     var motion: CouncilMotion?
     var term: CouncilTerm?
@@ -37,7 +46,7 @@ struct VillageCouncil: Codable, Equatable {
     var forecastStart: Int?
     var projection: Bool { simulated }
 
-    init(mode: CouncilMode = .compromise) { self.mode = mode }
+    init(mode: CouncilMode = .research) { self.mode = mode }
 
     /// Only for disposable comparisons. A private simulation cannot pass
     /// ledger validation and become a real save or a screen presentation.

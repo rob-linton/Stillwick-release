@@ -12,6 +12,7 @@ extension VillageCouncil {
 
     func valid(in state: VillageState) -> Bool {
         guard !projection, forecastStart == nil, validAssembly(in: state) else { return false }
+        guard inquiries?.valid(in: self, state: state) != false else { return false }
         guard mode != .off else { return self == VillageCouncil(mode: .off) }
         let line = state.lineage
         let tick = state.elapsed

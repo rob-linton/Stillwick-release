@@ -21,6 +21,7 @@ extension FeedChecks {
 
         let streets = District([.market, .east])
         var state = VillageState(seed: 71, streets: streets)
+        state.useStage22Policy()
         state.setPace(.generations)
         state.advance(25 * NeighbourShift.midpoint, streets: streets)
         for _ in 0..<10 {

@@ -1,4 +1,8 @@
-# Stage 22 · A village that learns to compromise
+# Stage 23 · A village that questions itself
+
+[Public inquiries](Inquiries.md) cover evidence, expertise and votes. [Research](Research.md) explains personal estimates, dated forecasts, alternate cart orders and records across generations. See the [journal](../App/Research.md), [street scenes](../Scenes/Fieldwork.md) and [verification guide](../Tests/Review.md).
+
+## Stage 22 · A village that learns to compromise
 
 [Political memory](Beliefs.md) explains personal values, persuasion, the public archive and longer forecasts. [Compromise](Compromise.md) covers questions, new ballots and policy conditions. See the [journal](../App/Community.md), [street meetings](../Scenes/Encounters.md) and [verification guide](../Tests/Deliberation.md).
 

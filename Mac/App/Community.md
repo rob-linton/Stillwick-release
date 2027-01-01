@@ -49,9 +49,9 @@ The [minutes](JournalMinutes.swift) group turns by the original motion number. A
 
 ## Read a forecast
 
-When an accepted decision carries [comparison data](../Village/PolicyEvidence.swift), choose **3 days**, **7 days** or **14 days** in the [forecast table](JournalPolicyForecast.swift). The first row keeps the rule in force when the decision was made. The original proposal and the same proposal with an amendment can appear separately. An old three-day receipt shows only its original measurements.
+When an accepted decision carries [comparison data](../Village/PolicyEvidence.swift), choose **3 days**, **7 days**, **14 days** or, on newer comparisons, **30 days** in the [forecast table](JournalPolicyForecast.swift). The first row keeps the rule in force when the decision was made. The original proposal and the same proposal with an amendment can appear separately. An old three-day receipt shows only its original measurements.
 
-**Closed h** adds up hours across sites. **Jobs** counts finished work. **Homes** counts households still short at the last simulated morning shop. **Strain** measures how often the pressure test triggered. It does not estimate the probability of a household missing a meal. The comparison count adds the measured stress cases across the displayed paths once. Each horizon reads the same grid. These paths describe possible futures. The separate review uses what happened in the village.
+**Closed h** adds up hours across sites. **Jobs** counts finished work. **Homes** counts households still short at the last simulated morning shop. **Strain** measures how often the pressure test triggered. It does not estimate the probability of a household missing a meal. The comparison count adds the measured stress cases across the displayed paths once. Each horizon reads the same grid. These paths describe possible futures. The separate review uses what happened in the village. Open [Research → Forecasts](Research.md#compare-forecasts) to compare an enacted rule with a different proposal and the observed result at the same checkpoint.
 
 ## Repeat the checks
 

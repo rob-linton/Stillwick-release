@@ -7,6 +7,7 @@ extension VillageCouncil {
         sample(tick, state)
         guard mode.hasCouncil, !projection else { return }
         if mode.usesBeliefs { observePolitics(tick, in: state) }
+        if mode.usesInquiries || mode.usesExpertise { advanceInquiries(tick, in: state) }
         if motion?.projection != nil { motion?.projection?.observe(tick, in: state) }
         if term?.projection != nil { term?.projection?.observe(tick, in: state) }
         let line = state.lineage

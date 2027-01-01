@@ -19,9 +19,9 @@ extension VillageCouncil {
         let after = lastAssemblyEvent ?? -1
         let fresh = events.reversed().filter {
             $0.tick > after && $0.tick < tick && tick - $0.tick <= SocialLedger.day &&
-                $0.kind != .departure && $0.choice != .wait
+                $0.kind != .departure && $0.choice != .wait && $0.choice?.isInquiry != true
         }
-        guard !fresh.isEmpty || mode.usesHistory else { return }
+        guard !fresh.isEmpty || mode.usesHistory || mode.usesInquiries else { return }
         let workshop = town.trade?.pins == 1 || (hour == 17 && town.trade?.needsBoard == true)
         let free = line.people.filter {
             SocialLedger.mobile($0, day: line.day) && life.available($0, in: town) &&
@@ -29,11 +29,13 @@ extension VillageCouncil {
         }.map(\.id)
         guard free.count >= 2 else { return }
         let home = streets[(date.day + (hour < 12 ? 0 : 1)) % streets.count]
-        guard let call = nextAssembly(fresh, at: tick, on: home, free: free) else { return }
+        let study = fresh.contains(where: { $0.kind == .succession }) ? nil :
+            fieldwork(at: tick, home: home, streets: streets, free: free, line: line)
+        guard let call = study ?? nextAssembly(fresh, at: tick, on: home, free: free) else { return }
         // As with an inspection, the proposed postal shift has not been
         // settled. No letter, payment, goal or scheduled flight changes.
         post.call = nil
-        life.appointment = FamilyCall(street: home, occasion: .visit, cast: call.cast)
+        life.appointment = FamilyCall(street: call.street, occasion: .visit, cast: call.cast)
         assembly = call
         lastAssembly = tick
         lastAssemblyEvent = call.event

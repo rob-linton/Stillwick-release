@@ -48,11 +48,20 @@ def plan(request, model, tokenizer):
     stress = None
     policy = request.get("policy")
     extended = bool(policy) and len(policy[0]["days"]) == 14
+    research = request.get("review", False)
+    stage = None
+    if research and (not reflection or civic or public or request.get("forecast")):
+        raise ValueError()
     if policy is not None:
         if civic or public or request.get("forecast") or not reflection:
             raise ValueError()
         reserve = 1.9
-        if extended:
+        if research:
+            emit(id=request["id"], phase="thinking", stage="Stress testing", input=0, output=0,
+                 milliseconds=round(1000 * (time.monotonic() - began)), tenthsPerSecond=0)
+            stress = research_grid.scores(policy, budget)
+            menu += research_grid.comparison(policy, stress)
+        elif extended:
             stress = policy_stress.scores(policy, budget)
             menu += policy_stress.comparison(policy, stress)
         else:
@@ -71,14 +80,14 @@ def plan(request, model, tokenizer):
                          if passed[index] is not None)
         menu += ("\nUnder stress, plans clearing attendance, consent and reserve checks "
                  "out of 8192 scenarios (estimates only, not odds): " + grid + ".")
-    messages = [{"role": "system", "content": REFLECT if reflection else SYSTEM},
+    messages = [{"role": "system", "content": review.SYSTEM if research else REFLECT if reflection else SYSTEM},
                 {"role": "user", "content": request["context"] + "\n" + menu}]
     chat = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
                                          enable_thinking=False)
     def encode(text):
         return tokenizer.encode(text, add_special_tokens=False)
     prompt = encode(chat)
-    if not 1 <= len(prompt) <= 1536:
+    if not 1 <= len(prompt) <= (2048 if research else 1536):
         raise ValueError()
     cache = make_prompt_cache(model)
     def forward(ids):
@@ -87,8 +96,9 @@ def plan(request, model, tokenizer):
         return logits
     count = rate = extra_input = 0
     def report(phase, **fields):
-        emit(id=request["id"], phase=phase, input=len(prompt) + extra_input, output=count,
+        emit(id=request["id"], phase=phase, stage=stage, input=len(prompt) + extra_input, output=count,
              milliseconds=round(1000 * (time.monotonic() - began)), tenthsPerSecond=rate, **fields)
+    stage = "Resident" if research else None
     report("thinking")
     for offset in range(0, len(prompt), 256):
         logits = forward(prompt[offset:offset+256])
@@ -125,10 +135,15 @@ def plan(request, model, tokenizer):
     # signal for re-evaluating this choice at the next opportunity.
     if reflection and reasoning_limit >= 82:
         cues += ("\nOne observable outcome that would make me reconsider:",)
+    if research:
+        cues = tuple(cue for _, cue in review.PASSES)
     decoding = 0.0
     for index, cue in enumerate(cues):
         if index and time.monotonic() >= deadline - reserve - 0.35:
             break
+        if research:
+            stage = review.PASSES[index][0]
+            report("thinking")
         if cue:
             logits = forward(encode(cue))
         decode = time.monotonic()
@@ -168,6 +183,9 @@ def plan(request, model, tokenizer):
             raise ValueError()
         return int(mx.argmax(scores).item())
 
+    if research:
+        stage = "Decision"
+        report("thinking")
     choice = select("\nChosen action letter:", letters)
     aim = select(" " + letters[choice] + "\nNext intention (A provide, B connect, C learn, D support, E create). Letter:", "ABCDE")
     argument = None
@@ -209,8 +227,8 @@ def serve():
     mx.set_cache_limit(256 * 1024 * 1024)
     model, tokenizer = load(str(path), tokenizer_config={"local_files_only": True, "trust_remote_code": False})
     emit(phase="ready", id=0, input=0, output=0, milliseconds=0, tenthsPerSecond=0)
-    while line := sys.stdin.buffer.readline(32769):
-        if len(line) > 32768 or not line.endswith(b"\n"):
+    while line := sys.stdin.buffer.readline(98305):
+        if len(line) > 98304 or not line.endswith(b"\n"):
             raise ValueError()
         request = json.loads(line)
         if (not 1 <= request["tokens"] <= 128 or request["id"] <= 0
@@ -230,5 +248,7 @@ if __name__ == "__main__":
     from forecast import scores
     from civic import comparison
     import policy_stress
+    import research_grid
+    import review
     from policy import comparison as policy_comparison, scores as policy_scores
     serve()

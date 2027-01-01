@@ -17,6 +17,7 @@ struct JournalView: View {
     @State var places = JournalPlacesPage.Chapter.places
     @State var proposal: Int?
     @State var community = JournalCommunityBookmark()
+    @State var study = JournalStudyBookmark()
     @State var bookmark = JournalBookmark()
     @State private var quarter: Int?
     @State private var encounter: Int?
@@ -72,7 +73,11 @@ struct JournalView: View {
                     tab = .families
                 }
             case .research:
-                JournalResearch(book: book, aiEnabled: aiEnabled, encounter: $encounter, follow: follow)
+                JournalStudy(book: book, bundle: bundle, aiEnabled: aiEnabled, selection: $study,
+                             encounter: $encounter, follow: follow) { policy in
+                    community.follow(policy, archive: true)
+                    tab = .community
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -92,6 +97,7 @@ struct JournalView: View {
 
     private func inspect(_ id: Int) {
         encounter = id
+        study.page = .notes
         tab = .research
     }
 

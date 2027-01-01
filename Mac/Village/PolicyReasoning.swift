@@ -32,6 +32,12 @@ extension CouncilChoice {
         case .askCost: return .councilAskCost
         case .askDissent: return .councilAskDissent
         case .abstain: return .councilAbstain
+        case .extendInquiry: return .councilExtendInquiry
+        case .openInquiry: return .councilOpenInquiry
+        case .endorseInquiry: return .councilEndorseInquiry
+        case .declineInquiry: return .councilDeclineInquiry
+        case .recommendRemedy: return .councilRecommendRemedy
+        case .clearRecord: return .councilClearRecord
         case .wait: return .councilWait
         }
     }

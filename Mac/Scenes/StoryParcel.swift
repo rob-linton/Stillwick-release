@@ -20,6 +20,8 @@ import AppKit
         let plan = march.scene.gathering?.kind
         let assembly = march.scene.assembly
         let folio = assembly?.encounter
+        let lesson = assembly?.fieldwork?.kind == .lesson
+        let unfolding = folio != nil || lesson
         let story = march.scene.post == .visit ? StoryKind.share : march.scene.story
         let carries = story.map { [.share, .repay, .flowers, .traveller].contains($0) } ?? false
         guard lantern || carries || plan != nil || assembly != nil, march.tracks.count >= 2 else { return }
@@ -33,7 +35,9 @@ import AppKit
         item.removeAllAnimations()
         item.name = assembly != nil ? "Stillwick.Document" : plan == nil ? "Stillwick.Parcel" : "Stillwick.SitePlan"
         if item.contents == nil {
-            if let assembly, let folio {
+            if lesson, let detail = assembly?.fieldwork {
+                item.contents = FieldPaper.lesson(detail.subject)
+            } else if let assembly, let folio {
                 item.contents = EncounterFolio.sheet(assembly, detail: folio)
             } else if let assembly {
                 item.contents = AssemblyPaper.drawing(assembly)
@@ -51,12 +55,12 @@ import AppKit
         item.anchorPoint = CGPoint(x: 0.5, y: story == .flowers ? 0.27 : 0.84)
         func page(at time: Int) -> CGRect {
             let offset = time - march.scene.start
-            if folio != nil { return EncounterFolio.cell(at: offset) }
+            if unfolding { return EncounterFolio.cell(at: offset) }
             if plan != nil { return GatheringPlan.cell(at: offset) }
             return CGRect(x: 0, y: 0, width: 1, height: 1)
         }
         item.contentsRect = page(at: tick)
-        let paper = folio != nil ? EncounterFolio.size : plan != nil
+        let paper = unfolding ? EncounterFolio.size : plan != nil
             ? CGSize(width: GatheringPlan.width, height: GatheringPlan.height)
             : CGSize(width: 48, height: 48)
         let ground = StreetJourney.size(for: march.scene.panel).height
@@ -102,7 +106,7 @@ import AppKit
             item.add(a, forKey: key)
         }
         play("position", samples.map { NSValue(point: $0.position) })
-        if (plan != nil || folio != nil) && cue.sharePlan {
+        if (plan != nil || unfolding) && cue.sharePlan {
             play("contentsRect", (start..<end).map { NSValue(rect: page(at: $0)) })
         }
         if cue.clip == "walk" { play("bounds", samples.map { NSValue(rect: $0.bounds) }) }

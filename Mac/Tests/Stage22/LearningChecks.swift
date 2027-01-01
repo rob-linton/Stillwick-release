@@ -6,7 +6,7 @@ extension LearningTests {
             var item = CognitionTelemetry(subject: "Evidence", status: "Ready", pending: 3, runs: 4, activePercent: 84,
                                           ageSeconds: 1, task: task, comparisons: 5_242_880)
             precondition(CognitionTelemetry.fromScene(item.sceneToken![...]) == item)
-            item.comparisons = 5_242_881
+            item.comparisons = 33_554_433
             precondition(item.sceneToken == nil)
         }
     }
