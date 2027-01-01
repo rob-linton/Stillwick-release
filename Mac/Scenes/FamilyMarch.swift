@@ -23,7 +23,7 @@ struct FamilyMarch {
             return
         }
         if let gathering = scene.gathering {
-            lane = GatheringSite.lane(gathering)
+            lane = GatheringSite.lane(gathering, occupied: occupied)
             let route = StoryWalk(.share, lane: lane, people: scene.people, pages: pages, day: day,
                                   atSite: true)
             tracks = route.tracks

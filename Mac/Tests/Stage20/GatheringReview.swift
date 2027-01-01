@@ -34,7 +34,10 @@ import AppKit
         let bundle = Bundle(path: args[1])!
         let out = URL(fileURLWithPath: args[2])
         let recording = args.count == 4
-        if !recording { GatheringChecks.coverage() }
+        if !recording {
+            GatheringChecks.coverage()
+            try await GatheringLunch.review(bundle: bundle, out: out)
+        }
         let scenes = examples()
         for street in Visit.allCases {
             let pair = scenes[street]!
@@ -48,7 +51,8 @@ import AppKit
                 let name = street.rawValue + action
                 if recording && args[3] != name { continue }
                 let scene = opening.familyScene[0]
-                let march = FamilyMarch(scene, day: opening.lineage.day, avoiding: [])
+                let occupied = Set(NeighbourPlan(opening).bookings.map(\.site))
+                let march = FamilyMarch(scene, day: opening.lineage.day, avoiding: occupied)
                 let stop = march.lane.counter
                 let ticks = recording ? [420] : (action == "Plan" ? [690, 900, 1040] : [930])
                 for offset in ticks {

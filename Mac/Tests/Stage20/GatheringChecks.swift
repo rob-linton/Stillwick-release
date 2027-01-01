@@ -18,6 +18,13 @@ import AppKit
                     let scene = FamilyAppearance(panel: street.panel, start: 1800, end: 3600,
                                                  occasion: .visit, people: group, gathering: call)
                     geometry(scene, day: line.day)
+                    if kind == .library && street != .east {
+                        let site: NeighbourSite = street == .market ? .fruitCart : .postOffice
+                        let shift = NeighbourShift(start: scene.start, task: .deliver,
+                                                   partner: street == .market ? .fruit : .post, friendly: true, host: false)
+                        let baker = NeighbourPlan.Booking(person: .baker, shift: shift, site: site)
+                        geometry(scene, day: line.day, occupied: [site], lunch: [site.lane.counter, baker.target])
+                    }
                 }
             }
         }
@@ -26,11 +33,17 @@ import AppKit
         precondition(GatheringPlan.cell(at: 899) == open && GatheringPlan.cell(at: 901) == open)
     }
 
-    static func geometry(_ scene: FamilyAppearance, day: Int) {
-        let path = FamilyMarch(scene, day: day, avoiding: [])
+    static func geometry(_ scene: FamilyAppearance, day: Int, occupied: Set<NeighbourSite> = [],
+                         lunch: [Pavement] = []) {
+        let path = FamilyMarch(scene, day: day, avoiding: occupied)
         let ground = path.lane.counter, size = StreetJourney.size(for: scene.panel)
         let half = scene.start + NeighbourShift.midpoint
         for track in path.tracks {
+            // Both readers and the onlooker need room beside the noon loaf.
+            for target in lunch {
+                let h = min(track.stop.height, target.height)
+                precondition(abs(track.stop.x - target.x) > 0.4 * h || abs(track.stop.y - target.y) > h)
+            }
             var tick = scene.start, walks = 0
             while tick < scene.end {
                 let cue = path.cue(track, at: tick)
@@ -71,10 +84,12 @@ import AppKit
         let scene = opening.familyScene.first!
         precondition(scene.gathering == call && scene.people.map(\.id) == call.cast)
         precondition(opening.valid && opening.post.call == nil && opening.places.call == nil)
-        let otherActors = NeighbourPlan(opening).bookings.compactMap { opening.lineage.holder($0.person.role)?.id }
+        let bookings = NeighbourPlan(opening).bookings
+        let occupied = Set(bookings.map(\.site))
+        let otherActors = bookings.compactMap { opening.lineage.holder($0.person.role)?.id }
         precondition(Set(call.cast).isDisjoint(with: otherActors))
         if let shift = opening.neighbourhood.production { precondition(!call.cast.contains(shift.worker)) }
-        geometry(scene, day: opening.lineage.day)
+        geometry(scene, day: opening.lineage.day, occupied: occupied)
         var state = opening
         state.advance(899, streets: streets)
         let art = CastArt.prepared(bundle: bundle, state: state, panels: [scene.panel])!
@@ -83,7 +98,7 @@ import AppKit
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             defer { CATransaction.commit() }
-            let delay = family.update(state, occupied: [], moving: moving)
+            let delay = family.update(state, occupied: occupied, moving: moving)
             if state.elapsed == scene.start + 899 { precondition(delay == 1) }
             let layers = family.layers.flatMap { $0.sublayers ?? [] }
             let sheets = layers.filter { $0.name == "Stillwick.SitePlan" }
@@ -117,7 +132,7 @@ import AppKit
         pivot.advance(1129, streets: streets)
         var previous: CGFloat?
         for _ in 0..<36 {
-            _ = family.update(pivot, occupied: [], moving: false)
+            _ = family.update(pivot, occupied: occupied, moving: false)
             let roll = family.layers[1].sublayers!.first { $0.name == "Stillwick.SitePlan" }!
             if let previous {
                 precondition(abs(roll.position.x - previous) < roll.bounds.width * 0.18)
@@ -126,7 +141,7 @@ import AppKit
             pivot.advance(1, streets: streets)
         }
         resumed.advance(NeighbourShift.midpoint - 1, streets: streets)
-        _ = family.update(resumed, occupied: [], moving: true)
+        _ = family.update(resumed, occupied: occupied, moving: true)
         precondition(!family.layers.flatMap { $0.sublayers ?? [] }.contains { $0.name == "Stillwick.SitePlan" })
     }
 }

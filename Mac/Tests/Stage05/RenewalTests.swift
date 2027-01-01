@@ -108,11 +108,18 @@ struct RenewalTests {
         pause(0.5)
         reader.renew()
         reader.renew()
+        // A distributed notification can arrive later than the quiet period.
+        // Wait for delivery or a lease failure before checking for duplicates.
+        try wait { !requests.isEmpty || pulses != 2 || replies.count != 1 }
         pause(0.15)
-        guard pulses == 2, replies == [scene], requests == [2], reader.reading == second else { throw Failure.scene }
+        guard pulses == 2, replies == [scene], requests == [2], reader.reading == second else {
+            print("Unexpected renewal", pulses, "pulses", replies.count, "deliveries",
+                  "repeat requests", requests, "current reading", reader.reading == second)
+            throw Failure.scene
+        }
         observer.send(.ack, ticket, number: 2)
         try wait { reader.renew(); return pulses == 3 }
-        let passed = replies == [scene]
+        let passed = replies == [scene] && requests == [2] && reader.reading == second
         print("Duplicate acknowledgement ignored", passed, "pulses", pulses)
         reader.finish()
         return passed && reader.reading == nil

@@ -80,7 +80,9 @@ enum HistoryTests {
     /// transfer. Compare the complete state and workshop receipts with
     /// one uninterrupted advance from the same village.
     private static func week() throws {
-        var state = VillageState(seed: 71, streets: streets)
+        // The current market must schedule a changed errand after a lesson
+        // as well as a delayed flour delivery and a gift in this week.
+        var state = VillageState(seed: 10, streets: streets)
         var direct = state
         let receipts = direct.advance(7*24*hour, streets: streets)
         var saved = [Receipt]()

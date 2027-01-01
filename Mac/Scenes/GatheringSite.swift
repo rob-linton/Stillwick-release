@@ -4,7 +4,7 @@ import CoreGraphics
 /// leave an extra step for the neighbour further back. At the quays the
 /// same offset keeps those feet off the coping stones and out of the river.
 enum GatheringSite {
-    static func lane(_ call: CollectiveCall) -> NeighbourSite.Lane {
+    static func lane(_ call: CollectiveCall, occupied: Set<NeighbourSite>) -> NeighbourSite.Lane {
         let panel = call.street.panel
         let path = PlaceSite.lane(call.kind, panel)
         let pin = path.counter
@@ -19,9 +19,21 @@ enum GatheringSite {
                 gate = Pavement(130, 848, 146)
                 mask = .street
             }
-            mark = Pavement(max(668, pin.x), min(965, pin.y + 68), max(138, pin.height))
+            // Meet below the fruit cart, far enough left that a delivery
+            // wagon cannot hide the plan as the readers exchange it.
+            if call.kind == .library && occupied.contains(.fruitCart) {
+                mark = Pavement(584, 923, 146)
+            } else {
+                mark = Pavement(max(668, pin.x), min(965, pin.y + 68), max(138, pin.height))
+            }
         case .west:
-            mark = Pavement(pin.x, min(1388, pin.y + 86), pin.height + 6)
+            // Stop short of the post counter. The queue and the wagon
+            // are both to the right of the library approach.
+            if call.kind == .library && occupied.contains(.postOffice) {
+                mark = Pavement(1040, 1220, 215)
+            } else {
+                mark = Pavement(pin.x, min(1388, pin.y + 86), pin.height + 6)
+            }
         case .east:
             mark = Pavement(pin.x, min(1380, pin.y + 91), pin.height + 6)
         }

@@ -91,7 +91,9 @@ struct EconomyTests {
     }
 
     static func interruptions() {
-        var state = VillageState(seed: 71, streets: streets)
+        // This fisher has no replacement rod when the iron cart misses
+        // day five. A completed tackle order can otherwise bridge the gap.
+        var state = VillageState(seed: 10, streets: streets)
         state.advance(day * 4, streets: streets)
         let before = state.neighbourhood.market
         precondition(state.shift(.merchant)?.task == .wait && state.shift(.baker)?.task == .wait)
@@ -103,10 +105,14 @@ struct EconomyTests {
         precondition(state.shift(.baker)?.task == .wait)
         state.advance(2 * hour, streets: streets)
         precondition(state.shift(.fisher)?.task == .wait)
+        precondition(state.neighbourhood.market.tackle == 0 && state.neighbourhood.market.iron == 0)
         state.advance(17 * hour, streets: streets)
         precondition(state.date.hour == 9 && state.shift(.fisher)?.task == .wait)
-        state.advance(7 * hour + half, streets: streets)
+        state.advance(7 * hour, streets: streets)
+        precondition(state.neighbourhood.market.tackle == 0 && state.neighbourhood.market.repairs == before.repairs)
+        state.advance(half, streets: streets)
         precondition(state.neighbourhood.market.tackle == 2)
+        precondition(state.neighbourhood.market.repairs == before.repairs + 1)
         state.advance(17 * hour, streets: streets)
         precondition(state.date.hour == 9 && state.neighbourhood.fish == 1)
         print("Missed cart, empty flour bin, broken tackle, repair and next catch passed")
